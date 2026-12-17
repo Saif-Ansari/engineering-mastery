@@ -1,0 +1,7 @@
+**Cancel submits the form.** An ordinary button inside a form defaults to submitting. Give local actions such as “Show preview” an explicit `type="button"` when they should skip submission.
+
+**Clicking Save works, pressing Enter behaves differently.** Put shared save logic on the form’s submit event. If JavaScript takes over the request, prevent the default navigation there.
+
+**The hint disappears as you type.** Keep a visible label. Use placeholder text only for an optional example.
+
+**Only one selected tag reaches the API.** Repeated names can carry multiple values. Read `fields.getAll("tag")` before turning the entries into an object.

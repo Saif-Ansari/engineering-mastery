@@ -1,0 +1,7 @@
+Clear the title in the preview and try again. The browser stops the submission and points at the empty field. The `required` attribute buys that check before any request goes out.
+
+Now enter three spaces. A text input has a value, so the browser can let it through. If the product needs a meaningful title, trim it and check again. The server must enforce the rule too. A request can arrive without ever passing through this form.
+
+For a custom error, keep the typed value, place “Enter a title with at least one visible character” beside the field and connect the message with `aria-describedby`. Set `aria-invalid="true"` while the error applies. On a failed submit, help the user reach the first invalid field.
+
+If the connection drops after submission, the title may already be saved. Keep the draft and check the latest task before offering to retry. Editing the title again won’t fix a lost connection.

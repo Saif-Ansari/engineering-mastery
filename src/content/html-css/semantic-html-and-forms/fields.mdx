@@ -1,0 +1,15 @@
+Tap the words “Task title”. The cursor should land in the box. Now save. The server needs a way to tell the title apart from every other value.
+
+```text
+<form action="/tasks/42" method="post">
+  <label for="edit-title">Task title (required)</label>
+  <input id="edit-title" name="title" required>
+  <button type="submit">Save</button>
+</form>
+```
+
+1. **for** matches the unique **id** on the page. That connects the visible label to the input. In React the label property is `htmlFor`.
+2. **name** supplies the key in the submitted data. Type “Review checkout” and the server receives a field called `title` with that value.
+3. **action** tells the browser where to send it. With `post`, the fields go in the request body. For a shareable search, a GET form puts the filters in the URL.
+
+Two editors on one page can each submit `title`. Give their inputs different IDs so each label focuses the right box.

@@ -1,0 +1,18 @@
+Imagine scanning the page by listening to its headings. “Edit task” tells you where you are. “Details” and “Activity” tell you what you can jump to. Making the words big and bold alone would leave those stops out of the heading list.
+
+```text
+<nav aria-label="Board">
+  <a href="/tasks">All tasks</a>
+</nav>
+<main>
+  <h1>Edit task</h1>
+  <h2>Details</h2>
+  <!-- The editor goes here. -->
+  <h2>Activity</h2>
+  <ul><li>Title changed yesterday</li></ul>
+</main>
+```
+
+The link has a destination. You can copy its address or open it in another tab. **Save** performs an action on this page, so use a button.
+
+Use a plain `div` when you just need a wrapper for spacing. Grouping two controls visually rarely needs an extra stop in page navigation.

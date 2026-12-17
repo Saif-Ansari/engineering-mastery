@@ -1,0 +1,16 @@
+import { FormLab } from "../../../activities/FormLab"
+
+The editor shows three controls. Predict how many entries you’ll see on the first preview. Then tick the reminder and preview again. Nothing leaves this page.
+
+<FormLab />
+
+The preview uses `new FormData(form)` to collect the fields. An unchecked checkbox contributes no entry. When checked, it contributes its configured value. The disabled project field stays visible but is left out both times.
+
+Why does that matter? Suppose reminders were on yesterday. If the server treats a missing key as “leave unchanged”, unticking the box won’t turn them off. For this editor, agree to send an explicit boolean when saving the whole form.
+
+```js
+const fields = new FormData(form);
+const remind = fields.has("remind");
+```
+
+That works because this checkbox is always present and enabled. If permissions can hide the setting, preserve it when the user had no chance to edit it.
