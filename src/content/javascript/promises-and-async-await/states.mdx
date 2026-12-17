@@ -1,0 +1,27 @@
+You click **Save**. The server may take a second to respond, but the click handler needs to finish now. How can the caller tell the difference between “the request started” and “the changes were saved”?
+
+A **promise** is an object representing the eventual outcome of an operation. You can receive it immediately, even when the result is still unknown. It can also be settled by the time you receive it.
+
+It is always in one of three states:
+- **pending**: still waiting,
+- **fulfilled**: finished, with a value,
+- **rejected**: failed, with an error (the "reason").
+
+Once it's fulfilled or rejected, it's called **settled**, and it **never changes again**.
+
+**Picture it:** an order receipt at a restaurant. You get it right away (the promise). Later it either turns into your food (fulfilled) or "sorry, sold out" (rejected). You can say "when it's ready, do this" (`.then`) without standing at the counter.
+
+### Two different moments
+
+```js
+const saving = saveDraft(draft);
+showStatus("Saving…");
+saving.then(
+  () => showStatus("Saved"),
+  () => showStatus("Save failed")
+);
+```
+
+Calling `saveDraft` starts the work in this example. Calling `then` registers handlers for the outcome. Even if the promise is already fulfilled, those handlers run later. That is the microtask behaviour you saw in the Event Loop.
+
+**Resolved** means the outcome has been locked in. A promise resolved with another pending promise follows that promise and can still be pending. **Settled** means you already have a final outcome.

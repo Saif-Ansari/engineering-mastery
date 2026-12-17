@@ -1,0 +1,53 @@
+Try first, then open the answer.
+
+**1.** What does this print?
+```js
+Promise.reject(new Error("x"))
+  .then(() => console.log("a"))
+  .catch(() => console.log("b"))
+  .then(() => console.log("c"));
+```
+<details>
+<summary>Answer</summary>
+
+`b c`. The rejection skips `a`. `catch` handles it and recovers the chain, so `c` runs.
+</details>
+
+**2.** What does this print, and what's wrong?
+```js
+async function save() { throw new Error("fail"); }
+function run() {
+  try { save(); console.log("saved"); }
+  catch (e) { console.log("caught"); }
+}
+run();
+```
+<details>
+<summary>Answer</summary>
+
+It prints `saved`, then an unhandled rejection appears. `save()` returns a rejected promise instead of throwing, so `catch` never runs. Fix: make `run` async and `await save()`, or use `save().catch(...)`.
+</details>
+
+**3.** You save the title, description and labels of a task at the same time. If one fails, the others should still be saved, and the user should see which part failed. Which method, and why?
+<details>
+<summary>Answer</summary>
+
+`Promise.allSettled`. The saves are independent, and `allSettled` waits for all of them and tells you each result. `Promise.all` would reject on the first failure and you wouldn't know about the others (the other operations keep running, but the aggregate does not return their individual outcomes).
+</details>
+
+**4.** What does this print?
+```js
+const p = new Promise(resolve => {
+  console.log(1);
+  resolve(2);
+  resolve(3);
+  console.log(4);
+});
+p.then(v => console.log(v));
+console.log(5);
+```
+<details>
+<summary>Answer</summary>
+
+`1 4 5 2`. The executor runs synchronously (1, 4). Only the first `resolve` counts (2). `.then` runs as a microtask, after the sync `5`.
+</details>

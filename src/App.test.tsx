@@ -41,6 +41,7 @@ it("orders foundational topics before the event loop", () => {
     "this-and-functions",
     "prototypes-and-classes",
     "event-loop",
+    "promises-and-async-await",
   ]);
 });
 

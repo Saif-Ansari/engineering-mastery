@@ -1,0 +1,25 @@
+A product page needs a price before checkout can start. Reviews are optional. If reviews take five seconds to load, should the customer wait five seconds to buy?
+
+```js
+async function openProduct(id) {
+  const price = loadPrice(id);
+  const reviews = loadReviews(id);
+
+  await Promise.all([
+    price.then(enableCheckout, showPriceError),
+    reviews.then(showReviews, showReviewsRetry),
+  ]);
+}
+```
+
+Each branch updates its own part of the page as soon as it can. The outer promise tells the caller when both branches have finished handling their outcomes. If an error handler returns normally, that branch counts as handled. The caller should still handle exceptions thrown by the UI callbacks.
+
+Using a single `await Promise.allSettled([price, reviews])` before drawing anything would preserve both outcomes but delay the price until reviews finish.
+
+### Other decisions
+
+- **Loading a page:** fetch independent data in parallel with `Promise.all`. Fetch dependent data in order (you need the board before its tasks).
+- **Saving several independent sections:** `allSettled`, then tell the user exactly which ones failed.
+- **Timeouts:** `race` with a timer, combined with aborting the request.
+- **Wrapping old APIs:** turn callbacks or events (image loading, `FileReader`, IndexedDB requests) into promises.
+- **Loading states:** `try/catch/finally` with `await` gives one clear place to turn the spinner off.

@@ -1,0 +1,69 @@
+### Trap 1: forgetting `await`, so `try/catch` misses the error
+
+```js
+async function save() { throw new Error("fail"); }
+
+function run() {
+  try {
+    save();               // returns a rejected promise; nothing is thrown here
+    console.log("saved"); // prints!
+  } catch (e) {
+    console.log("caught"); // never runs
+  }
+}
+```
+
+It prints `saved`, then shows an unhandled rejection. `try/catch` only catches errors thrown **synchronously** or by an `await` inside it.
+
+Fix: `await save()` inside an `async` function, or `save().catch(...)`.
+
+### Trap 2: `forEach` with `async` doesn't wait
+
+```js
+tasks.forEach(async t => { await saveTask(t); });
+console.log("all saved"); // does not wait for the saves
+```
+
+`forEach` ignores the returned promises. Use:
+
+```js
+for (const t of tasks) await saveTask(t);           // one by one
+await Promise.all(tasks.map(t => saveTask(t)));     // all at the same time
+```
+
+Use a loop for ordered writes. For independent work, start requests together only if the service can handle the load. For a large list, limit concurrency.
+
+### Trap 3: accidental one-by-one waits
+
+```js
+const user = await getUser();     // 300 ms
+const board = await getBoard();   // 300 ms: total 600 ms, though they don't depend on each other
+```
+
+```js
+const [user, board] = await Promise.all([getUser(), getBoard()]); // ~300 ms
+```
+
+### Trap 4: `return` vs `return await` inside `try`
+
+```js
+async function load() {
+  try {
+    return fetchBoard();        // the error is NOT caught here: the outer promise adopts its result
+  } catch (e) {
+    return fallbackBoard;
+  }
+}
+```
+
+Use `return await fetchBoard();` inside a `try` block so that a rejection is thrown **inside** the `try`. Outside `try`, plain `return` is fine.
+
+### Trap 5: forgetting to return inside `.then`
+
+```js
+getBoard()
+  .then(board => { saveLocal(board); })  // returns undefined
+  .then(x => console.log(x));            // undefined
+```
+
+And if `saveLocal` returns a promise and you don't return it, the chain doesn't wait for it, and its errors bypass the rest of this chain. This is called a **floating promise**.

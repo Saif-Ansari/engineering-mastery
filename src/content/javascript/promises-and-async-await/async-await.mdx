@@ -1,0 +1,36 @@
+`async`/`await` lets you write promise code that reads top to bottom.
+
+### `async` functions
+- An `async` function **always returns a promise**.
+- `return value` → the promise fulfills with `value`.
+- `throw error` → the promise rejects with `error`.
+
+```js
+async function getCount() {
+  return 5;
+}
+getCount(); // Promise { 5 }, not 5
+```
+
+### `await`
+`await promise` **pauses this function** (not the whole page) until the promise settles:
+- fulfilled → `await` gives you the value,
+- rejected → `await` **throws** the error, so a normal `try/catch` works.
+
+```js
+async function openBoard(id) {
+  setLoading(true);
+  try {
+    const res = await fetch(`/api/boards/${id}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`); // fetch does NOT reject on 404/500
+    const board = await res.json();
+    setBoard(board);
+  } catch (err) {
+    showError(err);
+  } finally {
+    setLoading(false);
+  }
+}
+```
+
+**Note:** `fetch` can reject for network failures, cancellation or an invalid request. An HTTP error like 404 or 500 is a successful response with `res.ok === false`. Check the status yourself. Parsing the body with `res.json()` can fail separately, for example when a proxy returns HTML.

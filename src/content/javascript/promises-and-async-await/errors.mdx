@@ -1,0 +1,36 @@
+import { Recovery } from "../../../activities/Promises"
+
+A rejection **skips** every `.then` until it reaches a `.catch` (or the second argument of a `.then`).
+
+```js
+getTask()
+  .then(a)        // skipped if getTask rejects
+  .then(b)        // skipped
+  .catch(handle)  // runs
+  .then(c);       // runs if handle recovers successfully
+```
+
+**A catch handler can recover the chain.** A normal return supplies the next value. A returned promise determines the next outcome. If you only want to log the error and still fail, throw it again:
+
+```js
+.catch(err => {
+  logError(err);
+  throw err; // keep the chain rejected
+});
+```
+
+### What should the screen show?
+
+A board request failed. A local copy might be useful, provided the interface labels it as stale. Compare that fallback with just logging the error. A logging function that returns nothing still fulfills the next promise with `undefined`.
+
+<Recovery />
+
+### Where you put `.catch` matters
+
+```js
+p.then(onSuccess).catch(onError);  // catches errors from p AND from onSuccess
+p.then(onSuccess, onError);        // catches errors from p only; an error inside onSuccess is NOT caught
+```
+
+### Unhandled rejections
+A rejected promise that nobody catches triggers an "Unhandled promise rejection" warning (in Node it can crash the process). In the browser you can track them with `window.addEventListener("unhandledrejection", ...)`. Monitoring tools do this to report errors.

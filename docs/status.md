@@ -5,18 +5,20 @@
 ## Working now
 
 - Home, Library, subject lists, topic search and Progress. Studio and Paper themes. First visits start with values and references. Returning readers resume their last section.
-- Five JavaScript topics, 62 independently loadable sections. Values and identity lead to scope and closures, function calls and receivers, prototype lookup and the event loop. Function values come before binding rules. Introduce callbacks, promises and await before tracing the loop. Every topic remains directly accessible.
+- Six JavaScript topics, 74 independently loadable sections. Values and identity lead to scope and closures, function calls and receivers, prototype lookup, the event loop and promises. Function values come before binding rules. Introduce callbacks, promises and await before tracing the loop. Every topic remains directly accessible.
 - Topic folders in src/content/javascript contain index.mdx with public metadata, ordered section IDs and references. Each ID maps to a sibling MDX file. Use stable identifiers. Include mistakes, recap and questions for the shared review modes.
 - Collapsible outline, text sizing, three reading modes, reversible topic completion, notes, bookmarks and section ratings. Local storage saves the current section, not the exact pixel offset. No device sync.
 - Interactive examples in object identity, closures, function receivers and prototype lookup use real JavaScript operations. Exercise controls reset locally and never mark a lesson complete.
 - Event Loop section 4 includes a ten-step trace and text equivalent. The timer label tracks an outstanding callback rather than asserting exactly when it enters a queue.
 
+- Topic six teaches await continuation before pitfalls. Recovering from errors, tracing await and comparing four promise methods are interactive. All 12 sections were checked at 360px and 1440px in Chromium. The suite now includes 16 tests.
+
 ## Verification and limits
 
 On 2026-12-17, checked the five topic references and reviewed the event-loop timing explanations. Original study material was adapted and generalised. A full technical review of every earlier example remains open. Do not assume the structural audit verifies every statement.
 
-Production build and route tests run via npm run build and npm test. Local Chromium smoke checks covered all 62 section routes, the trace, notes, ratings and resume. Checked the worked example at 360, 390, 768, 1024, 1440 and 1600px. Sidebar hover and selection use colour and an inset indicator without changing label weight or wrapping. The four foundation experiments were also checked at 360px in Paper and 1440px in Studio. Full accessibility review and testing on physical devices remain open.
+Production build and route tests run via npm run build and npm test. Local Chromium smoke checks covered the first 62 section routes, the trace, notes, ratings and resume. Checked the worked example at 360, 390, 768, 1024, 1440 and 1600px. Sidebar hover and selection use colour and an inset indicator without changing label weight or wrapping. The four foundation experiments were also checked at 360px in Paper and 1440px in Studio. Full accessibility review and testing on physical devices remain open.
 
 ## Next session
 
-Follow the latest request. Review the reader before expanding the catalogue. Keep frontend system design high on the upcoming curriculum list. The next natural JavaScript topic is Promises and async/await. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).
+Follow the latest request. Review the reader before expanding the catalogue. Keep frontend system design high on the upcoming curriculum list. The next natural JavaScript topic is Async Patterns. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).

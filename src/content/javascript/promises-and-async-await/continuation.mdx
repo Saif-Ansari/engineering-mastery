@@ -1,0 +1,30 @@
+import { AwaitTrace } from "../../../activities/Promises"
+
+`await` is roughly "**put the rest of this function into a `.then`**":
+
+```js
+async function f() {
+  const a = await getA();
+  console.log(a);
+}
+// Similar control flow when getA returns a native promise:
+function withThen() {
+  return getA().then(a => {
+    console.log(a);
+  });
+}
+```
+
+So:
+- Code before the first `await` runs **synchronously**, right away.
+- The rest continues later as a **microtask**.
+- While paused, the main thread is free to do other work. Nothing is blocked.
+- `await` on a non-promise value (`await 5`) still pauses and resumes in a later microtask.
+
+### Follow the caller
+
+Watch the caller print `after` while the async function is suspended. The awaited promise is already fulfilled, so no network time is involved.
+
+<AwaitTrace />
+
+The output is `before start after resume`. Pausing a function gives its caller control again. It does not guarantee a paint. A chain of immediately ready continuations can still keep the main thread busy.

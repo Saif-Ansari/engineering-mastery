@@ -1,0 +1,41 @@
+The most important rule: **`.then` always returns a NEW promise.** What that new promise becomes depends on what your callback does:
+
+| Your callback... | The new promise becomes |
+|---|---|
+| returns a normal value | fulfilled with that value |
+| returns a promise | waits for it, then takes its result |
+| throws an error | rejected with that error |
+
+```js
+fetch("/api/board/12")
+  .then(res => {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res;
+  })
+  .then(res => res.json())            // returns a promise: the chain waits for it
+  .then(board => board.tasks.length)  // returns a value
+  .then(count => console.log(count))
+  .catch(showError);
+```
+
+### Callbacks always run later
+Even if a promise is already fulfilled, `.then` callbacks run as a **microtask**, never immediately:
+
+```js
+Promise.resolve(1).then(v => console.log("then", v));
+console.log("sync");
+// sync, then 1
+```
+
+This makes promise code predictable: it's always async, never "sometimes sync".
+
+### `.finally`
+Runs whether the promise succeeded or failed. It gets **no value**, and it **passes the original result through** unchanged, unless it throws or returns a promise that rejects. If cleanup returns a pending promise, the chain waits for it. Perfect for cleanup:
+
+```js
+setLoading(true);
+loadBoard()
+  .then(setBoard)
+  .catch(showError)
+  .finally(() => setLoading(false));
+```

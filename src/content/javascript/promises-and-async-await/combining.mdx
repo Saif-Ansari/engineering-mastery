@@ -1,0 +1,40 @@
+import { Combinators } from "../../../activities/Promises"
+
+You supply an iterable of inputs and receive one promise. The methods observe the work. In `Promise.all([loadA(), loadB()])`, JavaScript calls the two functions before it calls `Promise.all`. Passing the functions themselves would give you back function values.
+
+### Choose the finishing order
+
+Reject B first. Which methods are still waiting? Now fulfill A. Reset and try two successes in reverse order. Notice how result arrays preserve input order.
+
+<Combinators />
+
+### Choose by failure policy
+
+| Method | Fulfills when | Rejects when | Use it for |
+|---|---|---|---|
+| `Promise.all` | **all** fulfill (values in the same order as the input) | **any one** rejects (the first error) | Everything is required: "load the board AND its members" |
+| `Promise.allSettled` | **all** settle, success or failure | no input rejection rejects the aggregate | Independent jobs where partial failure is OK: "save 3 sections, report which failed" |
+| `Promise.race` | the **first** to settle fulfills | the first to settle rejects | Timeouts: "the request or a 5 s timer, whichever comes first" |
+| `Promise.any` | the **first** to fulfill | **all** reject (with an `AggregateError`) | Fastest working source: "try 2 mirrors, use whichever answers first" |
+
+### Important: these don't cancel anything
+When `Promise.all` rejects early, or `race` has a winner, **the other operations keep running**. Their results are just ignored. To actually stop them use cancellation supported by the operation, such as an `AbortController` signal passed to fetch.
+
+### `allSettled` results
+
+```js
+const sections = ["title", "description", "labels"];
+const results = await Promise.allSettled([
+  saveTitle(), saveDescription(), saveLabels(),
+]);
+// [{ status: "fulfilled", value: ... }, { status: "rejected", reason: Error }, ...]
+
+const failed = results
+  .map((r, i) => (r.status === "rejected" ? sections[i] : null))
+  .filter(Boolean);
+if (failed.length) showError(`Couldn't save: ${failed.join(", ")}`);
+```
+
+### What if the list is empty?
+
+`all([])` and `allSettled([])` fulfill with empty arrays. `any([])` rejects with an `AggregateError`. `race([])` stays pending. Check for an empty selection before starting a race.

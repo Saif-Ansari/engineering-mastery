@@ -1,0 +1,7 @@
+1. Discarding a returned promise without handling failure, so rejections may go unhandled (Trap 1).
+2. `forEach` with `async` callbacks (Trap 2).
+3. Awaiting independent requests one after another (Trap 3).
+4. `return` instead of `return await` inside `try` (Trap 4).
+5. Thinking `fetch` rejects on 404 or 500. Check `res.ok`.
+6. Thinking `Promise.all` or `race` cancels the losers. They keep running.
+7. Using `.catch` to log and accidentally "recovering" the chain with `undefined`.
