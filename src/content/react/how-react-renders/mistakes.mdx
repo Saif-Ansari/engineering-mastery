@@ -1,0 +1,10 @@
+Use the symptom to choose what to inspect first.
+
+- **A footer runs with identical props.** Check whether its parent rendered and created fresh child elements.
+- **Logs appear twice.** Check development Strict Mode and inspect commits before counting visible updates.
+- **A checked row changes after sorting.** Check whether the key identifies the slot or the task.
+- **An editor resets on every update.** Look for a fresh random key, a nested component definition or a changing ancestor type.
+- **A draft appears under the wrong task.** Decide whether switching tasks should reset the editor or restore a saved draft per task.
+- **A sibling’s order changes unexpectedly.** Look for in-place sorting of shared props during render.
+- **A Hook error appears only when an item is hidden.** Trace the calls on both sides of every early return.
+- **Typing feels slow.** Locate the owner of the input state. Measure rendering and browser layout separately before optimizing.

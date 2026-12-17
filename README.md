@@ -4,7 +4,7 @@
 
 A free learning platform for engineers who want to understand how software works, explore examples and practise technical decisions.
 
-**JavaScript reader.** Start with values and references, or open any of ten JavaScript topics in the Library. Learn, Revise and Interview share the same lesson material. The Event Loop and Promises lessons include execution traces and interactive experiments. Progress, saved sections and notes stay in the current browser.
+**JavaScript and React reader.** Start with values and references, or explore ten JavaScript topics and the first React topic in the Library. How React Renders includes an interactive comparison of list keys. Learn, Revise and Interview share the same lesson material. The Event Loop and Promises lessons include execution traces and interactive experiments. Progress, saved sections and notes stay in the current browser.
 
 ## Run locally
 

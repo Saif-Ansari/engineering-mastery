@@ -1,0 +1,19 @@
+You check off a task. Its title gets crossed out, the open count falls by one, and the **Clear completed** button becomes available. How many separate instructions should your click handler give the browser?
+
+With React, the handler can change one fact — which task is done. Components describe how each part of the screen should look for that data. React works out which parts of the page need to change.
+
+```tsx
+function Summary({ tasks }) {
+  const open = tasks.filter(task => !task.done).length;
+  return (
+    <footer>
+      <span>{open} open</span>
+      <button disabled={open === tasks.length}>Clear completed</button>
+    </footer>
+  );
+}
+```
+
+Here, `tasks` is a **prop**, an input from the parent. The parent might hold the list in **state**, React’s memory between renders. The count and disabled flag are calculated from the list. Storing both separately would give you two more values to keep in sync.
+
+Suppose you rename a task. The parent supplies a new list and React calls `Summary` again. The count and button can stay exactly as they were. That gap between **running a component** and **changing the page** is the key to this topic.

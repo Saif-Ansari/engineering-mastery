@@ -1,0 +1,25 @@
+### 1. Trigger
+
+The first call to `createRoot(container).render(<App />)` asks React to show the app. Later, a click can queue a state update. React can batch several updates into one render.
+
+```tsx
+function toggle(id) {
+  setTasks(previous => previous.map(task =>
+    task.id === id ? { ...task, done: !task.done } : task
+  ));
+}
+```
+
+### 2. Render
+
+React calls components to calculate the next UI. For the first completed task, `Summary` returns a smaller count and an enabled button. React compares this result with the previous tree while rendering. The visible page still shows the old count.
+
+React can pause or discard some rendering work. A console log inside a component therefore cannot prove the user saw that version.
+
+### 3. Commit
+
+React applies the prepared changes to the live DOM. In our summary it updates the text and removes the disabled attribute. During the commit React also updates refs and runs layout effects before the browser repaints.
+
+### When do pixels change?
+
+The browser handles painting. A normal `useEffect` often runs after paint, but an interaction can cause it to run earlier. Avoid relying on a fixed paint order for that effect. If measuring a tooltip and correcting its position must happen before paint, `useLayoutEffect` can do it, at the cost of delaying the frame.

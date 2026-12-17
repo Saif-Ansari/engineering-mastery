@@ -1,0 +1,27 @@
+`Summary` is a component function. Writing `<Summary tasks={items} />` creates a React **element**, a description of what React should render. React decides when to call the function.
+
+Consider a browser button.
+
+```tsx
+<button className="primary" onClick={save}>Save</button>
+```
+
+A JSX transform can compile it to a call like this.
+
+```js
+jsx("button", { className: "primary", onClick: save, children: "Save" });
+```
+
+The result has roughly this shape, with internal fields omitted.
+
+```js
+({
+  type: "button",
+  key: null,
+  props: { className: "primary", onClick: save, children: "Save" }
+})
+```
+
+A lowercase tag gives React a string such as `"button"`. A capitalized name like `Summary` refers to the component itself. This is why writing `<summary />` accidentally requests the browser’s disclosure summary element.
+
+Creating this description neither inserts a button into the DOM nor calls `save`. The handler is a function value that React can call when the user clicks. Treat elements and their props as immutable.

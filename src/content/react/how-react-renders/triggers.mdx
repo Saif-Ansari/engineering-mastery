@@ -1,0 +1,29 @@
+Start with a board that creates fresh child elements each time it runs.
+
+```tsx
+function Board() {
+  const [filter, setFilter] = useState("all");
+  return (
+    <>
+      <FilterBar value={filter} onChange={setFilter} />
+      <TaskList filter={filter} />
+      <Footer />
+    </>
+  );
+}
+```
+
+When you switch to **Open**, `Board` updates its own state. By default React also calls `TaskList` and `Footer`. Even the footer with no props can run. New props arrive through parent rendering. A component wrapped in `memo` can often skip that work when its props stay equal.
+
+Other ways to get an update include a change to context the component reads or a new snapshot from an external store it subscribes to. A child updating its own local state doesn't by itself cause its parent to render.
+
+### Why did nothing happen?
+
+Changing a local variable or writing to `ref.current` doesn't request a render. A state setter can also skip work when the new value compares equal under `Object.is`.
+
+```js
+tasks[0].done = true;
+setTasks(tasks); // Same array reference. The screen may stay stale.
+```
+
+Create a new array and a new object for the changed task, as in the previous section. That preserves the previous snapshot too.

@@ -1,0 +1,11 @@
+**Reconciliation** is the work of matching a new description to the previous tree. Follow a task editor through three updates.
+
+1. **Same parent, position and type.** Changing `<Editor mode="view" />` to `<Editor mode="edit" />` lets React preserve the editor’s state and supply new props.
+2. **Different type.** Replacing an enclosing `<div>` with a `<section>` replaces that subtree. Even an identical editor underneath mounts again and loses its draft.
+3. **Different sibling order.** An explicit key can identify an editor across a move within the same parent. Without keys React relies on sibling position. A key cannot carry state to a different parent.
+
+Think of an unkeyed child as occupying a numbered slot. A keyed child has a named slot among its siblings. In either case the component type must still match.
+
+### Where Fiber fits
+
+React’s implementation uses internal records called fibers to track work, state and links between parts of the tree. Breaking rendering into units lets React schedule work at different priorities. The records are implementation details. Use the parent, key and type to reason about identity in application code.

@@ -1,0 +1,29 @@
+Should switching from preview to edit discard a draft? The answer determines how to structure the tree.
+
+```tsx
+{isEditing ? <TaskForm mode="edit" /> : <TaskForm mode="view" />}
+```
+
+Both branches put a `TaskForm` in the same slot. The mode changes and the draft survives. If selecting a different task should clear the form, use the task ID as its key.
+
+```tsx
+<TaskForm key={selectedTaskId} taskId={selectedTaskId} />
+```
+
+This resets **all** local state in the subtree. Switching back creates a new form too. If drafts must survive switching, keep them above the form in a map indexed by task ID or persist them elsewhere.
+
+### The input that loses focus
+
+```tsx
+function Board() {
+  const [query, setQuery] = useState("");
+
+  function SearchBox() {                    // a NEW function on every render of Board
+    return <input value={query} onChange={e => setQuery(e.target.value)} />;
+  }
+
+  return <SearchBox />;
+}
+```
+
+Typing updates `Board`. The next render creates a different `SearchBox` function. React replaces the old component and input, so focus disappears even though the text survives in the parent. Define `SearchBox` at module scope and pass the value and handler as props, or render the input directly.

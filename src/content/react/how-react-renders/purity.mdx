@@ -1,0 +1,27 @@
+Imagine a task list that sorts its input. Another panel displays the same array in creation order. Why does opening the list change that panel?
+
+```tsx
+function TaskList({ tasks }) {
+  tasks.sort(byPriority); // Mutates the array supplied by the parent.
+  return tasks.map(task => <TaskRow key={task.id} task={task} />);
+}
+```
+
+For the same props, state and context, a component should calculate the same output without changing anything outside the render. React may retry work, abandon an update or call components an extra time in development under Strict Mode.
+
+```tsx
+function TaskList({ tasks }) {
+  const sorted = [...tasks].sort(byPriority);
+  return sorted.map(task => <TaskRow key={task.id} task={task} />);
+}
+```
+
+Sorting a fresh array is safe here. Its task objects are still shared, so avoid mutating their fields.
+
+### Where should the work happen?
+
+- **Render** can calculate a sorted list or an open count.
+- **An event handler** can send a save request because the user clicked Save.
+- **An effect** can keep a subscription in sync with the visible board. Return a cleanup function that unsubscribes when the board changes or disappears.
+
+Starting a timer, writing to storage or sending analytics directly in the component body can leave traces of a screen the user never saw.

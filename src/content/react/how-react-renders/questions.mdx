@@ -1,0 +1,55 @@
+Predict the result and explain why before opening each answer.
+
+**1.** Board changes its filter. Does a plain `<Footer />` with no props run again?
+
+<details>
+<summary>Answer</summary>
+
+By default, yes, when Board creates a fresh footer element. If its output stays the same, React can reuse the existing DOM without changing it.
+
+</details>
+
+**2.** You check the first row. A new task is inserted at the top. What happens with index keys and local checkmarks?
+
+<details>
+<summary>Answer</summary>
+
+The new task inherits the checked state for key 0. The original task now occupies slot 1. Use stable task IDs to preserve the association.
+
+</details>
+
+**3.** Switching tasks should discard the old draft. What would you change?
+
+<details>
+<summary>Answer</summary>
+
+Key the editor by task ID. If switching back should restore a draft, keep drafts outside the keyed subtree instead.
+
+</details>
+
+**4.** Why might an input lose focus even though its controlled text survives?
+
+<details>
+<summary>Answer</summary>
+
+A component defined inside its parent gets a new function identity on each parent render. The input remounts while the parent still owns its value. Move the component definition outside the parent.
+
+</details>
+
+**5.** A panel changes width locally. Must the grid passed as `children` render again?
+
+<details>
+<summary>Answer</summary>
+
+React can reuse the same child element when the parent that created it hasn't rendered again. The browser may still recalculate layout. The grid’s own state or context can independently cause a render.
+
+</details>
+
+**6.** A component logged a new count. Did the user definitely see it?
+
+<details>
+<summary>Answer</summary>
+
+No. The log occurred during render. React could discard the work before commit, and a commit itself doesn't guarantee a separate painted frame.
+
+</details>

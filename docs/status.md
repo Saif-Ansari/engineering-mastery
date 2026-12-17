@@ -1,12 +1,13 @@
 # Current handoff
 
-**Stage — first JavaScript reader implemented.** See [run instructions](../README.md). No deployment or remote data storage.
+**Stage — JavaScript and first React topic implemented.** See [run instructions](../README.md). No deployment or remote data storage.
 
 ## Working now
 
 - Home, Library, subject lists, topic search and Progress. Studio and Paper themes. First visits start with values and references. Returning readers resume their last section.
 - Ten JavaScript topics, 122 independently loadable sections. Values and identity lead to scope and closures, function calls and receivers, prototype lookup, the event loop and promises. Function values come before binding rules. Introduce callbacks, promises and await before tracing the loop. Every topic remains directly accessible.
-- Topic folders in src/content/javascript contain index.mdx with public metadata, ordered section IDs and references. Each ID maps to a sibling MDX file. Use stable identifiers. Include mistakes, recap and questions for the shared review modes.
+- React begins with How React Renders. Its 14 sections follow a task board through rendering, reconciliation, state identity and composition. The key experiment uses real component state. Checked React documentation on 2026-12-17. All 14 routes passed Chromium checks at 360px in Paper and 1440px in Studio. The production build and 29 tests passed, including reordering and resetting the experiment.
+- Topic folders under each subject in src/content contain index.mdx with public metadata, ordered section IDs and references. Each ID maps to a sibling MDX file. Use stable identifiers. Include mistakes, recap and questions for the shared review modes.
 - Collapsible outline, text sizing, three reading modes, reversible topic completion, notes, bookmarks and section ratings. Local storage saves the current section, not the exact pixel offset. No device sync.
 - Interactive examples in object identity, closures, function receivers and prototype lookup use real JavaScript operations. Exercise controls reset locally and never mark a lesson complete.
 - Event Loop section 4 includes a ten-step trace and text equivalent. The timer label tracks an outstanding callback rather than asserting exactly when it enters a queue.
@@ -23,10 +24,10 @@
 
 ## Verification and limits
 
-The catalogue test renders every section, checks review modes and detects orphan pages. All 122 section counts and IDs were checked against the ten outlines and source section counts. On 2026-12-17, checked the first five topic references and reviewed the event-loop timing explanations. Original study material was adapted and generalised. A full technical review of every earlier example remains open. Do not assume the structural audit verifies every statement.
+The catalogue test renders every section, checks review modes and detects orphan pages. The 122 JavaScript section counts and IDs were checked against the ten outlines and source section counts. On 2026-12-17, checked the first five topic references and reviewed the event-loop timing explanations. Original study material was adapted and generalised. A full technical review of every earlier example remains open. Do not assume the structural audit verifies every statement.
 
 Production build and route tests run via npm run build and npm test. Local Chromium smoke checks covered the first 62 section routes, the trace, notes, ratings and resume. Checked the worked example at 360, 390, 768, 1024, 1440 and 1600px. Sidebar hover and selection use colour and an inset indicator without changing label weight or wrapping. The four foundation experiments were also checked at 360px in Paper and 1440px in Studio. Full accessibility review and testing on physical devices remain open.
 
 ## Next session
 
-Follow the latest request. Review the reader before expanding the catalogue. Keep frontend system design high on the upcoming curriculum list. All ten JavaScript guides are represented. The next proposed subject is React, beginning with rendering. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).
+Follow the latest request. Review the reader before expanding the catalogue. Keep frontend system design high on the upcoming curriculum list. All ten JavaScript guides are represented. The next proposed React topic is State. Wait for a request before adding it. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).

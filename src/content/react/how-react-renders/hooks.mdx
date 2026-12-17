@@ -1,0 +1,16 @@
+React must connect each `useState` call to the right piece of memory across renders. Think of stateful Hooks as numbered slots belonging to one mounted component. Variable names disappear from this matching process.
+
+```tsx
+function TaskCard({ archived }) {
+  const [open, setOpen] = useState(false);
+  if (archived) return null;
+  const [draft, setDraft] = useState("");
+  return <Editor {...{ open, setOpen, draft, setDraft }} />;
+}
+```
+
+The first render might visit slots 1 and 2. Archive the task and it visits only slot 1. React can report that the component rendered fewer Hooks than expected.
+
+Move both calls above the early return to keep the draft. If archiving should discard the draft, put the draft state in a child that unmounts when archived.
+
+Call Hooks at the top level of a function component or custom Hook. Keep them out of conditions, loops, callbacks and event handlers. The special React `use` API allows conditions and loops, but still belongs inside a component or Hook and cannot be wrapped in `try/catch`.

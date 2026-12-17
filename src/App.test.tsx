@@ -12,6 +12,8 @@ it.each([
   ["/", "Values, Types and References"],
   ["/library", "Library"],
   ["/library/javascript", "JavaScript"],
+  ["/library/react", "React"],
+  ["/library/react/how-react-renders", "How React Renders"],
   ["/library/javascript/event-loop", "The Event Loop"],
   ["/progress", "Progress"],
   ["/missing", "Page not found"],

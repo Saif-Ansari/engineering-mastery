@@ -1,0 +1,43 @@
+Typing into a board’s private quick search feels slow. The profiler shows that every keystroke renders a large grid even though the grid doesn’t use the query.
+
+### Move state to its owner
+
+```tsx
+function QuickSearch() {
+  const [query, setQuery] = useState("");
+  return (
+    <label>
+      Find a task
+      <input value={query} onChange={e => setQuery(e.target.value)} />
+    </label>
+  );
+}
+
+function Board() {
+  return <><QuickSearch /><HugeTaskGrid /></>;
+}
+```
+
+Typing updates `QuickSearch` alone. This works for an independent search control. If the query filters the grid, both components need access to it. Keep that state in their common parent and measure the actual filtering cost.
+
+### Let the parent supply expensive children
+
+```tsx
+function ResizablePanel({ children }) {
+  const [width, setWidth] = useState(300);
+  return (
+    <section style={{ width }}>
+      <button onClick={() => setWidth(w => w + 20)}>Widen</button>
+      {children}
+    </section>
+  );
+}
+
+function Board() {
+  return <ResizablePanel><HugeTaskGrid /></ResizablePanel>;
+}
+```
+
+When you widen the panel, `Board` hasn't run again. The panel receives the same child element, so React can skip calling the grid. Its own state or context can still cause an update, and the browser may still need to lay out the resized grid.
+
+Profile the interaction again before adding memoization. If layout dominates, skipping component calls alone won’t fix the delay.

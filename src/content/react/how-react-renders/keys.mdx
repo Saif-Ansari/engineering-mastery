@@ -1,0 +1,21 @@
+import { KeyExperiment } from "../../../activities/ReactRendering"
+
+Each task below owns a local checkmark. Both lists use the same tasks and row component. Only the key differs.
+
+<KeyExperiment />
+
+### Why the checkmark moves
+
+```tsx
+{tasks.map(task => <TaskRow key={task.id} task={task} />)}
+
+{tasks.map((task, i) => <TaskRow key={i} task={task} />)}
+```
+
+In the first version, the login row keeps the key `"login"` even when it moves to second place. In the second version, key `0` always identifies the first slot. After reversing, React gives the first slot new props while preserving its local checkmark.
+
+Deleting or inserting a row at the top causes the same bug. A static list whose items never move can tolerate positional keys. For editable data, use an ID created when you add the item. Generating `Math.random()` or `crypto.randomUUID()` on every render discards the old identity each time.
+
+Keys need to be unique among siblings. Put the key on the element returned directly by `map`. If a row needs its ID, pass it separately because React consumes `key` itself.
+
+In a real task manager, completion usually belongs in the shared task data so the footer can count it. The experiment deliberately keeps it local to expose the same bug you might see with unsaved drafts or expanded rows.

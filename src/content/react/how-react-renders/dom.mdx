@@ -1,0 +1,15 @@
+Try tracing the footer from the first section. Start with two open tasks and a disabled **Clear completed** button.
+
+| Action | Open count | Button |
+| --- | --- | --- |
+| Rename a task | Stays at 2 | Stays disabled |
+| Finish one | Changes to 1 | Becomes enabled |
+| Finish both | Changes to 0 | Stays enabled |
+
+The footer function can run for all three actions. Only the middle action needs a change to the button’s disabled attribute.
+
+### Verify it in a browser
+
+In the Elements panel, select an existing button and store its DOM node with `const before = $0` in the console. Trigger an update, select the button again and evaluate `before === $0`. A result of `true` means the node survived. Its attributes might still have changed. An attribute modification breakpoint can tell you when.
+
+Use the React DevTools Profiler to investigate slow renders. Use the browser’s Performance panel to see whether time went into JavaScript, layout or paint. A slow filtering calculation can delay a keystroke even if the resulting DOM stays identical.

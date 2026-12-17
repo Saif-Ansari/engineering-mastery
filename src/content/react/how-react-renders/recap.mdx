@@ -1,0 +1,7 @@
+> When I check a task, the handler queues a state update. React calls components to calculate the next UI. JSX describes elements, and React matches them against the previous tree. During commit it applies the necessary DOM changes. The browser then paints the result.
+>
+> A footer can render again without any change to its DOM. For example, renaming a task leaves the open count unchanged. React can also restart rendering, so I keep the calculation pure.
+>
+> State belongs to a component’s place in the tree. A stable task ID lets React preserve a row’s state when it moves among siblings. An index would keep that state with the slot. I can deliberately change a key to clear an editor when switching tasks.
+
+**Follow-up:** If the board feels slow, I’d profile a specific interaction, check where the changing state lives and see whether the cost comes from rendering or browser layout.
