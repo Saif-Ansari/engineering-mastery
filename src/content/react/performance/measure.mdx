@@ -1,0 +1,5 @@
+Record one repeatable action, such as typing “pay” into the same board. Use the browser Performance panel to see whether the wait is mostly JavaScript, layout or painting. Use the React DevTools Profiler to see which components did work during an update.
+
+Imagine a 240 ms delay. React spends 20 ms rendering rows. A separate search function spends 180 ms comparing text. Even cutting row rendering in half would save only 10 ms.
+
+Use realistic data and repeat the test. Development checks can run code extra times. Confirm the user-visible improvement in a production build on a representative device.

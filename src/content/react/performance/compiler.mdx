@@ -1,0 +1,5 @@
+Imagine an editor that notices a calculation only depends on the tasks array. It could generate code that checks whether the array changed before repeating the calculation.
+
+React Compiler performs this sort of analysis at build time for code it can safely optimize. It can reuse values, functions and pieces of the component output. It needs predictable rendering and correct handling of immutable data.
+
+Check whether your build actually enables the compiler. Installing React alone doesn’t establish that it runs. Measure before removing existing optimizations. A compiler can’t decide to load fewer records or fix a slow service.

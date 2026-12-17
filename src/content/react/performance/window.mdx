@@ -1,0 +1,5 @@
+A scrolling area is 600 pixels tall. Each row is 30 pixels. Only about 20 rows fit at once. A technique called **virtualization** draws those rows plus a few extra above and below so scrolling feels smooth.
+
+At a scroll offset of 300 pixels, row index 10 starts at the top. Keep space for the full list so the scrollbar still reflects its real size.
+
+Variable row heights need measurement or estimates. Test what happens to keyboard focus, browser search and unsaved edits when a row leaves the visible area. Keep important drafts outside rows that can disappear.

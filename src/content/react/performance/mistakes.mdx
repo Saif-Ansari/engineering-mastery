@@ -1,0 +1,5 @@
+- Counting renders without timing the interaction can send you after cheap work.
+- Rebuilding every record makes unchanged rows look different.
+- Leaving dependencies out to force reuse can show stale results.
+- A custom equality check can be more expensive than rendering the row.
+- Splitting code needed immediately can add another network wait.

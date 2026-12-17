@@ -1,0 +1,9 @@
+import { PropsLab } from "../../../activities/PropsLab"
+
+You rename one task. Try both ways of building the new array. The titles end up identical. Which objects can React recognize from the old array?
+
+<PropsLab />
+
+A row wrapped in `memo` can usually skip a parent-driven render when each prop compares equal using `Object.is`. If you copy every task, every row receives a different task object. Copying only task 2 keeps the other two objects available for reuse.
+
+The exercise compares real references. It doesn’t count renders. A row’s own state, context or another changed prop can still cause work.

@@ -1,0 +1,21 @@
+```tsx
+const Row = memo(function Row({ task, selected, choose }) {
+  return (
+    <button aria-pressed={selected} onClick={() => choose(task.id)}>
+      {task.title}
+    </button>
+  );
+});
+
+function Board({ tasks }) {
+  const [id, choose] = useState(null);
+  return tasks.map(task => (
+    <Row key={task.id} task={task}
+         selected={id === task.id} choose={choose} />
+  ));
+}
+```
+
+Select A, then B. A loses its selection and B gains it. The other rows still receive false. If the task objects stay stable, React can skip calling those other memoized rows.
+
+The parent still walks the array and creates row descriptions. If that part dominates, measure how much you gain by drawing a smaller window of rows.

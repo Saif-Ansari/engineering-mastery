@@ -1,0 +1,13 @@
+A row receives the same task but a new `onSelect={() => select(task.id)}` on every parent render. That function is a different object each time.
+
+Pass one stable function to all rows and let the row supply its own ID. A state setter such as `setSelectedId` already has a stable identity. For a custom operation you can use `useCallback`.
+
+```tsx
+const toggle = useCallback(id => {
+  setTasks(old => old.map(t =>
+    t.id === id ? { ...t, done: !t.done } : t
+  ));
+}, []);
+```
+
+The updater reads the pending list. If the callback also uses a changing project ID, include it in the dependencies. A fast callback that operates on the wrong project is a bug.

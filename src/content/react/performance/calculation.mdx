@@ -1,0 +1,12 @@
+You open the help panel. The task list and query stayed the same. Why sort the list again?
+
+```tsx
+const visible = useMemo(() => {
+  const matches = tasks.filter(t => t.title.includes(query));
+  return matches.sort((a, b) => a.rank - b.rank);
+}, [tasks, query]);
+```
+
+`filter` gives us a new array, so sorting that array leaves the original order alone. React can reuse the result while both dependencies stay equal. Typing a new query still requires new work.
+
+This is an optimization, not durable storage. The calculation should be pure and correct whenever React runs it again.

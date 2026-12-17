@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. A row has the same title but renders again. Why?**
+
+<details>
+<summary>Answer</summary>
+
+Its task object or callback may be new. Check each prop, local state and context.
+
+</details>
+
+**2. Does useMemo speed up every new search query?**
+
+<details>
+<summary>Answer</summary>
+
+No. Changing the query requires another calculation. Improve the search itself if that dominates.
+
+</details>
+
+**3. Why pass a selected boolean instead of the selected ID to every row?**
+
+<details>
+<summary>Answer</summary>
+
+Only the previous and new selections need a changed boolean. An ID prop would change for every row.
+
+</details>
+
+**4. Why can a virtualized editor lose a draft?**
+
+<details>
+<summary>Answer</summary>
+
+A row may unmount when it leaves the window. Keep drafts keyed by task ID in a longer-lived owner.
+
+</details>
+
+**5. How do you know a fix worked?**
+
+<details>
+<summary>Answer</summary>
+
+Repeat the same interaction on similar data and hardware. Compare time to visible feedback and check for new costs.
+
+</details>

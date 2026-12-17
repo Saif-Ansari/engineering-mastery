@@ -1,0 +1,15 @@
+Most visitors never open the Reports tab. You can delay loading the chart until its component is needed.
+
+```tsx
+const Reports = lazy(() => import("./Reports"));
+
+function Panel({ show }) {
+  return show ? (
+    <Suspense fallback={<p>Loading reports…</p>}>
+      <Reports />
+    </Suspense>
+  ) : null;
+}
+```
+
+Declare the lazy component outside Panel. This example expects a default export. Put an error boundary around the feature for failed downloads. Compare the first page improvement against the extra wait the first time someone opens Reports.
