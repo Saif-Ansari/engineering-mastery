@@ -1,0 +1,24 @@
+Three components mount at the same time and all ask for the current user. Without care, you send three identical requests.
+
+Fix: **store the promise**, not the result, while the request is in flight:
+
+```js
+const inFlight = new Map();
+
+function getOnce(url) {
+  if (!inFlight.has(url)) {
+    const promise = fetch(url)
+      .then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+      .finally(() => inFlight.delete(url)); // remove when done, so later calls refetch
+    inFlight.set(url, promise);
+  }
+  return inFlight.get(url);
+}
+```
+
+Everyone who calls during the request gets the **same promise**. Removing it in `finally` means a failed request isn't stuck in the map: the next call tries again.
+
+Only share equivalent reads. Include the user, locale and relevant headers in the key when they affect the response. Avoid letting one subscriber cancel a request still needed by another.

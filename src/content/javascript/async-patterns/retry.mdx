@@ -1,0 +1,32 @@
+Networks fail for short moments. Retrying helps, but done wrong it makes things worse.
+
+```js
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function retry(fn, { retries = 3, baseDelay = 300 } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (attempt >= retries || !isRetryable(err)) throw err;
+      const delay = baseDelay * 2 ** attempt;   // 300, 600, 1200 ms: "exponential backoff"
+      const jitter = Math.random() * delay;     // random spread
+      await sleep(delay + jitter);
+    }
+  }
+}
+
+function isRetryable(err) {
+  return err.transient === true    // explicitly classified by the request layer
+      || [502, 503, 504].includes(err.status)
+      || err.status === 429;        // too many requests
+}
+```
+
+Rules:
+- **Only retry errors that can succeed later**: network failures, 5xx, 429. Avoid repeating an unchanged request for 400, 401, 403 or 404. Retrying won't fix a bad request.
+- **Exponential backoff** (waiting longer each time) gives the server room to recover.
+- **Jitter** (a random extra delay) stops 10,000 users from all retrying at the same moment after an outage.
+- **Retrying a write can duplicate it.** If the first "create task" reached the server but the response got lost, a retry creates a second task. The fix is an **idempotency key**: the client sends a unique ID with the request, and the server ignores repeats with the same ID. ("Idempotent" = doing it twice has the same effect as doing it once.) Check the API contract before retrying writes. A key only works if the server enforces it.
+
+A fetch rejection with TypeError can also indicate a bad request configuration. Avoid retrying every TypeError. Check response.ok and attach the HTTP status when throwing. Honour Retry-After if supplied and cap the total wait.

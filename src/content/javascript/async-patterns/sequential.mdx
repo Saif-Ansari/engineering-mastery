@@ -1,0 +1,12 @@
+```js
+for (const task of tasks) {
+  await saveTask(task); // the next one starts only after this one finishes
+}
+```
+
+**Use it when:**
+- each step needs the previous result,
+- the order of writes matters,
+- the server only allows one request at a time.
+
+**Cost:** the total time is the **sum** of all the jobs. 10 jobs × 200 ms = 2 seconds.

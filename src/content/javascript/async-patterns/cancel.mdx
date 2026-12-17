@@ -1,0 +1,51 @@
+Promises can't be cancelled by themselves. The standard tool is **`AbortController`**: you create a controller, pass its `signal` to the work, and call `abort()` to stop it.
+
+```js
+const controller = new AbortController();
+
+fetch("/api/tasks?q=login", { signal: controller.signal })
+  .then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+  .then(showResults)
+  .catch(err => {
+    if (err.name === "AbortError") return; // cancelled on purpose: not a real error
+    showError(err);
+  });
+
+controller.abort(); // stops the request
+```
+
+### In React: cancel when the component unmounts or the input changes
+
+```js
+useEffect(() => {
+  const controller = new AbortController();
+  fetch(`/api/boards/${boardId}`, { signal: controller.signal })
+    .then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+    .then(setBoard)
+    .catch(err => { if (err.name !== "AbortError") setError(err); });
+
+  return () => controller.abort(); // cleanup runs on unmount AND before the effect re-runs
+}, [boardId]);
+```
+
+### Cancelling your own long work
+Pass the signal down and check it between steps:
+
+```js
+async function importTasks(rows, signal) {
+  for (const row of rows) {
+    signal.throwIfAborted(); // stops with an AbortError if cancelled
+    await saveTask(row);
+  }
+}
+```
+
+One signal can be shared by many requests, so a single `abort()` stops them all.
+
+Aborting a fetch stops the client waiting. The server may have already committed a write. An aborted signal stays aborted, so create a fresh controller for the next operation.

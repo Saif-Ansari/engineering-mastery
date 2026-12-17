@@ -1,0 +1,13 @@
+| Situation | Pattern |
+|---|---|
+| Steps depend on each other, or order matters | One by one (`for...of` + `await`) |
+| A few independent requests | All at once (`Promise.all`) |
+| Many independent requests | A few at a time (worker pool) |
+| Children depend on their own parent | Per-branch chains inside `Promise.all` |
+| Jobs with several dependencies | One promise per job, kept in a `Map` |
+| User changes input quickly | Abort the previous request, or ignore stale results |
+| Flaky network | Retry with backoff and jitter, only for retryable errors |
+| Request might hang | `AbortSignal.timeout` |
+| Many callers want the same data | Share the in-flight promise |
+| Rapid edits to the same item | Save queue per item |
+| Independent work where some may fail | `Promise.allSettled` |

@@ -42,6 +42,7 @@ it("orders foundational topics before the event loop", () => {
     "prototypes-and-classes",
     "event-loop",
     "promises-and-async-await",
+    "async-patterns",
   ]);
 });
 

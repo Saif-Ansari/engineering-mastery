@@ -1,0 +1,7 @@
+**TanStack Query** (React Query), SWR and RTK Query already handle many of these for server data: deduplication, caching, retry with backoff, optional cancellation when the query changes, and ignoring stale responses.
+
+In real apps, use them for fetching. Still, you need to understand the patterns:
+- to configure the library correctly (which errors to retry, how long data stays fresh),
+- for **writes**, where ordering, conflicts and duplicates are your job,
+- for non-HTTP work: uploads, WebSocket messages, background jobs,
+- for interviews and system design, where you must explain what the library does and why.

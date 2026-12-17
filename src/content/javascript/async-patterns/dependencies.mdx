@@ -1,0 +1,84 @@
+Some jobs depend on others: load a board, **then** its tasks. The common mistake is to wait for **all** parents before starting **any** child.
+
+### Slow: everything waits for the slowest parent
+
+```js
+const boards = await Promise.all(boardIds.map(getBoard));          // wait for ALL boards
+const tasks = await Promise.all(boards.map(b => getTasks(b.id)));  // then start the children
+```
+
+If one board takes 2 seconds and the others take 100 ms, **every** child waits 2 seconds.
+
+### Fast: each child starts as soon as **its own** parent is ready
+
+```js
+const result = await Promise.all(
+  boardIds.map(async id => {
+    const board = await getBoard(id);       // this parent
+    const tasks = await getTasks(board.id); // its child starts right away
+    return { board, tasks };
+  })
+);
+```
+
+Now each branch runs independently. Total time = the slowest **single branch**, not "slowest parent + slowest child".
+
+```
+Slow version:   [board A ===]                 [tasks A ==]
+                [board B ===========]         [tasks B ==]
+                                     ↑ all children wait here
+
+Fast version:   [board A ===][tasks A ==]
+                [board B ===========][tasks B ==]
+```
+
+### Trees: load children recursively
+
+```js
+async function loadFolder(id) {
+  const folder = await getFolder(id);
+  const children = await Promise.all(folder.childIds.map(loadFolder)); // each child starts as soon as this folder is known
+  return { ...folder, children };
+}
+```
+
+For big trees, combine this with a limit (section 4) so you don't fire thousands of requests at once.
+
+### Jobs with several dependencies
+"Run each job when **all** of its dependencies are done." For example, build steps, or tasks that are blocked by other tasks.
+
+Trick: store **one promise per job**. A job's promise waits for its dependencies' promises, then runs the job. Each job runs only once, and every job starts the moment its last dependency finishes.
+
+```js
+function runAll(jobs) {
+  // jobs: { [id]: { deps: [ids], run: () => Promise } }
+  const started = new Map(); // id -> promise
+
+  function start(id) {
+    if (!started.has(id)) {
+      const job = jobs[id];
+      const promise = Promise.all(job.deps.map(start)).then(() => job.run());
+      started.set(id, promise);
+    }
+    return started.get(id);
+  }
+
+  return Promise.all(Object.keys(jobs).map(start));
+}
+
+runAll({
+  fetchUser:   { deps: [],                        run: () => getUser() },
+  fetchBoard:  { deps: [],                        run: () => getBoard() },
+  permissions: { deps: ["fetchUser"],             run: () => getPermissions() },
+  render:      { deps: ["fetchBoard", "permissions"], run: () => renderBoard() },
+});
+```
+
+- `fetchUser` and `fetchBoard` start together.
+- `permissions` starts the moment `fetchUser` finishes, even if `fetchBoard` is still loading.
+- `render` starts only when both of its dependencies are done.
+- The `Map` makes sure a shared dependency runs once, not once per job that needs it.
+
+(If dependencies can form a loop, A needs B and B needs A, this waits forever. Real tools detect loops first.)
+
+The dependency graph must be acyclic. Validate missing IDs and cycles before starting work. For a tree, limit individual network calls. Holding a pool slot while waiting for child jobs in the same full pool can deadlock.

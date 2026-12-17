@@ -1,0 +1,52 @@
+Try first, then open the answer.
+
+**1.** Board X takes 2000 ms to load and its tasks take 100 ms. Board Y takes 100 ms and its tasks take 1500 ms. How long does each version take in total?
+```js
+// A
+const boards = await Promise.all(ids.map(getBoard));
+const tasks = await Promise.all(boards.map(b => getTasks(b.id)));
+
+// B
+const data = await Promise.all(ids.map(async id => {
+  const b = await getBoard(id);
+  return getTasks(b.id);
+}));
+```
+<details>
+<summary>Answer</summary>
+
+A: about **3500 ms**. All children wait for the slowest board (2000 ms), then the slowest child takes 1500 ms.
+B: about **2100 ms**. Each branch runs on its own: X is 2000 + 100 = 2100 and Y is 100 + 1500 = 1600, so the total is the slowest branch, 2100.
+</details>
+
+**2.** What's wrong with this limiter usage?
+```js
+const promises = files.map(f => upload(f));
+await runWithLimit(promises, 4);
+```
+<details>
+<summary>Answer</summary>
+
+`files.map(f => upload(f))` already starts every upload, so the limit does nothing. Pass functions instead: `files.map(f => () => upload(f))`.
+</details>
+
+**3.** A "Create task" request times out on the client and your code retries it. Later the user sees two identical tasks. What happened, and what's the fix?
+<details>
+<summary>Answer</summary>
+
+The first request did reach the server and create the task; only the response was lost or slow. The retry created a second one. Fix: send an idempotency key (a unique ID generated once per create action) so the server ignores the repeat. Also avoid retrying POST requests that don't have one.
+</details>
+
+**4.** A search box shows results for an older query sometimes. Give two fixes.
+<details>
+<summary>Answer</summary>
+
+Abort the previous request when the query changes (AbortController in the effect cleanup), or tag each request with an increasing ID and ignore responses that aren't from the latest one. Add debounce to send fewer requests.
+</details>
+
+**5.** In `runAll` (section 5), why is the `Map` needed?
+<details>
+<summary>Answer</summary>
+
+Several jobs may depend on the same job. Without the `Map`, each of them would call `start` and run that shared job again. The `Map` stores one promise per job, so it runs once and everyone waits on the same promise.
+</details>

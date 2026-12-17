@@ -1,0 +1,18 @@
+Before writing async code, answer two questions:
+
+1. **Does this job need the result of another job?** If yes, it must wait for that one. If no, it can start right away.
+2. **How many jobs can safely run at the same time?** All of them, one, or a limited number?
+
+Most slow or broken async code comes from getting one of these wrong: waiting when you didn't need to, or starting everything at once when the server can't handle it.
+
+### What starts the work?
+
+Calling a function such as `fetch` starts a request. The promise represents its outcome. Waiting on it later does not postpone the start.
+
+```js
+const user = getUser();
+const board = getBoard();
+const [profile, data] = await Promise.all([user, board]);
+```
+
+Register both rejection handlers immediately by combining the promises. Awaiting them separately can leave an early rejection from the second request temporarily unhandled.

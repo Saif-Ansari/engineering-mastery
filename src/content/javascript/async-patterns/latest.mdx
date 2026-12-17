@@ -1,0 +1,33 @@
+import { SearchRace } from "../../../activities/AsyncPatterns"
+
+The classic bug: a user types "lo", then "login". Two requests go out. If the "lo" response arrives **after** the "login" response, the screen shows the wrong results.
+
+```
+type "lo"     → request 1 ───────────────────► arrives last (shows "lo" results: wrong)
+type "login"  → request 2 ──────► arrives first
+```
+
+<SearchRace />
+
+### Fix A: abort the previous request
+The `useEffect` cleanup in section 6 does exactly this whenever the query changes.
+
+### Fix B: ignore stale responses
+When you can't abort (for example, a library without signal support):
+
+```js
+let latestId = 0;
+
+async function search(query) {
+  const id = ++latestId;
+  const results = await api.search(query);
+  if (id !== latestId) return; // a newer search started: drop this result
+  setResults(results);
+}
+```
+
+Usually you combine this with debounce, so you don't send a request on every key press.
+
+The same problem appears with tabs, filters, pagination, and any "select A, then quickly select B" UI.
+
+Keep the request ID local to each search widget. Guard stale error and loading updates too. Debouncing reduces requests but cannot enforce response order.

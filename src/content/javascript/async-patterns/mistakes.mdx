@@ -1,0 +1,9 @@
+1. Awaiting independent requests one by one ("start early, await late").
+2. Waiting for **all** parents before starting **any** children.
+3. `Promise.all` on hundreds of requests without a limit.
+4. Passing promises instead of functions to a concurrency limiter, so everything has already started.
+5. Not handling `AbortError` separately, so a cancelled request shows an error message to the user.
+6. Blindly retrying client errors, or retrying writes without an idempotency key.
+7. Thinking `Promise.race` with a timer stops the request.
+8. Caching only results, so concurrent callers each send their own request.
+9. Sending rapid saves in parallel, so an older save overwrites a newer one.

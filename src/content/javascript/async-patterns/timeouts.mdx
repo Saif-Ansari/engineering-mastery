@@ -1,0 +1,16 @@
+`fetch` has no default timeout: a request can hang for minutes. Add one:
+
+```js
+const res = await fetch(url, { signal: AbortSignal.timeout(8000) }); // aborts after 8 s
+```
+
+When the timeout fires, the error's name is `TimeoutError`, not `AbortError`. That's useful: you can show "This is taking too long, try again" for timeouts and stay silent for cancellations the user caused.
+
+Combine a timeout with your own controller (for example, "user cancelled OR timeout"):
+
+```js
+const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]);
+fetch(url, { signal });
+```
+
+A timeout made only with `Promise.race` and a timer does **not** stop the request. It just stops waiting for it. Prefer real abort signals.

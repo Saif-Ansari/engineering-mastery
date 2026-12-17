@@ -1,0 +1,9 @@
+```js
+const results = await Promise.all(tasks.map(task => saveTask(task)));
+```
+
+**Use it when:** the jobs are independent and there aren't many of them.
+
+**Cost:** the total time is roughly the **slowest** job. 10 jobs × 200 ms ≈ 200 ms.
+
+**Danger:** with 500 jobs, you fire 500 requests at once. Browsers only allow about 6 connections per server over HTTP/1.1 (HTTP/2 allows more, but the server still has limits), the server may rate-limit you (HTTP 429), and you use lots of memory. Use a limit instead (section 4).

@@ -1,0 +1,38 @@
+import { Pool } from "../../../activities/AsyncPatterns"
+
+"Upload 200 files, but at most 4 at the same time."
+
+**Idea:** start N **workers**. Each worker takes the next job from a shared list, runs it, then takes another, until the list is empty.
+
+```js
+async function runWithLimit(jobs, limit) {
+  if (!Number.isInteger(limit) || limit < 1) throw new RangeError("Invalid limit");
+  const results = new Array(jobs.length);
+  let next = 0; // index of the next job to start (shared by all workers)
+
+  async function worker() {
+    while (next < jobs.length) {
+      const i = next++;            // claim a job (safe: JS runs one thing at a time)
+      results[i] = await jobs[i](); // jobs are functions, so they start only when called
+    }
+  }
+
+  const workers = Array.from({ length: Math.min(limit, jobs.length) }, worker);
+  await Promise.all(workers);
+  return results; // same order as the input
+}
+
+// usage
+const jobs = files.map(file => () => upload(file)); // functions, NOT started yet
+const uploaded = await runWithLimit(jobs, 4);
+```
+
+Why `jobs` are **functions**: if you passed promises (`files.map(upload)`), every upload would already have started (section 1), and the limit would be meaningless.
+
+**Error behavior:** as written, the first failure rejects the whole thing, but the other workers keep going. If you want "finish everything and report failures" instead, catch inside the worker and store `{ ok: false, error }` in `results[i]`.
+
+### How many workers would you choose?
+
+Compare two workers with three. Watch which worker picks up file 3 and when the last upload finishes.
+
+<Pool />

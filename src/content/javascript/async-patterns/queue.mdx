@@ -1,0 +1,24 @@
+A user edits a task title quickly: "Fix" → "Fix log" → "Fix login". Three saves go out in parallel. If save 2 arrives at the server **after** save 3, the server ends up with "Fix log". The user's last edit is lost.
+
+Fix: **run saves for the same item one after another**, by chaining each new save onto the previous one:
+
+```js
+const queues = new Map(); // taskId -> promise of the last save
+
+function queueSave(taskId, data) {
+  const previous = queues.get(taskId) ?? Promise.resolve();
+  const next = previous
+    .catch(() => {})             // a failed earlier save must not block later ones
+    .then(() => api.saveTask(taskId, data));
+  queues.set(taskId, next);
+  return next.finally(() => {
+    if (queues.get(taskId) === next) queues.delete(taskId);
+  });
+}
+```
+
+- Saves for the **same** task run in order.
+- Saves for **different** tasks still run in parallel.
+- Improvement: if three saves are waiting, only the **latest** data matters for replaceable snapshots, but every incremental operation must be preserved. You can skip the middle ones (combine this with debounce).
+
+Servers can also protect themselves with a version number: "save only if the version is still 7". If it isn't, the server rejects the save as a conflict. That's the server side of the same problem.
