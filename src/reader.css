@@ -1,0 +1,238 @@
+body:has(.wide) header,
+main.wide {
+  width: min(1350px, 100% - 48px);
+}
+main.wide {
+  padding-top: 0;
+}
+.reader.expanded {
+  display: grid;
+  grid-template-columns: clamp(220px, 22vw, 280px) minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 48px);
+}
+.reader aside {
+  border-right: 1px solid var(--line);
+  padding: 20px 16px 24px 0;
+  position: sticky;
+  top: 0;
+  max-height: 100dvh;
+  overflow: auto;
+  align-self: start;
+}
+.reader aside h2 {
+  margin-bottom: 16px;
+}
+.reader aside a {
+  padding: 10px 8px;
+  align-items: baseline;
+  color: var(--dim);
+  font-size: 14px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.reader aside a span {
+  font: 12px monospace;
+  flex: none;
+}
+.reader aside a[aria-current],
+.reader aside a:hover,
+.reader button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 650;
+}
+.reader aside a[aria-current] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+.reader article {
+  min-width: 0;
+  max-width: none;
+  margin: 22px 0;
+  overflow-wrap: anywhere;
+  --text: 18px;
+}
+.reader article.large {
+  --text: 21px;
+}
+.focused article {
+  max-width: 820px;
+  margin-inline: auto;
+}
+.reader h1 {
+  margin: 12px 0;
+  font-size: clamp(28px, 3vw, 36px);
+}
+.reader h2 {
+  margin: 9px 0 18px;
+}
+.reader h3 {
+  font-weight: 650;
+  font-size: 20px;
+  margin: 24px 0 12px;
+}
+.reader :is(p, ul, ol, blockquote) {
+  font-size: var(--text);
+  line-height: 1.7;
+  max-width: 75ch;
+  margin-block: 16px;
+}
+.reader :is(ul, ol) {
+  padding-left: 1.35em;
+  list-style: revert;
+}
+.reader li {
+  margin-block: 8px;
+}
+.reader em {
+  display: inline;
+  font: inherit;
+  font-style: italic;
+}
+.reader pre {
+  margin-block: 18px;
+  line-height: 1.65;
+  max-width: 100%;
+}
+.reader :not(pre) > code {
+  font-size: 0.91em;
+  color: var(--accent);
+}
+.reader table {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+  border-collapse: collapse;
+}
+.reader :is(th, td) {
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  padding: 12px;
+  min-width: 120px;
+  vertical-align: top;
+}
+.reader th {
+  background: var(--surface);
+}
+.tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.reader button {
+  padding: 0 10px;
+  border-radius: 8px;
+}
+.reader article > .tools:first-child button:last-child,
+.end a:last-child {
+  margin-left: auto;
+}
+.modes {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+}
+.reflection,
+.end {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+}
+.reflection textarea {
+  padding: 12px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.trace {
+  background: var(--surface);
+  padding: 20px;
+  border-radius: 14px;
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+.trace pre {
+  margin: 0;
+  padding: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.trace pre span {
+  display: block;
+  border-left: 3px solid transparent;
+  padding-left: 8px;
+}
+.trace .lit {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.trace strong {
+  display: block;
+  min-height: 32px;
+  font: 600 18px monospace;
+  margin: 8px 0;
+}
+.trace p {
+  font-size: 16px;
+  min-height: 5em;
+}
+.trace .tools {
+  justify-content: space-between;
+}
+.trace button:last-child {
+  background: var(--accent);
+  color: var(--page);
+}
+.trace button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (min-width: 1200px) {
+  .expanded .trace {
+    grid-template-columns: 1.3fr 1fr;
+    align-items: center;
+  }
+}
+@media (max-width: 999px) {
+  .reader.expanded {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .reader aside {
+    position: static;
+    border: 0;
+    width: 100%;
+    padding-right: 0;
+    max-height: none;
+  }
+  .reader aside a {
+    min-height: 44px;
+  }
+  .reader article {
+    width: 100%;
+    margin: 14px auto;
+  }
+  body:has(.wide) header,
+  main.wide {
+    width: min(820px, 100% - 32px);
+  }
+  .reader .tools {
+    gap: 4px;
+  }
+  .reader .trace {
+    padding: 14px;
+  }
+  .reader .trace pre {
+    font-size: 13px;
+  }
+}
+.noteText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

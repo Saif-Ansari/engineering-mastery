@@ -1,0 +1,61 @@
+There are three levels:
+- **Global scope**: visible everywhere.
+- **Function scope**: visible only inside that function.
+- **Block scope**: visible only inside `{ }`. This applies to `let` and `const`, not `var`.
+
+### How JS finds a variable
+When JS meets a name, it looks:
+1. in the current scope,
+2. then the scope around it,
+3. then the next one out,
+4. ... up to global.
+
+If nothing is found: `ReferenceError`. This chain of scopes is called the **scope chain**.
+
+```js
+const app = "TaskBoard";
+
+function openBoard() {
+  const board = "Sprint 12";
+
+  function openTask() {
+    const task = "Fix login";
+    console.log(app, board, task); // all found by looking outward
+  }
+
+  openTask();
+  console.log(task); // ReferenceError: outer code can't see inside
+}
+```
+
+**Inside can see outside. Outside cannot see inside.**
+
+### Scope is decided by where the code is written
+Not by where a function is called. This is called **lexical scope** ("lexical" = based on the written text of the code).
+
+```js
+const level = "global";
+
+function show() {
+  console.log(level);
+}
+
+function run() {
+  const level = "inside run";
+  show(); // prints "global": show was WRITTEN outside run
+}
+run();
+```
+
+This rule is the foundation of closures.
+
+### Shadowing
+An inner variable with the same name **hides** the outer one inside its scope:
+
+```js
+const status = "open";
+function close() {
+  const status = "closed"; // hides the outer one here
+  return status;           // "closed"
+}
+```

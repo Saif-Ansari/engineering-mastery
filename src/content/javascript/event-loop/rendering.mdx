@@ -1,0 +1,28 @@
+### Why successive writes can look like one change
+Changes made during one task are combined, and only the **final** result is painted:
+
+```js
+box.style.display = "none";
+box.style.display = "block"; // no flicker: the screen never saw "none"
+```
+
+This is also why a long loop that updates a progress bar shows nothing until the loop finishes.
+
+### `requestAnimationFrame` (rAF)
+`requestAnimationFrame(fn)` requests a callback during a future rendering opportunity, before paint. Use it for:
+- animations driven by JS (one update per frame),
+- grouping DOM changes so they land in the next frame,
+- measuring then changing layout in a planned way.
+
+```js
+function animate(time) {
+  card.style.transform = `translateX(${(time / 10) % 300}px)`;
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+```
+
+rAF usually pauses in background tabs, which saves battery.
+
+### Layout thrashing
+Reading layout (`offsetHeight`, `getBoundingClientRect`) right after writing styles forces the browser to calculate layout **immediately**. Doing that in a loop (write, read, write, read) forces many layouts in one task. This is called **layout thrashing**. Fix: do all the reads first, then all the writes. More in the browser and performance topic.

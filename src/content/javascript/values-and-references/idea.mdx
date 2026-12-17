@@ -1,0 +1,18 @@
+- **Primitives** (string, number, boolean, null, undefined, bigint, symbol) are stored as **the value itself**.
+- **Objects** (including arrays and functions) are stored somewhere in memory, and your variable only holds a **reference** to them. A reference is like an address that points to where the object lives.
+
+**Picture it:** a primitive is like writing a number on paper. An object variable is like writing a **house address** on paper. If you copy the paper, you copy the address, not the house. Both papers now point to the **same house**. Paint the house from one address, and the other person sees the new paint too.
+
+```js
+// Primitives: copy the value
+let a = 5;
+let b = a;
+b = 10;
+console.log(a); // 5: a is untouched
+
+// Objects: copy the address
+const task1 = { title: "Fix login" };
+const task2 = task1;      // same house
+task2.title = "Fix signup";
+console.log(task1.title); // "Fix signup": both point to one object
+```

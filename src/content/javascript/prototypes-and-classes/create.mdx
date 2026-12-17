@@ -1,0 +1,13 @@
+Creates an object with a prototype you choose, without any constructor:
+
+```js
+const taskMethods = {
+  complete() { this.done = true; },
+};
+
+const t = Object.create(taskMethods);
+t.title = "Login";
+t.complete(); // found on taskMethods
+```
+
+A useful special case: `Object.create(null)` makes an object with **no prototype at all**. It has no `toString` and no `hasOwnProperty`: a truly empty dictionary. It's handy when the keys come from users (see section 8). Often a `Map` is the better choice anyway.

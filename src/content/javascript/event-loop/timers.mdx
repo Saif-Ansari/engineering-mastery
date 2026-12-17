@@ -1,0 +1,9 @@
+It means "**at least** 0 ms, as a new task". Before `fn` runs:
+- the current code must finish,
+- **all** microtasks must finish,
+- other runnable tasks may be chosen first,
+- the browser may render.
+
+Also:
+- Browsers raise the delay to at least ~4 ms when timers are nested deeply (a timer that sets a timer, after repeated nesting).
+- **Background tabs** slow timers down a lot (often to once per second or less). Never rely on `setInterval` for exact timing, for example a countdown. Calculate from `Date.now()` instead.

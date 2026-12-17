@@ -1,0 +1,31 @@
+All three let you choose `this` yourself.
+
+| | Runs now? | How arguments are passed | Returns |
+|---|---|---|---|
+| `fn.call(thisArg, a, b)` | yes | one by one | the result |
+| `fn.apply(thisArg, [a, b])` | yes | as an array | the result |
+| `fn.bind(thisArg, a)` | **no** | one by one (optional, preset) | a **new function** |
+
+```js
+function label(prefix, suffix) {
+  return prefix + this.title + suffix;
+}
+const task = { title: "Login" };
+
+label.call(task, "[", "]");   // "[Login]"
+label.apply(task, ["[", "]"]); // "[Login]"
+
+const bound = label.bind(task, "#");
+bound("!");                   // "#Login!"
+```
+
+### `bind` facts worth knowing
+- `bind` returns a **new** function. The original is unchanged.
+- A bound function's `this` can't be changed again. `bound.call(other)` still uses `task`, and binding it a second time does nothing.
+- `bind` can preset the first arguments. This is called **partial application**.
+- `new` still wins over `bind` (rule 1 beats rule 2).
+
+### When you'd use them today
+- `bind`: passing a class method as a callback (though arrow fields are more common).
+- `call`: borrowing a method, for example `Object.prototype.hasOwnProperty.call(obj, "key")` when `obj` might not have that method itself.
+- `apply`: mostly replaced by the spread operator: `Math.max(...numbers)`.

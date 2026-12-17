@@ -1,0 +1,37 @@
+### a) Custom error types (very useful)
+Different errors need different handling. Subclass `Error`:
+
+```js
+class ApiError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+class ConflictError extends ApiError {}   // for 409: someone else changed the data
+
+try {
+  await saveTask(task);
+} catch (err) {
+  if (err instanceof ConflictError) showReloadPrompt();
+  else if (err instanceof ApiError && err.status >= 500) showRetry();
+  else throw err;
+}
+```
+
+### b) Sharing methods across many objects
+If you create 50,000 task objects, methods on the prototype exist **once**. Arrow fields or methods created inside a factory function would exist 50,000 times. For large lists, prefer plain data objects with separate helper functions, or class methods. Avoid per-object functions.
+
+### c) Services and SDK wrappers
+API clients, WebSocket clients and loggers are commonly written as classes: one instance holds the configuration and state, and the methods are shared.
+
+### d) Why React moved away from classes
+React class components needed `this` binding and spread one feature's logic across several lifecycle methods. Hooks use closures instead. You still meet classes in older code and in non-UI layers.
+
+### e) Don't change built-in prototypes
+```js
+Array.prototype.last = function () { return this[this.length - 1]; }; // don't
+```
+Every array in the app, and every library, now has `last`. A future JavaScript version or another library can clash with it. Write a helper function instead.

@@ -1,0 +1,5 @@
+1. Passing `obj.method` as a callback and losing `this`.
+2. Using an arrow function as an object method and expecting `this` to be the object.
+3. Calling `bind` inside `removeEventListener`. It's a different function, so nothing is removed.
+4. Thinking `this` is where the function is written. That's true only for arrows. For normal functions, it's how it's called.
+5. Using class field arrows on classes with thousands of instances. Each one gets its own copy of the function.

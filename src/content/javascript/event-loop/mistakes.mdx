@@ -1,0 +1,6 @@
+1. Assuming a timer beats an already queued promise handler. An unresolved promise is different. If it settles much later, the timer can win.
+2. Thinking `async` code runs in the background. It runs on the same thread; `await` only pauses that function.
+3. Using `await Promise.resolve()` to "yield" to the browser. That's a microtask and doesn't allow painting.
+4. Long synchronous loops in click handlers, which give bad INP.
+5. Relying on timers for exact timing, especially in background tabs.
+6. Reading and writing layout in a loop (layout thrashing).

@@ -1,0 +1,16 @@
+import Trace from '../../../Trace'
+
+Why does **6 print before 4**? The two chained promise handlers look as if they should run together. Only the first one is ready when the script starts. The second waits for the promise returned by the first handler.
+
+The async function runs immediately until `await null`. Even though there is no network request, the continuation goes into the microtask queue. By the time the first handler finishes, the continuation is already ahead of the second handler.
+
+<Trace />
+
+### Where this matters
+
+A spinner can stay invisible if you set its state and then run a large calculation in a promise handler. The browser must drain the microtasks before it can paint the new state. Try the long tasks section for ways to make room for a frame.
+
+Key lessons:
+- Code inside an `async` function runs **immediately** up to the first `await`.
+- A chained `.then` is only queued when the previous step **finishes**, not upfront.
+- All microtasks run before the next timer, even a 0 ms timer.

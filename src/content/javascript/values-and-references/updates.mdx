@@ -1,0 +1,44 @@
+This is called an **immutable update**: you never change the old object. You build a new one that reuses the parts that didn't change.
+
+Rule: **create a new object at every level you change, and reuse everything else.**
+
+```js
+const state = {
+  board: { name: "Sprint 12" },
+  tasks: [
+    { id: 1, title: "Login", done: false },
+    { id: 2, title: "Signup", done: false },
+  ],
+};
+
+// Mark task 2 as done
+const next = {
+  ...state,                                 // new outer object
+  tasks: state.tasks.map(t =>               // new array
+    t.id === 2 ? { ...t, done: true } : t   // new object only for task 2
+  ),
+};
+```
+
+After this:
+- `next !== state`: the outer object changed.
+- `next.tasks !== state.tasks`: the list changed.
+- `next.tasks[0] === state.tasks[0]`: task 1 was **reused**, not copied.
+- `next.board === state.board`: the board was reused.
+
+This is why immutable updates are cheap: you only create new objects along the path you changed. And anyone can detect a change with a fast `===` check.
+
+### Common recipes
+
+```js
+// Add
+const added = [...tasks, newTask];
+// Remove
+const removed = tasks.filter(t => t.id !== id);
+// Replace one
+const updated = tasks.map(t => (t.id === id ? { ...t, ...changes } : t));
+// Sort without changing
+const sorted = tasks.toSorted((a, b) => a.order - b.order);
+// Update a nested field
+const renamed = { ...state, board: { ...state.board, name: "Sprint 13" } };
+```

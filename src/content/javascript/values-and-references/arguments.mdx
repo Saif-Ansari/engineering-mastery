@@ -1,0 +1,33 @@
+JavaScript always passes **a copy of what the variable holds**:
+- For a primitive, that's a copy of the value.
+- For an object, that's a copy of the **address**.
+
+So inside a function:
+- **Changing the object's insides** changes the caller's object (same house).
+- **Pointing the parameter to a new object** does not affect the caller (you only changed your own paper).
+
+```js
+function rename(task) {
+  task.title = "New";        // paints the shared house: caller sees it
+  task = { title: "Other" }; // writes a new address on OUR paper only
+}
+
+const t = { title: "Old" };
+rename(t);
+console.log(t.title); // "New"
+```
+
+Some people call this "pass by sharing". Simple version: **you share the object, not the variable.**
+
+### Real bug
+A helper that "formats" data by changing it in place:
+
+```js
+function sortByDate(tasks) {
+  return tasks.sort((a, b) => a.date - b.date); // sort() changes the original!
+}
+
+const visible = sortByDate(props.tasks); // you just changed the parent's data
+```
+
+Fix: `return tasks.toSorted(...)` or `return [...tasks].sort(...)`.

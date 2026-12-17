@@ -1,0 +1,28 @@
+Think of an address here as a label for an object’s identity. JavaScript does not expose the physical memory address, and engines can move objects.
+
+
+Simple picture of memory:
+
+```
+Variables                 Memory where objects live (the "heap")
+---------                 --------------------------------------
+a      = 5
+task1  = → #101  ───────► #101: { title: "Fix signup" }
+task2  = → #101  ─────┘
+```
+
+- `a` holds the number directly.
+- `task1` and `task2` both hold the same address, `#101`.
+- `=` with an object **copies the address**. It never copies the object.
+- `===` with objects **compares addresses**. It never looks inside.
+
+```js
+const x = { id: 1 };
+const y = { id: 1 };
+const z = x;
+
+x === y  // false: different addresses, even though the content is the same
+x === z  // true: same address
+```
+
+This "compare the address" check is very fast, and it's exactly how React decides whether something changed.

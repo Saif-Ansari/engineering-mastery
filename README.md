@@ -4,7 +4,7 @@
 
 A free learning platform for engineers who want to understand how software works, explore examples and practise technical decisions.
 
-**Early preview.** Explore Home and Library, switch between Studio and Paper, and open a short JavaScript preview. The full lesson reader is still in development.
+**JavaScript reader.** Start with values and references, or open any of five topics in the Library. Learn, Revise and Interview share the same lesson material. The Event Loop includes a step-by-step execution trace. Progress, saved sections and notes stay in the current browser.
 
 ## Run locally
 

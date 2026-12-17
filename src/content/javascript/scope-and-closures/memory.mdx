@@ -1,0 +1,15 @@
+A closure keeps its box alive. Usually that's tiny and fine. Problems appear when:
+
+- **A closure holds a large object** and the closure lives a long time:
+  ```js
+  function setup(bigReport) {
+    window.addEventListener("resize", () => {
+      console.log(bigReport.title); // keeps all of bigReport alive while the listener exists
+    });
+  }
+  ```
+  Fix: copy only what you need (`const title = bigReport.title`), and remove listeners when done.
+
+- **Listeners, timers or subscriptions are never removed.** The closure and everything it links to can never be freed. In React, always return a cleanup function from effects.
+
+One detail: engines only keep variables that inner functions actually use. But if several inner functions are created in the same run, they **share one box**. So a big variable used by **any** of them stays alive as long as **any** of them is alive.

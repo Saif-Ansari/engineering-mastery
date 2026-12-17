@@ -1,0 +1,30 @@
+For a normal function, look at **the call**, and check these rules from top to bottom:
+
+| # | How it's called | `this` is | Example |
+|---|---|---|---|
+| 1 | With `new` | the new object being created | `new Task()` |
+| 2 | With `call` / `apply` / `bind` | whatever you passed | `fn.call(task)` |
+| 3 | As a method: `obj.fn()` | the object **left of the dot** | `task.complete()` |
+| 4 | Plain call: `fn()` | `undefined` in strict mode, otherwise the global object | `complete()` |
+
+**Strict mode** is a safer mode of JavaScript. ES modules and classes are always strict, so in modern frontend code rule 4 gives you `undefined`.
+
+**Arrow functions skip all four rules.** They always use the outer `this`.
+
+```js
+const task = {
+  title: "Fix login",
+  show() {
+    return this.title;
+  },
+};
+
+task.show();             // "Fix login": rule 3, left of the dot is `task`
+
+const show = task.show;
+show();                  // TypeError in strict mode: rule 4, `this` is undefined
+
+show.call({ title: "Other" }); // "Other": rule 2
+```
+
+The function is the same in all three calls. Only **how it's called** changes `this`.

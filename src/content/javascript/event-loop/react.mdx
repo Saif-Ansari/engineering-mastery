@@ -1,0 +1,4 @@
+- **Batching:** several `setState` calls in the same event handler or async callback can be batched into one update with a modern React root.
+- **Rendering is still JS on the main thread.** A huge component tree re-rendering is a long task. React's concurrent features (`useTransition`, `useDeferredValue`) let React split rendering work and pause it for urgent input.
+- **`useLayoutEffect`** runs after React updates the DOM, **before** the browser paints. Use it to measure the DOM and fix layout without a flicker. Keep it short, because it blocks the paint.
+- **`useEffect`** usually runs **after** the paint, so it doesn't delay what the user sees. An interaction can cause React to run it before paint. Use it to synchronise with external systems, not as a guarantee that a frame has appeared.

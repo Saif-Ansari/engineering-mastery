@@ -1,0 +1,17 @@
+Three ways to create a variable:
+
+| | Visible in | Can reassign? | Can declare twice? |
+|---|---|---|---|
+| `var` | the whole function | yes | yes |
+| `let` | only inside its `{ }` block | yes | no |
+| `const` | only inside its `{ }` block | **no** | no |
+
+**Rule:** use `const` by default and `let` when the value must change. Don't use `var` in new code.
+
+`const` does **not** make an object unchangeable. It only means the variable always points to the same thing:
+
+```js
+const task = { title: "A" };
+task.title = "B";   // allowed: changing inside the object
+task = {};          // TypeError: pointing the variable somewhere else
+```

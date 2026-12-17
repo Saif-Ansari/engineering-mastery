@@ -1,0 +1,29 @@
+| | Normal function | Arrow function |
+|---|---|---|
+| Own `this` | yes, decided by the call | no, uses the outer `this` |
+| Can change `this` with `call`/`bind` | yes | no (ignored) |
+| `arguments` object | yes | no (use `...args`) |
+| Can be used with `new` | yes | no |
+
+### When arrows are the right choice
+- Callbacks inside methods, where you want the outer `this`:
+  ```js
+  class Board {
+    constructor() { this.tasks = []; }
+    load(ids) {
+      ids.forEach(id => this.tasks.push(id)); // `this` is the Board
+    }
+  }
+  ```
+- Small callbacks: `tasks.map(t => t.id)`.
+
+### When arrows are the wrong choice
+- **Object methods that use `this`:**
+  ```js
+  const task = {
+    title: "Login",
+    show: () => this.title, // `this` is NOT task: it's the outer `this` (undefined in a module)
+  };
+  ```
+- **DOM handlers that need the element as `this`.** Use `event.currentTarget` instead, which is clearer anyway.
+- Functions that need to be used with `new`.

@@ -1,0 +1,69 @@
+A `class` is mostly **nicer syntax over prototypes**. Under the hood it builds the same chain as section 3.
+
+```js
+class Task {
+  static count = 0;          // on the class itself: Task.count
+  #secret = "id-123";        // private field: only code inside the class can read it
+  done = false;              // public field: put on EACH instance
+
+  constructor(title) {
+    this.title = title;      // own data
+    Task.count++;
+  }
+
+  complete() {               // method: put ONCE on Task.prototype, shared
+    this.done = true;
+  }
+
+  get label() {              // getter: read like a property, t.label
+    return (this.done ? "✓ " : "") + this.title;
+  }
+}
+
+const t = new Task("Login");
+typeof Task;                                     // "function": a class is a function
+Object.getPrototypeOf(t) === Task.prototype;     // true
+t.hasOwnProperty("complete");                    // false: it's on the prototype
+t.hasOwnProperty("done");                        // true: fields are per instance
+```
+
+### Where things live
+
+| Written as | Lives on | Shared? |
+|---|---|---|
+| `complete() {}` (method) | `Task.prototype` | yes, one copy |
+| `done = false` (field) | each instance | no |
+| `handle = () => {}` (arrow field) | each instance | no: one function per object |
+| `static count` | `Task` itself | yes |
+| `#secret` (private) | each instance, hidden | no |
+
+### Inheritance with `extends`
+
+```js
+class Bug extends Task {
+  constructor(title, severity) {
+    super(title);            // must call the parent constructor before using `this`
+    this.severity = severity;
+  }
+
+  complete() {
+    super.complete();        // run the parent's version first
+    console.log("Bug closed");
+  }
+}
+
+const b = new Bug("Crash on save", "high");
+```
+
+The chain:
+
+```
+b  ──►  Bug.prototype  ──►  Task.prototype  ──►  Object.prototype  ──►  null
+        {complete}          {complete, label}
+```
+
+`b.complete()` finds `Bug.prototype.complete` first. Inside, `super.complete()` jumps to `Task.prototype.complete`.
+
+### What is different from Java or C#
+- Methods are looked up **at runtime** along the chain. If you add a method to `Task.prototype` later, all existing tasks get it immediately.
+- Without `#`, nothing is truly private. `#private` fields are real privacy and are enforced by the language.

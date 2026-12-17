@@ -1,0 +1,31 @@
+Combine two facts:
+1. A function can see the variables of the scope where it was **written** (lexical scope).
+2. Functions can be returned, stored and called later.
+
+Result: a function keeps access to those variables **for as long as the function itself exists**. That's a closure.
+
+```js
+function createCounter() {
+  let count = 0;           // private: nothing outside can touch it directly
+
+  return {
+    increment() { count++; return count; },
+    get() { return count; },
+  };
+}
+
+const counter = createCounter();
+counter.increment(); // 1
+counter.increment(); // 2
+counter.get();       // 2
+// `count` is not reachable from outside. Only through these functions.
+```
+
+Each call to `createCounter()` makes a **new, separate** `count`:
+
+```js
+const a = createCounter();
+const b = createCounter();
+a.increment(); a.increment();
+b.get(); // 0: b has its own backpack
+```

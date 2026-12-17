@@ -1,0 +1,46 @@
+### Shallow copy
+Creates a **new outer object**, but nested objects inside are **still shared**.
+
+Ways to shallow copy:
+
+```js
+const copy1 = { ...task };            // objects
+const copy2 = Object.assign({}, task);
+const copy3 = [...list];              // arrays
+const copy4 = list.slice();
+```
+
+The trap:
+
+```js
+const task = { title: "A", tags: ["ui"] };
+const copy = { ...task };
+
+copy.title = "B";      // fine: title is a primitive, copied by value
+copy.tags.push("bug"); // changes task.tags too!
+
+console.log(task.tags); // ["ui", "bug"]
+```
+
+Picture: you built a new house, but the furniture (`tags`) is borrowed from the old house.
+
+### Deep copy
+Copies **everything**, all the way down. Nothing is shared.
+
+```js
+const deep = structuredClone(task); // built into browsers and Node
+deep.tags.push("bug");
+console.log(task.tags); // ["ui"]: untouched
+```
+
+Deep copy options compared:
+
+| Method | Good | Limits |
+|---|---|---|
+| `structuredClone(obj)` | Built in. Handles `Date`, `Map`, `Set`, and objects that point to themselves | Throws on functions and DOM elements. Class instances become plain objects. |
+| `JSON.parse(JSON.stringify(obj))` | Works everywhere | Loses `undefined` and functions. `Date` becomes a string. `Map`/`Set` become `{}`. Crashes on objects that point to themselves. |
+| Library (`lodash.cloneDeep`) | Handles most cases | Extra dependency |
+
+### When to use which
+- **Most of the time you need neither.** Copy only the parts you change (section 9). This is faster and is what React expects.
+- **Deep copy** when you need a fully separate snapshot, for example the starting state of a form for a "Reset" button, or saving an "undo" history step.

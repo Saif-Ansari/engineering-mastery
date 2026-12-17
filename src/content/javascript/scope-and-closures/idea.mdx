@@ -1,0 +1,18 @@
+A function is a value you can store or pass around. A **callback** is a function you give to other code to call. A callback can run immediately or later. To understand what it remembers, start with scope.
+
+
+- **Scope** = where a variable can be seen.
+- **Closure** = a function that **remembers the variables from the place where it was created**, even after that place has finished running.
+
+**Picture it:** when a function is created, it packs a **backpack** with links to the variables around it. Wherever the function goes later (returned, passed as a callback, stored), it carries that backpack and can still use those variables.
+
+```js
+function makeGreeting(name) {
+  return function () {
+    return "Hi " + name; // uses `name` from the outer function
+  };
+}
+
+const greetAlex = makeGreeting("Alex"); // makeGreeting has finished here
+greetAlex(); // "Hi Alex": `name` is still available from the backpack
+```

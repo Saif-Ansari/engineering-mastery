@@ -1,0 +1,52 @@
+Try first, then open the answer.
+
+**1.** What's the order?
+```js
+setTimeout(() => console.log("timeout"), 0);
+queueMicrotask(() => console.log("micro"));
+console.log("sync");
+```
+<details>
+<summary>Answer</summary>
+
+`sync`, `micro`, `timeout`. The current script finishes, then all microtasks, then the next task.
+</details>
+
+**2.** What's the order?
+```js
+async function run() {
+  console.log("a");
+  await fetchNothing();
+  console.log("b");
+}
+function fetchNothing() {
+  console.log("c");
+  return Promise.resolve();
+}
+run();
+console.log("d");
+```
+<details>
+<summary>Answer</summary>
+
+`a c d b`. `run` runs synchronously until the `await`. `fetchNothing()` is called (logs `c`) before the pause. `b` runs later as a microtask, after `d`.
+</details>
+
+**3.** A "Mark all done" button loops over 20,000 tasks and updates each one. The page freezes for 2 seconds and the spinner you show at the start never appears. Why, and what are two fixes?
+<details>
+<summary>Answer</summary>
+
+The whole loop is one long task. The browser can't paint the spinner until the task ends. Fixes: process in chunks and yield between them (`scheduler.yield` / `setTimeout`), send one bulk request and update the state once (do less work), or move the heavy calculation to a Web Worker.
+</details>
+
+**4.** Why does this never show "Loading..." on screen?
+```js
+statusElement.textContent = "Loading...";
+const result = heavySyncCalculation(); // 3 seconds
+statusElement.textContent = "Done";
+```
+<details>
+<summary>Answer</summary>
+
+Both changes happen inside one task. The browser only paints after the task ends, so it only ever paints "Done". To show "Loading..." first, let a frame paint before the heavy work (for example, schedule it using `requestAnimationFrame` plus `setTimeout`), or move the work to a worker.
+</details>

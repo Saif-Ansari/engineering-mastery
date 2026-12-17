@@ -1,0 +1,3 @@
+Node.js also runs JavaScript callbacks on an event loop. Instead of browser rendering opportunities, it has phases for work such as timers, I/O, `setImmediate` and close callbacks.
+
+Node has a separate `process.nextTick` queue. In a typical CommonJS callback, Node drains it before promise microtasks. Top-level ES module evaluation already runs inside microtask processing, so the order can differ. Always specify the runtime and context in an output-order question.

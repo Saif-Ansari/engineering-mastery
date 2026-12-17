@@ -1,0 +1,6 @@
+1. Using `var` in loops with async callbacks (section 7).
+2. Reading state inside a long-lived callback created once (stale closure).
+3. Silencing `exhaustive-deps` instead of fixing the dependency.
+4. Forgetting to clean up listeners and timers, which keeps closures and their data alive.
+5. Thinking closures copy values. They link to the **variable**, which can change later.
+6. Thinking a function sees variables from where it is **called**. It sees variables from where it was **written**.

@@ -1,0 +1,23 @@
+Simple picture:
+
+1. Every time a function **runs**, JS creates a small storage box for that run's variables. (The official name is "environment"; you can think of it as "the variables of this run".)
+2. Every function **created** inside that run keeps a link to the box.
+3. Normally the box is thrown away when the run finishes. But if an inner function is still alive and links to it, the box **stays alive** too.
+
+```
+createCounter() run #1 ──► box { count: 2 } ◄── increment, get   (still linked: kept alive)
+createCounter() run #2 ──► box { count: 0 } ◄── b's functions
+```
+
+### Important: the closure links to the variable, not a copy of the value
+If the variable changes later, the closure sees the new value:
+
+```js
+let theme = "light";
+const getTheme = () => theme;
+
+theme = "dark";
+getTheme(); // "dark": it reads the variable at call time
+```
+
+This one rule explains both the loop bug (section 7) and React's stale closures (section 9).

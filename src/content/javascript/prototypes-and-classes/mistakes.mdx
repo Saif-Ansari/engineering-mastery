@@ -1,0 +1,7 @@
+1. Thinking classes copy methods into each object. Methods live once, on the prototype.
+2. Using arrow fields for methods on classes with many instances (memory cost).
+3. Using `for...in` on objects and getting inherited properties. Use `Object.keys` / `Object.entries`.
+4. Relying on `instanceof` across iframes or duplicate library copies. Use `Array.isArray`, or check a field such as `err.name`.
+5. Forgetting `super()` before `this` in a subclass constructor. It's a ReferenceError.
+6. Merging untrusted objects without blocking `__proto__`.
+7. Adding methods to built-in prototypes.

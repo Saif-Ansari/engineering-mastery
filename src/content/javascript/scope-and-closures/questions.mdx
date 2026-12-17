@@ -1,0 +1,54 @@
+Try first, then open the answer.
+
+**1.** What does this print?
+```js
+function make() {
+  let n = 0;
+  return () => ++n;
+}
+const a = make();
+const b = make();
+a(); a();
+console.log(a(), b());
+```
+<details>
+<summary>Answer</summary>
+
+`3 1`. Each `make()` call creates its own `n`.
+</details>
+
+**2.** What does this print?
+```js
+let x = 1;
+const read = () => x;
+x = 2;
+console.log(read());
+```
+<details>
+<summary>Answer</summary>
+
+`2`. The closure links to the variable `x`, not the value it had when `read` was created.
+</details>
+
+**3.** A chat component adds a WebSocket listener once (`useEffect(..., [])`). Inside it, it reads `selectedRoomId` from state to decide whether to show a message. Users report messages showing in the wrong room after they switch rooms. Why, and how do you fix it?
+<details>
+<summary>Answer</summary>
+
+The listener was created in the first render, so it always sees the first `selectedRoomId` (a stale closure). Fixes: keep the latest room in a ref (`roomRef.current = selectedRoomId`) and read the ref in the listener, or re-subscribe when the room changes by adding it to the dependencies and cleaning up the old listener.
+</details>
+
+**4.** What does this print, and why?
+```js
+const level = "global";
+function show() { return level; }
+function run() {
+  const level = "local";
+  return show();
+}
+console.log(run());
+```
+<details>
+<summary>Answer</summary>
+
+`"global"`. Scope is decided by where `show` is written (outside `run`), not where it's called.
+</details>

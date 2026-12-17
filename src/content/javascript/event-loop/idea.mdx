@@ -1,0 +1,30 @@
+Imagine clicking **Save** while a long calculation is running. The browser can detect the click, but your handler has to wait. The same main thread is still busy with the calculation.
+
+A page’s main thread runs one piece of JavaScript at a time. The browser can handle a network request or keep track of a timer while that thread is busy. When work becomes ready, the browser schedules it. The **event loop** coordinates when the main thread gets to run it.
+
+Think of a cashier finishing one customer’s order. Between customers, the cashier clears a tray of follow-up slips. A slip can create another slip. As long as the tray keeps filling, the next customer waits.
+
+Here the customers represent **tasks**, and the slips represent **microtasks**. This distinction explains both why a promise can beat a timer and why a page can freeze even when its code uses `await`.
+
+### Before you trace a callback
+
+A **callback** is a function passed to another piece of code. A timer schedules one for a future task. A **promise** represents an eventual outcome. Calling `.then(fn)` registers a callback for success. When the promise is fulfilled, that callback runs as a microtask, even if the value was already available.
+
+An `async` function starts like an ordinary function. At `await`, it pauses its own execution and returns control to the caller. Once the awaited value is ready, the rest continues in a microtask.
+
+### Predict the order
+
+```js
+setTimeout(() => console.log("timer"), 0);
+Promise.resolve().then(() => console.log("promise"));
+console.log("script");
+```
+
+<details>
+<summary>Reveal the output</summary>
+
+**script → promise → timer**
+
+The script logs first. The resolved promise has already queued a microtask. The browser drains microtasks before starting another task, so the promise handler runs before the timer callback.
+
+</details>

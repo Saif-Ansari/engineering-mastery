@@ -1,0 +1,22 @@
+| Changes the original ("mutates") | Returns something new (original untouched) |
+|---|---|
+| `sort()` | `toSorted()` |
+| `reverse()` | `toReversed()` |
+| `splice()` | `toSpliced()` |
+| `push`, `pop`, `shift`, `unshift` | `concat`, `[...arr, item]` |
+| `fill`, `copyWithin` | `with(index, value)` |
+| | `map`, `filter`, `slice`, `reduce` |
+
+For objects:
+- `obj.x = 1`, `delete obj.x` and `Object.assign(obj, ...)` change `obj`.
+- `{ ...obj, x: 1 }` creates a new object.
+
+**Memory trick:** the `to...` methods and `with` never mutate. `map`, `filter` and `slice` never mutate either. The ones to watch out for are mostly `sort`, `reverse` and `splice`.
+
+### `Object.freeze` is shallow too
+
+```js
+const board = Object.freeze({ name: "Sprint", tasks: [] });
+board.name = "X";       // ignored (throws an error in strict mode)
+board.tasks.push("t1"); // works! The nested array is not frozen
+```

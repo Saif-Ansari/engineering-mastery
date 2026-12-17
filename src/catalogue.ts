@@ -1,30 +1,42 @@
-import type { ComponentType } from "react";
+import { lazy, type ComponentType } from "react";
 
 type Lesson = {
-  topic: {
-    subject: string;
-    order: number;
-    title: string;
-    summary: string;
-    preview?: boolean;
-  };
-  default: ComponentType;
+  references: { title: string; url: string }[];
+  outline: { id: string; title: string }[];
+  topic: { subject: string; order: number; title: string; summary: string };
 };
-
-const files = import.meta.glob<Lesson>("./content/*/*.mdx", { eager: true });
-
+type Part = { default: ComponentType };
+const files = import.meta.glob<Lesson>("./content/*/*/index.mdx", {
+  eager: true,
+});
+const parts = import.meta.glob<Part>([
+  "./content/*/*/*.mdx",
+  "!./content/*/*/index.mdx",
+]);
 export const topics = Object.entries(files)
   .map(([file, lesson]) => {
-    const [subjectId, id] = file.slice("./content/".length, -4).split("/");
+    const dir = file.slice(0, -"index.mdx".length);
+    const [, , subjectId, id] = dir.split("/");
+    const sections = lesson.outline.map((section) => {
+      const load = parts[dir + section.id + ".mdx"];
+      if (!load) throw Error("Missing section " + dir + section.id);
+      return { ...section, Content: lazy(load) };
+    });
+    if (
+      !sections.length ||
+      new Set(sections.map((s) => s.id)).size !== sections.length
+    )
+      throw Error("Empty or duplicate section in " + dir);
     return {
       ...lesson.topic,
+      references: lesson.references,
       subjectId,
       path: "/library/" + subjectId + "/" + id,
-      Content: lesson.default,
+      sections,
     };
   })
   .sort((a, b) => a.subject.localeCompare(b.subject) || a.order - b.order);
-
+export type Topic = (typeof topics)[number];
 export const subjects = [...new Set(topics.map((t) => t.subjectId))].map(
   (id) => {
     const items = topics.filter((t) => t.subjectId === id);

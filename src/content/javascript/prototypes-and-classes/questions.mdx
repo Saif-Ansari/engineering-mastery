@@ -1,0 +1,42 @@
+Try first, then open the answer.
+
+**1.** What does this print?
+```js
+const base = { tags: [], status: "open" };
+const a = Object.create(base);
+const b = Object.create(base);
+a.status = "done";
+a.tags.push("ui");
+console.log(b.status, b.tags);
+```
+<details>
+<summary>Answer</summary>
+
+`"open" ["ui"]`. `a.status = "done"` creates an own property on `a`. But `a.tags.push` **reads** `tags` (found on `base`) and changes that shared array, so `b` sees it too. It's the same trap as shallow copies in the values topic.
+</details>
+
+**2.** What does this print?
+```js
+class Task { complete() {} }
+const t = new Task();
+console.log(Object.hasOwn(t, "complete"), "complete" in t, typeof Task);
+```
+<details>
+<summary>Answer</summary>
+
+`false true "function"`. The method is on `Task.prototype`, not on `t`. `in` checks the whole chain. A class is a function.
+</details>
+
+**3.** You add `Task.prototype.archive = function () {...}` after creating 100 tasks. Do the existing tasks have `archive`?
+<details>
+<summary>Answer</summary>
+
+Yes. Lookup happens at call time by walking the chain, so all existing instances see the new method immediately.
+</details>
+
+**4.** Your app saves user preferences by deep-merging a JSON body into a defaults object. What security issue should you check for, and how do you prevent it?
+<details>
+<summary>Answer</summary>
+
+Prototype pollution. A body like `{"__proto__": {"isAdmin": true}}` can add properties to `Object.prototype`. Prevent it by skipping `__proto__`, `constructor` and `prototype` keys, validating the shape with a schema, or using `Map` / `Object.create(null)`.
+</details>

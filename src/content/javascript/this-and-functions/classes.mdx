@@ -1,0 +1,24 @@
+Class methods are normal functions stored on the class's prototype. So they follow the normal rules, and they get "lost" when passed alone.
+
+Three ways to keep `this`:
+
+```js
+class TaskSocket {
+  constructor(url) {
+    this.url = url;
+    this.onMessage = this.onMessage.bind(this);  // A) bind in the constructor
+  }
+  onMessage(event) { console.log(this.url, event.data); }
+}
+
+class TaskSocket2 {
+  url = "wss://...";
+  onMessage = event => {                          // B) class field arrow
+    console.log(this.url, event.data);
+  };
+}
+
+socket.addEventListener("message", e => obj.onMessage(e)); // C) wrap at the call site
+```
+
+**Trade-off of B:** a class field arrow is created **per instance**, not shared on the prototype. That costs a little memory for each object. It's fine for a few objects (a socket client, a service), but avoid it for thousands of objects.

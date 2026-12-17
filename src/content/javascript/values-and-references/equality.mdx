@@ -1,0 +1,25 @@
+- `===` (**strict equal**): same type and same value. No conversion.
+- `==` (**loose equal**): converts types first, using confusing rules.
+
+```js
+0 === "0"           // false
+0 == "0"            // true   ← converted
+"" == 0             // true
+null == undefined   // true
+null === undefined  // false
+```
+
+**Rule: always use `===`.** The one common exception is `x == null`, a short way to check "null or undefined".
+
+`Object.is` is almost the same as `===`. It differs in two edge cases:
+
+```js
+NaN === NaN          // false
+Object.is(NaN, NaN)  // true
+0 === -0             // true
+Object.is(0, -0)     // false
+```
+
+React uses `Object.is` to decide whether state changed.
+
+For **objects**, all three compare **addresses**, never the content. That's section 2 again, and it's the reason for most of the React bugs in section 10.

@@ -1,0 +1,56 @@
+Try first, then open the answer. Assume strict mode (modern modules).
+
+**1.** What happens?
+```js
+const board = {
+  name: "Sprint",
+  getName() { return this.name; },
+};
+const fn = board.getName;
+console.log(board.getName(), fn());
+```
+<details>
+<summary>Answer</summary>
+
+`board.getName()` returns `"Sprint"`. `fn()` throws a TypeError, because `this` is `undefined` (plain call, strict mode).
+</details>
+
+**2.** What does this print?
+```js
+const task = {
+  title: "Login",
+  show: () => this?.title,
+  show2() { return (() => this.title)(); },
+};
+console.log(task.show(), task.show2());
+```
+<details>
+<summary>Answer</summary>
+
+`undefined "Login"`. `show` is an arrow, so it uses the module's outer `this` (undefined). In `show2`, the inner arrow takes `this` from `show2`, which was called as `task.show2()`.
+</details>
+
+**3.** What does this print?
+```js
+function who() { return this.name; }
+const a = who.bind({ name: "A" });
+const b = a.bind({ name: "B" });
+console.log(b(), a.call({ name: "C" }));
+```
+<details>
+<summary>Answer</summary>
+
+`"A" "A"`. Once bound, `this` can't be changed by another `bind` or by `call`.
+</details>
+
+**4.** This listener never gets removed. Why?
+```js
+el.addEventListener("click", this.onClick.bind(this));
+// later
+el.removeEventListener("click", this.onClick.bind(this));
+```
+<details>
+<summary>Answer</summary>
+
+Each `bind` creates a new function, so `removeEventListener` gets a different function than the one that was added. Fix: bind once and store it (`this.onClick = this.onClick.bind(this)` in the constructor, or use a class field arrow), then pass the same reference both times.
+</details>

@@ -1,16 +1,21 @@
 # Current handoff
 
-**Stage — milestone 1 in progress. Home and Library are implemented.**
+**Stage — first JavaScript reader implemented.** See [run instructions](../README.md). No deployment or remote data storage.
 
-Agreed direction: public, free educational platform. Studio default, optional Paper theme, complete subject lists before lesson sections, unrestricted navigation and optional guidance. Preserve explanations and examples. Add content one session at a time. Keep HTML, CSS and TypeScript short. Defer AI and offline support.
+## Working now
 
-## Available now
+- Home, Library, subject lists, topic search and Progress. Studio and Paper themes. First visits start with values and references. Returning readers resume their last section.
+- Five JavaScript topics, 62 independently loadable sections. Values and identity lead to scope and closures, function calls and receivers, prototype lookup and the event loop. Function values come before binding rules. Introduce callbacks, promises and await before tracing the loop. Every topic remains directly accessible.
+- Topic folders in src/content/javascript contain index.mdx with public metadata, ordered section IDs and references. Each ID maps to a sibling MDX file. Use stable identifiers. Include mistakes, recap and questions for the shared review modes.
+- Collapsible outline, text sizing, three reading modes, reversible topic completion, notes, bookmarks and section ratings. Local storage saves the current section, not the exact pixel offset. No device sync.
+- Event Loop section 4 includes a ten-step trace and text equivalent. The timer label tracks an outstanding callback rather than asserting exactly when it enters a queue.
 
-- Product, responsive design, source inventory, content guidelines, architecture and phased delivery notes.
-- Responsive Home, Library, subject lists, local topic search and Studio/Paper switching. Browser storage remembers the theme and last opened topic only.
-- The catalogue discovers MDX files in src/content/<subject>/<topic>.mdx. The Event Loop has a short preview only. No full migration, lesson completion, section resume, notes, practice, deployment or server.
-- Build and five route tests passed. Local Chromium checks covered navigation, search, theme and recent topic persistence, and horizontal overflow at 360, 390, 768, 1024, 1440 and 1600px. See [run instructions](../README.md).
+## Verification and limits
+
+On 2026-12-17, checked the five topic references and reviewed the event-loop timing explanations. Original study material was adapted and generalised. A full technical review of every earlier example remains open. Do not assume the structural audit verifies every statement.
+
+Production build and route tests run via npm run build and npm test. Local Chromium smoke checks covered all 62 section routes, the trace, notes, ratings and resume. Checked the worked example at 360, 390, 768, 1024, 1440 and 1600px. Full accessibility review and testing on physical devices remain open.
 
 ## Next session
 
-When requested, continue [milestone 1](plan.md) with the [responsive reader](design.md) and the [Event Loop section map](curriculum.md). Add stable section IDs, shared Learn/Revise/Interview content and manual progress controls. Verify the source and rights before adapting it. Do not mark the guide migrated until all sections have been compared.
+Follow the latest request. Review the reader before expanding the catalogue. The next natural JavaScript topic is Promises and async/await. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).

@@ -1,0 +1,13 @@
+For a typical script running in a browser window, use this simplified model.
+
+1. **Take ONE task** from a runnable task queue and run it until the call stack is empty.
+   (Running your script when the page loads is also a task.)
+2. **Run ALL microtasks.** If a microtask adds more microtasks, run those too. Keep going until the microtask queue is **empty**.
+3. **Maybe render.** If it's time for a new frame (about every 16 ms on a 60 Hz screen), run the `requestAnimationFrame` callbacks, then calculate styles and layout, then paint.
+4. Go back to step 1.
+
+Two rules to remember:
+- **One task at a time, but drain microtasks one by one.**
+- A long synchronous function prevents the main thread from painting new DOM changes. A rendering opportunity is not guaranteed after each task.
+
+Microtask checkpoints can also occur when a callback returns and the JavaScript stack becomes empty. The browser may continue compositor animations independently of main-thread work.

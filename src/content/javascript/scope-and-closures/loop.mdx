@@ -1,0 +1,17 @@
+```js
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 0);
+}
+// 3, 3, 3
+```
+
+Why: `var` creates **one** `i` for the whole function. All three callbacks link to that same `i`. They run after the loop has finished, when `i` is already 3.
+
+```js
+for (let i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 0);
+}
+// 0, 1, 2
+```
+
+Why: with `let`, JS creates a **new `i` for each loop round**. Each callback links to its own `i`.

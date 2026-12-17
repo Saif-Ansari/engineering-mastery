@@ -1,0 +1,37 @@
+A **long task** is any task that takes more than **50 ms**. During it:
+- clicks and key presses wait,
+- the screen doesn't update.
+
+A long task can increase **Interaction to Next Paint (INP)**. INP summarises interactions across a page visit, including input delay, handler time and presentation delay. A long task without any nearby interaction may have little impact on INP.
+
+### Fix 1: break the work into chunks and give the browser a break
+**Yielding** means pausing your work so the browser can handle input and paint, then continuing.
+
+```js
+const yieldToBrowser = () =>
+  "scheduler" in globalThis && "yield" in scheduler
+    ? scheduler.yield()                              // newer browsers
+    : new Promise(resolve => setTimeout(resolve, 0)); // fallback: a new task
+
+async function indexTasks(tasks) {
+  let lastYield = performance.now();
+  for (const task of tasks) {
+    addToSearchIndex(task);
+    if (performance.now() - lastYield > 40) { // work in ~40 ms slices
+      await yieldToBrowser();
+      lastYield = performance.now();
+    }
+  }
+}
+```
+
+`scheduler.yield()` isn't available in every browser yet, which is why there's a fallback. Note that `await Promise.resolve()` does **not** yield: it's only a microtask, so the browser still can't paint (section 6).
+
+### Fix 2: move heavy work off the main thread
+A **Web Worker** runs JS on a separate thread. Use it for parsing big files, heavy calculations, or search indexing. It can't touch the DOM; you send messages back and forth.
+
+### Fix 3: do less work
+Show only what's visible (list virtualization), avoid re-rendering things that didn't change, and debounce input.
+
+### Rule of thumb for clicks
+Show the visual response first (button pressed, spinner), then do the heavy work in a later task. This gives the browser an opportunity to paint. Measure the result on slower devices.

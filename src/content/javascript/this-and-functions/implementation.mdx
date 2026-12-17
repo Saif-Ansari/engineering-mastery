@@ -1,0 +1,23 @@
+The goal: return a new function that always calls the original with a fixed `this` and some preset arguments.
+
+```js
+Function.prototype.myBind = function (thisArg, ...preset) {
+  const original = this;          // the function myBind was called on
+  return function (...later) {
+    return original.apply(thisArg, [...preset, ...later]);
+  };
+};
+
+const task = { title: "Login" };
+function label(prefix) { return prefix + this.title; }
+
+const bound = label.myBind(task, "#");
+bound(); // "#Login"
+```
+
+How it works:
+- Inside `myBind`, `this` is the function it was called on (rule 3: `label` is left of the dot). We save it as `original`.
+- The returned function is a closure that remembers `original`, `thisArg` and `preset`.
+- It uses `apply` to call `original` with the fixed `this` and all the arguments.
+
+(The real `bind` also handles `new`. Mention that in an interview; you rarely need to code it.)

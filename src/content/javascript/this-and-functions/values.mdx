@@ -1,0 +1,24 @@
+In JavaScript, functions are **first-class**: you can store them in variables, pass them as arguments, and return them from other functions. This is what makes callbacks, closures and hooks possible.
+
+Functions are also objects, so they can have properties: `fn.name`, `fn.length` (number of declared parameters).
+
+### Function declaration vs expression
+
+```js
+function save() {}           // declaration: fully hoisted
+const save2 = function () {}; // expression: follows `const` rules
+const save3 = () => {};       // arrow expression
+```
+
+### Parameters
+
+```js
+function create(title, status = "open", ...tags) {
+  // status has a default value; tags collects the rest into an array
+}
+create("Login", undefined, "ui", "auth"); // status → "open"
+```
+
+A default value is used only when the argument is `undefined`, not when it's `null`.
+
+The old `arguments` object (an array-like list of all arguments) still exists in normal functions. Use rest parameters (`...args`) instead: they are a real array and also work in arrows.

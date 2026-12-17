@@ -1,0 +1,23 @@
+Before running a block of code, JavaScript first scans it and **registers every declaration**. This is called **hoisting**. It feels like declarations are "moved to the top", but each kind is registered differently:
+
+| Declaration | Before its line runs |
+|---|---|
+| `function save() {}` | Fully ready. You can call it early. |
+| `var x = 5` | Exists, with value `undefined`. |
+| `let` / `const` | Exists, but **locked**. Using it throws an error. |
+| `const save = () => {}` | Same as `const`: locked. |
+
+The locked period has a name: the **Temporal Dead Zone** (TDZ). It's simply the time between the start of the block and the line where the variable is declared.
+
+```js
+save();                 // works: function declarations are fully hoisted
+function save() {}
+
+console.log(a);         // undefined: var is hoisted with undefined
+var a = 1;
+
+console.log(b);         // ReferenceError: b is locked (TDZ)
+let b = 2;
+```
+
+Why TDZ is good: it turns "used a value before it was ready" into a clear error, instead of a silent `undefined`.

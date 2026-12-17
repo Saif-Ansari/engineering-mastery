@@ -1,0 +1,28 @@
+The moment you take a method **off its object** and call it separately, the "left of the dot" is gone. This happens more often than it looks:
+
+```js
+class Poller {
+  constructor() { this.count = 0; }
+  tick() { this.count++; }
+  start() {
+    setInterval(this.tick, 1000);  // passes the function alone, without the object
+  }
+}
+// Each tick: TypeError: cannot read properties of undefined
+```
+
+Other places where it happens:
+
+```js
+const { show } = task;                    // destructuring takes the function off
+button.addEventListener("click", task.show); // `this` becomes the button, not task
+[1, 2].forEach(task.show);                // called as a plain function
+```
+
+### Fixes
+
+```js
+setInterval(() => this.tick(), 1000);   // 1. wrap in an arrow: called as this.tick()
+setInterval(this.tick.bind(this), 1000); // 2. bind it permanently
+tick = () => { this.count++; };          // 3. class field arrow (see this in classes)
+```

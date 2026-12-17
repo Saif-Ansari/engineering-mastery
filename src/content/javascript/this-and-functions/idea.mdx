@@ -1,0 +1,8 @@
+A closure answers “which variables can this function see?” For an ordinary function, `this` answers a different question. Look at how the function is called.
+
+
+For normal functions, **`this` is decided by how the function is called**, not where it is written.
+
+For **arrow functions** it's the opposite: arrows don't have their own `this`. They use the `this` of the place where they were **written**.
+
+**Picture it:** a normal function is like a phone with no SIM card. Whoever calls it puts their SIM (`this`) in at that moment. An arrow function has a SIM soldered in from the place it was made.

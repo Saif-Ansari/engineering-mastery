@@ -1,0 +1,19 @@
+**Read the first example without invoking it.** It can hang a browser tab.
+
+The loop runs microtasks **until the queue is empty**. If each microtask adds another one, the queue is never empty, so no task runs, no click is handled, and **nothing is painted**. The page freezes.
+
+```js
+function loop() {
+  Promise.resolve().then(loop); // adds a microtask forever: page freezes
+}
+```
+
+Compare:
+
+```js
+function loop() {
+  setTimeout(loop, 0); // a new task each time: the browser can render and handle clicks in between
+}
+```
+
+The real-world version: a recursive async function that processes a huge list with `await` on values that are already resolved. It never gives the browser a break. You'll learn how to give the browser a break in section 8.

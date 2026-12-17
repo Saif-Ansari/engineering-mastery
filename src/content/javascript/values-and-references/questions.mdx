@@ -1,0 +1,47 @@
+Try first, then open the answer.
+
+**1.** What does this print?
+```js
+const a = { tags: ["x"] };
+const b = { ...a };
+b.tags.push("y");
+b.name = "b";
+console.log(a.tags, a.name);
+```
+<details>
+<summary>Answer</summary>
+
+`["x", "y"] undefined`. The spread copy is shallow, so `tags` is shared. `name` was only added to `b`.
+</details>
+
+**2.** Why doesn't this re-render, and how do you fix it?
+```js
+const toggle = id => {
+  const t = tasks.find(t => t.id === id);
+  t.done = !t.done;
+  setTasks(tasks);
+};
+```
+<details>
+<summary>Answer</summary>
+
+It changes the task in place and passes back the same array address, so React sees no change. Fix:
+`setTasks(prev => prev.map(t => (t.id === id ? { ...t, done: !t.done } : t)));`
+</details>
+
+**3.** You need a "Reset form" button that restores the starting values, and the form has nested sections. What do you store, and how?
+<details>
+<summary>Answer</summary>
+
+Store a deep copy of the starting values, for example `const initial = structuredClone(values)`, so later edits can't change it. On reset, set the state to a fresh copy: `setValues(structuredClone(initial))`.
+</details>
+
+**4.** After the immutable update in section 9, which of these are `true`?
+`next.board === state.board`, `next.tasks === state.tasks`, `next.tasks[0] === state.tasks[0]`
+<details>
+<summary>Answer</summary>
+
+`next.board === state.board` → true (reused).
+`next.tasks === state.tasks` → false (new array).
+`next.tasks[0] === state.tasks[0]` → true (task 1 was reused).
+</details>

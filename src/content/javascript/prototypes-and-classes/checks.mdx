@@ -1,0 +1,21 @@
+### `instanceof`
+`x instanceof Task` asks: "Is `Task.prototype` anywhere on `x`'s chain?"
+
+```js
+b instanceof Bug;    // true
+b instanceof Task;   // true: Task.prototype is further up the chain
+b instanceof Object; // true
+```
+
+It can fail across iframes or separate bundles: each one has its own copy of `Array` and other classes. For arrays, always use `Array.isArray`.
+
+### Own vs inherited properties
+
+```js
+Object.hasOwn(t, "title");   // true: own property (modern, preferred)
+"complete" in t;             // true: `in` checks the whole chain
+Object.keys(t);              // own, enumerable properties only
+for (const k in t) {}        // own AND inherited enumerable properties (avoid)
+```
+
+**Enumerable** = shows up in loops and `Object.keys`. Class methods are not enumerable, which is why they don't show up when you log or loop over an instance.

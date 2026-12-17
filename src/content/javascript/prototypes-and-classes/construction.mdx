@@ -1,0 +1,31 @@
+Before classes existed, people used **constructor functions**:
+
+```js
+function Task(title) {
+  this.title = title;     // own data, separate for each task
+}
+
+Task.prototype.complete = function () {   // ONE shared method
+  this.done = true;
+};
+
+const t = new Task("Login");
+t.complete();
+```
+
+### What `new Task("Login")` does, in 4 steps
+1. Creates a new empty object.
+2. Sets that object's prototype link to `Task.prototype`.
+3. Runs `Task` with `this` = the new object (so `this.title = title` fills it in).
+4. Returns the new object (unless the function returns a different object itself).
+
+```
+t  ──►  Task.prototype  ──►  Object.prototype  ──►  null
+{title}  {complete}
+```
+
+### Two confusing names, made simple
+- **`Task.prototype`**: a normal property that exists on functions. It's the object that **future** instances will link to.
+- **The prototype of `t`** (`Object.getPrototypeOf(t)`): the actual hidden link of the object `t`.
+
+They meet here: `Object.getPrototypeOf(t) === Task.prototype` is `true`.

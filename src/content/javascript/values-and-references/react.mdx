@@ -1,0 +1,39 @@
+### a) State that "doesn't update"
+React compares old and new state with `Object.is`, which is basically `===`. If you change the object and pass the **same address** back, React thinks nothing changed and doesn't re-render.
+
+```js
+// Bug: same array, mutated
+tasks.push(newTask);
+setTasks(tasks);            // same address, so no re-render
+
+// Fix: new array
+setTasks(prev => [...prev, newTask]);
+```
+
+### b) Effect that runs on every render
+```js
+function TaskList({ boardId }) {
+  const filters = { boardId, status: "open" }; // new object on every render
+
+  useEffect(() => {
+    fetchTasks(filters);
+  }, [filters]); // a new address every time, so the effect runs on every render
+}
+```
+
+Fix: depend on the primitives (`[boardId]`), or build the object inside the effect, or wrap it in `useMemo`.
+
+### c) `React.memo` not helping
+By default, `React.memo` compares each prop with `Object.is` and can skip rendering when props are unchanged. If a parent passes `style={{ color: "red" }}` or `onClick={() => ...}`, those are new objects every render, so memo never skips.
+
+### d) Shared default objects
+```js
+const EMPTY = { tags: [] };
+function createTask(base = EMPTY) {
+  base.tags.push("new"); // every task now shares and grows the same tags array
+  return base;
+}
+```
+
+### e) Detecting changes cheaply
+Redux, Zustand and React Query selectors all rely on this rule: if the address is the same, nothing inside changed. Immutable updates make that rule true, so comparing two big objects is just one `===` check.

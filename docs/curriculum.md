@@ -36,7 +36,7 @@ The backend and networking chapters include troubleshooting, questions, answers 
 
 1. Values, Types and References
 2. Scope and Closures
-3. this and Functions
+3. Functions and this
 4. Prototypes and Classes
 5. The Event Loop
 6. Promises and async/await
@@ -45,9 +45,9 @@ The backend and networking chapters include troubleshooting, questions, answers 
 9. Useful Patterns
 10. Extras (modules, iterators and other language features)
 
-## First proposed topic — The Event Loop
+## Interactive pilot — The Event Loop
 
-Use this as a representative lesson because it exercises prose, code, interactive state, tables and recall. Its curriculum position stays fifth even if it is the first published topic.
+Use this as a representative lesson because it exercises prose, code, interactive state, tables and recall. Teach it fifth. Introduce callback and promise basics before asking readers to predict microtask order.
 
 | Section | What the reader should get |
 | --- | --- |

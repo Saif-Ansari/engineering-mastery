@@ -1,0 +1,54 @@
+**Stale** = old, out of date. A stale closure is a function that still sees **old values** from an earlier render.
+
+### Why it happens
+Each render is a new run of your component function. So `count` in render 1 and `count` in render 2 are **two different variables** in two different boxes. A function created in render 1 links to render 1's box forever.
+
+```js
+function Timer() {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setCount(count + 1);   // `count` is always 0 here
+    }, 1000);
+    return () => clearInterval(id);
+  }, []); // the effect runs once, so the interval keeps render 1's closure
+
+  return <p>{count}</p>; // goes 0 → 1, then stays at 1
+}
+```
+
+The interval callback was created in the first render, where `count` is `0`. It keeps calling `setCount(0 + 1)`.
+
+### Three fixes, and when to use each
+
+**1. Functional update.** Best when the new state depends on the old state:
+```js
+setCount(c => c + 1); // React gives you the latest value; no need to read `count`
+```
+
+**2. Add the value to the dependency list.** The effect is re-created with fresh closures:
+```js
+useEffect(() => { /* uses count */ }, [count]);
+```
+Use this when the effect really should restart when the value changes.
+
+**3. Keep the latest value in a ref.** For long-lived callbacks (intervals, socket listeners) that must read the latest value without restarting:
+```js
+const latest = useRef(count);
+latest.current = count;     // updated every render
+
+useEffect(() => {
+  const id = setInterval(() => console.log(latest.current), 1000);
+  return () => clearInterval(id);
+}, []);
+```
+A ref is one object that stays the same across renders, so the closure always reads its current value.
+
+### Where stale closures show up in real apps
+- `setInterval` or `setTimeout` inside effects
+- WebSocket or event listeners added once
+- Debounced handlers created once with `useMemo` / `useCallback` and empty dependencies
+- `useCallback` with missing dependencies
+
+The React lint rule `react-hooks/exhaustive-deps` warns about most of these. Don't silence it without understanding why it's warning.

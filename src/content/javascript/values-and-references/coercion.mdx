@@ -1,0 +1,28 @@
+**Type coercion** means JavaScript changes a value to another type without you asking.
+
+### In `if`, `&&`, `||`, `!`
+JS turns the value into `true` or `false`. Only 8 values become `false`. These are called **falsy**:
+
+```
+false   0   -0   0n   ""   null   undefined   NaN
+```
+
+Everything else is **truthy**, including `"0"`, `"false"`, `[]` and `{}`.
+
+### In math
+- `+` with a string anywhere joins as text.
+- `-`, `*`, `/` turn values into numbers.
+- It runs left to right.
+
+```js
+"5" + 1      // "51"
+"5" - 1      // 4
+1 + true     // 2   (true becomes 1)
+"3" + 4 + 5  // "345"
+3 + 4 + "5"  // "75"
+```
+
+### Real use cases
+- An input element’s `value` property returns a **string**. `input.value + 1` gives `"51"`. Convert first: `Number(input.value)`.
+- `const size = userSize || 25` replaces a valid `0` with 25, because `0` is falsy. Use `userSize ?? 25`. `??` only falls back for `null` and `undefined`.
+- `if ([])` always runs, because an empty array is truthy. Check `arr.length` instead.

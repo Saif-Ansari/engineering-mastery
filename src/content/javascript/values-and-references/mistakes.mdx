@@ -1,0 +1,6 @@
+1. Thinking `{ ...obj }` is a full copy. It's shallow: nested objects are still shared.
+2. Calling `sort()` or `reverse()` on props or state. It changes the original in place.
+3. Thinking `const` makes an object unchangeable. It only locks the variable.
+4. Comparing objects with `===` to check their content. Compare specific fields, or use a deep-equal function only when really needed.
+5. Using `JSON.parse(JSON.stringify())` for deep copy and silently losing dates, `undefined` or `Map`s.
+6. Deep-copying everything "to be safe". It's slow, and it breaks `===` checks for parts that didn't change (React then re-renders more).

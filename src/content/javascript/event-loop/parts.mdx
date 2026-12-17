@@ -1,0 +1,9 @@
+| Part | What it is | What goes there |
+|---|---|---|
+| **Call stack** | The code running right now. Functions are stacked as they call each other. | Your current function calls |
+| **Browser APIs** | Work the browser does outside JS: timers, network, listening for clicks | `setTimeout`, `fetch`, event listeners |
+| **Task queue** (also called macrotasks) | Callbacks waiting for their turn | Timer callbacks, click/keyboard events, network events, `postMessage` |
+| **Microtask queue** | High-priority callbacks | Promise `.then`/`.catch`/`.finally`, the code after `await`, `queueMicrotask`, `MutationObserver` |
+| **Rendering** | The browser updating the screen | `requestAnimationFrame` callbacks, style, layout, paint |
+
+Browsers have multiple task queues. Tasks from different sources, such as input and timers, do not share one guaranteed first-in, first-out order. The microtask queue is separate. A pending timer becomes eligible to queue its task only after its delay.

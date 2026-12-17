@@ -1,0 +1,27 @@
+There are 7 primitive types: `string`, `number`, `bigint`, `boolean`, `undefined`, `null`, `symbol`.
+Everything else is an object: plain objects, arrays, functions, `Date`, `Map`, `Set`.
+
+`undefined` vs `null`:
+- `undefined` = "nothing was ever set here". JS gives it to you automatically: a missing property, a missing argument, a variable with no value.
+- `null` = "empty on purpose". You set it yourself.
+
+`typeof` tells you the type, but it has three strange answers you must remember:
+
+```js
+typeof "hi"        // "string"
+typeof 42          // "number"
+typeof NaN         // "number"   ← "Not a Number" is still a number type
+typeof null        // "object"   ← an old bug in JS, kept forever
+typeof []          // "object"   ← arrays are objects
+typeof (() => {})  // "function" ← functions are objects, but typeof says "function"
+```
+
+Safer checks:
+
+```js
+Array.isArray(value)  // is it an array?
+value === null        // is it null?
+Number.isNaN(value)   // is it NaN? (value === NaN is ALWAYS false)
+```
+
+Real bug: `if (typeof data === "object") data.items.length` crashes when `data` is `null`, because `typeof null` is `"object"` too.

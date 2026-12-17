@@ -1,0 +1,4 @@
+- **Class-based services:** WebSocket clients, analytics trackers and SDK wrappers often pass methods as callbacks, so you must keep `this` attached.
+- **Event listeners:** `addEventListener("click", this.handle)` loses the instance. Use an arrow field or bind it. To remove the listener later, keep a reference to the **same** bound function. `removeEventListener("click", this.handle.bind(this))` doesn't work, because `bind` creates a new function every time.
+- **Older React class components:** `this.handleClick = this.handleClick.bind(this)` in the constructor was exactly this problem. Function components and hooks removed it, because they use closures instead of `this`.
+- **Libraries:** some libraries call your callback with a specific `this` (jQuery, some chart libraries). Read their docs before using arrows there.

@@ -1,0 +1,41 @@
+```js
+const arr = [1, 2, 3];
+arr.map(x => x * 2);
+```
+
+`arr` has no `map` of its own. JS looks:
+
+```
+arr  ──►  Array.prototype  ──►  Object.prototype  ──►  null
+          (map, filter, ...)    (toString, hasOwnProperty, ...)
+```
+
+1. Does `arr` have `map`? No.
+2. Does `Array.prototype` have `map`? **Yes.** Use it, with `this` = `arr`.
+
+If it reached `null` without finding the property, the result is `undefined`.
+
+You can see the link:
+
+```js
+Object.getPrototypeOf(arr) === Array.prototype;               // true
+Object.getPrototypeOf(Array.prototype) === Object.prototype;  // true
+Object.getPrototypeOf(Object.prototype);                      // null: end of chain
+```
+
+(You'll also see `obj.__proto__` in old code. It's the same link, but it's legacy. Use `Object.getPrototypeOf`.)
+
+### Reading goes up the chain. Writing does not.
+Writing a property always puts it **on the object itself**, even if the prototype has one with the same name. The prototype is not changed:
+
+```js
+const base = { status: "open" };
+const task = Object.create(base);   // task's prototype is base
+
+task.status;          // "open": found on base
+task.status = "done"; // creates task's OWN status
+task.status;          // "done"
+base.status;          // "open": untouched
+```
+
+The object's own property now **hides** (shadows) the one on the prototype.

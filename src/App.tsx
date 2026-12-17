@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { Progress } from "./Progress";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,30 +12,8 @@ import {
 import { Link, NavLink, Route, Routes, useLocation } from "react-router";
 import { subjects, topics } from "./catalogue";
 
-function readSetting(key: string) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function usePreference(key: string) {
-  const [value, setValue] = useState(() => readSetting(key));
-  const [failed, setFailed] = useState(false);
-  const update = useCallback(
-    (next: string) => {
-      setValue(next);
-      try {
-        localStorage.setItem(key, next);
-      } catch {
-        setFailed(true);
-      }
-    },
-    [key],
-  );
-  return { value, update, failed };
-}
+import { usePreference, readSetting } from "./progress";
+import { Reader } from "./Reader";
 
 function Orbit() {
   return (
@@ -55,7 +34,10 @@ function Orbit() {
 }
 
 function Home({ last }: { last: string | null }) {
-  const recent = topics.find((t) => t.path === last);
+  const recent = topics.find(
+    (t) =>
+      t.path === last || t.sections.some((s) => t.path + "/" + s.id === last),
+  );
   const topic = recent ?? topics[0];
   return (
     <>
@@ -66,13 +48,8 @@ function Home({ last }: { last: string | null }) {
           </small>
           <h1>{topic.title}</h1>
           <p>{topic.summary}</p>
-          <Link className="primary" to={topic.path}>
-            {recent
-              ? "Reopen topic"
-              : topic.preview
-                ? "Read preview"
-                : "Start reading"}{" "}
-            <ArrowRight />
+          <Link className="primary" to={recent && last ? last : topic.path}>
+            {recent ? "Continue reading" : "Start reading"} <ArrowRight />
           </Link>
         </div>
         <Orbit />
@@ -112,8 +89,8 @@ function TopicList({ items }: { items: typeof topics }) {
       <span>
         {t.title}
         <em>
-          {t.subject}
-          {t.preview && " · Preview"}
+          {t.subject}· {t.sections.length} sections{" "}
+          {readSetting("em.read." + t.path) === "yes" && " · Read"}
         </em>
       </span>
       <ChevronRight />
@@ -162,14 +139,18 @@ export function App() {
   const last = usePreference("em.v1.lastTopic");
   const paper = theme.value === "paper";
   const { pathname } = useLocation();
+  const current = topics.find(
+    (t) =>
+      pathname.startsWith(t.path + "/") &&
+      t.sections.some((s) => pathname === t.path + "/" + s.id),
+  );
   const { update } = last;
   useEffect(() => {
     document.documentElement.dataset.theme = paper ? "paper" : "studio";
   }, [paper]);
   useEffect(() => {
-    if (topics.some((t) => t.path === pathname) && pathname !== last.value)
-      update(pathname);
-  }, [pathname, last.value, update]);
+    if (current && pathname !== last.value) update(pathname);
+  }, [current, pathname, last.value, update]);
 
   return (
     <>
@@ -190,15 +171,17 @@ export function App() {
         <nav aria-label="Primary">
           <NavLink to="/">Home</NavLink>
           <NavLink to="/library">Library</NavLink>
+          <NavLink to="/progress">Progress</NavLink>
         </nav>
       </header>
-      <main>
+      <main className={current ? "wide" : undefined}>
         {(theme.failed || last.failed) && (
           <p role="status">Changes are available for this session only.</p>
         )}
         <Routes>
           <Route path="/" element={<Home last={last.value} />} />
           <Route path="/library" element={<Library />} />
+          <Route path="/progress" element={<Progress />} />
           {subjects.map((s) => (
             <Route
               key={s.path}
@@ -215,24 +198,13 @@ export function App() {
               }
             />
           ))}
-          {topics.map(
-            ({ path, subjectId, subject, title, Content, preview }) => (
-              <Route
-                key={path}
-                path={path}
-                element={
-                  <article>
-                    <Link className="back" to={"/library/" + subjectId}>
-                      <ArrowLeft /> {subject}
-                    </Link>
-                    {preview && <small>Topic preview</small>}
-                    <h1>{title}</h1>
-                    <Content />
-                  </article>
-                }
-              />
-            ),
-          )}
+          {topics.map((t) => (
+            <Route
+              key={t.path}
+              path={t.path + "/:section?"}
+              element={<Reader key={t.path} topic={t} />}
+            />
+          ))}
           <Route
             path="*"
             element={

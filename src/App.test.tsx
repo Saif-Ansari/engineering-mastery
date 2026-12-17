@@ -1,15 +1,19 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { fireEvent, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, it } from "vitest";
 import { App } from "./App";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 it.each([
-  ["/", "The Event Loop"],
+  ["/", "Values, Types and References"],
   ["/library", "Library"],
   ["/library/javascript", "JavaScript"],
   ["/library/javascript/event-loop", "The Event Loop"],
+  ["/progress", "Progress"],
   ["/missing", "Page not found"],
 ])("renders %s", (path, name) => {
   render(
@@ -18,4 +22,48 @@ it.each([
     </MemoryRouter>,
   );
   expect(screen.getByRole("heading", { level: 1, name })).toBeDefined();
+});
+
+it("orders foundational topics before the event loop", () => {
+  render(
+    <MemoryRouter initialEntries={["/library/javascript"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  const links = screen
+    .getAllByRole("link")
+    .filter((link) => link.classList.contains("row"));
+  expect(
+    links.map((link) => link.getAttribute("href")?.split("/").pop()),
+  ).toEqual([
+    "values-and-references",
+    "scope-and-closures",
+    "this-and-functions",
+    "prototypes-and-classes",
+    "event-loop",
+  ]);
+});
+
+it("steps through the trace, replays and keeps review separate from completion", async () => {
+  const path = "/library/javascript/event-loop";
+  render(
+    <MemoryRouter initialEntries={[path + "/worked-example"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  const next = await screen.findByRole("button", { name: "Next step" });
+  for (let i = 0; i < 10; i++) fireEvent.click(next);
+  expect(
+    screen.getByText("1 5 7 3 6 4 2", { selector: "strong" }),
+  ).toBeDefined();
+  fireEvent.click(screen.getByText("Replay"));
+  expect(screen.getByText("0/10")).toBeDefined();
+  fireEvent.click(screen.getByText("Revisit"));
+  expect(localStorage.getItem("em.rating." + path + "/worked-example")).toBe(
+    "Revisit",
+  );
+  expect(localStorage.getItem("em.read." + path)).toBeNull();
+  fireEvent.click(screen.getByText("Mark topic as read"));
+  fireEvent.click(screen.getByText(/Topic read · Undo/));
+  expect(localStorage.getItem("em.read." + path)).toBe("no");
 });
