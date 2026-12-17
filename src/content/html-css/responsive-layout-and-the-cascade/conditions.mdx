@@ -1,0 +1,16 @@
+Let the grid handle the number of cards. Use a condition when the **design itself** needs to change. For instance, show actions below the title in a small card and beside it in a roomy one.
+
+```text
+.card { container-type: inline-size; }
+.card-header { display: grid; gap: 8px; }
+
+@container (min-width: 24rem) {
+  .card-header {
+    grid-template-columns: 1fr auto;
+  }
+}
+```
+
+This container query checks an eligible ancestor of the header. Here that’s the card. Two cards on the same screen can use different arrangements.
+
+A media query suits a page-wide decision, such as moving the whole sidebar below the board when the browser gets narrow. Pick the point where the content struggles. Test it with longer labels and enlarged text.

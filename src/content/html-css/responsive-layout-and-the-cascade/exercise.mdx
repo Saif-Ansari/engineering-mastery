@@ -1,0 +1,22 @@
+import { GridLab } from "../../../activities/GridLab"
+
+Give each card at least 140 pixels when possible. Leave 12 pixels between neighbours. Two cards need 292 pixels. Will two fit at 291?
+
+<GridLab />
+
+```text
+.board {
+  display: grid;
+  gap: 12px;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+}
+```
+
+Read it from the inside out.
+
+1. `min(100%, 140px)` lets a single card shrink if even 140 pixels won’t fit.
+2. `minmax(..., 1fr)` gives each column that minimum and lets it share spare space.
+3. `auto-fit` fits as many columns as it can and collapses empty ones.
+
+At 291 pixels you get one column. At 292 you get two. Three need 444. The preview is capped by the space on your device, so you may see fewer columns at the widest setting.

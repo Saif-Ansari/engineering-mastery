@@ -1,0 +1,19 @@
+You want tighter spacing when a card sits in the side panel. The card has both a board ancestor and the class `compact`. Both rules match.
+
+```text
+.board .card { padding: 24px; }
+.compact     { padding: 8px; }
+```
+
+The card keeps **24px**. Open the browser’s Styles panel and you’ll see the 8px declaration crossed out. How did the browser choose?
+
+The **cascade** decides which declaration supplies a property. First discard rules that don’t apply, such as a media query whose condition is false. Then compare where the styles came from, their importance and their layer. For these normal, unlayered rules in the same stylesheet, the next comparison is **specificity**.
+
+The first selector has two classes. The second has one. With no IDs in play, the two classes win. A later rule wins when earlier comparisons, including scope proximity, tie.
+
+```text
+.card         { padding: 24px; }
+.card.compact { padding: 8px; }
+```
+
+Now the base rule is easy to override. Both classes in `.card.compact` must be on the same element. A space would look for a descendant instead.

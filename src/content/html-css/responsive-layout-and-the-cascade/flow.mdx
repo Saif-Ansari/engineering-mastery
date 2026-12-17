@@ -1,0 +1,23 @@
+Inside a card, the actions follow each other like words in a sentence. If “Assign to teammate” no longer fits, let it wrap onto the next line.
+
+```text
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+```
+
+**Flexbox** arranges items along one main direction. Each wrapped line distributes its own space. That’s useful for buttons of different widths.
+
+Across the board, you want the second card in each row to start at the same point. **Grid** lets rows share column boundaries.
+
+```text
+.board {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+}
+```
+
+Here `1fr` is one share of the leftover space. Three equal shares work while the content fits. But three columns are still three columns when the panel opens. How can the board decide how many to keep?

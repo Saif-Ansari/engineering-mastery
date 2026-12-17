@@ -1,0 +1,11 @@
+Try replacing “Review” with a long tracking code that has no spaces. The column may fit perfectly while the text paints outside it.
+
+First inspect the card’s outline. If the card fits and the text escapes, give the browser somewhere to break the word.
+
+```text
+.card-title { overflow-wrap: anywhere; }
+```
+
+If a title sits next to a fixed-size action in a flex row, the title’s box can also resist shrinking. Flex items normally have an automatic minimum size. Allow the item holding the title to shrink with `min-inline-size: 0`, then let its text wrap.
+
+Check padding too. By default, a box with `width: 100%` adds its padding and border outside that width. Use `box-sizing: border-box` to include both. Hiding overflow can make the scrollbar disappear while cutting off the action.
