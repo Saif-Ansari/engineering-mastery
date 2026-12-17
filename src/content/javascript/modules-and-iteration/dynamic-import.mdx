@@ -1,0 +1,30 @@
+The `import()` expression loads a module **when you need it** and returns a promise:
+
+```js
+button.addEventListener("click", async () => {
+  const { exportToPdf } = await import("./pdf-export.js"); // request the feature on demand
+  exportToPdf(board);
+});
+```
+
+A dynamic import gives the bundler a possible split point. It can move code into a separate file called a **chunk**, merge related modules or reuse shared chunks. Check the production build and Network panel to see what actually loads.
+
+This reader uses the same pattern. It loads the topic outlines up front and requests section modules as you navigate.
+
+In React, `lazy` expects a module whose default export is a component:
+
+```js
+const ReportsPage = lazy(() => import("./ReportsPage"));
+
+<Suspense fallback={<Spinner />}>
+  <ReportsPage />
+</Suspense>
+```
+
+Good candidates: routes, heavy editors, charts, PDF/Excel export, admin-only screens.
+
+Trade-off: the user waits when they first open that part. You can **prefetch** a chunk ahead of time, for example when the user hovers over the link.
+
+### What happens if the chunk fails?
+
+The import promise rejects. For an export button, catch the error, restore the button and offer a retry. For a lazy React component, Suspense covers the pending state. A nearby error boundary handles failure. Prefetching can reduce the wait but may waste data on features a person never opens.

@@ -4,7 +4,7 @@
 
 A free learning platform for engineers who want to understand how software works, explore examples and practise technical decisions.
 
-**JavaScript reader.** Start with values and references, or open any of nine topics in the Library. Learn, Revise and Interview share the same lesson material. The Event Loop and Promises lessons include execution traces and interactive experiments. Progress, saved sections and notes stay in the current browser.
+**JavaScript reader.** Start with values and references, or open any of ten JavaScript topics in the Library. Learn, Revise and Interview share the same lesson material. The Event Loop and Promises lessons include execution traces and interactive experiments. Progress, saved sections and notes stay in the current browser.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Run `npm test` for route tests, `npm run typecheck` for TypeScript and `npm run build` for a type-checked production build in `dist/`. Run `npm run preview` to serve the build locally.
+Open the local URL printed by Vite. Run `npm test` for catalogue, route and activity tests, `npm run typecheck` for TypeScript and `npm run build` for a type-checked production build in `dist/`. Run `npm run preview` to serve the build locally.
 
 ## Start here
 

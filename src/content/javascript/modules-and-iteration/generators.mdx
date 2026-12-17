@@ -1,0 +1,43 @@
+import { Generator } from "../../../activities/Language"
+
+A **generator function** (`function*`) can **pause** at each `yield` and continue later. Calling it doesn't run the body; it returns an iterator.
+
+```js
+function* idGenerator() {
+  let id = 1;
+  while (true) {
+    yield id++; // pause here and hand out a value
+  }
+}
+
+const ids = idGenerator();
+ids.next().value; // 1
+ids.next().value; // 2
+```
+
+The infinite loop is fine, because each step only runs when someone asks for the next value. This is called **lazy evaluation**.
+
+The easy way to make something iterable:
+
+```js
+const sprint = {
+  tasks: ["Login", "Signup"],
+  *[Symbol.iterator]() {
+    yield* this.tasks; // yield* hands out every value of another iterable
+  },
+};
+```
+
+### What ends the loop?
+
+Call next four times. Watch when the final returned value first appears and what a subsequent call produces.
+
+<Generator />
+
+A spread or a `for...of` loop consumes yielded values until it sees `done: true`. It would collect Login and Signup, leaving out Complete. Never spread the infinite ID generator above. There is no final result to stop the operation.
+
+### Real use cases
+- Producing values lazily: ID sequences, walking a tree one node at a time, splitting work into chunks.
+- Libraries: **redux-saga** is built on generators. Before `async/await` existed, generators were used to write async code that looked sync. `async/await` is basically that idea built into the language.
+
+In everyday React code, you'll rarely write generators. Know what they are and how they pause.

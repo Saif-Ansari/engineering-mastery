@@ -5,7 +5,7 @@
 ## Working now
 
 - Home, Library, subject lists, topic search and Progress. Studio and Paper themes. First visits start with values and references. Returning readers resume their last section.
-- Nine JavaScript topics, 112 independently loadable sections. Values and identity lead to scope and closures, function calls and receivers, prototype lookup, the event loop and promises. Function values come before binding rules. Introduce callbacks, promises and await before tracing the loop. Every topic remains directly accessible.
+- Ten JavaScript topics, 122 independently loadable sections. Values and identity lead to scope and closures, function calls and receivers, prototype lookup, the event loop and promises. Function values come before binding rules. Introduce callbacks, promises and await before tracing the loop. Every topic remains directly accessible.
 - Topic folders in src/content/javascript contain index.mdx with public metadata, ordered section IDs and references. Each ID maps to a sibling MDX file. Use stable identifiers. Include mistakes, recap and questions for the shared review modes.
 - Collapsible outline, text sizing, three reading modes, reversible topic completion, notes, bookmarks and section ratings. Local storage saves the current section, not the exact pixel offset. No device sync.
 - Interactive examples in object identity, closures, function receivers and prototype lookup use real JavaScript operations. Exercise controls reset locally and never mark a lesson complete.
@@ -17,14 +17,16 @@
 
 - Memory covers reachability, leak diagnosis and cache eviction with two interactive models. Checked all sections at 360px and 1440px in Chromium.
 
-- Useful Patterns adds timing and memoization experiments. All 22 automated tests pass. Checked all sections at 360px and 1440px in Chromium.
+- Useful Patterns adds timing and memoization experiments.  Checked all sections at 360px and 1440px in Chromium.
+
+- Topic ten covers modules, iteration, proxies and defaults. It includes a simulated live binding, a step-through generator and a fallback operator comparison. All ten sections were checked at 360px and 1440px in Chromium.
 
 ## Verification and limits
 
-On 2026-12-17, checked the five topic references and reviewed the event-loop timing explanations. Original study material was adapted and generalised. A full technical review of every earlier example remains open. Do not assume the structural audit verifies every statement.
+The catalogue test renders every section, checks review modes and detects orphan pages. All 122 section counts and IDs were checked against the ten outlines and source section counts. On 2026-12-17, checked the first five topic references and reviewed the event-loop timing explanations. Original study material was adapted and generalised. A full technical review of every earlier example remains open. Do not assume the structural audit verifies every statement.
 
 Production build and route tests run via npm run build and npm test. Local Chromium smoke checks covered the first 62 section routes, the trace, notes, ratings and resume. Checked the worked example at 360, 390, 768, 1024, 1440 and 1600px. Sidebar hover and selection use colour and an inset indicator without changing label weight or wrapping. The four foundation experiments were also checked at 360px in Paper and 1440px in Studio. Full accessibility review and testing on physical devices remain open.
 
 ## Next session
 
-Follow the latest request. Review the reader before expanding the catalogue. Keep frontend system design high on the upcoming curriculum list. The next natural JavaScript topic is Extras (modules and iteration). Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).
+Follow the latest request. Review the reader before expanding the catalogue. Keep frontend system design high on the upcoming curriculum list. All ten JavaScript guides are represented. The next proposed subject is React, beginning with rendering. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).

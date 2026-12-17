@@ -1,0 +1,6 @@
+1. Importing whole libraries (`import _ from "lodash"`) and shipping everything. Import only what you use, or use ESM versions of packages.
+2. Modules with hidden side effects on import, which block tree-shaking and cause surprises.
+3. Splitting tiny modules into chunks. Every chunk is an extra request; split by route or by heavy feature.
+4. Using `for...in` on arrays or objects instead of `for...of` with `Object.entries`.
+5. Using proxies in performance-critical code without measuring.
+6. Using `||` where `??` was needed.

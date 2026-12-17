@@ -1,0 +1,37 @@
+Try first, then open the answer.
+
+**1.** Your bundle includes the whole of a big utility library, but you only use one function. Give two possible causes.
+<details>
+<summary>Answer</summary>
+
+The package ships only CommonJS (often harder to analyse), you imported the whole library (`import _ from "lodash"` instead of a single function or an ESM build like `lodash-es`), or the package isn't marked as side-effect free, so the bundler keeps it to be safe.
+</details>
+
+**2.** What does this print?
+```js
+function* gen() {
+  yield 1;
+  yield 2;
+}
+const g = gen();
+console.log([...g], [...g]);
+```
+<details>
+<summary>Answer</summary>
+
+`[1, 2] []`. A generator object can only be used once. After the first spread, it's finished.
+</details>
+
+**3.** `const limit = settings.limit || 100;` What's the bug when a user sets the limit to 0 ("no items")? Fix it.
+<details>
+<summary>Answer</summary>
+
+`0` is falsy, so `||` replaces it with 100. Use `settings.limit ?? 100`.
+</details>
+
+**4.** Where would you use dynamic `import()` in a task-board app?
+<details>
+<summary>Answer</summary>
+
+For parts that are heavy or rarely used: the reports/analytics route with charts, a rich text editor for descriptions, PDF/CSV export, admin settings. Use dynamic imports for utilities and `React.lazy` with `Suspense` for components, and optionally prefetch them when the user hovers over the link.
+</details>

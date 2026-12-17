@@ -1,0 +1,29 @@
+An **async generator** (`async function*`) can `await` inside and `yield` values over time. Loop over it with `for await...of`.
+
+Real use: reading **paginated APIs** as if they were one list:
+
+```js
+async function* allTasks(boardId) {
+  let cursor = null;
+  do {
+    const page = await api.getTasks(boardId, { cursor });
+    yield* page.items;       // hand out this page's tasks one by one
+    cursor = page.nextCursor;
+  } while (cursor != null); // this API uses null to signal the end
+}
+
+for await (const task of allTasks("b1")) {
+  if (task.title.includes("login")) {
+    console.log("found", task);
+    break; // stops early: no more pages are requested
+  }
+}
+```
+
+Other uses: reading a streaming response (`response.body` in the browser), and processing streamed AI responses chunk by chunk.
+
+### What does stopping early save?
+
+Suppose the server returns 50 items per page and the first match is item 53. This loop requests two pages, consumes 53 items and never requests page three. If the consumer spends a second on each item, the generator waits for the next pull.
+
+A break closes the iterator. Use a finally block to release resources held by a generator. Closing a loop does not automatically cancel unrelated requests already in flight.

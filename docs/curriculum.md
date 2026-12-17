@@ -45,7 +45,7 @@ The backend and networking chapters include troubleshooting, questions, answers 
 7. Async Patterns
 8. Memory
 9. Useful Patterns
-10. Extras (modules, iterators and other language features)
+10. Modules, Iteration and Language Features
 
 ## Interactive pilot — The Event Loop
 

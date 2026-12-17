@@ -45,6 +45,7 @@ it("orders foundational topics before the event loop", () => {
     "async-patterns",
     "memory",
     "useful-patterns",
+    "modules-and-iteration",
   ]);
 });
 

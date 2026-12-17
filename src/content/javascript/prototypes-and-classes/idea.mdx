@@ -1,7 +1,7 @@
 You can now explain how a method gets its receiver. But where did the method itself come from? The answer often involves an object’s prototype.
 
 
-Every object has a hidden link to **another object**, called its **prototype**. When you read a property that the object doesn't have, JavaScript follows that link and looks in the prototype. Then the prototype's prototype, and so on. This chain is called the **prototype chain**.
+An ordinary object has an internal prototype link. It points to another object or to `null`, the end of the chain. When you read a property that the object doesn't have, JavaScript follows that link and looks in the prototype. Then the prototype's prototype, and so on. This chain is called the **prototype chain**.
 
 **Picture it:** you ask a junior colleague a question. If they don't know, they ask their lead. If the lead doesn't know, they ask the manager. The first person who knows gives the answer. If nobody knows, the answer is `undefined`.
 

@@ -1,0 +1,36 @@
+An **iterable** is anything `for...of` can loop over: arrays, strings, `Map`, `Set`, `NodeList`, `arguments`. Spread (`[...x]`) and array destructuring also work on any iterable.
+
+How it works: an iterable has a method under the special key `Symbol.iterator`. It returns an **iterator**: an object with a `next()` method that returns `{ value, done }` each time.
+
+```js
+const it = ["a", "b"][Symbol.iterator]();
+it.next(); // { value: "a", done: false }
+it.next(); // { value: "b", done: false }
+it.next(); // { value: undefined, done: true }
+```
+
+Making your own object iterable:
+
+```js
+const sprint = {
+  tasks: ["Login", "Signup"],
+  [Symbol.iterator]() {
+    let i = 0;
+    const tasks = this.tasks;
+    return {
+      next: () => (i < tasks.length
+        ? { value: tasks[i++], done: false }
+        : { value: undefined, done: true }),
+    };
+  },
+};
+
+for (const t of sprint) console.log(t); // Login, Signup
+[...sprint];                             // ["Login", "Signup"]
+```
+
+`for...of` vs `for...in`: `for...of` gives **values** of an iterable. `for...in` visits enumerable string keys, including inherited ones. For an object’s own enumerable string entries, use `Object.entries(obj)` with `for...of`.
+
+### Can you loop twice?
+
+The sprint creates a new iterator on every call to `Symbol.iterator`. Two loops can start at the beginning independently. A generator object instead hands back itself, so a second loop continues from the same position.

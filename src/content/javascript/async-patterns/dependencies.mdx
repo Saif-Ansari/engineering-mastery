@@ -79,6 +79,6 @@ runAll({
 - `render` starts only when both of its dependencies are done.
 - The `Map` makes sure a shared dependency runs once, not once per job that needs it.
 
-(If dependencies can form a loop, A needs B and B needs A, this waits forever. Real tools detect loops first.)
+If A needs B and B needs A, this version calls start(A) again before it has stored the first promise. The recursion eventually overflows the call stack.
 
 The dependency graph must be acyclic. Validate missing IDs and cycles before starting work. For a tree, limit individual network calls. Holding a pool slot while waiting for child jobs in the same full pool can deadlock.

@@ -1,0 +1,76 @@
+import { Bindings } from "../../../activities/Language"
+
+Imagine you split a dashboard into a counter module and a display module. When the counter changes, does the display read the new value or the one it first imported?
+
+A **module** is a file with its own scope. It shares only what it **exports**.
+
+Two module systems you will encounter often:
+
+| | ES modules (ESM) | CommonJS (CJS) |
+|---|---|---|
+| Syntax | `import` / `export` | `require()` / `module.exports` |
+| Where | Browsers, modern Node, all modern frontend tooling | Node.js applications and packages |
+| When imports are resolved | **Before** the code runs (static) | **While** the code runs (`require` is a normal function call) |
+| Loading | Can load in parallel, asynchronously | Synchronous, one by one |
+| Imported values | **Live bindings**: you see later changes | The current module.exports value, often a shared object |
+| Tree-shaking | Often effective | Harder to analyse |
+| Top-level `await` | Yes | No |
+
+### Why "static" matters: tree-shaking
+Because `import` statements are declared at module scope and can't be inside an `if`, bundlers (Vite, webpack, Rollup) can see exactly what's used **before** running anything. They can then remove unused exports from the final bundle. This is called **tree-shaking**.
+
+```js
+import { formatDate } from "./utils.js"; // the bundler can drop every other export of utils.js
+```
+
+Tree-shaking is weaker when:
+- a package only ships CommonJS,
+- you import everything (`import * as utils`) and then use it in dynamic ways,
+- a module has **side effects** (code that runs on import, like adding global CSS or patching objects), so the bundler can't safely drop it. Packages declare `"sideEffects": false` in `package.json` to allow it.
+
+### Live bindings
+
+```js
+// counter.js
+export let count = 0;
+export function increment() { count++; }
+
+// app.js
+import { count, increment } from "./counter.js";
+increment();
+console.log(count); // 1: ESM imports are live views of the exported variable
+```
+
+<Bindings />
+
+### The CommonJS distinction
+
+A CommonJS consumer gets the value of `module.exports`. When that value is an object, other code can observe changes to its properties. Destructuring a number from it captures the number at that moment.
+
+```js
+// counter.cjs
+exports.count = 0;
+exports.increment = () => { exports.count++; };
+
+// app.cjs
+const counter = require("./counter.cjs");
+const { count } = counter;
+counter.increment();
+console.log(counter.count, count); // 1, 0
+```
+
+Replacing the entire exports object later does not redirect existing references. This is different from an ES module import, which follows the exported binding.
+
+In ES modules, you **cannot reassign** an imported binding (`count = 5` throws an error). Imports are read-only views.
+
+### Default vs named exports
+
+```js
+export default function Board() {}  // import Board from "./Board"
+export function Task() {}           // import { Task } from "./Task"
+```
+
+Many teams prefer **named exports**: the names stay the same everywhere, auto-import in editors works better, and renames are easier to track.
+
+### Mixing ESM and CJS
+This is a common source of build errors ("require is not defined", "Cannot use import statement outside a module"). In Node, `"type": "module"` in `package.json` or the `.mjs` extension means ESM; `.cjs` means CommonJS. Bundlers usually hide this difference for frontend code.

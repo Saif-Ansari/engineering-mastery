@@ -1,0 +1,39 @@
+import { Defaults } from "../../../activities/Language"
+
+### Optional chaining `?.`
+Stops and returns `undefined` if the left side is `null` or `undefined`, instead of throwing an error:
+
+```js
+const city = user?.address?.city;  // undefined instead of a crash
+const first = list?.[0];           // safe index access
+onSave?.();                        // skips null or undefined, but a non-function still throws
+```
+
+### Nullish coalescing `??`
+Uses the right side **only** when the left side is `null` or `undefined`. `||` uses it for **any** falsy value:
+
+```js
+const pageSize = 0;
+pageSize || 20;  // 20: wrong if 0 was intended
+pageSize ?? 20;  // 0: correct
+```
+
+### Choose the fallback
+
+Compare a valid zero with an absent value. Then try an empty string. Which choice would preserve a user’s settings?
+
+<Defaults />
+
+Assignment shortcuts:
+
+```js
+settings.limit ??= 50;    // set only if null or undefined
+counts[id] ||= 0;         // set if falsy
+```
+
+### Common mistakes
+- Using `||` for numbers or strings where `0` or `""` are valid values.
+- Putting `?.` everywhere. If a value **must** exist, a crash shows the real bug sooner. Use `?.` only when "missing" is a normal case.
+- Mixing `??` with `||` or `&&` without parentheses is a syntax error: write `(a || b) ?? c`.
+
+Short-circuiting follows a continuous chain. If `user` is null, `user?.address.city` short-circuits. If user exists but address is missing, it throws. Use `user?.address?.city` when both levels are optional.

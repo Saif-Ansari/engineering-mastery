@@ -1,0 +1,32 @@
+A **Proxy** wraps an object and lets you **intercept** operations on it: reading a property, setting one, deleting one, and more. The functions that intercept are called **traps**.
+
+**Reflect** gives you the default behavior for each operation, so a trap can do its extra work and then continue normally.
+
+```js
+function withValidation(task) {
+  return new Proxy(task, {
+    set(target, key, value, receiver) {
+      if (key === "title" && typeof value !== "string") {
+        throw new TypeError("title must be a string");
+      }
+      return Reflect.set(target, key, value, receiver); // do the normal set
+    },
+  });
+}
+
+const t = withValidation({ title: "Login" });
+t.title = "Signup"; // ok
+t.title = 42;       // TypeError
+```
+
+### Real use cases
+- **Reactivity:** Vue 3 and MobX use proxies to know which properties a component reads, then re-render when those properties change.
+- **Immer** (used inside Redux Toolkit): you write code that looks like mutation (`draft.tasks.push(x)`). The proxy records the changes and produces a **new immutable object**.
+- Validation, logging, warnings for unknown keys, default values.
+
+### Costs
+- Trapped operations add work. Measure before deciding whether the cost matters. Avoid proxies in hot loops.
+- Debugging is harder, because behavior is hidden behind normal-looking code.
+- A proxy is not the same object as its target (`proxy !== target`). This can confuse `===` checks.
+
+The receiver matters for inherited setters because it determines their `this`. Returning the boolean from `Reflect.set` also preserves failure when a property cannot be written. Treat the wrapper as a developer aid. Code holding the original target can still bypass it.
