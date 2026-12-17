@@ -1,0 +1,8 @@
+A phone displaying a 360-pixel-wide preview rarely needs the same file as a wide desktop screen. Offer several sizes through `srcset` and describe the display width with `sizes`. The browser can account for screen density when picking a file.
+
+- **Images.** Use an appropriate format and compression level. Lazy-load distant images. Keep the important first image discoverable.
+- **Fonts.** Ship the weights and characters the page needs. Choose how fallback text appears while a font loads and check for shifts when it changes.
+- **CSS.** Keep the styles needed for the first screen small. Check whether a large unrelated stylesheet is blocking it.
+- **Video.** Start with a poster and choose whether metadata or the full video is worth fetching before someone presses Play. Provide captions.
+
+Review the result visually. A smaller image that hides the seat numbers fails the user’s task.

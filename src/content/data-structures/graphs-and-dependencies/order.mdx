@@ -1,0 +1,20 @@
+Put Task and Profile on a list called ready. Take Task out, record it and remove its requirement from Comments. Comments can now join the ready list.
+
+Keep doing this until the list is empty. The result is a **topological order**. Each prerequisite comes before its dependents. More than one order can be valid.
+
+```js
+const ready = jobs.filter(j => left.get(j.id) === 0).map(j => j.id);
+const order = [];
+for (let i = 0; i < ready.length; i++) {
+  const id = ready[i];
+  order.push(id);
+  for (const child of next.get(id)) {
+    const count = left.get(child) - 1;
+    left.set(child, count);
+    if (count === 0) ready.push(child);
+  }
+}
+if (order.length !== jobs.length) throw Error("Cycle detected");
+```
+
+This is Kahn’s algorithm. It spends the counters built in the previous section. Make fresh counters before another run. With typical map access it takes work proportional to the jobs plus the links, written O(V + E). It plans an order without actually starting any requests.

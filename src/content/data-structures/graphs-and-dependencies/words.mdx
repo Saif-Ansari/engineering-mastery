@@ -1,0 +1,7 @@
+A job such as Comments is a **node**. An arrow is an **edge**. We’ll always draw the arrow from the thing you need to the thing that waits for it.
+
+Task → Comments means that Comments depends on Task. Task is its **prerequisite**. Comments is a **dependent** of Task. A chain of arrows is a **path**.
+
+Count the arrows coming into Summary. There are two. That count is its **in-degree**. A job with zero incoming requirements can start immediately.
+
+A path that leads back to its starting point is a **cycle**. A directed graph with no such loops is called a **DAG**, short for directed acyclic graph. A set of jobs that must finish before others start needs this property.

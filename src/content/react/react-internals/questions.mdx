@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. How can React discard a half-finished render?**
+
+<details>
+<summary>Answer</summary>
+
+The current screen remains committed while React prepares a separate draft. A render that changes external state directly would break this guarantee.
+
+</details>
+
+**2. A user types while a transition is rendering results. What can happen?**
+
+<details>
+<summary>Answer</summary>
+
+React can interrupt the lower-priority render, show the urgent input and restart the results work with newer inputs.
+
+</details>
+
+**3. Why does skipping a state Hook cause trouble?**
+
+<details>
+<summary>Answer</summary>
+
+React matches stateful Hook records by call order. Skipping a call changes which record a later call would read.
+
+</details>
+
+**4. Will a transition prevent one 300 ms function from blocking the browser?**
+
+<details>
+<summary>Answer</summary>
+
+No. React can yield between units of work but cannot interrupt an ordinary JavaScript function that is already running.
+
+</details>
+
+**5. Why can a portal click trigger the board handler?**
+
+<details>
+<summary>Answer</summary>
+
+React events follow the React parent chain even when the dialog is placed elsewhere in the browser document.
+
+</details>

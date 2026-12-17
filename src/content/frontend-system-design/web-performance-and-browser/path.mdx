@@ -1,0 +1,14 @@
+The browser receives HTML a little at a time. It reads tags and builds a tree of page elements, called the **DOM**. It also reads CSS to learn how those elements should look.
+
+```text
+HTML → discover styles and images
+CSS  → work out which styles apply
+       measure and position elements
+       draw the first visible content
+```
+
+The steps the browser must finish before it can show useful content form the **critical rendering path**.
+
+A matching stylesheet can hold up drawing. A regular script without async or defer can stop the HTML reader while the script loads and runs. A deferred classic script can download while parsing continues and execute after parsing. An async script executes when ready and may interrupt parsing.
+
+The browser can scan ahead for an image named in the original HTML. If your app waits for JavaScript, fetches a route and only then creates the image, that early scan can’t see it. Check the request’s start time before compressing the file again.

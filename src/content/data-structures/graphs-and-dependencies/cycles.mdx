@@ -1,0 +1,11 @@
+Suppose you change Task so it now needs Summary. Follow the arrows.
+
+```text
+Task → Comments → Summary → Task
+```
+
+Profile can finish, but the other three are stuck. The ordering algorithm stops early because no remaining job has zero requirements.
+
+For a useful error, show the path that loops. While walking one branch, keep track of the jobs on the current path. Coming back to one of those jobs reveals a cycle. Seeing a job that a different branch already finished is fine.
+
+When a user adds an arrow from A to B, first check whether B can already reach A. If it can, the new link closes a loop. Reject the link and explain which existing chain caused the problem.

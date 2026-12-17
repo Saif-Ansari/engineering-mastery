@@ -1,0 +1,13 @@
+Suppose List needs to show rows A and C. First React must discover which children the list wants. Later it must finish the work for the list once it knows what happened to those children.
+
+- **Going down**, a function called `beginWork` can call the component, examine the returned elements and match them to existing children.
+- **Coming back up**, `completeWork` can prepare browser nodes or updates and collect information about changes below this point.
+
+```text
+Begin List
+  Begin A → finish A
+  Begin C → finish C
+Finish List
+```
+
+React may create a new browser node while preparing a render. That node can stay detached. Creating it is different from inserting it into the page the user sees.

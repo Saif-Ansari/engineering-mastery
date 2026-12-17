@@ -1,0 +1,15 @@
+import { RenderTrace } from "../../../activities/RenderTrace"
+
+Prepare the filtered list, then discard it. Start again and commit. Watch the live count in both cases.
+
+<RenderTrace />
+
+This is a step-by-step model. A real app doesn’t have a discard button. React decides whether to finish or restart work.
+
+### The order inside a commit
+
+1. **Before changes**, React can read information it needs from the old page, such as a class component’s scroll snapshot.
+2. **During changes**, it updates the live browser elements, removes old rows and handles work such as detaching old refs and running old layout cleanup.
+3. **After those changes**, React attaches refs and runs layout Effects. A tooltip can now measure its new size before the browser paints.
+
+Ordinary Effects run separately after the commit. They often run after paint, but interactions can change that timing. Once React begins applying a commit, it doesn’t pause halfway to start an unrelated render.

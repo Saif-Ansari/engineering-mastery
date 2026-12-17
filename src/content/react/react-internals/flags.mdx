@@ -1,0 +1,7 @@
+The finished task B has disappeared from the draft. The count text has changed. A and C still show the same titles.
+
+React records work to do using markers called **flags**. For example, the list can remember that a child needs to be removed. A text node can carry a marker that it needs an update. Other flags cover work such as attaching a ref or running an Effect.
+
+A parent can also summarize flags from its descendants. During a commit, React can use those summaries to avoid walking through branches with no relevant changes.
+
+These markers are instructions for later. Marking B for removal during render leaves it visible until the commit.

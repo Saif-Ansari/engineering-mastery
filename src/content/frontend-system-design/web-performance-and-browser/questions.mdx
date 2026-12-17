@@ -1,0 +1,55 @@
+Try each question before revealing the explanation.
+
+**1. The image appears after four seconds. The first byte took 600 ms and the download 400 ms. Where are the remaining three seconds?**
+
+<details>
+<summary>Answer</summary>
+
+They can be split between waiting to start the image request and waiting to show it after download. Inspect both timestamps before changing compression.
+
+</details>
+
+**2. Typing on a phone has a large input delay. What would you check first?**
+
+<details>
+<summary>Answer</summary>
+
+Look for main-thread work already running when the key was pressed. Measure parsing, third-party code and long computations before changing the handler.
+
+</details>
+
+**3. Why try transform instead of animating left or top?**
+
+<details>
+<summary>Answer</summary>
+
+A transform can sometimes reuse a drawn layer and avoid repeated layout. Verify the actual frame cost and memory in the browser.
+
+</details>
+
+**4. Why is unload a poor place to save analytics?**
+
+<details>
+<summary>Answer</summary>
+
+It may never run and can interfere with page restoration. Send small updates earlier and handle the hidden state without assuming a final delivery.
+
+</details>
+
+**5. A lab timing check fails randomly. What would you change?**
+
+<details>
+<summary>Answer</summary>
+
+Stabilize the environment, repeat measurements, compare trends and add predictable asset-size checks. Validate the target with real visit data.
+
+</details>
+
+**6. How would you evaluate two new third-party scripts?**
+
+<details>
+<summary>Answer</summary>
+
+Give each a measurable purpose and owner. Review data access, trial them separately, compare field results and prepare a way to disable each one.
+
+</details>

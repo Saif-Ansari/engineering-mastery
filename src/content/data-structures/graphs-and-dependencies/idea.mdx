@@ -1,0 +1,11 @@
+Open a task page. You need a task, a profile and some comments. The task tells you which conversation to load. The profile gives you the signed-in user’s preferences. A final summary needs both the comments and the profile.
+
+```text
+Task → Comments ─┐
+                 ├→ Summary
+Profile ─────────┘
+```
+
+If the task arrives first, you can start the comments while the profile is still loading. Waiting for both initial requests before starting any follow-up would waste time.
+
+A tree gives each child one parent. Here Summary needs two. A **graph** lets us draw all of these relationships and use them to decide what can happen next.

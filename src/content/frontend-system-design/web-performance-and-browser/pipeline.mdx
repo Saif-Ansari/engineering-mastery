@@ -1,0 +1,12 @@
+You select a seat. The seat turns blue and a summary slides into view. Here are the jobs the browser may need to do.
+
+1. **Style.** Which rules now apply to the selected seat?
+2. **Layout.** How large is the summary and where does it fit?
+3. **Paint.** What shapes, colors and text need to be drawn?
+4. **Composite.** How should previously drawn layers be put together on screen?
+
+A color change usually doesn’t require new geometry. Animating a transform or opacity can sometimes reuse a layer without laying out the page again. That depends on the browser and the content. Check the recording rather than assuming every animation is cheap.
+
+### Why measuring can slow things down
+
+Change a card’s width and immediately ask for its new height. The browser may have to calculate layout on the spot. Repeat this across hundreds of cards and you can force repeated layout work. Where possible, read the measurements together, calculate the changes, then apply the writes together.

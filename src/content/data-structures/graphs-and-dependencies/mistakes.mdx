@@ -1,0 +1,5 @@
+- Drawing arrows in two directions without defining them makes the order impossible to follow.
+- Starting a job and finishing it are different events. Only release a dependent when its required answer is ready.
+- Marking every unfinished node as part of a cycle can blame jobs that merely depend on the loop.
+- Forgetting to free a slot on failure can leave a ready job waiting forever.
+- Starting all work with one Promise call makes it harder to enforce a concurrency limit. Keep functions you can start later.

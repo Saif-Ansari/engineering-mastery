@@ -1,0 +1,25 @@
+Start with a description you can read aloud.
+
+```js
+const jobs = [
+  { id: "Task", needs: [] },
+  { id: "Profile", needs: [] },
+  { id: "Comments", needs: ["Task"] },
+  { id: "Summary", needs: ["Comments", "Profile"] }
+];
+```
+
+This answers “What does Summary need?” When Task finishes you’ll ask the reverse question. “Who was waiting for Task?” Build a second lookup once.
+
+```js
+const next = new Map(jobs.map(j => [j.id, []]));
+const left = new Map();
+for (const job of jobs) {
+  left.set(job.id, job.needs.length);
+  for (const parent of job.needs) {
+    next.get(parent).push(job.id);
+  }
+}
+```
+
+Now `next.get("Task")` gives Comments. `left.get("Summary")` starts at 2. Check the input first for duplicate IDs, missing parents and repeated links. A missing job is different from a circular dependency.

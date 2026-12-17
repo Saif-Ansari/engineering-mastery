@@ -1,0 +1,7 @@
+You switch apps halfway through typing passenger details. The browser may hide the tab, freeze it or discard it under memory pressure. The page may never get a final chance to run cleanup code.
+
+Save important changes as they happen when it is appropriate to retain them. Keep sensitive information out of unnecessary local copies. A small preference might fit in synchronous local storage. Bigger structured data may belong in an asynchronous browser database such as IndexedDB. Important cross-device records need a server.
+
+For small end-of-visit measurements, observe `visibilitychange` and consider `navigator.sendBeacon` when the document becomes hidden. A hidden tab can become visible again. Avoid double-counting visits and don’t treat sending a beacon as proof of delivery. Avoid depending on `unload`.
+
+On return, check whether the browser restored an older page. A seat that was free five minutes ago might now be taken.

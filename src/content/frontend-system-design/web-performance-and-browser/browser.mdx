@@ -1,0 +1,7 @@
+Your browser can download the route photo while you type a station name. It can also use separate processes to isolate pages. Yet a long piece of JavaScript can still make one page feel frozen.
+
+Much of the work for that page shares a **main thread**. Think of one person taking turns reading instructions, handling clicks and working out where things fit. If that person spends 300 milliseconds sorting seats, a tap may have to wait.
+
+Browsers also use other threads for work such as networking, drawing pixels and combining layers. A **Web Worker** lets you run some of your own calculations away from the main thread. It exchanges messages with the page and can’t directly change page elements.
+
+Before moving code anywhere, record the interaction. If the delay is waiting for seat availability from the server, a worker won’t shorten that trip.

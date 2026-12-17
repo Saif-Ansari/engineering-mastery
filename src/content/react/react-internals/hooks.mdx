@@ -1,0 +1,12 @@
+Imagine two calls to `useState` inside Board. The first holds the selected filter and the second holds the search text.
+
+```tsx
+const [filter, setFilter] = useState("all");
+const [query, setQuery] = useState("");
+```
+
+React doesn’t look up the names `filter` and `query`. For stateful Hooks it keeps records connected in order on the component’s Fiber. A record points to the next one. This is called a **linked list**.
+
+On the next render React follows those records in the same order. If you put the first call inside a condition, the second call can end up in the first position. React can report a Hook order error.
+
+Keep ordinary Hooks above early returns and out of loops. The special React `use` API permits conditional calls, but that exception doesn’t apply to `useState`.

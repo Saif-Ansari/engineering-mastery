@@ -1,0 +1,5 @@
+**Module imports.** If a formatting helper changes, follow the reverse links to find the packages that may need retesting. Some module cycles are legal, but a build step that requires completed inputs needs a way to break the loop.
+
+**Forms.** A city picker needs a country. A shipping estimate needs a city and the cart weight. When the country changes, clear or recheck the city and estimate while keeping the weight.
+
+**Spreadsheets.** Editing a price can change the subtotal, tax and total. Recalculate only the affected cells in an order that respects their inputs.

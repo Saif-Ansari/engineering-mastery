@@ -1,0 +1,10 @@
+If the browser discovers a needed resource too late, a hint may help.
+
+- **Preconnect** starts connection work to an important origin.
+- **Preload** asks for a resource needed by this page. Match its URL, type and credentials to the later request so the browser can reuse it.
+- **Prefetch** may bring in a future resource when the browser considers it worthwhile.
+- **Prerender** can prepare a likely next page in advance. Check cost, privacy and whether the page triggers actions before someone visits it.
+
+Hinting everything makes important files compete again. Use the request timeline to verify the improvement.
+
+When a user presses Back, the browser may restore an entire earlier page from its **back/forward cache**. That differs from a service worker, which is browser code that can intercept requests and supply stored responses. Check that restored pages refresh sensitive or time-dependent information such as seat availability.

@@ -1,12 +1,14 @@
 # Current handoff
 
-**Stage — Eight subjects available with 23 topics and 301 sections.** See [run instructions](../README.md). No deployment or remote data storage.
+**Stage — Eight subjects available with 26 topics and 351 sections.** See [run instructions](../README.md). No deployment or remote data storage.
 
 ## Curriculum tracker
 
-The Library derives publication status from the [ordered roadmap](../src/roadmap.ts) and published MDX files. The roadmap has 12 subjects and 97 topics. JavaScript has ten published topics. React, Frontend System Design and Practical Data Structures each have three. Engineering Decisions, UI and UX Design, Networking and Backend Engineering each have one. Home and Library show all subjects in a single list. Future subjects display Planned without a link. Only published topics are shown in the app. See the live Library for current counts. Publication does not imply learner completion or a full technical audit.
+The Library derives publication status from the [ordered roadmap](../src/roadmap.ts) and published MDX files. The roadmap has 12 subjects and 97 topics. JavaScript has ten published topics. React, Frontend System Design and Practical Data Structures each have four. Engineering Decisions, UI and UX Design, Networking and Backend Engineering each have one. Home and Library show all subjects in a single list. Future subjects display Planned without a link. Only published topics are shown in the app. See the live Library for current counts. Publication does not imply learner completion or a full technical audit.
 
 ## Working now
+
+- React Internals (16 sections), Web Performance and the Browser (20) and Graphs and Dependencies (14) follow the fourth guides. On 2026-12-18, checked the linked references and tested the three teaching models. Production build and 52 tests passed. Chromium checked all 50 routes at 360, 768 and 1440px.
 
 - Effects (15 sections), Trees (12) and Networking and APIs (16) follow the third guide in each subject. Checked the React, data structure, accessibility and web protocol references on 2026-12-18. The reply exercise uses React cleanup with manually delivered local replies. The folder example illustrates visible rows. The request timeline models independent requests with fixed service times and no bandwidth contention.
 - Production build and 49 tests passed. Chromium opened all 43 new production routes at 360, 768 and 1440px with no page overflow or runtime errors, and exercised the three examples.
@@ -43,4 +45,4 @@ Production build and route tests run via npm run build and npm test. Local Chrom
 
 ## Next session
 
-Follow the latest request. Review the reader before expanding the catalogue. The next proposed Frontend System Design topic is Web Performance and the Browser. Check guide claims against current primary sources as each topic is written. All ten JavaScript guides are represented. The next proposed React topic is React Internals. The next proposed Practical Data Structures topic is Graphs and Dependencies. Wait for a request before adding it. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).
+Follow the latest request. Review the reader before expanding the catalogue. The next proposed Frontend System Design topic is Accessibility. Check guide claims against current primary sources as each topic is written. All ten JavaScript guides are represented. The next proposed React topic is Refs, Portals, Events and Errors. The next proposed Practical Data Structures topic is Queues and Stacks. Wait for a request before adding it. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).

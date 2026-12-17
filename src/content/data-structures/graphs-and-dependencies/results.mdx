@@ -1,0 +1,12 @@
+The most useful part of finishing Task is the answer you receive. Suppose the task points to conversation 81.
+
+```js
+const results = new Map();
+results.set("Task", { id: 42, conversationId: 81 });
+const { conversationId } = results.get("Task");
+const url = "/comments?conversation=" + conversationId;
+```
+
+Keep results for one run together. Each job should read only the parents it declared. That way its prerequisites explain everything it needs.
+
+Check `results.has(id)` when a job may legitimately return an empty value. Don’t confuse a result of zero or false with a job that never finished. Release large answers once no remaining job or view needs them.

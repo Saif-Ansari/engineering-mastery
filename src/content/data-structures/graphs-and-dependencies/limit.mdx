@@ -1,0 +1,17 @@
+Imagine 500 thumbnails becoming ready at once. Starting all of them can compete with the important task details and overwhelm the service. Choose how many jobs can be running at the same time. That maximum is a **concurrency limit**.
+
+```text
+While a slot is free and the ready list has work
+  Take one job and reserve a slot
+  Start the job
+
+When a job settles
+  Record its result or failure
+  Release its slot
+  Update the jobs that depended on it
+  Check the ready list again
+```
+
+A limit of four means at most four unfinished jobs at once. It doesn’t mean four requests per second. A service with a rate limit may also need a rule about when new jobs can start.
+
+Choose the limit by measuring time to useful content, errors and memory on representative devices. A fixed number in an example is only a starting point.

@@ -1,0 +1,12 @@
+A user opens project A, then quickly switches to project B. You don’t want queued jobs for A starting after the switch. You also don’t want a late result overwriting B.
+
+```js
+const controller = new AbortController();
+const pending = fetch("/projects/a", { signal: controller.signal });
+// When the user switches projects:
+controller.abort();
+```
+
+Pass the signal to work that supports cancellation. Handle the rejected request in the caller. Stop taking waiting jobs from A’s queue and check the run ID before accepting a result. Release occupied slots even when a job fails or is cancelled.
+
+Cancelling a browser request doesn’t roll back a server write. Reconcile uncertain saves separately.

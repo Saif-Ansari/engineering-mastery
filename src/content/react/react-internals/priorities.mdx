@@ -1,0 +1,17 @@
+You type “pa” into a search box. Showing the letters should be quick. Updating a long list of matches may take much longer.
+
+```tsx
+const [text, setText] = useState("");
+const [filter, setFilter] = useState("");
+const [pending, startTransition] = useTransition();
+
+function onChange(event) {
+  const next = event.target.value;
+  setText(next);
+  startTransition(() => setFilter(next));
+}
+```
+
+The input reads `text`. The expensive results read `filter`. The text update stays urgent. Marking the filter update as a **transition** tells React that the results can wait. Use `pending` to let the reader know older results may still be visible.
+
+Inside React, **lanes** are labels represented by bits. They help group pending updates and decide which work to include in a render. Work skipped at one priority can stay queued for a later render. There isn’t a separate JavaScript thread for each lane.

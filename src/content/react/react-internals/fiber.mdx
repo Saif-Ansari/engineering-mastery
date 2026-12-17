@@ -1,0 +1,7 @@
+Suppose the second task has an open editor. The row above it disappears. You expect the editor to stay open on the same task.
+
+Every time you write `<TaskRow key={task.id} task={task} />`, you give React a description of the row you want. React also needs a longer-lived record of the work and state associated with that row. Inside React, this record is called a **Fiber**.
+
+Think of a small work card. It can hold the component type and key, previous inputs, state, pending work and links to related records. A component’s record is different from the browser element you can inspect in DevTools. One component can return several browser elements or none at all.
+
+The stable key helps React match the row among its siblings. An index key can match the old editor to a different task after filtering.

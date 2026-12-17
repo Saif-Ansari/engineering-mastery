@@ -1,0 +1,11 @@
+The three **Core Web Vitals** give us a shared way to discuss loading, response and stability.
+
+| Metric | What it tells you | Good at p75 |
+| --- | --- | --- |
+| Largest Contentful Paint (LCP) | When the largest eligible visible image or text appeared | 2.5 s or less |
+| Interaction to Next Paint (INP) | How long a representative slow interaction took to show a frame | 200 ms or less |
+| Cumulative Layout Shift (CLS) | How much visible content shifted unexpectedly in the worst group of shifts | 0.1 or less |
+
+Assess the metrics separately for mobile and desktop. INP summarizes interactions over a visit, with allowances for outliers on highly interactive pages. The 200 ms guideline applies to the distribution of visit scores. It isn’t a promise about every tap.
+
+A fast LCP doesn’t tell you whether the ticket purchase succeeded. Track product outcomes too, such as time to see available seats and how often a booking fails.

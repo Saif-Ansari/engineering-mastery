@@ -1,0 +1,11 @@
+import { ImageTiming } from "../../../activities/ImageTiming"
+
+The main photo appears after four seconds. It took just 400 milliseconds to download. Where did the other 3.6 seconds go?
+
+Split the wait into four parts. First the browser waits for the start of the page. Then it waits to discover and request the photo. Next it receives the bytes. Finally it waits until the page can actually show them.
+
+<ImageTiming />
+
+In this example the page keeps the image hidden until an animation finishes. Shrinking the download moves time into the final wait. Remove the display delay and early discovery starts to matter.
+
+For a real page, inspect which element produced LCP. If it’s the main image, make it easy to discover in the HTML, avoid lazy-loading it and consider high fetch priority for that one important resource. If the element is text, investigate font and style delays instead.

@@ -1,0 +1,12 @@
+React can listen for many browser events at the root container and work out which component handlers to call. This is called **event delegation**. Some events need different handling.
+
+Now put a dialog inside a Board component but use a portal to display its elements under `document.body`. A **portal** changes where those elements appear in the browser’s document.
+
+```text
+React parents           Browser parents
+Board                   body
+└─ Dialog               ├─ app root → Board
+   └─ Save              └─ Dialog → Save
+```
+
+Clicking Save can still trigger Board’s React click handler. The click follows the React parent chain through the portal. If clicking inside the dialog should never trigger the board action, consider placing the handler closer to its intended target or stopping propagation at the appropriate boundary.

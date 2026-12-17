@@ -1,0 +1,10 @@
+Try explaining each step before reading the next one.
+
+1. **Click.** The browser reports the interaction. React finds the filter handler.
+2. **Request.** The handler calls `setFilter("open")`. React queues the update and marks pending work.
+3. **Choose.** React decides which pending work to process. This click needs prompt feedback.
+4. **Prepare.** The board calculates two remaining tasks. React matches their keys and records the removed row and changed count.
+5. **Commit.** The live page loses B and the count becomes 2. Layout Effects can measure the resulting page.
+6. **Paint.** The browser draws the new screen. If B had an active subscription, its Effect cleanup must also release that subscription.
+
+Now change one detail. B was being edited. Removing the row also removes its local state. If a draft must survive filtering, give it a longer-lived owner keyed by task ID. React can correctly remove a row and still surprise the user if we chose the wrong place for the draft.

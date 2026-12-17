@@ -1,0 +1,12 @@
+A promotion arrives above Pay and pushes the entire form down. You were aiming at one button and hit another. That’s the kind of unexpected movement CLS helps reveal.
+
+Reserve space for images and embedded content. Supplying an image’s width and height gives the browser its shape before the file arrives.
+
+```tsx
+<img src="/route.webp" alt="Route through the mountains"
+     width={960} height={540} style={{ width: "100%", height: "auto" }} />
+```
+
+For a banner, set aside a predictable slot or place it below the current task. For web fonts, choose a fallback with similar dimensions. Avoid inserting content above an active form just because a request finished.
+
+CLS is a score based on the affected area and distance moved. It isn’t measured in seconds. Some changes shortly after user input are excluded, so also watch the actual interaction.

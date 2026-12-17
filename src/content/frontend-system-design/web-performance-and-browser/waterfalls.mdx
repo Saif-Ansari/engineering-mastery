@@ -1,0 +1,5 @@
+The page first downloads the app, then asks for the train, then asks for seats. Do all three waits have to happen?
+
+If the route already includes the train ID, start the seat request earlier. A server-rendered page might include useful initial content while the browser downloads the interactive controls. A long-lived client app might instead reuse previously loaded data. Weigh the time to first useful content against how long controls take to become usable.
+
+Try the [request timeline](/library/frontend-system-design/networking-and-apis/latency). Give independent requests a long round trip. Then start them together and explain the difference. For dependent work, consider returning the needed IDs earlier or combining related server reads.

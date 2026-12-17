@@ -1,0 +1,12 @@
+Imagine editing a document while someone else reads the published version. You can change a paragraph, reconsider it and start again. The reader still sees the last published version.
+
+React keeps a **current tree** describing the committed UI. While preparing an update, it builds a **work-in-progress tree**. Related versions of a record can point to each other through a field called `alternate`.
+
+```text
+Current                      Draft
+Board · All                  Board · Open
+├─ Count 3                   ├─ Count 2
+└─ List A, B, C              └─ List A, C
+```
+
+This doesn’t mean React duplicates the entire browser page. It reuses records and unchanged work where possible. After a successful commit, the finished version becomes current. If React abandons a draft, the old screen can remain in place.

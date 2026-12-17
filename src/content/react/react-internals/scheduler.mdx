@@ -1,0 +1,5 @@
+Imagine checking 500 rows. If each row takes a small amount of time, React can sometimes stop between units, give the browser a chance to handle input and continue later. Splitting work across these opportunities is called **time slicing**.
+
+Now imagine a single function that sorts and transforms a huge dataset for 300 milliseconds before it returns. React cannot reach into that running function and pause its loop. Wrapping the update in a transition won’t move that calculation to another thread.
+
+Use a performance recording to distinguish many small component calls from one long calculation. For the latter, reduce the amount of work, reuse a result when the inputs haven’t changed, break it up or consider a Web Worker for independent computation.

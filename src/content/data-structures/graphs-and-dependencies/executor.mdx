@@ -1,0 +1,9 @@
+import { DependencyLab } from "../../../activities/DependencyLab"
+
+Finish Task first. Can Comments run while Profile is still unfinished? Now reset and fail Task. Look at which branch survives.
+
+<DependencyLab />
+
+The buttons stand in for jobs finishing. A real **executor** is the code that starts ready jobs, receives their results and wakes up the right dependents. Unlike the planning algorithm, it reduces counters only when the required result has actually arrived.
+
+If Task takes one second, Profile five seconds and Comments one second, Comments can finish at second two. Waiting for Profile first pushes that to second six. If Summary needs both, the earlier approach lets Summary start at second five.

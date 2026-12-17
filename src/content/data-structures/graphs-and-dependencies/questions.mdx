@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. A one-second job unlocks another one-second job. A separate job takes five seconds. When can the child finish?**
+
+<details>
+<summary>Answer</summary>
+
+After two seconds if it starts immediately and a slot is free. A barrier after all initial jobs would delay it to six seconds.
+
+</details>
+
+**2. Why keep a counter of missing results?**
+
+<details>
+<summary>Answer</summary>
+
+Each completed parent updates only its outgoing links. You avoid rescanning every dependency whenever a job finishes.
+
+</details>
+
+**3. A leads to B and B leads to C. Can you add C to A?**
+
+<details>
+<summary>Answer</summary>
+
+No. A can already reach C. The new arrow would create a cycle.
+
+</details>
+
+**4. One of 50 jobs fails. What happens next?**
+
+<details>
+<summary>Answer</summary>
+
+Block jobs requiring that answer, release the occupied slot and keep unrelated work running when it remains useful. Stop the whole operation if a required safety check fails.
+
+</details>
+
+**5. Which structures help an executor?**
+
+<details>
+<summary>Answer</summary>
+
+A ready queue, a count of remaining requirements, a lookup of dependents, an active job set and a result table keyed by job ID.
+
+</details>

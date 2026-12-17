@@ -1,0 +1,7 @@
+Picture the Board component returning a Count followed by a List. The list returns two task rows.
+
+React can start at Board, go down to Count, move across to List, then visit the rows. To navigate it keeps links to a first child, a next sibling and a parent. In the source the parent link is called `return`.
+
+Why bother with links when a function could just call its children? By keeping track of where the work is, React can pause some renders between units and come back later. It can also start over if a more urgent update makes the old plan useless.
+
+This traversal is a useful example of a [tree walk](/library/data-structures/trees/walk). React can skip branches that have no relevant work.

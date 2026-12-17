@@ -1,0 +1,11 @@
+The user taps seat 12A. The next frame showing a selection arrives 320 ms later. Which part took too long?
+
+```text
+Tap → wait for a free main thread   180 ms
+    → run the event handlers         40 ms
+    → prepare and display a frame   100 ms
+```
+
+The handler itself accounts for only 40 ms. The first 180 ms is **input delay**. Look for a long job that started before the tap. The last 100 ms is **presentation delay**. Check rendering work such as recalculating every seat’s position.
+
+Show useful feedback as soon as possible. Mark the chosen seat as pending, then confirm after the server responds. Move unrelated analytics work out of that first update. A Promise callback alone may run before paint, so use a genuine opportunity to yield to the browser when splitting long work.
