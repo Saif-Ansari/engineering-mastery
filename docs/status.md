@@ -5,7 +5,7 @@
 ## Working now
 
 - Home, Library, subject lists, topic search and Progress. Studio and Paper themes. First visits start with values and references. Returning readers resume their last section.
-- Seven JavaScript topics, 90 independently loadable sections. Values and identity lead to scope and closures, function calls and receivers, prototype lookup, the event loop and promises. Function values come before binding rules. Introduce callbacks, promises and await before tracing the loop. Every topic remains directly accessible.
+- Eight JavaScript topics, 101 independently loadable sections. Values and identity lead to scope and closures, function calls and receivers, prototype lookup, the event loop and promises. Function values come before binding rules. Introduce callbacks, promises and await before tracing the loop. Every topic remains directly accessible.
 - Topic folders in src/content/javascript contain index.mdx with public metadata, ordered section IDs and references. Each ID maps to a sibling MDX file. Use stable identifiers. Include mistakes, recap and questions for the shared review modes.
 - Collapsible outline, text sizing, three reading modes, reversible topic completion, notes, bookmarks and section ratings. Local storage saves the current section, not the exact pixel offset. No device sync.
 - Interactive examples in object identity, closures, function receivers and prototype lookup use real JavaScript operations. Exercise controls reset locally and never mark a lesson complete.
@@ -15,6 +15,8 @@
 
 - Async Patterns covers scheduling, cancellation, retries and ordering with two simulations. Checked all sections at 360px and 1440px in Chromium.
 
+- Memory covers reachability, leak diagnosis and cache eviction with two interactive models. Checked all sections at 360px and 1440px in Chromium.
+
 ## Verification and limits
 
 On 2026-12-17, checked the five topic references and reviewed the event-loop timing explanations. Original study material was adapted and generalised. A full technical review of every earlier example remains open. Do not assume the structural audit verifies every statement.
@@ -23,4 +25,4 @@ Production build and route tests run via npm run build and npm test. Local Chrom
 
 ## Next session
 
-Follow the latest request. Review the reader before expanding the catalogue. Keep frontend system design high on the upcoming curriculum list. The next natural JavaScript topic is Memory. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).
+Follow the latest request. Review the reader before expanding the catalogue. Keep frontend system design high on the upcoming curriculum list. The next natural JavaScript topic is Useful Patterns. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).

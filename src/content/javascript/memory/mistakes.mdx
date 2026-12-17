@@ -1,0 +1,7 @@
+1. Adding listeners, intervals or subscriptions without a cleanup.
+2. Keeping references to removed DOM nodes.
+3. Unlimited caches and logs on long-running pages.
+4. Big objects captured by small, long-lived closures.
+5. Using a normal `Map` keyed by objects you don't own, where a `WeakMap` would free them automatically.
+6. Relying on `WeakRef` or `FinalizationRegistry` timing for app logic.
+7. Measuring memory with `console.log`s still in the code.

@@ -1,0 +1,37 @@
+### `WeakMap`
+Like a `Map`, but:
+- keys must be objects or non-registered symbols. Strings and numbers cannot be keys,
+- the key is held **weakly**: if nothing else references the key object, the entry disappears automatically,
+- it can't be looped over and has no `size` (because entries can vanish at any time).
+
+**Use it to attach extra data to objects you don't own, without keeping them alive:**
+
+```js
+const tooltipFor = new WeakMap();
+
+function attachTooltip(element, text) {
+  tooltipFor.set(element, createTooltip(text));
+}
+// When the element is removed and forgotten, its tooltip entry goes away too.
+```
+
+Another use: caching a computed result **per object**:
+
+```js
+const summaryCache = new WeakMap();
+function getSummary(board) {
+  if (!summaryCache.has(board)) summaryCache.set(board, computeSummary(board));
+  return summaryCache.get(board);
+}
+// With immutable updates, a changed board is a new object, so it gets a fresh summary,
+// and the old board's entry is freed together with the old board.
+```
+
+### `WeakSet`
+A set of objects, held weakly. Example: "objects I've already processed".
+
+### `WeakRef` and `FinalizationRegistry`
+- `WeakRef` holds a reference that doesn't keep the object alive. `ref.deref()` returns the object, or `undefined` if it was freed.
+- `FinalizationRegistry` may run a cleanup callback after collection. It might never run.
+
+When the GC runs is **unpredictable**, so never build app logic that depends on it. These are rare tools for specific caches and libraries. Mention that you know they exist; don't reach for them first.

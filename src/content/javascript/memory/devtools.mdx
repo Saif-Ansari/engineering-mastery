@@ -1,0 +1,18 @@
+### Step 1: confirm memory keeps growing
+- Open **Performance monitor** (DevTools → More tools) and watch **JS heap size**.
+- Do the suspicious action many times (open and close a panel 20 times).
+- Click the **trash icon** ("Collect garbage") in the Memory panel.
+- A higher baseline can reflect normal caching. Warm up first and repeat identical cycles. Look for continued growth and inspect the retaining path before calling it a leak.
+
+### Step 2: compare heap snapshots
+1. Memory panel → **Heap snapshot** → take snapshot 1.
+2. Do the action several times (open/close the panel 10 times).
+3. Take snapshot 2.
+4. Choose **Comparison** view. Look for object types whose count grows by roughly 10 (your number of repetitions).
+5. Click an object and read the **Retainers** section: it shows the chain of references keeping it alive, for example `listener → closure → task`.
+
+### Step 3: look for detached DOM
+In a snapshot, type **"Detached"** in the class filter to find removed DOM nodes that are still referenced.
+
+### Allocation timeline
+**Allocations on timeline** records which objects are created over time and which ones survive. Blue bars that stay are kept objects.

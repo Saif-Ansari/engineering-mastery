@@ -1,0 +1,9 @@
+You close a document editor, but each time you reopen it the tab uses more memory. How can a panel that no longer appears on screen still hold a document in memory?
+
+You never free memory by hand in JavaScript. The engine has a **garbage collector** (GC): a part of the engine that finds objects your program can no longer reach and frees them.
+
+The key word is **reachable**. If your code can still get to an object through any chain of references, the GC must keep it, **even if you'll never use it again**.
+
+So a **memory leak** in JS means: *something you no longer need is still reachable.*
+
+**Picture it:** balloons tied with strings. Anything still tied to something you're holding stays. Cut every string to a balloon and it is eligible for collection. A leak is a forgotten string, for example an event listener still holding on.

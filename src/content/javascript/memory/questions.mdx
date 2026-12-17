@@ -1,0 +1,36 @@
+Try first, then open the answer.
+
+**1.** Is this a leak? Why?
+```js
+function TaskPanel({ taskId }) {
+  useEffect(() => {
+    const id = setInterval(() => refresh(taskId), 5000);
+  }, [taskId]);
+}
+```
+<details>
+<summary>Answer</summary>
+
+Yes. The interval is never cleared. Every time `taskId` changes or the panel remounts, a new interval starts and the old ones keep running (and keep their closures alive). Fix: `return () => clearInterval(id);`.
+</details>
+
+**2.** You want to store a "last scroll position" for each DOM element of a list, without stopping removed elements from being freed. Which structure?
+<details>
+<summary>Answer</summary>
+
+A `WeakMap` with the element as the key. When the element is removed and nothing else references it, its entry disappears automatically.
+</details>
+
+**3.** An LRU cache with limit 2 does: `set(a)`, `set(b)`, `get(a)`, `set(c)`. Which keys remain?
+<details>
+<summary>Answer</summary>
+
+`a` and `c`. After `get(a)`, `b` is the least recently used, so `set(c)` removes `b`.
+</details>
+
+**4.** Memory keeps growing every time a modal opens and closes. Describe how you'd find the cause.
+<details>
+<summary>Answer</summary>
+
+Take a heap snapshot, open and close the modal about 10 times, force garbage collection, and take a second snapshot. Use Comparison view to find objects that grew by about 10. Open one and read its retainers chain to see what holds it (often a listener, a subscription, or a module-level array). Also filter for "Detached" to find removed DOM nodes that are still referenced.
+</details>

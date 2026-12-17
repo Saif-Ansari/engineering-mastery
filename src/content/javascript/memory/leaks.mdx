@@ -1,0 +1,74 @@
+### 1) Listeners that are never removed
+
+```js
+function openTaskPanel(task) {
+  window.addEventListener("resize", () => layout(task)); // never removed
+}
+// Each time a panel opens: one more listener, each holding a `task`.
+```
+
+Fix: remove it when done. In React, return a cleanup:
+
+```js
+useEffect(() => {
+  const onResize = () => layout(task);
+  window.addEventListener("resize", onResize);
+  return () => window.removeEventListener("resize", onResize);
+}, [task]);
+```
+
+Or use an `AbortController` signal to remove many listeners at once:
+
+```js
+const controller = new AbortController();
+window.addEventListener("resize", onResize, { signal: controller.signal });
+document.addEventListener("keydown", onKey, { signal: controller.signal });
+controller.abort(); // removes both
+```
+
+### 2) Timers and intervals
+A running `setInterval` keeps its callback, and everything the callback's closure references, alive forever. Always `clearInterval` it.
+
+### 3) Subscriptions
+WebSocket handlers, store subscriptions, `ResizeObserver`, `IntersectionObserver`, `MutationObserver`: each must be unsubscribed or disconnected (`observer.disconnect()`).
+
+### 4) Detached DOM nodes
+A **detached** node is outside the document tree. Detachment alone is fine. If a live object keeps a reference to that node, its subtree can stay reachable too.
+
+```js
+const rows = [];
+function addRow(task) {
+  const tr = renderRow(task);
+  table.append(tr);
+  rows.push(tr); // a reference kept in an array
+}
+function clearTable() {
+  table.innerHTML = ""; // rows are gone from the page... but still in `rows`
+}
+```
+
+Fix: clear the array too, or don't keep DOM references at all. Use `WeakMap` if you must attach data to nodes (section 5).
+
+### 5) Caches and maps that only grow
+```js
+const cache = new Map();
+function getTaskView(task) {
+  if (!cache.has(task.id)) cache.set(task.id, buildView(task));
+  return cache.get(task.id);
+}
+// Runs all day on a live dashboard: the map grows forever.
+```
+
+Fix: limit the size (section 6), or clear old entries.
+
+### 6) Closures holding big data
+A small callback can keep a huge object alive, just because it uses one field of it. Copy out only what you need.
+
+### 7) Accidental globals and module-level arrays
+```js
+const history = []; // module level: lives as long as the app
+export function track(event) { history.push(event); } // grows forever
+```
+
+### 8) `console.log` of objects
+DevTools can keep logged objects alive so you can expand it later. That's fine while debugging, but it confuses leak hunting. Remove the logs before measuring memory.

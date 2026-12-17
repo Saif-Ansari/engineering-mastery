@@ -1,0 +1,6 @@
+For dashboards with tens of thousands of items:
+- **Don't keep several copies** of the same big list (raw, filtered, sorted, mapped) if one plus derived views will do. Compute views on demand, or memoize them.
+- **Store data normalized**: one `Map` of items by id, plus arrays of ids for lists. Covered in the data structures topic.
+- **Render only what's visible** (virtualization). 50,000 DOM nodes cost far more memory than 50,000 small objects.
+- **Typed arrays** (`Float32Array`, `Uint32Array`) store numbers compactly, for example for large chart datasets.
+- **Cap history:** undo stacks, event logs and live chart buffers need a maximum length.

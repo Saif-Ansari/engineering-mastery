@@ -1,0 +1,11 @@
+The stack and heap are a mental model. JavaScript does not specify a physical storage location for each value. An engine may optimise away allocations, and captured bindings can outlive a call.
+- **Stack**: small, short-lived storage for the function call currently running: its local primitive values and references. It's cleared automatically when the function returns.
+- **Heap**: big storage for **objects** (objects, arrays, functions, closures' variables). This is what the GC manages.
+
+```js
+function openTask() {
+  const id = 7;                   // a small value, part of this call
+  const task = { id, tags: [] };  // the object lives in the heap; `task` is a reference to it
+  return task;                    // the reference escapes, so the object stays alive
+}
+```

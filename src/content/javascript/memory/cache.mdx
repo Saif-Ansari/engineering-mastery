@@ -1,0 +1,41 @@
+import { Cache } from "../../../activities/Memory"
+
+An **LRU cache** ("Least Recently Used") keeps a maximum number of entries. When it's full, it removes the entry that was used the longest time ago.
+
+In this simulation a miss loads the requested entry. A hit moves it to the most recent end without adding a duplicate.
+
+<Cache />
+
+A `Map` remembers insertion order, which makes this easy:
+
+```js
+class LRUCache {
+  constructor(limit) {
+    this.limit = limit;
+    this.map = new Map();
+  }
+
+  get(key) {
+    if (!this.map.has(key)) return undefined;
+    const value = this.map.get(key);
+    this.map.delete(key);      // move to the "most recent" end
+    this.map.set(key, value);
+    return value;
+  }
+
+  set(key, value) {
+    this.map.delete(key);
+    this.map.set(key, value);
+    if (this.map.size > this.limit) {
+      const oldestKey = this.map.keys().next().value; // first key = least recently used
+      this.map.delete(oldestKey);
+    }
+  }
+}
+```
+
+Map operations are typically fast. JavaScript requires average sublinear access, without guaranteeing constant time for this implementation. This is a common interview task and a useful real tool: caching rendered previews, API responses, or images.
+
+An entry limit is not a byte limit. Three huge images can still exceed a device’s budget. Consider tracking approximate bytes as well.
+
+Other options: expire entries after some time (TTL, "time to live"), or clear the cache when the user leaves a page.

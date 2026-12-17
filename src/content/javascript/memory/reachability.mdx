@@ -1,0 +1,33 @@
+import { Retainers } from "../../../activities/Memory"
+
+### Roots
+The GC starts from **roots**: starting points the engine treats as live. Here are some roots and paths reachable from them:
+- global variables (`window.x`, module-level variables that are still in use),
+- variables of the functions currently running,
+- the DOM tree of the page,
+- active timers, listeners on live targets such as window, and callbacks held by live operations (along with everything their closures reference).
+
+### Mark and sweep
+1. **Mark:** start from the roots and follow every reference, marking each object reached.
+2. **Sweep:** free everything that wasn't marked.
+
+```
+root (window) ──► store ──► tasks Map ──► task objects   ✓ kept
+
+detached task objects (nothing points to them)           ✗ freed
+```
+
+Objects that point to each other in a circle (A → B → A) are still freed if nothing reachable points to the circle.
+
+### Trace the last reference
+
+A panel is detached. A window listener closes over it and a cache also stores it. Remove either path and check whether the other can still reach the panel. This is a model of reachability, not a measurement of your browser’s heap.
+
+<Retainers />
+
+### Generations
+Most objects die young (temporary arrays in a `map` call, objects in one render). Many engines therefore split the heap:
+- **Young space:** collected often and quickly.
+- **Old space:** objects that survived several collections. Collected less often, and it takes longer.
+
+GC runs on the main thread (partly in the background in modern engines). A big collection can cause a small pause, which can show up as jank. Creating huge numbers of temporary objects in hot code (on every scroll event, for example) makes the GC work harder.
