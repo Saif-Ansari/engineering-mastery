@@ -1,0 +1,41 @@
+Try first, then open the answer.
+
+**1.** A user types "task" (4 key presses, 100 ms apart) into a box with a 300 ms debounced search. How many searches run, and with what text?
+<details>
+<summary>Answer</summary>
+
+One search, with "task", about 300 ms after the last key press. Each key press restarts the timer.
+</details>
+
+**2.** Scroll events fire every 10 ms for 1 second, through `throttle(fn, 200)` (the version in this file). About how many times does `fn` run?
+<details>
+<summary>Answer</summary>
+
+About 6: once at the start, then about once every 200 ms during the second, plus the trailing call with the last event.
+</details>
+
+**3.** Why does this not debounce?
+```js
+function Search() {
+  const [query, setQuery] = useState("");
+  const search = debounce(q => api.search(q), 300);
+  return (
+    <input
+      value={query}
+      onChange={e => { setQuery(e.target.value); search(e.target.value); }}
+    />
+  );
+}
+```
+<details>
+<summary>Answer</summary>
+
+Every key press calls `setQuery`, which re-renders `Search`, and each render creates a **new** debounced function with its own timer. The next key press goes to the new debouncer, which can't cancel the previous one's timer, so every key press still sends a search. Create it once with `useMemo` / `useRef` and cancel it on unmount, or debounce the value with a hook.
+</details>
+
+**4.** What does `curry((a, b, c) => a + b + c)(1)(2, 3)` return?
+<details>
+<summary>Answer</summary>
+
+`6`. After `(1)` it waits for more arguments. `(2, 3)` makes 3 in total, which equals `fn.length`, so it runs.
+</details>

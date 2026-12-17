@@ -1,0 +1,63 @@
+import { Memo } from "../../../activities/UsefulPatterns"
+
+### The idea
+**Remember the result for given inputs, so the same inputs don't get calculated twice.**
+
+Only safe for **pure functions**: functions whose result depends only on their inputs and that change nothing outside themselves.
+
+### Code
+
+```js
+function memoize(fn, getKey = (...args) => JSON.stringify(args)) {
+  const cache = new Map();
+  return (...args) => {
+    const key = getKey(...args);
+    if (cache.has(key)) return cache.get(key);
+    const result = fn(...args);
+    cache.set(key, result);
+    return result;
+  };
+}
+
+const slowScore = (a, b) => { /* heavy calculation */ return a * b; };
+const fastScore = memoize(slowScore);
+fastScore(3, 4); // calculated
+fastScore(3, 4); // from the cache
+```
+
+### Things to decide
+- **The key.** `JSON.stringify` works for simple values, but it's slow for big objects and treats objects with the same content as equal. For object inputs, a `WeakMap` keyed by the object itself is often better, especially with immutable data, where "same object" means "same content".
+- **Size.** An unlimited cache is a memory leak on a long-lived page. Use an LRU or remember only the **last** call.
+
+### "Remember only the last call" (very common)
+
+```js
+function memoizeLast(fn) {
+  let lastArgs, lastResult;
+  return (...args) => {
+    const same = lastArgs
+      && args.length === lastArgs.length
+      && args.every((arg, i) => Object.is(arg, lastArgs[i]));
+    if (!same) {
+      lastResult = fn(...args);
+      lastArgs = args;
+    }
+    return lastResult;
+  };
+}
+
+const selectOpenTasks = memoizeLast(tasks => tasks.filter(t => t.status === "open"));
+```
+
+React compares each dependency with `Object.is`. A selector that caches its last input by identity will reuse a stale value if the array changes in place. Each choice below starts with a single task.
+
+<Memo />
+
+The JSON key example is deliberately limited. For example, [undefined] and [null] both serialise to the same JSON array. Keys may also differ with property insertion order. Decide what equality should mean before choosing a cache.
+
+### In React
+- `useMemo(() => compute(a, b), [a, b])`: remember a calculated value between renders.
+- `useCallback(fn, deps)`: remember a function, so its reference stays the same.
+- `React.memo(Component)`: skip re-rendering a component when its props are the same references.
+
+Use them when there's a real cost: a heavy calculation, a big list, or keeping a reference stable for a memoized child or an effect dependency. Don't wrap everything; memoization has its own cost. The React topic covers this in depth, including what the React Compiler now does automatically.

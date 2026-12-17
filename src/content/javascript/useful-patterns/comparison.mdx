@@ -1,0 +1,23 @@
+import { Timing } from "../../../activities/UsefulPatterns"
+
+### One input, two policies
+
+Predict what happens when the interval drops below the gap between keystrokes. The dots show scheduled calls on the same 0–700 ms scale, assuming an idle browser. Debounce runs on the trailing edge. Throttle runs immediately and delivers the latest pending value at the next boundary.
+
+<Timing />
+
+| Question | Use |
+|---|---|
+| "I only care about the **final** value after the user stops" | **Debounce** |
+| "I need **regular** updates **while** it's happening" | **Throttle** |
+
+| Situation | Choice |
+|---|---|
+| Search box | Debounce (~300 ms) |
+| Autosave | Debounce (~1 s), plus save on blur or page leave |
+| Window resize, then recompute layout | Debounce |
+| Infinite scroll check | Throttle (~200 ms), or better: `IntersectionObserver` |
+| Drag, or showing a live cursor | Throttle, or `requestAnimationFrame` |
+| Prevent double-click submit | Leading debounce, or disable the button while saving |
+
+Note: for scroll-based loading and "is it visible?" checks, `IntersectionObserver` is usually better than any scroll handler. The browser tells you when an element enters view, with no work on every scroll event.

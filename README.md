@@ -4,7 +4,7 @@
 
 A free learning platform for engineers who want to understand how software works, explore examples and practise technical decisions.
 
-**JavaScript reader.** Start with values and references, or open any of eight topics in the Library. Learn, Revise and Interview share the same lesson material. The Event Loop and Promises lessons include execution traces and interactive experiments. Progress, saved sections and notes stay in the current browser.
+**JavaScript reader.** Start with values and references, or open any of nine topics in the Library. Learn, Revise and Interview share the same lesson material. The Event Loop and Promises lessons include execution traces and interactive experiments. Progress, saved sections and notes stay in the current browser.
 
 ## Run locally
 

@@ -1,0 +1,16 @@
+Combine small functions into one:
+
+```js
+const pipe = (...fns) => input => fns.reduce((value, fn) => fn(value), input);    // left to right
+const compose = (...fns) => input => fns.reduceRight((value, fn) => fn(value), input); // right to left
+
+const prepareTasks = pipe(
+  tasks => tasks.filter(t => !t.archived),
+  tasks => tasks.toSorted((a, b) => a.order - b.order),
+  tasks => tasks.slice(0, 50),
+);
+
+prepareTasks(allTasks);
+```
+
+`pipe` reads top to bottom, so it's usually easier to read than `compose`.

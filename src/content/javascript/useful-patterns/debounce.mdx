@@ -1,0 +1,47 @@
+A user types five letters. The input should respond to every keystroke, but the server may only need the final query. How can you delay the expensive part without making the field feel slow?
+
+### The idea
+**Wait until the calls stop, then run once.** Every new call restarts the timer.
+
+**Picture it:** an elevator door. Every time someone walks in, the door waits again. It only closes after nobody has come for a few seconds.
+
+### Use cases
+- Search as you type: send the request after the user pauses typing.
+- Autosave a form after the user stops editing.
+- Recalculate a layout after the user stops resizing the window.
+
+### Code
+
+```js
+function debounce(fn, wait) {
+  let timer;
+
+  function debounced(...args) {
+    clearTimeout(timer);                       // cancel the previous wait
+    timer = setTimeout(() => fn.apply(this, args), wait); // start a new wait
+  }
+
+  debounced.cancel = () => clearTimeout(timer); // e.g. when the component unmounts
+  return debounced;
+}
+
+const search = debounce(query => api.search(query), 300);
+input.addEventListener("input", e => search(e.target.value));
+```
+
+Typing "login" quickly calls `search` five times, but `api.search` runs **once**, 300 ms after the last key press, with "login".
+
+### Leading vs trailing
+- **Trailing** (default above): run **after** the calls stop.
+- **Leading**: run **immediately** on the first call, then ignore further calls until things are quiet. This can filter rapid clicks. Protect important writes with a pending state and server-side duplicate protection as well.
+
+```js
+function debounceLeading(fn, wait) {
+  let timer;
+  return (...args) => {
+    if (!timer) fn(...args);         // first call: run now
+    clearTimeout(timer);
+    timer = setTimeout(() => { timer = undefined; }, wait); // quiet period
+  };
+}
+```

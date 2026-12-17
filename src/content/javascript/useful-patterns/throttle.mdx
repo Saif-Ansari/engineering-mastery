@@ -1,0 +1,64 @@
+### The idea
+**Run at most once every N milliseconds**, no matter how often it's called.
+
+**Picture it:** a tap that drips once per second, however hard you turn it.
+
+### Use cases
+- Scroll handlers: update a "back to top" button or load more items while scrolling.
+- `mousemove` or drag: update a position.
+- Sending a user's cursor position in a live collaboration app.
+
+### Code (runs on the first call, and once more at the end)
+
+```js
+function throttle(fn, wait) {
+  let last = 0;      // when fn last ran
+  let timer = null;
+  let lastArgs;
+
+  return (...args) => {
+    const remaining = wait - (Date.now() - last);
+    lastArgs = args;
+
+    if (remaining <= 0) {
+      // enough time has passed: run now
+      clearTimeout(timer);
+      timer = null;
+      last = Date.now();
+      fn(...args);
+    } else if (!timer) {
+      // too soon: schedule one run at the end of the window, with the latest arguments
+      timer = setTimeout(() => {
+        last = Date.now();
+        timer = null;
+        fn(...lastArgs);
+      }, remaining);
+    }
+  };
+}
+```
+
+Why the trailing run matters: without it, the **final** scroll position might never be handled, because the last event came in during the waiting window.
+
+### For visual updates, use `requestAnimationFrame`
+If the work updates the screen, throttle to **once per frame** instead of a fixed number of milliseconds:
+
+```js
+function rafThrottle(fn) {
+  let scheduled = false;
+  let lastArgs;
+  return (...args) => {
+    lastArgs = args;
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      fn(...lastArgs);
+    });
+  };
+}
+
+window.addEventListener("scroll", rafThrottle(updateStickyHeader));
+```
+
+A frame callback is useful for grouping writes. It may run just as often as scroll events, so use an explicit time limit when you need a lower rate. The sample assumes a standalone callback. Bind methods first if they depend on a receiver.

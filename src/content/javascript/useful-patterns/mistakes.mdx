@@ -1,0 +1,8 @@
+1. Creating a debounced or throttled function inside a React component body, so it's re-created on every render.
+2. Forgetting to cancel pending debounced calls on unmount (they run later, on an unmounted component).
+3. Throttle without a trailing call, which loses the final event.
+4. Using a scroll handler where `IntersectionObserver` fits better.
+5. Memoizing impure functions (results can be wrong).
+6. Unlimited memo caches on long-lived pages.
+7. Using `JSON.stringify` keys for big objects, which is slow and treats copies as equal.
+8. Wrapping everything in `useMemo` / `useCallback` "for performance" without a real cost to save.

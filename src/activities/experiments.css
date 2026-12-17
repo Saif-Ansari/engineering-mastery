@@ -90,3 +90,19 @@
     grid-area: 2/1/3/3;
   }
 }
+.ticks {
+  position: relative;
+  background: var(--page);
+  height: 12px;
+  border-radius: 8px;
+  margin: 8px 6px 20px;
+}
+.ticks i {
+  position: absolute;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateX(-50%);
+}

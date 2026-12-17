@@ -1,0 +1,20 @@
+Run a function only the first time. Later calls return the first result.
+
+```js
+function once(fn) {
+  let done = false, result;
+  return (...args) => {
+    if (!done) {
+      result = fn(...args);
+      done = true;
+    }
+    return result;
+  };
+}
+
+const initAnalytics = once(() => analytics.init(config));
+```
+
+Use cases: one-time setup, loading a script only once, showing a welcome message only once.
+
+This version retries after a synchronous throw. If the function returns a promise, a later rejection stays cached. Decide whether failure should allow another attempt. The guarantee lasts only for this wrapper instance.

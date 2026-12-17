@@ -1,0 +1,44 @@
+The trap: a component function runs on every render. If you create a debounced function inside it, every render creates a **new** debouncer with its own timer, and debouncing stops working.
+
+```js
+function Search() {
+  const [query, setQuery] = useState("");
+  const search = debounce(q => api.search(q), 300); // new debouncer every render: broken
+}
+```
+
+Keep one debouncer across ordinary renders and cancel its pending timer when the component unmounts. Update the callback ref after React commits the render.
+
+```js
+function Search({ onResults }) {
+  const onResultsRef = useRef(onResults);
+  useLayoutEffect(() => { onResultsRef.current = onResults; }, [onResults]);
+
+  const search = useMemo(
+    () => debounce(q => api.search(q).then(r => onResultsRef.current(r)), 300),
+    []
+  );
+
+  useEffect(() => () => search.cancel(), [search]); // cancel on unmount
+
+  return <input onChange={e => search(e.target.value)} />;
+}
+```
+
+Cancelling the timer cannot cancel a request that already started. In production, handle rejections, pass an abort signal and guard against stale results as shown in Async Patterns.
+
+Another common approach: debounce the **value**, not the function:
+
+```js
+function useDebouncedValue(value, wait) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(value), wait);
+    return () => clearTimeout(id); // each new value cancels the previous timer
+  }, [value, wait]);
+  return debounced;
+}
+
+const debouncedQuery = useDebouncedValue(query, 300);
+// fetch when debouncedQuery changes (with abort or "latest wins")
+```

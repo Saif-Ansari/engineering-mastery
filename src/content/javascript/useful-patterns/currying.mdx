@@ -1,0 +1,38 @@
+### The ideas
+- **Partial application:** fix some arguments now, give the rest later.
+- **Currying:** turn `f(a, b, c)` into `f(a)(b)(c)`: one argument at a time.
+
+```js
+// Partial application
+const log = (level, area, message) => console.log(`[${level}] ${area}: ${message}`);
+const logBoardError = (message) => log("error", "board", message);
+
+// Currying
+const byField = field => value => item => item[field] === value;
+tasks.filter(byField("status")("open"));
+tasks.filter(byField("assignee")(userId));
+```
+
+### Writing `curry` (common interview task)
+
+```js
+function curry(fn) {
+  return function curried(...args) {
+    if (args.length >= fn.length) {
+      return fn.apply(this, args);       // enough arguments: run it
+    }
+    return (...more) => curried.apply(this, [...args, ...more]); // wait for more
+  };
+}
+
+const add3 = (a, b, c) => a + b + c;
+const add = curry(add3);
+add(1)(2)(3); // 6
+add(1, 2)(3); // 6
+add(1)(2, 3); // 6
+```
+
+`fn.length` is the number of parameters the function declares. It counts parameters before the first default and excludes the rest parameter, so `curry` doesn't work well with those.
+
+### Honest note
+In everyday React code you'll mostly use **small factories** like `byField`, or event handlers like `onClick={() => select(task.id)}`. Heavy currying is uncommon outside functional-style libraries. Know how it works, and use it only when it makes code clearer.
