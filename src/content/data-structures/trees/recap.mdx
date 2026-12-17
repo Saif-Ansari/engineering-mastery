@@ -1,0 +1,1 @@
+> A tree describes parent and child relationships. I build a lookup table first, then connect the rows by parent ID. For a folder explorer I keep the open IDs separate and walk only the open branches in display order. Before moving a folder I walk up from the destination to avoid a loop. For a large drive I load children on demand and draw only the rows the reader needs.

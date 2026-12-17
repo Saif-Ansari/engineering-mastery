@@ -1,0 +1,30 @@
+A useful API agreement lets two engineers build the screen and service separately. Start with one example, including what happens when it fails.
+
+```text
+GET /projects/8/tasks?limit=2
+
+{
+  "items": [{"id":42},{"id":43}],
+  "nextCursor":"page-b"
+}
+```
+
+To get more, send `cursor=page-b`. The cursor is a bookmark the server understands. The client should pass it back unchanged. Agree on a stable sort with a tie-breaker, what ends the list and what happens if items change while you scroll. An offset such as “skip 40” is simpler for page numbers but can shift when rows are inserted before it.
+
+### Two people edit the same title
+
+```text
+PATCH /tasks/42
+If-Match: "v7"
+Content-Type: application/json
+
+{"title":"Review payment"}
+```
+
+The client says “apply this only if the current task still matches the version I read.” If someone else saved a newer version, the service can reject the stale precondition with 412. Keep the draft, retrieve the latest title and let the user compare. Agree on a consistent error body, such as a stable code, a useful message and a request ID.
+
+### Pick the shape of the API
+
+Resource endpoints like these are common in REST-style APIs. GraphQL lets clients ask for selected fields and related records. A TypeScript setup like tRPC can share procedure types between client and server. Compare how often screens need different shapes, who owns the service and how you’ll check permissions, costs and compatibility.
+
+Keep request details in a shared data layer so every button doesn’t invent its own error policy. Shared types document what you expect. Validate unfamiliar data at runtime too.

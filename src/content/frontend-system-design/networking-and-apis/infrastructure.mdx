@@ -1,0 +1,9 @@
+A shopper in Tokyo opens a photo stored far away. Keeping a copy nearby can save a long trip. A **content delivery network**, or CDN, runs servers in many locations to serve content closer to visitors.
+
+```text
+Browser → nearby server → gateway → app → database
+```
+
+A public photo might stop at the nearby server. A private task normally goes farther. The gateway can check credentials, limit traffic and route the question to an available copy of the app.
+
+If four services each hold a piece of one page, a small server designed for that frontend can combine the answers. This is a **backend for frontend**, or BFF. It can save trips from the phone but adds a service to maintain. Time its own requests too. Moving the same slow sequence to another computer can hide the problem.

@@ -1,0 +1,16 @@
+A task panel shows how many seconds it has been open. The browser provides a timer that keeps calling your function until you cancel it.
+
+```tsx
+const [seconds, setSeconds] = useState(0);
+
+useEffect(() => {
+  const timer = setInterval(() => {
+    setSeconds(previous => previous + 1);
+  }, 1000);
+  return () => clearInterval(timer);
+}, []);
+```
+
+The updater asks React for the pending count. It doesn’t read `seconds` from the first render. Cleanup cancels the same timer when the panel disappears.
+
+This counts timer callbacks. A busy or background tab can delay them. For a stopwatch, calculate elapsed time from a start time and use the timer only to refresh the display.

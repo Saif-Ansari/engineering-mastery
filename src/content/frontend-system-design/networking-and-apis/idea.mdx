@@ -1,0 +1,15 @@
+You open task 42. First the title appears, then the comments, then the labels. Each answer is tiny. Why are you still staring at loading indicators?
+
+Look at when each request starts.
+
+```text
+Task       [---------]
+Comments              [---------]
+Labels                           [-----]
+```
+
+The browser waits for each answer before asking the next question. This staircase is often called a **request waterfall**.
+
+Ask what the second request actually needs. If it needs only the task ID from the address bar, you already know enough to start it. If it needs a project ID that comes back with the task, the wait has a reason.
+
+Your first design decision is to separate the waits you need from those your code accidentally introduced.

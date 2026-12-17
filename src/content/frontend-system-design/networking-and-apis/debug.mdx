@@ -1,0 +1,14 @@
+The user presses **Submit order**. Ten seconds pass and the connection drops. The page has no receipt. Could an order already exist?
+
+Yes. The server may have finished before the reply was lost. Design for that case before adding a retry button.
+
+1. Give each new purchase attempt a unique operation ID. Store it with the pending action.
+2. Have the server recognize repeated attempts with that same ID and content. Agree how long it remembers the result.
+3. If the reply disappears, display “Checking your order” and ask for that operation’s status. Preserve the user’s input.
+4. Retry only under the agreed rules. Use the same ID for a retry of the same purchase. A genuinely new purchase gets a new ID.
+
+### Defaults for the rest of the app
+
+For temporary failures on safe reads, limit attempts and increase the pause between them. Add a little randomness so many clients don’t retry in lockstep. Respect the server’s requested delay. Don’t keep retrying a permission error.
+
+For stale screens, compare what the app remembers with the Network response. If the response is correct but the view is wrong, inspect the app’s stored copy. If the reply itself is stale, follow the caches back toward the source.

@@ -1,0 +1,7 @@
+You click **Task 42**, then quickly open **Task 43**. The title changes to “Fix search.” A second later, it changes again to “Review checkout.” The address bar still says 43.
+
+What happened? The browser asked for both titles. The answer for 43 arrived first. When the slower answer for 42 finally came back, your code put it on the screen too.
+
+React knows which task you want to show. The network doesn’t know you changed your mind. You need a way to start listening for an answer and to stop using it when it’s no longer relevant.
+
+An **Effect** lets a component keep something outside React in step with what’s on screen. That might be a request, a chat connection or a video player. First we’ll use a chat room because it’s easy to see when you should leave one.

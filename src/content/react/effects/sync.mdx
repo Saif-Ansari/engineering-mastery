@@ -1,0 +1,5 @@
+Imagine the sidebar stays open for an hour. During that hour you visit three projects. How many times did the sidebar appear? Once. How many room connections did you need? Three, one after another.
+
+Think of each Effect as a pair of instructions. **Start** something for the current inputs. **Stop** that particular thing when those inputs stop applying.
+
+Suppose the sidebar also listens for changes in browser connectivity. Changing rooms shouldn’t remove and add that listener. Give it a separate Effect. A useful test is to ask whether one task needs to restart when the other changes.

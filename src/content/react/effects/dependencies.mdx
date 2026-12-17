@@ -1,0 +1,20 @@
+You type one letter into the message box. The component runs again and creates a fresh object.
+
+```js
+const options = { roomId };
+useEffect(() => {
+  const room = connect(options);
+  return () => room.disconnect();
+}, [options]);
+```
+
+Even if the room number stays the same, the new object has a different identity. React sees a changed dependency. Move the object creation into the Effect.
+
+```js
+useEffect(() => {
+  const room = connect({ roomId });
+  return () => room.disconnect();
+}, [roomId]);
+```
+
+In this example the chat helper accepts an options object. If the server address can also change, include it too. Treat dependency warnings as clues about what the Effect reads. Removing a value just to silence a warning can leave the Effect using an old value.

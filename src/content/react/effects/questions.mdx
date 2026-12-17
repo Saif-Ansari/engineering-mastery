@@ -1,0 +1,55 @@
+Try each question before revealing the explanation.
+
+**1. A room changes from 1 to 2. Which room does the old cleanup leave?**
+
+<details>
+<summary>Answer</summary>
+
+Room 1. It remembers the connection its own setup created. Then setup joins room 2.
+
+</details>
+
+**2. Why can a filtered list usually skip an Effect?**
+
+<details>
+<summary>Answer</summary>
+
+The current list and filter already contain the answer. Calculate it when rendering.
+
+</details>
+
+**3. Does connect, disconnect, connect on first load prove a bug?**
+
+<details>
+<summary>Answer</summary>
+
+No. Development Strict Mode can run that check. Verify one live connection remains and none survive removal.
+
+</details>
+
+**4. Why does a new options object restart an Effect?**
+
+<details>
+<summary>Answer</summary>
+
+React compares its identity. Build it inside the Effect and depend on the actual input values when possible.
+
+</details>
+
+**5. Why can a measured tooltip jump?**
+
+<details>
+<summary>Answer</summary>
+
+The browser may paint before the correction. A small layout Effect can measure and correct the position before paint.
+
+</details>
+
+**6. What if the old request fails after the new request succeeds?**
+
+<details>
+<summary>Answer</summary>
+
+Ignore the old failure too. Otherwise its error can replace the new task just as a late success could.
+
+</details>

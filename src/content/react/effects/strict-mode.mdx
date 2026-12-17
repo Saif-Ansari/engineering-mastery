@@ -1,0 +1,11 @@
+You load the app and the console says:
+
+```text
+Join 1
+Leave 1
+Join 1
+```
+
+With Strict Mode at the root, React runs an extra setup and cleanup cycle in development to expose missing cleanup. Check how many rooms are still connected at the end. There should be one.
+
+If the log says “Join 1, Join 1” and messages arrive twice, check whether setup returns a cleanup that actually disconnects. A flag that prevents the second setup can hide the bug. Try leaving and reopening the sidebar as a user would.

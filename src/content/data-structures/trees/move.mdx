@@ -1,0 +1,23 @@
+Look at where API lives. It’s already inside Build. Moving Build into API would produce Build → API → Build. There would be no end to the branch.
+
+Before you accept a drop, start at the proposed destination and walk **up**. If you meet the item being moved, reject the move.
+
+```js
+function canMove(id, destination, byId) {
+  if (!byId.has(id)) return false;
+  const seen = new Set();
+  let current = destination;
+  while (current !== null) {
+    if (current === id || seen.has(current)) return false;
+    seen.add(current);
+    const parent = byId.get(current);
+    if (!parent) return false;
+    current = parent.parentId;
+  }
+  return true;
+}
+```
+
+This checks the ancestry of a destination in a complete local tree. Also check that the destination accepts children and the user has permission. The server must repeat the check against current data because someone else can move a folder while you drag.
+
+For deletion, decide whether to delete the entire branch, move children up or block the action. Tell the user exactly what will happen before they confirm.

@@ -1,0 +1,64 @@
+Try each question before revealing the explanation.
+
+**1. Why might moving the service closer help more than doubling bandwidth?**
+
+<details>
+<summary>Answer</summary>
+
+Several small requests may spend most of their time on round trips. More capacity saves little when each reply is tiny.
+
+</details>
+
+**2. How can a new release avoid serving old JavaScript for days?**
+
+<details>
+<summary>Answer</summary>
+
+Change the script URL when its contents change and have the HTML check for updates. Inspect any service worker cache as well.
+
+</details>
+
+**3. Can a timed-out purchase simply be repeated?**
+
+<details>
+<summary>Answer</summary>
+
+The original might have succeeded. Check the operation receipt and follow the server’s duplicate protection policy.
+
+</details>
+
+**4. Why did another customer’s name appear in the header?**
+
+<details>
+<summary>Answer</summary>
+
+A shared cache may have served personalized HTML to another visitor. Stop sharing that response and investigate the affected entries and exposure.
+
+</details>
+
+**5. Do notification counts need a WebSocket?**
+
+<details>
+<summary>Answer</summary>
+
+Periodic checks can work for relaxed freshness. SSE is a candidate for frequent one-way updates. Use two-way messaging when the interaction needs it.
+
+</details>
+
+**6. How do you recover missed events?**
+
+<details>
+<summary>Answer</summary>
+
+Resume from a known position when replay is available. Otherwise reload a snapshot with its corresponding stream position and handle duplicates.
+
+</details>
+
+**7. Would you add GraphQL for four frontend teams?**
+
+<details>
+<summary>Answer</summary>
+
+First identify where existing endpoints force excess data or extra trips. Compare a tailored endpoint with a shared schema and account for permissions, query cost, caching and ownership.
+
+</details>

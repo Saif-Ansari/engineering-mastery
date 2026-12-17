@@ -1,0 +1,18 @@
+Start at Project and imagine looking for a file.
+
+**Depth first** means following one branch as far as it goes before returning to its siblings. Visit the parent first and you get Project, Build, API, Routes, Tests, Design, Icons. This is the order you’d expect in an expanded explorer.
+
+**Breadth first** means visiting everything on a level before going deeper. Here that gives Project, Build, Design, API, Tests, Icons, Routes. It’s useful when the closest match to the root should win.
+
+```js
+function breadthFirst(root) {
+  const queue = [root];
+  for (let i = 0; i < queue.length; i++) {
+    const node = queue[i];
+    console.log(node.id);
+    for (const child of node.children) queue.push(child);
+  }
+}
+```
+
+Each discovered child waits behind the items already in the queue. For a total such as folder size, it can be easier to visit children before their parent. That way their sizes are ready when you add them up.

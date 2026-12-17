@@ -1,0 +1,8 @@
+Open the browser’s Network panel, reload a page and look at the horizontal bars. Each row represents a request. Find the one that supplies the main content.
+
+1. **When did it start?** If it starts late, inspect the Initiator to see what triggered it.
+2. **Where was the wait?** Open Timing. Separate connection setup, waiting for the first byte and receiving the body.
+3. **How much traveled?** Compare transferred and decoded sizes. Text compression can reduce bytes on the wire. Large cookies also add bytes to matching requests.
+4. **Who answered?** Check for a browser cache, service worker or server response. A service worker is browser code that can intercept a request and supply its own answer.
+
+Repeat once with a warm cache and once with browser caching disabled. A large difference points you toward reuse. A slow first byte alone can’t tell you how much time was spent in the database. Compare it with the server’s timing for that request.

@@ -1,0 +1,12 @@
+Your tooltip should appear above a button. You need to measure its height to know where to put it. But the browser can only measure it after it exists on the page.
+
+If the browser paints the first position before your correction, the tooltip visibly jumps. A **layout Effect** lets you measure the committed element and correct its position before the browser repaints.
+
+```tsx
+useLayoutEffect(() => {
+  const height = tooltipRef.current.getBoundingClientRect().height;
+  setTop(buttonTop - height);
+}, [buttonTop, text]);
+```
+
+This sketch assumes a mounted tooltip and matching coordinates. A real tooltip also needs to handle screen edges, scrolling and size changes. Layout Effects delay painting, so keep this work small. A normal Effect often runs after paint, but interactions can make it run earlier.

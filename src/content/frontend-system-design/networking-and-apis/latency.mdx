@@ -1,0 +1,11 @@
+import { RequestTiming } from "../../../activities/RequestTiming"
+
+Imagine you ask three questions on a call. If you wait for each answer before speaking again, the delay on the line matters three times. If the questions are independent, you can ask all three together.
+
+The **round trip** is the time to travel there and back. **Bandwidth** determines how much data can travel per second. Increasing bandwidth helps big downloads. It may do little for tiny requests that spend most of their time waiting.
+
+<RequestTiming />
+
+This model gives the task, comments and labels 50, 100 and 30 ms of server work. Each also pays one round trip. At 100 ms per trip, doing them in order takes 150 + 200 + 130 = 480 ms. Starting together takes 200 ms, the slowest of the three.
+
+The model assumes an open connection, tiny replies and no competition for capacity. In a real app, avoid starting hundreds of requests together. Prioritize what the user needs first and measure on a slow device.

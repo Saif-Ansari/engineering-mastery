@@ -1,0 +1,7 @@
+Ask why the work should happen.
+
+**Because the component needs a value to display.** Calculate it while rendering. For example, `const open = tasks.filter(t => !t.done)` already follows the current list. Saving the result in state with an Effect first shows an old answer and then asks for another render.
+
+**Because someone clicked Send.** Send the message in the click handler. Merely reopening a conversation shouldn’t send anything.
+
+**Because this room is now on screen.** Join it in an Effect. The user could have arrived by typing a link, going back or selecting the room. Each path should connect the correct room.

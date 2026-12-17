@@ -1,0 +1,5 @@
+- Starting every request in a child component can create a chain of waits. Check which inputs are actually needed.
+- Giving HTML and versioned scripts the same long lifetime can trap users on an old release.
+- Shared caches can leak private pages. Test with two different signed-in users.
+- Retrying a timed-out purchase without identifying the original action can charge twice.
+- A restored live connection can still leave holes in the data. Design a way to recover missing updates.

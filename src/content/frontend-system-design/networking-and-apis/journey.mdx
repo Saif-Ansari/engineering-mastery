@@ -1,0 +1,9 @@
+Your app asks for `GET /tasks/42`. The browser first checks whether it already has a usable saved response. If it needs the network, it may look up the site and open a secure connection or reuse one it already has.
+
+A nearby server might answer directly. Otherwise the request travels to the app, which looks up the record and starts returning the answer. The browser reads the response. Your JavaScript still has to turn it into something visible.
+
+```text
+Click → ask → wait for first byte → download → draw
+```
+
+Try putting numbers on those steps. If the browser starts asking 600 ms after the click, a faster database won’t remove that initial delay. Check whether the code for the panel was still downloading or a parent component waited for another request before showing it.

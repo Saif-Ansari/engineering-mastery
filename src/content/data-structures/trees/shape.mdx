@@ -1,0 +1,21 @@
+For a small menu, put the children directly inside each item.
+
+```js
+const menu = {
+  id: "Build",
+  children: [{ id: "API", children: [] }]
+};
+```
+
+This matches the picture. Rendering a branch is easy. Finding one deeply buried node by ID may require searching many branches.
+
+For a frequently edited explorer, give each record its own entry.
+
+```js
+const nodes = {
+  build: { parent: null, children: ["api"] },
+  api: { parent: "build", children: [] }
+};
+```
+
+Here we’re looking at Build as the root of a small example. We can jump to API directly, go up to its parent or follow the children in order. Keeping both directions makes moves more involved. A move must update the old parent, new parent and moved node together.

@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. Why is filtering 10,000 comments for each parent expensive?**
+
+<details>
+<summary>Answer</summary>
+
+You may test the same 10,000 rows thousands of times. Index the records and attach children in a second pass.
+
+</details>
+
+**2. Can Build move inside API if API already lives under Build?**
+
+<details>
+<summary>Answer</summary>
+
+No. Walking up from API reaches Build. Accepting the move would create a cycle.
+
+</details>
+
+**3. What does a flat visible list buy you?**
+
+<details>
+<summary>Answer</summary>
+
+Each row has a position and depth, making it easier to render a small window of rows. You still have to decide which rows are visible.
+
+</details>
+
+**4. Where should open folders be remembered?**
+
+<details>
+<summary>Answer</summary>
+
+A separate Set of stable IDs can preserve the user’s choices across sorting and temporary filtering.
+
+</details>
+
+**5. Which rows should a search for Routes keep?**
+
+<details>
+<summary>Answer</summary>
+
+Routes and its ancestors. Restore the earlier expansion state after the search ends.
+
+</details>

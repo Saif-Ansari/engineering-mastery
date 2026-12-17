@@ -1,0 +1,18 @@
+The function in the previous example of visible rows calls itself for each child. That’s **recursion**. Every unfinished call needs a place to remember where it left off. With a very deep chain the browser can run out of space for those calls.
+
+You can keep the unfinished work in your own array instead.
+
+```js
+function walk(root) {
+  const stack = [root];
+  while (stack.length) {
+    const node = stack.pop();
+    console.log(node.id);
+    for (let i = node.children.length - 1; i >= 0; i--) {
+      stack.push(node.children[i]);
+    }
+  }
+}
+```
+
+The last item added is the first one removed. Add Design before Build so Build comes out first. The loop avoids piling up function calls, but still uses memory and still needs protection against cycles if the input might contain one.

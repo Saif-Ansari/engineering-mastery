@@ -1,0 +1,25 @@
+The server sends rows with a parent ID. A child can arrive before its parent. Start by giving every row a place in a lookup table. Then attach children in a second pass.
+
+```js
+function build(rows) {
+  const nodes = new Map();
+  const roots = [];
+  for (const row of rows) {
+    if (nodes.has(row.id)) throw Error("Duplicate ID");
+    nodes.set(row.id, { ...row, children: [] });
+  }
+  for (const node of nodes.values()) {
+    if (node.parentId === null) roots.push(node);
+    else {
+      const parent = nodes.get(node.parentId);
+      if (!parent) throw Error("Missing parent");
+      parent.children.push(node);
+    }
+  }
+  return roots;
+}
+```
+
+Try rows in the order API, Build, Project. By the time you attach API, Build already exists. This version keeps the incoming sibling order and allows several roots, sometimes called a **forest**.
+
+With typical hash lookups, the two passes take roughly linear time and extra space. Filtering the entire list once for every parent can take quadratic time. The example assumes no loops. If the input is untrusted, check for cycles too. A disconnected cycle could otherwise disappear from the returned roots.

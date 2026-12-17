@@ -1,0 +1,5 @@
+- Scanning every record once per parent repeats work. Index the records first.
+- Treating unknown children as an empty folder hides items you haven’t requested.
+- A move can create a loop even if the destination has a different ID. Check its ancestors.
+- Sorting or moving rows breaks open state stored by position. Use stable IDs.
+- A flat list of 50,000 rendered rows can still be slow. Measure how many rows the browser actually draws.

@@ -1,0 +1,16 @@
+You open task 42, go back, then open it again. Do we need to download the same answer twice? A **cache** keeps a previous answer so we can sometimes skip that work.
+
+- `max-age=60` allows a stored response to be treated as fresh for 60 seconds of its age.
+- `no-cache` allows storage but requires checking with the server before reuse.
+- `no-store` tells caches not to store this response. It won’t erase every older copy already saved.
+- `private` keeps shared caches from storing the response. The user’s own browser may still store it.
+
+### Has anything changed?
+
+A browser that saved version `"v7"` can send `If-None-Match: "v7"` on a later GET. A **304 Not Modified** response tells it to reuse the saved body. You saved the download but still waited for a round trip.
+
+### Why an old app survives a release
+
+Give a new JavaScript file a new name when its contents change, for example `app.71ad.js`. You can cache that public file for a long time. Have the HTML check for updates so it can point to the new name. Keep old files available for tabs still running an earlier version.
+
+A cache needs a way to distinguish answers. If the response changes with the requested language, `Vary: Accept-Language` tells HTTP caches to account for that header. Browsers can also separate caches by the site you’re visiting. Never assume another visitor’s private task page is safe to share.

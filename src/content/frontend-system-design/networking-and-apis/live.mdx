@@ -1,0 +1,15 @@
+For one question, `fetch` is usually enough. Check the response status before reading data. A 404 can still resolve the Promise. Use an abort signal to stop a read when the user leaves.
+
+If the page and the service use different origins, the browser may require the service to explicitly allow the page to read the answer. That browser mechanism is **CORS**. An origin includes scheme, host and port. The service still has to check the user’s permissions.
+
+### What if someone else edits the task?
+
+| Need | Start with | Cost to check |
+| --- | --- | --- |
+| A count that can lag a minute | Ask periodically, called polling | Repeated empty requests |
+| Updates mainly from server to browser | Server-sent events, or SSE | Open connections and replay |
+| Frequent messages both ways, like live cursors | WebSocket | Reconnects and managing message flow |
+
+Suppose the last update you applied was 81. After reconnecting you get 85. If the service numbers events consecutively for this particular feed, you missed 82 through 84. Ask for the missing events. If the service no longer keeps them, fetch a fresh snapshot with its matching position and resume there.
+
+Reconnecting restores the conversation. It doesn’t automatically recover what you missed. Apply an event only once and keep unfinished local edits separate from incoming data.

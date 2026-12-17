@@ -1,0 +1,27 @@
+Think of an **API** as an agreement about what your app can ask for and what the service will send back. HTTP gives the two sides a common message format.
+
+```text
+GET /tasks/42
+Accept: application/json
+
+200 OK
+Content-Type: application/json
+ETag: "v7"
+
+{"id":42,"title":"Review checkout"}
+```
+
+The first word says what to do. The path identifies the resource. The extra lines are **headers**, small pieces of information about the message. The body contains the task. The ETag is a label for this version of the answer.
+
+### Which action is safe to repeat?
+
+- **GET** reads. A link preview or browser retry should never place an order.
+- **POST** commonly creates something. Sending “create an order” twice could create two orders.
+- **PUT** replaces a resource at a known address. **DELETE** removes it. Repeating an identical request should have the same intended effect, even if the second response differs.
+- **PATCH** changes part of a resource. “Set quantity to 2” and “add 2” behave differently if repeated.
+
+The word for the same intended effect after repetition is **idempotent**. A method name alone cannot fix a service that implements the wrong behavior.
+
+### Read the status before the body
+
+200 means success. 201 means created. A 204 response has no body to parse. A 401 usually calls for valid sign-in credentials. A 403 means access was refused. A 404 means the resource wasn’t found or disclosed. With 429, slow down and check for a Retry-After header. A 5xx response signals a server-side problem.

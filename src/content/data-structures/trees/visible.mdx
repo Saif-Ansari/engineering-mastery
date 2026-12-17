@@ -1,0 +1,22 @@
+import { VisibleTree } from "../../../activities/VisibleTree"
+
+Open API, close Build, then reopen Build. Predict whether Routes will return. The folder data never changes. The example remembers the open folders separately.
+
+<VisibleTree />
+
+To draw the screen, begin with Project. Add that row to the result. If it’s open, repeat for each child in order. If it’s closed, skip that whole branch.
+
+```js
+function visibleRows(root, openIds) {
+  const rows = [];
+  function visit(node, depth) {
+    rows.push({ id: node.id, depth });
+    if (!openIds.has(node.id)) return;
+    for (const child of node.children) visit(child, depth + 1);
+  }
+  visit(root, 0);
+  return rows;
+}
+```
+
+The result is one list with an indentation level for each row. On a large tree, a scrolling list can draw just the rows near the viewport. This is called **virtualization**. Flattening alone still does work for every expanded row.

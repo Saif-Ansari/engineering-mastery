@@ -1,0 +1,16 @@
+Imagine a sidebar showing messages for the selected project. When you switch projects, you want messages from the new room only.
+
+```tsx
+useEffect(() => {
+  const room = connect(roomId);
+  return () => room.disconnect();
+}, [roomId]);
+```
+
+Here `connect` is a helper from an imaginary chat service. It joins a room and returns a way to leave.
+
+- **Setup** joins the room. React runs it after the screen using that room has been committed.
+- **Cleanup** is the function you return. React calls it to leave the old room.
+- **Dependencies** tell React which values the connection depends on. Here the only one is `roomId`.
+
+Open room 1, switch to room 2, then close the sidebar. The order is **join 1 → leave 1 → join 2 → leave 2**. Each cleanup remembers the particular room its own setup opened.

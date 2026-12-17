@@ -1,0 +1,10 @@
+A company drive contains 50,000 files. Most people open two folders. Start with the top level and ask for a folder’s children the first time someone opens it.
+
+A closed folder can be in several different states.
+
+- **Unknown.** We haven’t asked for its contents yet.
+- **Loading.** A request is already running. Avoid starting a duplicate.
+- **Loaded.** We know which children exist. An empty list can now mean empty.
+- **Failed.** Offer a retry beside this folder. Leave the rest of the explorer usable.
+
+If a user closes a folder during loading, you can keep the eventual reply for next time without forcing the folder open. Track the folder ID and request version so an older reply can’t undo a later refresh.

@@ -1,0 +1,9 @@
+Imagine three documents arriving on the same delivery route.
+
+**HTTP/1.1** browsers often use several connections so one long answer doesn’t keep every other request waiting. Opening more connections costs time.
+
+**HTTP/2** lets many requests share a connection by taking turns sending small pieces of different answers. This is called **multiplexing**. The underlying TCP stream still delivers bytes in order. A missing piece can delay later bytes needed by other requests too.
+
+**HTTP/3** uses QUIC. It keeps reliable streams separate, so a gap in one stream need not hold up another stream that already has its data. They still share network capacity.
+
+None of these versions can make a request start before your code asks for it. Fix unnecessary waiting in the app before relying on a protocol upgrade.

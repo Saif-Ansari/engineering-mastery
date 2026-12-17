@@ -1,0 +1,15 @@
+Open a project folder. Inside it you see Build and Design. Open Build and two more items appear. How does the file explorer know which rows belong under Build?
+
+```text
+Project
+├─ Build
+│  ├─ API
+│  │  └─ Routes
+│  └─ Tests
+└─ Design
+   └─ Icons
+```
+
+Each item is a **node**. Project is the **root**, where the diagram starts. Build is the **parent** of API and Tests. They’re its **children** and each other’s **siblings**. An item with no children, like Icons here, is a **leaf**.
+
+Follow the parents of Routes and you get API, Build and Project. These are its **ancestors**. You can only go upward so far before reaching the root. If you ever come back to Routes, something has gone wrong.

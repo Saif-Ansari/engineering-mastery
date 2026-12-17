@@ -1,0 +1,22 @@
+A browser can report that its network connection changed even if your component didn’t handle a click. React needs two pieces of information. How can it read the current value? How will it hear about a change?
+
+```js
+function subscribe(notify) {
+  window.addEventListener("online", notify);
+  window.addEventListener("offline", notify);
+  return () => {
+    window.removeEventListener("online", notify);
+    window.removeEventListener("offline", notify);
+  };
+}
+function getSnapshot() {
+  return navigator.onLine;
+}
+function useOnline() {
+  return useSyncExternalStore(subscribe, getSnapshot);
+}
+```
+
+This browser-only example returns a boolean. If you return an object, reuse the same snapshot until the data changes. For server rendering, supply a matching initial server snapshot as the third argument.
+
+The browser’s online flag is a hint. Your particular server might still be unreachable. Handle the actual request failure too.

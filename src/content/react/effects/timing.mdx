@@ -1,0 +1,11 @@
+While rendering, React is figuring out what the screen should look like. It may abandon that work. Opening a connection during render could leave you joined to a room that never appeared.
+
+When React applies the chosen screen to the page, it **commits** that render. React can then run the Effect. For an update, it compares each dependency with its previous value using `Object.is`.
+
+| What you write | When setup runs |
+| --- | --- |
+| No dependency list | After each committed render of this component |
+| `[]` | When this component mounts |
+| `[roomId]` | On mount and when the room changes |
+
+An empty list doesn’t promise “once forever.” If the component is removed and added again, it starts fresh. Development checks can also repeat setup.

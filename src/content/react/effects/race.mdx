@@ -1,0 +1,37 @@
+import { RequestRace } from "../../../activities/RequestRace"
+
+Open task 43. Deliver its reply first, then deliver 42. Both panels receive the same messages. Only one checks whether the answer still belongs on screen.
+
+<RequestRace />
+
+The example uses buttons to deliver simulated replies and a real React Effect to decide when the previous request becomes irrelevant. Here is one way to apply that idea to a network request.
+
+```tsx
+useEffect(() => {
+  let ignore = false;
+  const controller = new AbortController();
+
+  async function load() {
+    try {
+      const response = await fetch("/tasks/" + taskId, {
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error("Could not load task");
+      const task = await response.json();
+      if (!ignore) setResult({ taskId, task });
+    } catch (error) {
+      if (!ignore) setResult({ taskId, error });
+    }
+  }
+
+  load();
+  return () => {
+    ignore = true;
+    controller.abort();
+  };
+}, [taskId]);
+```
+
+Each setup owns its own `ignore` flag. Leaving task 42 changes the flag that its old callback will read. Aborting also asks the browser to stop unnecessary work. It can’t undo work the server already finished.
+
+Render a loading state when `result?.taskId !== taskId` so the old title doesn’t linger while the new task loads. Then handle the error or show the task. For an app that shares results across screens, consider a route loader or data cache to handle repeated requests and reuse.
