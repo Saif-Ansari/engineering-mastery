@@ -1,0 +1,13 @@
+The shopper chooses a size, filters by price and adds an item. Each fact should live somewhere that matches how long it must last and who needs it.
+
+| Fact | Home | Reason |
+| --- | --- | --- |
+| Open size menu | Component | Closing the page can forget it |
+| Search filters | URL | A shared link should restore them |
+| Unsaved address | Form draft | A validation error shouldn’t erase it |
+| Confirmed cart | Server, with a browser copy | Another device can change it |
+| Item subtotal | Calculated from current lines | Storing a second total can drift |
+
+### What if Add to cart times out?
+
+Keep the shopper’s intent visible as pending. The server might already have added the item. Repeating “add one” could add two. Give that action a unique ID and let the server recognize repeat attempts. Check its result before declaring failure. If the outcome is still unknown, say so and keep a recovery action visible.

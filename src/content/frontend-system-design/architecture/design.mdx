@@ -1,0 +1,7 @@
+A shopper sees one style for removing a cart item and another for deleting an address. Both are destructive actions. How can teams make them consistent without copying the same CSS everywhere?
+
+Give shared decisions names based on their purpose. A **design token** is a named value such as `color.text.danger`. The light and dark themes can supply different colors while the meaning stays the same.
+
+A shared button should also handle keyboard focus, disabled states and readable labels. Test a long translated label on a small screen. A shared color alone won’t solve a clipped label.
+
+Choose a styling approach the team can maintain. Scoped CSS can reduce naming collisions. Utility classes can speed up common layouts. Both still need rules for spacing, contrast and exceptions.

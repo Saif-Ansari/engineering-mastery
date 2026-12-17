@@ -1,0 +1,9 @@
+Imagine preparing a large list of starting rows. In `useState(buildRows())` JavaScript calls `buildRows` every time your component runs, even though React only needs the initial answer when it mounts.
+
+```js
+const [rows, setRows] = useState(() => buildRows(initialTasks));
+```
+
+Here React receives a function it can call when it needs the starting value. This is **lazy initialization**. Development Strict Mode may call it twice to check that it’s safe to repeat. Avoid writing to storage or sending requests inside it.
+
+If the displayed rows should always follow the latest tasks, calculate them from the current tasks instead.

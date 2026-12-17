@@ -1,5 +1,12 @@
-The database holds the durable task record in this design. A cache can keep a faster copy of frequently requested data. When the cache has no usable entry, the service reads the database and may populate the cache for next time.
+Close your browser and come back tomorrow. The title is still there because the service saved it somewhere that survives the end of your visit. In our example that place is a **database**.
 
-**A cache key is a design decision.** If task IDs are unique only inside a project, keying by task ID alone can mix projects. Include the relevant scope and enforce authorization even on a cache hit.
+Suppose 200 people open the same project. The service could look up the project details in the database every time. Another option is to keep a temporary copy nearby. That copy is called a **cache**.
 
-Now rename a task. Validate the title, check the expected version, commit the change and invalidate or update cached copies. A timeout after commit leaves the browser unsure whether the save succeeded. Preserve the draft and reconcile using an operation receipt or a fresh read before retrying a write that could duplicate an action.
+- If a usable copy exists, the service can read it. This is a **cache hit**.
+- Otherwise it asks the database and may keep the answer for next time. This is a **cache miss**.
+
+### Now rename the task
+
+The database says “Review checkout.” A user changes it to “Review payment.” If the service updates only the database, the next reader might still get the old title from the cache. The service needs a rule for updating or removing that old copy.
+
+There’s a second risk. Two projects might each have a task 42. Include the project in the lookup key when the number alone isn’t unique. Always check the reader’s permission, even when the answer is already in memory.

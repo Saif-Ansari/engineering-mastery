@@ -1,10 +1,20 @@
-| Layer | Question | Example |
-| --- | --- | --- |
-| Application | What does this message mean? | HTTP asks for a task |
-| Transport | Which conversation receives these bytes? | TCP ports and ordered delivery |
-| Internet | Which destination network? | IP addresses and routing |
-| Link | How does it reach the next local device? | Wi-Fi or Ethernet frames |
+Your browser knows which task you clicked. Your Wi-Fi router doesn’t need to understand task boards. Its job is to send data toward the next stop. A **router** is a device that decides where a packet should go next.
 
-Your laptop can be on Wi-Fi while the server uses Ethernet. HTTP still works because each link only needs to carry data to the next hop. A router removes the incoming link framing, decides where to forward the IP packet and prepares new framing for the next link.
+To see how the jobs fit together, read this from top to bottom.
 
-The seven-layer Open Systems Interconnection model separates out additional responsibilities such as physical signaling and presentation. Use either model to ask which responsibility failed. Real protocols do not always fit one box perfectly.
+| Job | Name you’ll hear |
+| --- | --- |
+| Ask for task 42 in a way the server understands | Application layer |
+| Deliver the data to the right conversation on the computer | Transport layer |
+| Get packets across networks to the destination address | Internet layer |
+| Carry each packet to the next stop, for example over Wi-Fi | Link layer |
+
+Your laptop might use Wi-Fi to reach your router. Later on, the same data might travel through a cable. Neither change affects how your app asks for the title. That’s the benefit of giving each job a clear boundary.
+
+### Where do the addresses come from?
+
+The network address from the first section is an **IP address**. IP stands for Internet Protocol, the rules for addressing and forwarding packets. The name lookup service is the **Domain Name System**, or DNS. It can return several addresses for one name.
+
+For `https://api.example.com/tasks/42`, DNS looks up `api.example.com`. The browser saves `/tasks/42` for the server. Looking up a friend’s phone number doesn’t tell them what you’re going to ask.
+
+You may also hear about a seven-layer model called OSI. It divides some of these jobs into smaller ones. Start by remembering what each job does.

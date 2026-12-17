@@ -1,0 +1,55 @@
+Try each question before revealing the explanation.
+
+**1. Is a date library an architectural decision?**
+
+<details>
+<summary>Answer</summary>
+
+It depends on the cost of changing it. A private formatter is easy to swap. A date type embedded in every public interface is harder to replace.
+
+</details>
+
+**2. How would you render a shop with 10,000 products and daily price changes?**
+
+<details>
+<summary>Answer</summary>
+
+Separate the reusable descriptions from time-sensitive offers. Refresh affected pages or fetch prices separately. Keep carts private and confirm the current offer before purchase.
+
+</details>
+
+**3. Three teams complain about build time. Would you split the app?**
+
+<details>
+<summary>Answer</summary>
+
+Measure which work is slow and try selective builds first. Independent deployment solves a different problem, so look for evidence that release coordination is also a bottleneck.
+
+</details>
+
+**4. Why can a filtered list go stale?**
+
+<details>
+<summary>Answer</summary>
+
+The source or filter can change without updating the stored result. Derive the view from current inputs when practical.
+
+</details>
+
+**5. What would you change first in an older shop?**
+
+<details>
+<summary>Answer</summary>
+
+Choose a measurable failure such as a stale cart badge. Reproduce it, give the data one owner, migrate one path and compare results before expanding.
+
+</details>
+
+**6. Why name a color by purpose?**
+
+<details>
+<summary>Answer</summary>
+
+The component can express danger consistently while themes choose different shades that remain readable.
+
+</details>

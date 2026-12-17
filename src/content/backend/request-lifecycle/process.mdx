@@ -1,5 +1,11 @@
-A program is code on disk. A process is a running instance with its own memory and operating system resources. A listening socket gives other programs a way to contact it. The address and port identify where to connect for a given transport.
+You run a frontend development server and see `localhost:5173`. You start a backend and see `localhost:8000`. Both run on the same computer. How does a request reach the right one?
 
-For instance, a development server might listen on `127.0.0.1:8000`. The address is loopback, reachable from the same network namespace. Port 8000 identifies the listener there. Another machine or a separate container has its own loopback.
+Think of an office building. The street address gets you to the building. A room number tells you which door to try. A **port** is a number that helps the computer deliver network traffic to the right program. Here the numbers are 5173 and 8000.
 
-If startup reports “address already in use,” check what already owns that address and port. An existing development server may be doing exactly what you need. Choose a free port and update the caller if you intend to run both. Avoid stopping an unfamiliar process.
+A **program** is the code on disk. Start it and you have a running **process**, with its own memory. A server process opens a network endpoint, called a **socket**, and listens for requests.
+
+### Two errors you can now explain
+
+**Address already in use.** Another process may already be listening at that address and port. Check whether your server is already running before you start another one.
+
+**It works on my laptop but fails inside a container.** A container gives a program its own environment. Inside it, `localhost` usually points back to that same container. If the backend is in a different container, the caller needs an address that reaches it. Also check which address the backend listens on.

@@ -1,0 +1,9 @@
+You are building a timer. You need the seconds on screen, the timer ID for the Stop button and a formatted label.
+
+| Value | Where it fits | Why |
+| --- | --- | --- |
+| Seconds elapsed | State | A change should redraw the timer |
+| Timer ID | Ref | Stop needs the ID later, but changing it needn’t redraw anything |
+| Formatted label | Local variable | You can calculate it again from seconds |
+
+A **ref** is an object React keeps between renders. A handler can store the timer ID in `timer.current` and read it later to cancel the timer. Changing it won’t refresh the screen. Clean up the timer when its owner disappears.

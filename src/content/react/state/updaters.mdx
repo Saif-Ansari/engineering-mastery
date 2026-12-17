@@ -1,0 +1,21 @@
+import { QueueLab } from "../../../activities/StateAndIdentity"
+
+Start at 0. The first block asks React to replace the count with 1 three times. The second gives React a small function to run on each result.
+
+```js
+// Three replacements in one click
+setCount(count + 1);
+setCount(count + 1);
+setCount(count + 1);
+
+// In a separate click, try three instructions
+setCount(n => n + 1);
+setCount(n => n + 1);
+setCount(n => n + 1);
+```
+
+That small function is an **updater**. Its input is the pending value at its place in the queue. Try both buttons, resetting between predictions. The mixed example queues `count + 5`, then `n => n + 1`, then the number 2.
+
+<QueueLab />
+
+From zero, the three updaters produce 1, then 2, then 3. In the mixed example the last replacement wins. Keep updaters free of requests and other side effects. React can run them again while checking your code in development.

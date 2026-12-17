@@ -1,0 +1,8 @@
+A list request and a detail request can return the same task. If the app saves their answers separately, updating the detail page can leave the list showing an old title.
+
+You have two useful choices.
+
+- Keep each answer together. After saving, update or mark the affected answers as stale so they can be fetched again.
+- Keep a shared table of tasks. Let each list store the IDs it displays. A task edit can then update one record.
+
+A shared table still won’t decide whether the edited task belongs in the Open filter. When a task becomes Done, recalculate membership or ask the server for an updated list.

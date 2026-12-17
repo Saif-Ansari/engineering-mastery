@@ -1,46 +1,46 @@
 Try each question before revealing the explanation.
 
-**1. Two paths share a host. Will they require two DNS lookups?**
+**1. Does looking up the site tell the server which task you want?**
 
 <details>
 <summary>Answer</summary>
 
-The browser can reuse an address or connection. The different paths matter to HTTP routing.
+No. DNS looks up the site name. The browser sends the task path in the web request.
 
 </details>
 
-**2. Why can a tiny response feel slow?**
+**2. How can a small title take longer to arrive than a big photo?**
 
 <details>
 <summary>Answer</summary>
 
-Connection setup, network round trips, queuing and backend work can dominate transfer time.
+The photo might already be on your device. The title could need a round trip to a distant server and a slow database lookup.
 
 </details>
 
-**3. What changes at a router?**
+**3. Why can a router forward a private message?**
 
 <details>
 <summary>Answer</summary>
 
-The local frame is replaced for the next link and the IP hop limit or time to live is reduced. Address translation may change addresses too.
+It can read the destination on the packet without opening the encrypted content.
 
 </details>
 
-**4. Why can an HTTP response arrive in several packets?**
+**4. Why are there no connection timings on a second request?**
 
 <details>
 <summary>Answer</summary>
 
-Transport and link constraints divide the data. The receiver reconstructs the stream and the application interprets the message.
+The browser may have reused an existing connection. Check whether the answer also came from a cache.
 
 </details>
 
-**5. A browser receives 403. Should DNS be your first check?**
+**5. The browser says 403 Forbidden. Did anyone answer?**
 
 <details>
 <summary>Answer</summary>
 
-An HTTP responder has already returned a refusal. Check permissions, credentials and gateway policy first.
+Yes. A web server or an intermediary refused the request. Check who signed in and what they’re allowed to see.
 
 </details>

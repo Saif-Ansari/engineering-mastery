@@ -1,0 +1,12 @@
+A board stores tasks and the number of open tasks. A developer adds a task and forgets to increase the number. How could you remove that bug entirely?
+
+```js
+const openCount = tasks.filter(t => !t.done).length;
+const selected = tasks.find(t => t.id === selectedId);
+```
+
+These answers can be calculated from existing data. We call them **derived values**. If the list is only one page, label the count accordingly or ask the server for the full total.
+
+### Why a copied title goes stale
+
+`useState(task.title)` uses the title when the editor first mounts. A later prop change won’t reset it. Read `task.title` directly for a display label. Keep a separate draft when you deliberately want unsaved typing to survive. Decide what happens if the saved title changes while someone is typing.

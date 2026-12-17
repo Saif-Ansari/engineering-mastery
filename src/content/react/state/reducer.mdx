@@ -1,0 +1,21 @@
+Suppose clicking Save clears an earlier error. A failed request keeps the typed text. A successful request clears it. If those rules are scattered across handlers, read them together in a **reducer**.
+
+```js
+function reducer(state, action) {
+  switch (action.type) {
+    case "save":
+      return { ...state, phase: "saving", error: null };
+    case "failed":
+      return { ...state, phase: "editing", error: action.message };
+    case "saved":
+      return { phase: "saved", text: "", error: null };
+    default:
+      return state;
+  }
+}
+const [form, dispatch] = useReducer(reducer, initialForm);
+```
+
+The handler sends a description such as `dispatch({ type: "save" })`. React calls the reducer with the previous state and that description. The reducer returns the next state. Keep the network request in the handler.
+
+This example assumes only one save at a time and no edits while saving. If typing can continue, track which draft the reply belongs to before clearing it.

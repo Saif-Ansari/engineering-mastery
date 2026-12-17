@@ -1,8 +1,29 @@
-Open a project board and click task 42. Your browser needs data from `https://api.example.com/tasks/42`. Assume the browser has no cached answer or open connection.
+import { RequestJourney } from "../../../activities/RequestJourney"
 
-1. **Find an address.** The Domain Name System (DNS) resolves the host name to one or more Internet Protocol (IP) addresses. The path `/tasks/42` stays out of this lookup.
-2. **Connect securely.** For HTTP/2 over TLS, the browser establishes a TCP connection and negotiates encryption and server identity with Transport Layer Security (TLS).
-3. **Request the task.** The browser sends an HTTP request. The service sends a status, headers and usually a body.
-4. **Display it.** Your app reads the response, parses the data and updates the page.
+You open a task board and click **Task 42**. A moment later, the title **Review checkout** appears. Where did those two words come from?
 
-The internet is a collection of connected networks. Several routers may forward the traffic before it reaches the service. A cached response can avoid the network entirely. An existing connection can avoid repeating setup.
+Suppose the board only had the task number. The title was saved on another computer. A program there waits for questions from browsers. We call that program a **server**.
+
+Your browser needs to do four things to get the title. Imagine this is its first visit to the site.
+
+### 1. Find the right computer
+
+You know the site by a name, like `api.example.com`. Your computer needs a network address to reach it.
+
+Think of tapping a friend’s name in your contacts. Your phone looks up the number to call. Your browser can do something similar for a site.
+
+### 2. Make the conversation private
+
+You wouldn’t want someone else on the train to read your tasks. Your browser checks that the other end can prove it represents the site you asked for. They agree on a way to scramble the messages so someone listening along the way can’t read them.
+
+### 3. Ask for the task
+
+Now the browser can ask, “Can I have task 42?” That message is a **request**. The server checks whether you can see the task and looks it up.
+
+### 4. Read the answer
+
+The server sends back the title. That answer is a **response**. Your app reads it and puts “Review checkout” on the screen.
+
+<RequestJourney side="network" />
+
+Click task 43 next. The browser might remember the address and still have the private connection open. It can go straight to asking for the next task. If it already has a usable saved copy of that task, it might not need to ask at all.

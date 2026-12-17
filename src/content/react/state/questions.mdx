@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. Starting at 4, you queue a replacement with 9, then an increment, then a replacement with 2. What appears?**
+
+<details>
+<summary>Answer</summary>
+
+2. The queue goes through 9 and 10 before the last replacement.
+
+</details>
+
+**2. Can two setters in one click update the screen together?**
+
+<details>
+<summary>Answer</summary>
+
+Yes. React can batch them. The number of setter calls doesn’t tell you how many visible updates there will be.
+
+</details>
+
+**3. A delayed callback prints an older title. Why?**
+
+<details>
+<summary>Answer</summary>
+
+It captured the title from the render that created it. Decide whether the callback needs that original value or the latest one.
+
+</details>
+
+**4. Why does a details panel keep showing an old title?**
+
+<details>
+<summary>Answer</summary>
+
+It may have copied the initial prop into state. Read the current task by ID unless you intentionally need an independent draft.
+
+</details>
+
+**5. When would you reach for a reducer?**
+
+<details>
+<summary>Answer</summary>
+
+When several events change related fields according to shared rules. A reducer makes each transition easy to inspect and test.
+
+</details>

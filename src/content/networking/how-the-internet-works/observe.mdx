@@ -1,14 +1,16 @@
-Open the Network panel in your browser’s developer tools, reload a page and select its document request. Inspect the request URL, status, protocol and Timing panel. Then select a later request to the same host.
+Open your browser’s developer tools, choose **Network** and reload a page. Select the first document request. Look for **Timing**. You’re looking at the steps behind a single row.
 
-- **DNS lookup** measures name resolution when needed.
-- **Initial connection and TLS** describe connection setup. Some timing bars overlap.
-- **Waiting for the first byte** includes network travel and work before the server starts responding.
-- **Content download** covers receiving the body.
+1. **DNS lookup** — time spent finding an address.
+2. **Initial connection** — time spent getting connected. The secure setup may appear inside this interval.
+3. **Waiting for server response** — time until the first byte comes back. This includes travel as well as work on the server.
+4. **Content download** — time spent receiving the rest of the answer.
 
-Try a public example from a terminal if one is available.
+Pick another request to the same site. If the first two steps are missing, the browser may have reused work it did earlier. A saved copy of an answer is called a **cache**. Check the Size column for a note that the browser used one.
+
+### Try it outside the browser
 
 ```text
 curl -I https://example.com/
 ```
 
-This sends a HEAD request for response headers. It does not download and render the full page. A browser may use different caches, proxies and protocols, so compare the evidence before drawing conclusions.
+This terminal command asks for the information that comes with the page, called **headers**, without downloading the page body. Look for the status number. A 200 means the request succeeded. This test won’t tell you whether the page’s JavaScript runs correctly.

@@ -1,5 +1,17 @@
-A browser reports 900 milliseconds. A correlated trace records a 700 ms application span including 600 ms waiting on a database query. The database time sits inside the application time. Adding 900, 700 and 600 double-counts the same wait.
+You open the Network panel and see that task 42 took 900 milliseconds. Is the database slow? That one number can’t tell you.
 
-The first useful question is whether the database query explains most slow requests. Inspect more traces, compare fast and slow examples and record the request ID across boundaries. The remaining 200 ms can include network time, queuing and gateway work.
+Give the request a short ID. Include it in the records each service writes while handling the request. Now you can follow the same request across programs. A timeline of that work is a **trace**. One timed piece of it is a **span**.
 
-Compare the median with the 95th percentile. If the median is 80 ms and p95 is 900 ms, a typical request looks healthy while the slow tail deserves investigation. Track failed requests separately so fast failures do not make the service look faster.
+```text
+Browser waits          900 ms
+  App handles request  700 ms
+    Database query     600 ms
+```
+
+The database took 600 ms **inside** the app’s 700 ms. That leaves 100 ms of app time outside the query. The other 200 ms of the browser’s wait may include travel, time in a queue or work at the gateway. Adding all three numbers would count the same time more than once.
+
+Look at several slow requests. If the same query keeps taking most of the time, that’s a good place to investigate.
+
+### Why look beyond the average?
+
+Line up 100 requests from fastest to slowest. The one around the middle tells you the **median**. The one around position 95 tells you the **95th percentile**, often written p95. If the middle is 80 ms but p95 is 900 ms, some people are having a very different experience. Count failed requests separately too.

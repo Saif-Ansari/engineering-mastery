@@ -1,0 +1,14 @@
+Picture a shopper opening the same product in two cities. Where could the page be put together?
+
+1. **Before anyone visits.** A build process prepares files ahead of time. Good for a returns policy that rarely changes.
+2. **Near the shopper.** A network of servers called a content delivery network, or CDN, can keep copies of public files close to visitors. Some also run code there, at the edge.
+3. **On the app’s server.** When a request arrives, the server can check the shopper’s identity, read current data and prepare a page.
+4. **In the browser.** The app can react immediately to local changes, such as opening a size selector.
+
+```text
+Public photo   → nearby copy → browser
+Private cart   → app server  → browser
+Size selection → browser updates the screen
+```
+
+These jobs can coexist on the same page. The browser is under the shopper’s control, so recheck permissions, prices and quantities on the server.

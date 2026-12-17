@@ -1,9 +1,9 @@
-In a Python service, **Uvicorn** can accept HTTP traffic and call an application through the Asynchronous Server Gateway Interface (ASGI). The framework, such as FastAPI, matches the method and path to your handler.
+When you write a React click handler, you don’t write the code that listens to the mouse hardware. You give React a function to call when a click happens.
 
-ASGI passes a **scope** describing the request, a **receive** function for incoming events and a **send** function for outgoing ones. For HTTP, the server can deliver the body in pieces. The framework turns the events into convenient parameters and sends response headers and body events back.
+A backend has a similar split. Here’s a small Python example. Read it as a description of the work. You don’t need to know Python yet.
 
 ```python
-@app.get("/api/tasks/{task_id}")
+@app.get("/tasks/{task_id}")
 async def get_task(task_id: int, user=Depends(current_user)):
     task = await repository.visible_task(user.id, task_id)
     if task is None:
@@ -11,4 +11,13 @@ async def get_task(task_id: int, user=Depends(current_user)):
     return {"id": task.id, "title": task.title}
 ```
 
-This sketch assumes the app, authentication dependency and repository are already defined. The framework parses the ID, the dependency identifies the caller and the query restricts results to tasks they may see. A missing or invisible task gets the same response here to avoid revealing its existence.
+- The first line tells the app which requests belong to this function. That rule is a **route**. For `/tasks/42`, the task number is 42.
+- The function that handles the request is the **handler**. Here it’s `get_task`.
+- `current_user` checks who signed in. `visible_task` looks for a task this person may see. These helpers are assumed to exist in this example.
+- If the lookup finds nothing, the app returns 404. Otherwise it sends the ID and title.
+
+### Who does the wiring?
+
+**Uvicorn** is an application server. It listens for connections and turns incoming web messages into information a Python app can use. **FastAPI** is a framework. It matches the route, checks the input and calls your function.
+
+The agreement between these two programs is called **ASGI**, short for Asynchronous Server Gateway Interface. It gives the app information about the request, a way to receive its contents and a way to send a response. You can use FastAPI without writing that plumbing yourself.

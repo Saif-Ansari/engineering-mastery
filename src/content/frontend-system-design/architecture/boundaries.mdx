@@ -1,0 +1,14 @@
+Imagine changing the cart’s storage format. If every product card writes directly into a shared cart object, you must find every caller and update it.
+
+Instead, give the cart a small set of operations. A group of files with a clear job and a public way to use it is a **module**.
+
+```ts
+type AddItem = (item: {
+  productId: string;
+  quantity: number;
+}) => Promise<{ cartId: string; itemCount: number }>;
+```
+
+The product card supplies an ID and quantity. The cart module owns the request, updates its saved copy and reports failures. The server finds the trusted price. A card doesn’t need to know how the cart stores its items.
+
+Keep reusable buttons and formatters separate from shop rules. If a button needs to know how discounts work, it will be hard to reuse outside checkout.

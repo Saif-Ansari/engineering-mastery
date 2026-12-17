@@ -1,5 +1,13 @@
-A large image and a tiny save request can share one connection to a router. Sending manageable pieces gives other traffic opportunities to use the link. It also lets a reliable transport recover lost data without sending the entire file again.
+Task 42 has a photo attached. While it downloads, you send a short message. Do you have to wait for the whole photo to arrive before anything else can use the network?
 
-**Bandwidth** describes capacity, often in bits per second. **Latency** describes delay. A round trip is the time for a message to go out and a reply to return. A fast connection can still have a long round trip to another continent.
+Imagine mailing a shelf full of books. You split them into boxes. Each box has enough information to get it to the right place. A delivery truck can carry some of your boxes alongside other people’s mail.
 
-Suppose a file contains 1 megabyte, or roughly 8 megabits. At 10 megabits per second, transferring the payload alone takes at least about 0.8 seconds. Setup, competing traffic and protocol overhead add time. A tiny response might instead be dominated by the wait before any bytes arrive.
+Networks also carry data in small pieces called **packets**. Your photo and your message can take turns using the same connection. If one piece goes missing, a delivery method that tracks what arrived can send the missing data again.
+
+### Why can a fast connection still feel slow?
+
+**Latency** is the delay before something reaches the other end. Ask a question and wait for the answer to come back and you’ve made a **round trip**.
+
+**Bandwidth** is how much data the connection can carry each second. A wider road fits more cars at once. It doesn’t make a faraway town any closer.
+
+A task title is tiny. Most of the wait might be the trip there and back. For the photo, the amount of data matters too. A 1 megabyte photo contains roughly 8 megabits. At 10 megabits per second, the photo alone needs about 0.8 seconds under ideal conditions.

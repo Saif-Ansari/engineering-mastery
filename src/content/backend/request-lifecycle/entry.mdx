@@ -1,13 +1,17 @@
-For a new connection, the browser can look up the host with DNS and negotiate a secure HTTPS connection. A **reverse proxy** accepts requests on behalf of an application. It might terminate encryption, limit request size or forward a path to the right service.
+Imagine one copy of your app can handle the morning traffic. At lunchtime lots of people sign in, so you start a second copy. How does the browser know which one to ask?
 
-A **load balancer** selects a healthy destination from several workers or machines. One product can perform both jobs. Small development setups may have neither.
+It can keep using the same web address. A program at that address accepts the request and passes it to one of the copies.
 
 ```text
-Browser → HTTPS gateway
-              ├─ worker A
-              └─ worker B
-                   ↓
-               shared database
+Your browser
+     ↓
+One public address
+     ├─ Copy A handles task 42
+     └─ Copy B handles another request
 ```
 
-Suppose the gateway accepts a request but cannot obtain a valid upstream response. It can return 502 Bad Gateway. Check whether the selected worker is running and reachable before debugging the database query.
+Two jobs happen here. A **reverse proxy** receives requests on behalf of your app and forwards them. A **load balancer** chooses which available copy should handle a request. One program can do both. You may see the word **gateway** for this entry point.
+
+Before the browser sends private data, it finds the site’s address and sets up a secure connection. The gateway can handle that secure connection for the app. On your laptop, the browser might talk straight to your app with no gateway at all.
+
+**What can break here?** The gateway can be running even when the app behind it has stopped. If it can’t get a valid answer from the app, it may send back **502 Bad Gateway**. Your task lookup code might never have run.

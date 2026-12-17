@@ -1,0 +1,25 @@
+```js
+task.title = "Review payment";
+setTask(task);
+```
+
+The words changed, but you handed React the same object. React uses `Object.is` to compare the next state with the previous one and can skip work. You also changed an object an older render may still use.
+
+Create a new object for each level you changed.
+
+```js
+setTask(old => ({
+  ...old,
+  owner: { ...old.owner, name: "Sam" }
+}));
+```
+
+For an array, keep the untouched task objects and replace just the edited one.
+
+```js
+setTasks(old => old.map(task =>
+  task.id === id ? { ...task, title } : task
+));
+```
+
+Use `find` to read one task. Use `map` here because the next state needs the entire list, including the unchanged rows.

@@ -1,5 +1,5 @@
-- A resolved fetch Promise can contain an HTTP error. Check the response status.
-- Client validation improves feedback. Server validation protects the underlying rule.
-- An async function can still run blocking code. Awaiting an asynchronous database driver differs from running a long CPU loop.
-- A cache hit never establishes permission on its own.
-- Averages conceal outliers. Correlate individual slow requests before tuning unrelated code.
+- A request can finish with an error like 404. Check `response.ok` even when `await fetch()` returns a response.
+- Hiding a button doesn’t protect a task. Check access on the server.
+- A worker’s own memory can disappear when it restarts. Keep important records somewhere that survives.
+- Writing `async` doesn’t make a long calculation run in the background. While a worker is busy calculating, other requests may wait.
+- A save can succeed even if the reply never arrives. Find out what happened before repeating it.

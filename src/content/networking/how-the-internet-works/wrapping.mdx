@@ -1,13 +1,18 @@
-Encapsulation means carrying one protocol’s data inside another protocol’s message. Here is a simplified view of an HTTPS request using TCP.
+Imagine writing “Please send task 42” on a note. You put it in a sealed envelope. Now you need a destination address on the outside so someone can deliver it without opening it.
+
+Each part of the network adds information for its own job. Wrapping one piece of data inside another is called **encapsulation**.
 
 ```text
-Local link frame
-  IP packet
-    TCP segment
-      Part of an encrypted TLS record
-        HTTP request data
+For the next stop       Wi-Fi frame
+  For the destination   IP packet
+    For the conversation  Transport data
+      For the server        Encrypted request bytes
 ```
 
-The sender adds addressing, sequencing and other control information. At the destination the network stack processes the layers and the receiving software decrypts and interprets the request. A router normally forwards packets without reading the task title.
+A **frame** is the package used on one local link. Your router opens the Wi-Fi frame, reads the packet’s destination and prepares a new frame for the next link. It can do that without reading the private question inside.
 
-A link’s maximum transmission unit limits the size of a packet it can carry directly. A common Ethernet value is 1,500 bytes for the IP packet, including IP headers. Other paths differ. HTTP messages, TLS records and TCP segments can cross each other’s boundaries. One browser request can involve many packets.
+The destination computer works its way inward. The server can then read the request and send an answer back. The return trip may follow a different route.
+
+### How much fits?
+
+A common Ethernet link carries an IP packet of up to 1,500 bytes, including its address information. Other links have different limits. This limit is called the **maximum transmission unit**, or MTU. One large answer can travel in many packets.

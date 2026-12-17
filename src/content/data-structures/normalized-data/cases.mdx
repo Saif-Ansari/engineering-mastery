@@ -1,0 +1,5 @@
+One title changes. Why might every card still render again?
+
+If the parent calls `cardFor` for every row, each call creates a fresh object. Even a memoized card sees a different object prop. Try passing a stable task record and its owner, or let each card subscribe to just the records it uses.
+
+A common layout is a parent that reads the ordered IDs and a row that reads its task by ID. The row must also read the owner if it displays the name. Confirm the effect with a profiler. A better data shape alone cannot prevent component calls.

@@ -1,46 +1,46 @@
 Try each question before revealing the explanation.
 
-**1. Why can an app work locally but lose sessions when scaled?**
+**1. Why can a login work on your laptop but fail after adding a second worker?**
 
 <details>
 <summary>Answer</summary>
 
-A local test may use one process. Separate worker processes generally do not share their in-memory dictionaries.
+One worker might be keeping the session in its own memory. The second one needs a way to check the same session.
 
 </details>
 
-**2. A proxy returns 502 and no handler log appears. What would you check?**
+**2. You see 502 but the task function never ran. Where would you look?**
 
 <details>
 <summary>Answer</summary>
 
-Verify the gateway destination, process health, binding and port. Check whether the request reached the application server before investigating the handler.
+Check whether the gateway can reach a running worker at the expected address and port.
 
 </details>
 
-**3. What does Uvicorn provide that a route handler does not?**
+**3. Which part turns /tasks/42 into a call to your Python function?**
 
 <details>
 <summary>Answer</summary>
 
-It manages connections and translates network traffic into the ASGI events the application uses.
+The framework matches the route and passes 42 to the handler. The application server handles the incoming connection.
 
 </details>
 
-**4. Why might an async report freeze other requests?**
+**4. Why might an async report slow down other requests?**
 
 <details>
 <summary>Answer</summary>
 
-CPU work or synchronous input and output can hold the event loop. Measure the blocking work and move or replace it as appropriate.
+A long calculation can keep the worker busy. It might also use a shared resource, such as the available database connections.
 
 </details>
 
-**5. What does a 600 ms database span inside a 700 ms application span tell you?**
+**5. The app takes 700 ms including a 600 ms query. How much app time is left?**
 
 <details>
 <summary>Answer</summary>
 
-The query occupies most of the application interval. It is included in that 700 ms, and a single example does not establish a general cause.
+100 ms outside the query. The query already accounts for 600 of the 700 ms.
 
 </details>

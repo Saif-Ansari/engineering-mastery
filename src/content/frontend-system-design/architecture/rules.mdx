@@ -1,0 +1,5 @@
+Write down what you chose, why you chose it, what it costs and when to revisit it. This short note is called an **architecture decision record**.
+
+For the cart, say “Only the cart module talks to the cart service. That keeps the badge and cart page on the same data. The cart team owns changes to this interface.”
+
+Turn the most important rule into a check. A build check can flag new direct imports of the private cart client. If 20 old violations already exist, block new ones and lower the allowed count as you remove old ones. Give exceptions an owner and a review date.

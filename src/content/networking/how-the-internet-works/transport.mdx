@@ -1,5 +1,14 @@
-**TCP** provides an ordered byte stream. When data goes missing, later bytes can wait for recovery. Applications still define where messages begin and end.
+Suppose pieces 1 and 3 of a photo arrive but piece 2 is missing. Your app needs the bytes in the right order. Who sorts that out?
 
-**UDP** carries individual datagrams without promising delivery or ordering. A protocol built on top can add those features. HTTP/3 uses QUIC over UDP. QUIC integrates secure connection setup and provides reliable streams. Missing bytes in one stream need not block delivery of data already available on another independent stream.
+**TCP**, short for Transmission Control Protocol, keeps track of the order, detects missing data and arranges for it to be sent again. Your app reads a continuous sequence of bytes. It still needs rules for telling where one message ends and another begins.
 
-A browser can reuse one connection for many requests. That is why a later task fetch may have no separate DNS or connection timing in developer tools. The browser can also use a proxy, so the machine you connected to may forward the request elsewhere.
+**UDP**, or User Datagram Protocol, sends separate messages. It doesn’t promise they will all arrive or arrive in order. Software using UDP can add its own rules for handling delays and losses.
+
+### Now put the names on the browser example
+
+- **HTTP** sets the rules for web requests and responses. A request might say `GET /tasks/42`.
+- **TLS**, or Transport Layer Security, helps the browser check the site’s identity and keeps the conversation private. HTTP secured this way is called **HTTPS**.
+- A common arrangement uses **HTTP/2** with TLS over TCP. A gap in the TCP byte stream can delay several requests sharing that connection.
+- **HTTP/3** uses a different transport called **QUIC**. It builds secure, reliable streams on top of UDP. A missing piece in one stream need not hold up an independent stream.
+
+If you forget the names, come back to the questions. Who asks for the task? Who protects the conversation? Who deals with missing pieces?

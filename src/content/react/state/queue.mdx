@@ -1,0 +1,8 @@
+Suppose you click Add while the count is 4.
+
+1. JavaScript evaluates `count + 1` right away. That gives 5.
+2. `setCount(5)` asks React to put “replace with 5” on a list of pending updates. This list is a **queue**.
+3. On the next render React works through the relevant updates and gives the component the new count.
+4. If the visible output changed, React updates the page.
+
+The setter doesn’t return a Promise for the updated screen. Writing `await setCount(5)` won’t give the current handler a new snapshot. If you need 5 immediately, calculate it once in a local variable and use that variable in both places.

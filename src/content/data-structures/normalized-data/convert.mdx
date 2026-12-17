@@ -1,0 +1,19 @@
+Start with the nested tasks from the earlier example. Build the tables as you read each row.
+
+```js
+function normalize(rows) {
+  const users = {};
+  const tasks = {};
+  const order = [];
+  for (const { owner, ...task } of rows) {
+    if (owner) users[owner.id] = owner;
+    tasks[task.id] = { ...task, ownerId: owner?.id ?? null };
+    order.push(task.id);
+  }
+  return { users, tasks, order };
+}
+```
+
+This example assumes unique task IDs like t1 and consistent copies of each owner. Writing into these new local objects is safe because nobody else has received them yet.
+
+What if two pages disagree about Jo’s name? This loop keeps the last copy it sees. If replies can arrive out of order, compare server revisions or refresh the authoritative record. The last reply to arrive may contain older data.

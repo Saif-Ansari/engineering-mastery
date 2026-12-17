@@ -1,26 +1,26 @@
 import { ScenarioLab } from "../../../activities/Foundations"
 
-A name-resolution failure gives you no application response to inspect. A 404 means an HTTP responder answered. A slow first byte alone cannot isolate the server. Start with the last stage you know succeeded.
+Work backward from the last thing you know. If the browser shows an answer like 404, something answered. If the browser couldn’t find an address, it didn’t get that far.
 
-<ScenarioLab title="Read the network evidence" prompt="A teammate says the task page is broken. Pick a symptom and predict which check will narrow it down." options={[
+<ScenarioLab title="Find the next check" prompt="A teammate can\u2019t open task 42. Pick what they see and decide where you would look first." options={[
   {
     "label": "Host not found",
     "result": "Start with name resolution.",
-    "explanation": "Check the hostname, then whether the configured resolver can answer it. The task handler has not received this request through that failed lookup."
+    "explanation": "Check the spelling of the site name. Then see whether the lookup service can find its address. Changing the task number won’t fix this step."
   },
   {
     "label": "Connection times out",
-    "result": "An address alone is insufficient.",
-    "explanation": "Check the destination port, network path and service availability. A timeout alone cannot distinguish a route problem from a server that never responds."
+    "result": "Can we reach the service?",
+    "explanation": "The browser may know the address but get no reply. Check whether the service is running and reachable from this network."
   },
   {
     "label": "HTTP 404",
     "result": "An HTTP responder was reached.",
-    "explanation": "Check the path, method and gateway routing. The response may have come from an intermediary before the application ran."
+    "explanation": "Something answered but couldn’t find the requested page or task. Check the path and task number. A computer in front of the app could also have sent that answer."
   },
   {
     "label": "Slow first byte",
-    "result": "Separate the network wait from service work.",
-    "explanation": "Compare request timing with a server trace for the same request. Look for distance, queuing and slow dependencies before blaming bandwidth."
+    "result": "Where did the waiting happen?",
+    "explanation": "Compare the browser’s wait with the time the server spent on this same request. A tiny task can take a long time if it travels far or waits in a queue."
   }
 ]} />

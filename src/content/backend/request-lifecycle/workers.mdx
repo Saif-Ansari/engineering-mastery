@@ -1,5 +1,15 @@
-A worker keeps a dictionary of login sessions in its own memory. Worker A handles sign-in and records the session. The next request lands on worker B. Its dictionary is empty, so the user appears signed out.
+You sign in. The board appears. You open a task and the app asks you to sign in again. Refresh and you’re back. How could that happen?
 
-A **stateless application worker** can handle a request without relying on a previous request having reached the same process. The system still has state. Store shared session records in a suitable shared service or use appropriately verified credentials with a clear expiry and revocation design.
+Imagine two copies of the backend. We’ll call each running copy a **worker**. Each has its own memory, just as two open browser tabs can have different values in their JavaScript variables.
 
-Sending a user back to the same worker can mask the problem until it restarts. Test by alternating workers and restarting one. The same reasoning applies to counters, drafts and jobs that must survive a crash.
+```text
+Sign in  → Worker A remembers you
+Open 42  → Worker B has no record of you
+Refresh  → Worker A remembers you
+```
+
+A record that helps the app recognize you between requests is called a **session**. If A keeps the only copy in its own memory, B can’t look it up. Restarting A would lose it too.
+
+One solution is to keep sessions in a shared store that both workers can read. The browser sends a session identifier and either worker can check it. Another design uses credentials that each worker can verify independently.
+
+A worker is **stateless** when it can handle the next request without relying on private memory from your previous visit. Your app still remembers you. It just doesn’t depend on you getting the same worker twice.

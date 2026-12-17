@@ -1,0 +1,7 @@
+Suppose three teams own the catalog, cart and checkout. Every change to the cart requires a release from all three teams. Where would you look first?
+
+Trace one small change, such as adding a quantity limit. Who decides the rule? Who displays it? Which teams must change code on the same day?
+
+Systems often reflect how the people building them communicate. That observation is known as **Conway’s law**. Use it to investigate where changes get stuck. Team count alone tells you little about whether the app needs independent deployments.
+
+Before proposing a redesign, ask about existing services, the slowest device you support, how often prices change and who is on call if checkout fails. State your assumptions if answers are missing.

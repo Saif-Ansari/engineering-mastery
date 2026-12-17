@@ -1,0 +1,19 @@
+Click **Show details** and a panel opens. Click again and it closes. The component needs to remember which state the panel is in.
+
+Try a plain variable first. Each time React calls the function, `let open = false` starts over. Changing the variable won’t ask React to draw the panel again either.
+
+```tsx
+function Task() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? "Hide details" : "Show details"}
+      </button>
+      {open && <p>Review checkout</p>}
+    </>
+  );
+}
+```
+
+React gives you two things. `open` tells you what to show this time. `setOpen` asks React to remember a value for the next render. Put two copies of Task on the page and each gets its own memory.

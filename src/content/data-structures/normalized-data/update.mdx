@@ -1,0 +1,19 @@
+import { RecordsLab } from "../../../activities/StateAndIdentity"
+
+Predict which objects need to change when Jo becomes Sam. Do either of the task records need a new owner ID?
+
+<RecordsLab />
+
+Both rows still point to u7. Only the user record changes among the individual records. In an immutable update you also copy the containers on the way to that record.
+
+```js
+const next = {
+  ...board,
+  users: {
+    ...board.users,
+    u7: { ...board.users.u7, name: "Sam" }
+  }
+};
+```
+
+The board and users table are new. The tasks table and order array are shared with the old board. This reuse is called **structural sharing**. Copying a big users table still takes time. A quick ID lookup doesn’t make copying the table free.

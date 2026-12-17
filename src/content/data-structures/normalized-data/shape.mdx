@@ -1,0 +1,14 @@
+```js
+const board = {
+  users: { u7: { id: "u7", name: "Jo" } },
+  tasks: {
+    t1: { id: "t1", title: "Review", ownerId: "u7" },
+    t2: { id: "t2", title: "Publish", ownerId: "u7" }
+  },
+  order: ["t1", "t2"]
+};
+```
+
+Read one card by following two steps. `board.tasks.t1.ownerId` gives you `"u7"`. Look up `board.users.u7.name` and you get Jo.
+
+The array answers a different question. Which card comes first? Reversing that array changes the board’s order without rewriting a task. The same task can belong to several views, each with its own order.

@@ -1,0 +1,12 @@
+A row opens its own help bubble. No other row cares. Keep that choice in the row.
+
+Now the rule changes. Only one row may be expanded. Two independent flags can both be true, so let the board remember one `expandedId`. Each row receives whether it is the expanded one and a way to request a change.
+
+```tsx
+<TaskRow
+  expanded={expandedId === task.id}
+  onToggle={() => setExpandedId(old => old === task.id ? null : task.id)}
+/>
+```
+
+Moving shared state to the nearest parent that needs to coordinate the children is called **lifting state up**. For a filter people should be able to share with a link, the URL may be a better home.

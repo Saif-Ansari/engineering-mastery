@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. Why can two copies of Jo drift apart?**
+
+<details>
+<summary>Answer</summary>
+
+Each is a separate object. A shared user table lets both cards read the same current record by ID.
+
+</details>
+
+**2. Which references change when only t1’s title changes?**
+
+<details>
+<summary>Answer</summary>
+
+For an immutable update, replace the board, tasks table and t1. Keep t2, users and order if the edit doesn’t change sorting or membership.
+
+</details>
+
+**3. Why do all rows still render after normalization?**
+
+<details>
+<summary>Answer</summary>
+
+The parent might create new props for every card. Inspect what each row receives and subscribes to before optimizing.
+
+</details>
+
+**4. Would you store a done count?**
+
+<details>
+<summary>Answer</summary>
+
+Calculate it from the loaded tasks when cheap. A total for an entire paginated project might need to come from the server.
+
+</details>
+
+**5. A saved title changes in details but stays old in the list. Why?**
+
+<details>
+<summary>Answer</summary>
+
+The two requests may have separate cached results. Refresh the affected views or update a shared record and reconsider list membership.
+
+</details>

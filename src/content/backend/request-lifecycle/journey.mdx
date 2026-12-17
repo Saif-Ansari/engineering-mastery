@@ -1,11 +1,36 @@
-When a task panel opens, the browser asks for a record. The backend is the software that checks who is asking, enforces the rules and retrieves the data.
+import { RequestJourney } from "../../../activities/RequestJourney"
+
+You click **Task 42**. Your frontend runs a line you’ve probably written many times.
 
 ```js
-const response = await fetch("/api/tasks/42");
-if (!response.ok) throw new Error("Task request failed: " + response.status);
-const task = await response.json();
+const response = await fetch("/tasks/42");
 ```
 
-Imagine a signed-in user who can see task 42. The browser sends the request, a gateway forwards it to an application process, a handler checks access and a database returns the record. The handler builds a response and the gateway sends it back.
+While your code waits at `await`, who finds the task?
 
-Try changing 42 to 43 in your mental model. The server must check access again. Hiding a link in the browser cannot protect another project’s data. Treat every client input as untrusted.
+Somewhere else, a program is running and waiting for requests. It can look up saved tasks and decide who is allowed to read them. That program and the services it relies on make up the **backend**.
+
+### Follow the question
+
+Imagine asking someone at a reception desk for file 42. They check who you are, find the file and hand you the part you’re allowed to see. The backend has much the same work to do.
+
+1. It reads the request and finds the function that handles task lookups.
+2. It checks who signed in and whether they can open this project.
+3. It asks the **database**, where the tasks are saved, for task 42.
+4. It sends back the title and number.
+
+<RequestJourney side="backend" />
+
+Your frontend can now read the answer.
+
+```js
+if (!response.ok) throw new Error("Could not open this task");
+const task = await response.json();
+// task is { id: 42, title: "Review checkout" }
+```
+
+### Why check permission twice?
+
+You already hide private projects in the interface. But someone could change 42 to 43 in the request without ever clicking your button. The backend has to check access for the actual task being requested.
+
+The path from receiving a request to sending the answer is the **request lifecycle**. In the next sections we’ll look at each stop.

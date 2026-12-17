@@ -1,0 +1,5 @@
+A **monorepo** is one repository holding multiple projects or packages. A change to a shared button and all its callers can be reviewed together. The trade-off is that a small change can trigger lots of unrelated work if the build checks everything.
+
+Start by drawing which packages use which others. If only the catalog changes, run its checks and those of affected dependents. Reuse earlier build results when the inputs are unchanged. Keep a full check available to catch mistakes in that dependency map.
+
+Repository layout and release timing are different choices. Two apps can live in one repository and ship separately. Two repositories can still be tightly coupled if every change requires a synchronized release.

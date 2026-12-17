@@ -1,0 +1,14 @@
+A card needs a title and a human name. Put the lookup in one function so every view follows the same missing-data rules. A function that reads the data a view needs is often called a **selector**.
+
+```js
+function cardFor(board, id) {
+  const task = board.tasks[id];
+  if (!task) return null;
+  const name = task.ownerId == null
+    ? "Unassigned"
+    : board.users[task.ownerId]?.name ?? "Owner unavailable";
+  return { title: task.title, name };
+}
+```
+
+A missing owner record could still be loading. An explicitly empty owner ID means nobody is assigned. Showing “Unassigned” for both would suggest a change that never happened.

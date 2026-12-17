@@ -1,0 +1,12 @@
+A saved copy of a product page can reach a shopper quickly. But if the seller just lowered the price, the saved copy might be wrong. Asking the server for everything on every visit costs time too.
+
+Split the page by how quickly each fact changes.
+
+| Part | What could go wrong? | Starting choice |
+| --- | --- | --- |
+| Photo | Waiting for a large download | Reuse a suitably sized copy |
+| Price | Showing an old offer | Refresh when the offer changes |
+| Stock | Promising the last item twice | Check availability when ordering |
+| Cart | Showing another person’s items | Keep it separate from shared pages |
+
+The browser can show an estimate. The order service must decide whether the price and stock are still valid. If the price changed, show the new total and ask the shopper to confirm before charging.

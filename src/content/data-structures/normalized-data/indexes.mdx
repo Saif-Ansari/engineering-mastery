@@ -1,0 +1,5 @@
+“How many loaded tasks are done?” You can count them from the records. Storing another number means remembering to update it on every edit, insert and delete.
+
+“Show me all tasks for user u7” might come up thousands of times as people filter a big board. If repeated scans are slow, keep an index such as `{ u7: ["t1", "t2"] }`.
+
+Now move t2 to another person. You must remove t2 from the old list and add it to the new one. Build this extra structure only when the saved work justifies keeping it accurate. A count of loaded tasks still can’t tell you how many unseen tasks are on the server.

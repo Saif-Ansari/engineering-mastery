@@ -1,0 +1,10 @@
+```js
+const tasks = [
+  { id: "t1", title: "Review", owner: { id: "u7", name: "Jo" } },
+  { id: "t2", title: "Publish", owner: { id: "u7", name: "Jo" } }
+];
+```
+
+Both cards are easy to display. But try `tasks[0].owner === tasks[1].owner`. It returns false. Those two objects have the same contents and different identities.
+
+Change the name inside the first object and the second object won’t hear about it. You could scan every task and comment on each rename. That gets harder when only some pages have loaded.

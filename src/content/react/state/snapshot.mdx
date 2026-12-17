@@ -1,0 +1,15 @@
+Predict the two logs when the count starts at zero.
+
+```js
+function handleClick() {
+  console.log(count);
+  setCount(count + 1);
+  console.log(count);
+}
+```
+
+Both print 0. The screen can still show 1 after the handler finishes. How?
+
+Think of a photo of the board. You can move a card on the real board, but the photo you took earlier still shows the old position. Each render gives your function a **snapshot** of state. The click handler created during that render reads that snapshot.
+
+Even `setTimeout(() => console.log(count), 1000)` inside this handler will read 0. Waiting changes when the callback runs. It doesn’t change which variable the callback captured.

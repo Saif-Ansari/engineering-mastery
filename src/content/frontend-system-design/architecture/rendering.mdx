@@ -1,0 +1,32 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+**Rendering** means turning data into something the shopper can see. A page can arrive with useful HTML already prepared, or the browser can run JavaScript to build the view.
+
+- **Static generation** prepares HTML ahead of time. Updating it requires refreshing the prepared copy.
+- **Server rendering** produces HTML for an incoming request. It can show useful content early, but a slow data lookup can delay the first response.
+- **Client rendering** lets the browser build the view. On a first visit the user may wait for scripts and data before seeing the page.
+
+When React takes over HTML the server already produced, it connects the component tree to that existing page. This is **hydration**. The first client output needs to match the server HTML. A visible button may still be waiting for its JavaScript.
+
+<ScenarioLab title="Choose a page to design" prompt="Predict what could safely be shared across visitors. Then compare your choice with one possible design." options={[
+  {
+    "label": "Returns policy",
+    "result": "Prepare the page ahead of time.",
+    "explanation": "Serve the same public HTML to everyone. Refresh it when the policy changes and check that old copies expire."
+  },
+  {
+    "label": "Product page",
+    "result": "Share the description and recheck the offer.",
+    "explanation": "Prepare common content early. If prices vary by region, separate those versions or fetch the local price separately. Confirm the price at checkout."
+  },
+  {
+    "label": "Private cart",
+    "result": "Keep the response private.",
+    "explanation": "Use a signed-in request to fetch this shopper’s cart. Keep it out of shared caches. Either the server or the browser can draw it."
+  },
+  {
+    "label": "Seller dashboard",
+    "result": "Favor interaction after sign-in.",
+    "explanation": "A browser-rendered workspace can work well for a long session. Measure the first visit too. If it is slow, try sending the first useful view from the server."
+  }
+]} />

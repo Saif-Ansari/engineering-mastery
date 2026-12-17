@@ -1,0 +1,1 @@
+> React remembers state for a mounted component. Each render gets a snapshot, so a setter can request a change without changing the variables in the current handler. When the next value depends on the previous one, I use an updater. I keep the smallest set of facts the screen needs, calculate the rest and give shared state to the component that coordinates it.

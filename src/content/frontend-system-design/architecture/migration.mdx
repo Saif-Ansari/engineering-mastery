@@ -1,0 +1,11 @@
+For a new shop, agree on who owns each feature, how requests report errors and how you’ll measure the first user journey. Start with one working path from product to cart.
+
+For an existing shop, find one recurring failure. Suppose the cart badge often disagrees with the cart page. Trace where both counts come from. You might find three different pieces of code fetching and storing them.
+
+### One possible 90-day plan
+
+- **Days 1–30.** Measure disagreements, map the current callers and write a test that reproduces one stale badge.
+- **Days 31–60.** Give the badge and cart page one shared read path. Try it with a small group. Keep a safe way to switch back.
+- **Days 61–90.** Compare error rates and time to update. Migrate remaining callers if the results improve. Remove the old path after you verify it’s unused.
+
+A calendar alone isn’t evidence. Pause expansion if the new path loses edits or exposes the wrong cart.

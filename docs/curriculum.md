@@ -30,6 +30,17 @@ All 58 guides include checks with expandable answers. 57 have an explanation rec
 
 The backend and networking chapters include troubleshooting, questions, answers and further reading. Three existing interactive lessons and three diagrams cover the first backend chapter and first two networking chapters. Inspect them individually before adapting. Check converted tables, lists, code, text diagrams and links against each source.
 
+## Teaching style
+
+Use [the opening of How the Internet Works](../src/content/networking/how-the-internet-works/journey.mdx) as the reference for tone, pacing and depth. Make the first read easy and keep the engineering detail. Use the clearest parts of each guide as the baseline for readability. Preserve useful examples, analogies and troubleshooting steps when organizing material into shorter sections.
+
+- Begin with something the reader can picture, such as opening a task or clicking Save. Ask what happens next. Explain why the next step exists before introducing its technical name. Expanding an acronym alone does not explain it.
+- Assume no backend or networking experience. Start from the browser, follow one example across boundaries and introduce one new idea at a time. Show the basic path first. Put protocol variants and implementation details after it.
+- Use a small diagram or optional interaction when it clarifies the mechanism. Explain the same result in ordinary text. Use analogies to get started, then show where the real system differs.
+- For JavaScript and React, predict a result and explain surprising behavior. For data structures, show the everyday operation before complexity. For design and decisions, compare choices against a concrete constraint and explain what would change the answer.
+- End with realistic failure cases, a spoken recap and questions that require reasoning. Keep technical vocabulary in the recap once the lesson has taught it.
+- Review each opening as a newcomer. If understanding the first paragraph requires looking up several terms or jumping ahead, rewrite it. Keep later examples, trade-offs and exceptions accurate and specific.
+
 ## Editorial priorities
 
 - Keep frontend system design a high-priority subject with foundations and case studies. Work from requirements and constraints through architecture, trade-offs, failure modes and how to defend decisions. Keep it independently accessible.

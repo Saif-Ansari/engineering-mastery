@@ -7,6 +7,7 @@ Read [current status](docs/status.md) first, then the [delivery plan](docs/plan.
 - Follow the current request. A roadmap item alone does not authorise implementation, deployment or publication.
 - Check the working tree before editing. Preserve unrelated work and respect the current stage.
 - Keep the repository suitable for public reading. Exclude personal goals, private notes, résumés, employer details, machine paths, credentials and raw reference collections. This also applies to fixtures, screenshots, commit messages and build output.
+- Before writing lessons, read [Teaching style](docs/curriculum.md#teaching-style). Explain the job in familiar language before naming the mechanism. Assume no prior backend or networking knowledge.
 - Write original lessons or use material cleared for public redistribution. Keep source attribution and check dates. Do not automatically import a folder.
 - Deliver one agreed slice at a time. Keep the app usable with a single topic. No locked lessons, required quizzes, paid services or speculative infrastructure.
 - Use existing project scripts when available. Until scaffolding exists, check Markdown links and changes with git diff --check, and review new untracked files separately.
