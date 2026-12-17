@@ -49,20 +49,17 @@ export const topics = Object.entries(files)
       a.order - b.order,
   );
 export type Topic = (typeof topics)[number];
-export const curriculum = roadmap.map(({ id, name, topics: outline }) => {
-  const items = topics.filter((t) => t.subjectId === id);
-  const planned = outline.flatMap((title, index) =>
-    items.some((t) => t.order === index + 1)
-      ? []
-      : [{ title, order: index + 1 }],
-  );
-  return {
-    id,
-    name,
-    items,
-    planned,
-    total: outline.length,
-    path: "/library/" + id,
-  };
-});
+export const curriculum = roadmap.map(
+  ({ id, name, badge, topics: outline }) => {
+    const items = topics.filter((t) => t.subjectId === id);
+    return {
+      id,
+      name,
+      items,
+      badge,
+      total: outline.length,
+      path: "/library/" + id,
+    };
+  },
+);
 export const subjects = curriculum.filter((s) => s.items.length > 0);

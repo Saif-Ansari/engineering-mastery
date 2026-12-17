@@ -3,6 +3,7 @@
 export const roadmap = [
   {
     id: "javascript",
+    badge: "JS",
     name: "JavaScript",
     topics: [
       "Values, Types and References",
@@ -19,6 +20,7 @@ export const roadmap = [
   },
   {
     id: "react",
+    badge: "Re",
     name: "React",
     topics: [
       "How React Renders",
@@ -37,6 +39,7 @@ export const roadmap = [
   },
   {
     id: "frontend-system-design",
+    badge: "SD",
     name: "Frontend System Design",
     topics: [
       "How to Run a Design Round",
@@ -58,6 +61,7 @@ export const roadmap = [
   },
   {
     id: "data-structures",
+    badge: "DS",
     name: "Practical Data Structures",
     topics: [
       "Choosing the Right Structure",
@@ -71,6 +75,7 @@ export const roadmap = [
   },
   {
     id: "decision-making",
+    badge: "ED",
     name: "Engineering Decisions",
     topics: [
       "How Decisions Work",
@@ -84,6 +89,7 @@ export const roadmap = [
   },
   {
     id: "ui-ux",
+    badge: "UX",
     name: "UI and UX Design",
     topics: [
       "How People Use Screens",
@@ -97,16 +103,19 @@ export const roadmap = [
   },
   {
     id: "html-css",
+    badge: "HC",
     name: "HTML and CSS Essentials",
     topics: ["Semantic HTML and Forms", "Responsive Layout and the Cascade"],
   },
   {
     id: "typescript",
+    badge: "TS",
     name: "TypeScript Essentials",
     topics: ["Types, Unions and Narrowing", "Generics and API Boundaries"],
   },
   {
     id: "networking",
+    badge: "NW",
     name: "Networking",
     topics: [
       "How the Internet Works",
@@ -127,6 +136,7 @@ export const roadmap = [
   },
   {
     id: "backend",
+    badge: "BE",
     name: "Backend Engineering",
     topics: [
       "The Request Lifecycle",
@@ -148,9 +158,15 @@ export const roadmap = [
       "Observability and Reliability",
     ],
   },
-  { id: "deployment", name: "Deployment", topics: ["Linux Essentials"] },
+  {
+    id: "deployment",
+    badge: "DP",
+    name: "Deployment",
+    topics: ["Linux Essentials"],
+  },
   {
     id: "dsa",
+    badge: "DA",
     name: "DSA Practice",
     topics: [
       "Complexity and Problem Solving",

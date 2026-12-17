@@ -2,7 +2,7 @@
 
 ## Subject and topic tracker
 
-[The roadmap](../src/roadmap.ts) defines the ordered subject and topic names used in the Library. Plan titles there first. A matching MDX topic under the subject ID supplies its one-based order, exact title and content. The catalogue derives publication counts and remaining topics automatically. Keep published paths stable. Run the catalogue tests when changing titles or order.
+[The roadmap](../src/roadmap.ts) defines the ordered subject and topic names used in the Library. Plan titles there first. A matching MDX topic under the subject ID supplies its one-based order, exact title and content. The catalogue derives publication counts automatically. Keep unpublished topic names in the roadmap only. Keep published paths stable. Run the catalogue tests when changing titles or order.
 
 The six main guide series, networking, backend and the first deployment chapter follow the inventory below. HTML/CSS, TypeScript and optional DSA practice are provisional short outlines. Deferred areas remain outside these counts. Topic order guides browsing without gating access.
 

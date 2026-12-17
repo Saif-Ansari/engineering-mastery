@@ -96,18 +96,32 @@ it("lets readers explore design constraints without completing the topic", async
   expect(localStorage.getItem("em.read." + path)).toBeNull();
 });
 
-it("keeps planned matches separate from published links and personal progress", () => {
+it.each(["/", "/library"])(
+  "lists planned subjects directly on %s without dead links",
+  (path) => {
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("Backend Engineering").closest("a")).toBeNull();
+    expect(
+      screen.getByText("Networking").closest(".row")?.textContent,
+    ).toContain("Planned");
+    expect(screen.getByRole("link", { name: /React/ })).toBeDefined();
+    expect(screen.queryByText("Concurrent Rendering")).toBeNull();
+  },
+);
+
+it("searches planned subjects and published lessons", () => {
   render(
     <MemoryRouter initialEntries={["/library"]}>
       <App />
     </MemoryRouter>,
   );
   const search = screen.getByRole("searchbox");
-  fireEvent.change(search, { target: { value: "Concurrent Rendering" } });
-  expect(screen.getByText("Planned matches")).toBeDefined();
-  expect(screen.getByText("Concurrent Rendering").closest("a")).toBeNull();
-  expect(screen.queryByText(/No matching topics/)).toBeNull();
+  fireEvent.change(search, { target: { value: "Practical Data" } });
+  expect(screen.getByText("Practical Data Structures")).toBeDefined();
   fireEvent.change(search, { target: { value: "How React Renders" } });
   expect(screen.getByRole("link", { name: /How React Renders/ })).toBeDefined();
-  expect(screen.queryByText("Planned matches")).toBeNull();
 });

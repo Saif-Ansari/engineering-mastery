@@ -65,25 +65,35 @@ function Home({ last }: { last: string | null }) {
   );
 }
 
-function SubjectList() {
-  return subjects.map((s) => (
-    <Link className="row" key={s.id} to={s.path}>
-      <span className="badge">
-        {s.id === "javascript"
-          ? "JS"
-          : s.id === "frontend-system-design"
-            ? "SD"
-            : s.name.slice(0, 2)}
-      </span>
-      <span>
-        {s.name}
-        <em>
-          {s.items.length} of {s.total} topics published
-        </em>
-      </span>
-      <ChevronRight />
-    </Link>
-  ));
+function SubjectList({ items = curriculum }: { items?: typeof curriculum }) {
+  return items.map((s) => {
+    const published = s.items.length > 0;
+    const content = (
+      <>
+        <span aria-hidden="true" className="badge">
+          {s.badge}
+        </span>
+        <span>
+          {s.name}
+          <em>
+            {published
+              ? `${s.items.length} of ${s.total} topics published`
+              : "Planned"}
+          </em>
+        </span>
+      </>
+    );
+    return published ? (
+      <Link className="row" key={s.id} to={s.path}>
+        {content}
+        <ChevronRight />
+      </Link>
+    ) : (
+      <div className="row planned" key={s.id}>
+        {content}
+      </div>
+    );
+  });
 }
 
 function TopicList({ items }: { items: typeof topics }) {
@@ -102,42 +112,12 @@ function TopicList({ items }: { items: typeof topics }) {
   ));
 }
 
-function PlannedTopics({
-  label,
-  entries,
-}: {
-  label: string;
-  entries: (typeof curriculum)[number]["planned"];
-}) {
-  if (!entries.length) return null;
-  return (
-    <details className="planned">
-      <summary>
-        {label} <span>· {entries.length} planned</span>
-      </summary>
-      <ol>
-        {entries.map((entry) => (
-          <li key={entry.order} value={entry.order}>
-            {entry.title}
-          </li>
-        ))}
-      </ol>
-    </details>
-  );
-}
-
 function Library() {
   const [query, setQuery] = useState("");
   const search = query.trim().toLowerCase();
-  const upcoming = curriculum.flatMap((s) => {
-    if (!search && s.items.length) return [];
-    const entries = s.planned.filter((t) =>
-      (s.name + " " + t.title).toLowerCase().includes(search),
-    );
-    return entries.length
-      ? [<PlannedTopics key={s.id} label={s.name} entries={entries} />]
-      : [];
-  });
+  const matchingSubjects = curriculum.filter((s) =>
+    s.name.toLowerCase().includes(search),
+  );
   const results = topics.filter((t) =>
     [t.title, t.subject, t.summary].join(" ").toLowerCase().includes(search),
   );
@@ -154,35 +134,31 @@ function Library() {
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
-      {(!search || results.length > 0) && (
-        <h2 className="sectionTitle">
-          {search ? "Matching topics" : "Subjects"}
-        </h2>
+      {matchingSubjects.length > 0 && (
+        <>
+          <h2 className="sectionTitle">Subjects</h2>
+          {!search && (
+            <p className="coverage">
+              {topics.length} of{" "}
+              {curriculum.reduce((count, s) => count + s.total, 0)} topics
+              published across {subjects.length} of {curriculum.length}{" "}
+              subjects.
+            </p>
+          )}
+          <SubjectList items={matchingSubjects} />
+        </>
       )}
-      {!search && (
-        <p className="coverage">
-          {topics.length} of{" "}
-          {curriculum.reduce((count, s) => count + s.total, 0)} topics published
-          across {subjects.length} of {curriculum.length} subjects.
-        </p>
+      {search && results.length > 0 && (
+        <>
+          <h2 className="sectionTitle">Matching topics</h2>
+          <TopicList items={results} />
+        </>
       )}
-      {!search ? (
-        <SubjectList />
-      ) : results.length ? (
-        <TopicList items={results} />
-      ) : !upcoming.length ? (
+      {!matchingSubjects.length && !results.length && (
         <p role="status">
-          No matching topics.{" "}
+          No matching subjects or topics.{" "}
           <button onClick={() => setQuery("")}>Clear search</button>
         </p>
-      ) : null}
-      {upcoming.length > 0 && (
-        <section>
-          <h2 className="sectionTitle">
-            {search ? "Planned matches" : "Planned subjects"}
-          </h2>
-          {upcoming}
-        </section>
       )}
     </>
   );
@@ -248,7 +224,6 @@ export function App() {
                   <h1>{s.name}</h1>
                   <h2 className="sectionTitle">Topics</h2>
                   <TopicList items={s.items} />
-                  <PlannedTopics label="Upcoming topics" entries={s.planned} />
                 </>
               }
             />
