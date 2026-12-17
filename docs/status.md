@@ -14,8 +14,8 @@
 
 On 2026-12-17, checked the five topic references and reviewed the event-loop timing explanations. Original study material was adapted and generalised. A full technical review of every earlier example remains open. Do not assume the structural audit verifies every statement.
 
-Production build and route tests run via npm run build and npm test. Local Chromium smoke checks covered all 62 section routes, the trace, notes, ratings and resume. Checked the worked example at 360, 390, 768, 1024, 1440 and 1600px. Full accessibility review and testing on physical devices remain open.
+Production build and route tests run via npm run build and npm test. Local Chromium smoke checks covered all 62 section routes, the trace, notes, ratings and resume. Checked the worked example at 360, 390, 768, 1024, 1440 and 1600px. Sidebar hover and selection use colour and an inset indicator without changing label weight or wrapping. Full accessibility review and testing on physical devices remain open.
 
 ## Next session
 
-Follow the latest request. Review the reader before expanding the catalogue. The next natural JavaScript topic is Promises and async/await. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).
+Follow the latest request. Review the reader before expanding the catalogue. Keep frontend system design high on the upcoming curriculum list. The next natural JavaScript topic is Promises and async/await. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).

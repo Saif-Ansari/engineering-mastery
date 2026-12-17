@@ -34,11 +34,13 @@ main.wide {
   font: 12px monospace;
   flex: none;
 }
-.reader aside a[aria-current],
 .reader aside a:hover,
+.reader aside a[aria-current],
 .reader button[aria-pressed="true"] {
   background: var(--surface);
   color: var(--accent);
+}
+.reader button[aria-pressed="true"] {
   font-weight: 650;
 }
 .reader aside a[aria-current] {

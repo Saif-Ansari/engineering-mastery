@@ -26,6 +26,8 @@ The backend and networking chapters include troubleshooting, questions, answers 
 
 ## Editorial priorities
 
+- Treat frontend system design as a high-priority track for a later session. Give it a dedicated subject with foundations and case studies. Work from requirements and constraints through architecture, trade-offs, failure modes and how to defend decisions. Keep it independently accessible.
+
 - Teach JavaScript, React, browser behaviour, architecture and decision-making in depth. Include UI design, accessibility and practical critique throughout.
 - Keep HTML, CSS and TypeScript concise. Cover essentials, common failures and realistic decisions. Link deeper references as needed.
 - Start backend and networking from the beginning. Define terms before relying on them. Follow a request from familiar browser behaviour into unfamiliar systems.
