@@ -1,0 +1,20 @@
+Imagine starting the example from the project folder on a development machine with Node installed.
+
+```text
+$ node server.js
+Listening on 127.0.0.1:3000
+```
+
+The prompt hasn’t returned. The program is waiting for work. A running instance of a program is a **process**. Linux assigns it a number called a process ID, or PID.
+
+In a second terminal, look for Node processes on this machine.
+
+```text
+$ ps -C node -o pid,user,comm
+  PID USER     COMMAND
+ 2714 taskapp  node
+```
+
+This snapshot tells you a Node process exists. It could be another app. The next step is to check what it’s listening to.
+
+In your own practice terminal, Ctrl+C asks the foreground program to stop by sending an interrupt signal. A production service usually has a manager that starts it at boot, records logs and can restart it after a crash. Closing your laptop shouldn’t decide whether other people can load their tasks.

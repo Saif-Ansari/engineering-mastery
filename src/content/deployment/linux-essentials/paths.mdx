@@ -1,0 +1,17 @@
+A teammate says “Open server.js”. You see no such file. Before assuming the copy failed, ask which folder you’re in.
+
+```text
+$ pwd
+/home/reader
+$ ls /srv/tasks
+public  server.js
+$ cd /srv/tasks
+$ pwd
+/srv/tasks
+```
+
+The dollar sign marks the shell prompt. Type only what follows it. `pwd` prints your current directory, `ls` lists contents and `cd` changes directory.
+
+Linux has one directory tree starting at `/`, called the root directory. An **absolute path** like `/srv/tasks/server.js` starts there. A **relative path** like `./server.js` starts where you’re standing. The same command can find different files after a directory change.
+
+A single dot means here. Two dots mean the parent folder. `ls -la` also shows names beginning with a dot. A file like `.env` can hold private settings. Being hidden from the ordinary listing gives it no protection.

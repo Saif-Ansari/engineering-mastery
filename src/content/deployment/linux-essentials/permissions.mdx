@@ -1,0 +1,16 @@
+You can read the file. The app says “Permission denied”. Both can be true if the app runs under a different user account.
+
+```text
+$ ls -l server.js
+-rw-r----- 1 deploy tasks 812 Dec 10 09:00 server.js
+```
+
+The first dash means a regular file. Read the remaining characters in groups of three.
+
+- `rw-` gives the owner, `deploy`, permission to read and write.
+- `r--` gives members of the file’s group, `tasks`, permission to read.
+- `---` gives everyone else no access through these bits.
+
+The missing `x` means no direct execution. When you run `node server.js`, Linux executes Node and Node reads the script. The script needs read permission for that account. Each directory on the path also needs search permission, shown as `x`, so the account can reach the file.
+
+Check the service account and the whole path before changing anything. `chmod` changes permission bits. Giving everyone write access would let unrelated users change the program the service runs.

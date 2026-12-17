@@ -1,0 +1,17 @@
+You want a second development copy to use port 4000. Instead of editing the source, you can give the program a setting when it starts.
+
+```text
+$ PORT=4000 node server.js
+```
+
+This works if the app reads that setting. For example, it might choose the number like this.
+
+```js
+const port = Number(process.env.PORT ?? "3000");
+```
+
+An **environment variable** is a named value passed to a program. The command above supplies it for this launch. In a shell, `export PORT=4000` passes the setting to future child processes. An already running process keeps its own copy.
+
+A service started by a manager receives the manager’s configured environment. Changing a terminal setting won’t update it. Check the service configuration, follow its restart procedure and verify the new listener. Avoid dumping the entire environment into a ticket. It can contain secrets.
+
+One special variable, `PATH`, lists directories the shell searches for commands. If you see “node: command not found”, try `command -v node` in the relevant shell. That failure happens before your script runs.

@@ -1,0 +1,13 @@
+One computer can run several services. How does a request reach the task app? Imagine a building with several reception desks. The address gets you to the building. A **port** number helps select a desk.
+
+```text
+$ ss -ltnp
+State   Recv-Q Send-Q Local Address:Port Peer Address:Port Process
+LISTEN  0      511    127.0.0.1:3000     0.0.0.0:*         users:(("node",pid=2714,fd=19))
+```
+
+Here `ss` shows listening TCP sockets, the places programs wait for connections. The flags ask for listeners, TCP, numeric addresses and process details. Linux may hide process details for other users.
+
+The PID matches our earlier snapshot. `127.0.0.1` means this computer can connect to itself. A browser on another machine cannot use that address to reach this process directly.
+
+That can be intentional. A public-facing program called a **reverse proxy** can accept the browser’s request and forward it to port 3000 locally. Check the intended route before changing what’s exposed.

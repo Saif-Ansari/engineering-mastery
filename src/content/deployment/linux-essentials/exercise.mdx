@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A new copy reports `EADDRINUSE`. That means the requested address is already in use. The old copy may still be serving real users. Try each next step below. This is a simulation.
+
+<ScenarioLab title="Investigate port 3000" prompt="A release failed to start. What would you check first?" options={[
+  {
+    "label": "Inspect the listener",
+    "result": "An older process owns port 3000.",
+    "explanation": "Match its PID to the managed service and check its health. If it is serving traffic, follow the release procedure to replace it safely."
+  },
+  {
+    "label": "Change to port 4000",
+    "result": "The new process starts, but traffic still reaches the old one.",
+    "explanation": "The proxy still points to port 3000. A second port can work for a planned handover once the new service is healthy and routing changes with it."
+  },
+  {
+    "label": "Force the old process to stop",
+    "result": "Active requests may be interrupted.",
+    "explanation": "You haven’t confirmed which service owns the port. Identify it first. A manager may also start it again immediately."
+  }
+]} />

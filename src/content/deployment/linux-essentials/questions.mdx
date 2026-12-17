@@ -1,0 +1,37 @@
+Try each question before revealing the explanation.
+
+**1. The file exists at /srv/tasks/server.js. Why might node server.js fail from your home folder?**
+
+<details>
+<summary>Answer</summary>
+
+The relative path starts in your home folder. Use the intended working directory or an absolute script path. Other relative paths used by the app may still depend on its working directory.
+
+</details>
+
+**2. A script has read permission but no execute permission. Can Node run it?**
+
+<details>
+<summary>Answer</summary>
+
+Yes, if the account can traverse the directories, read the script and execute Node. Directly launching the script as a program has different requirements.
+
+</details>
+
+**3. Why might a healthy service on 127.0.0.1 be unreachable from a laptop?**
+
+<details>
+<summary>Answer</summary>
+
+That address loops back to the machine making the request. Check whether a public proxy is supposed to forward traffic to the service.
+
+</details>
+
+**4. You exported PORT in a new terminal. Why is the old service still on 3000?**
+
+<details>
+<summary>Answer</summary>
+
+The service already inherited its settings when it started. Check who starts it and update that configuration before a controlled restart.
+
+</details>
