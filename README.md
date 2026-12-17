@@ -4,7 +4,7 @@
 
 A free learning platform for engineers who want to understand how software works, explore examples and practise technical decisions.
 
-**Engineering reader.** Start with values and references or choose JavaScript, React or Frontend System Design in the Library. How to Run a Design Round follows a shared map editor through concurrent edits and save recovery. How React Renders includes an interactive comparison of list keys. Learn, Revise and Interview share the same lesson material. The Event Loop and Promises lessons include execution traces and interactive experiments. Progress, saved sections and notes stay in the current browser.
+**Engineering reader.** Start with values and references or choose any published subject in the Library. Compare data structures, follow a request through the network and backend, critique interface feedback or practice making engineering decisions. How to Run a Design Round follows a shared map editor through concurrent edits and save recovery. How React Renders includes an interactive comparison of list keys. Learn, Revise and Interview share the same lesson material. The Event Loop and Promises lessons include execution traces and interactive experiments. Progress, saved sections and notes stay in the current browser.
 
 ## Run locally
 

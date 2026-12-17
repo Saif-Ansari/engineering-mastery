@@ -1,0 +1,26 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Start at the earliest boundary where you have conflicting evidence. Match a browser request to a gateway log, a worker trace and any dependency calls. Use an identifier that contains no private payload.
+
+<ScenarioLab title="Where would you look first?" prompt="The task endpoint worked yesterday. Choose a symptom and predict the next useful observation." options={[
+  {
+    "label": "502 after a move",
+    "result": "Check the gateway to worker connection.",
+    "explanation": "Verify the upstream host, port and listening address from the gateway’s network. Loopback inside one container usually cannot reach another."
+  },
+  {
+    "label": "Random sign-outs",
+    "result": "Compare worker IDs.",
+    "explanation": "If failures follow worker changes, look for process-local sessions or inconsistent credential settings. Confirm with two requests using the same session."
+  },
+  {
+    "label": "Slow during reports",
+    "result": "Check what the report shares.",
+    "explanation": "A CPU-heavy loop can block an async worker. A full database pool can stall other requests too. Compare event-loop delay and pool wait time before moving work."
+  },
+  {
+    "label": "Save timed out",
+    "result": "Establish whether the write committed.",
+    "explanation": "Trace the operation ID. A lost response is compatible with a successful update. Look up its result before repeating a non-idempotent action."
+  }
+]} />

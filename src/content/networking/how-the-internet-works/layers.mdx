@@ -1,0 +1,10 @@
+| Layer | Question | Example |
+| --- | --- | --- |
+| Application | What does this message mean? | HTTP asks for a task |
+| Transport | Which conversation receives these bytes? | TCP ports and ordered delivery |
+| Internet | Which destination network? | IP addresses and routing |
+| Link | How does it reach the next local device? | Wi-Fi or Ethernet frames |
+
+Your laptop can be on Wi-Fi while the server uses Ethernet. HTTP still works because each link only needs to carry data to the next hop. A router removes the incoming link framing, decides where to forward the IP packet and prepares new framing for the next link.
+
+The seven-layer Open Systems Interconnection model separates out additional responsibilities such as physical signaling and presentation. Use either model to ask which responsibility failed. Real protocols do not always fit one box perfectly.

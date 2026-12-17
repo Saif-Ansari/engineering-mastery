@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. Why can an app work locally but lose sessions when scaled?**
+
+<details>
+<summary>Answer</summary>
+
+A local test may use one process. Separate worker processes generally do not share their in-memory dictionaries.
+
+</details>
+
+**2. A proxy returns 502 and no handler log appears. What would you check?**
+
+<details>
+<summary>Answer</summary>
+
+Verify the gateway destination, process health, binding and port. Check whether the request reached the application server before investigating the handler.
+
+</details>
+
+**3. What does Uvicorn provide that a route handler does not?**
+
+<details>
+<summary>Answer</summary>
+
+It manages connections and translates network traffic into the ASGI events the application uses.
+
+</details>
+
+**4. Why might an async report freeze other requests?**
+
+<details>
+<summary>Answer</summary>
+
+CPU work or synchronous input and output can hold the event loop. Measure the blocking work and move or replace it as appropriate.
+
+</details>
+
+**5. What does a 600 ms database span inside a 700 ms application span tell you?**
+
+<details>
+<summary>Answer</summary>
+
+The query occupies most of the application interval. It is included in that 700 ms, and a single example does not establish a general cause.
+
+</details>

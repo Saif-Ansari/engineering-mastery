@@ -1,6 +1,13 @@
-import { fireEvent, cleanup, render, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  cleanup,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, it } from "vitest";
+import { curriculum } from "./catalogue";
 import { App } from "./App";
 
 afterEach(() => {
@@ -104,10 +111,15 @@ it.each(["/", "/library"])(
         <App />
       </MemoryRouter>,
     );
-    expect(screen.getByText("Backend Engineering").closest("a")).toBeNull();
-    expect(
-      screen.getByText("Networking").closest(".row")?.textContent,
-    ).toContain("Planned");
+    for (const subject of curriculum) {
+      const row = screen.getByText(subject.name).closest(".row");
+      if (subject.items.length) {
+        expect(row?.getAttribute("href")).toBe(subject.path);
+      } else {
+        expect(row?.tagName).not.toBe("A");
+        expect(row?.textContent).toContain("Planned");
+      }
+    }
     expect(screen.getByRole("link", { name: /React/ })).toBeDefined();
     expect(screen.queryByText("Concurrent Rendering")).toBeNull();
   },
@@ -120,8 +132,61 @@ it("searches planned subjects and published lessons", () => {
     </MemoryRouter>,
   );
   const search = screen.getByRole("searchbox");
-  fireEvent.change(search, { target: { value: "Practical Data" } });
-  expect(screen.getByText("Practical Data Structures")).toBeDefined();
+  fireEvent.change(search, { target: { value: "Deployment" } });
+  expect(screen.getByText("Deployment")).toBeDefined();
   fireEvent.change(search, { target: { value: "How React Renders" } });
   expect(screen.getByRole("link", { name: /How React Renders/ })).toBeDefined();
+});
+
+it.each([
+  [
+    "networking/how-the-internet-works/diagnosis",
+    "HTTP 404",
+    "An HTTP responder was reached.",
+  ],
+  [
+    "backend/request-lifecycle/debug",
+    "Save timed out",
+    "Establish whether the write committed.",
+  ],
+  [
+    "ui-ux/how-people-use-screens/feedback",
+    "Confirmed",
+    "Moved to Done. Hidden by the Open filter.",
+  ],
+  [
+    "decision-making/how-decisions-work/reversibility",
+    "Shared file format",
+    "Plan compatibility before migration.",
+  ],
+])("explores and resets the scenario in %s", async (route, choice, result) => {
+  render(
+    <MemoryRouter initialEntries={["/library/" + route]}>
+      <App />
+    </MemoryRouter>,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: choice }));
+  expect(screen.getByText(result)).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+  expect(screen.queryByText(result)).toBeNull();
+});
+
+it("counts actual repeated scans and resets the lookup example", async () => {
+  render(
+    <MemoryRouter
+      initialEntries={[
+        "/library/data-structures/choosing-the-right-structure/lookup",
+      ]}
+    >
+      <App />
+    </MemoryRouter>,
+  );
+  fireEvent.click(await screen.findByText("Every ID once"));
+  const lab = within(screen.getByRole("region", { name: "Lookup comparison" }));
+  expect(lab.getByText(/55 comparisons/)).toBeDefined();
+  fireEvent.click(lab.getByText("1000 rows"));
+  expect(lab.getByText(/500,500 comparisons/)).toBeDefined();
+  expect(lab.getByText(/1000 entries built/)).toBeDefined();
+  fireEvent.click(lab.getByText("Reset"));
+  expect(lab.getByText(/10 comparisons/)).toBeDefined();
 });

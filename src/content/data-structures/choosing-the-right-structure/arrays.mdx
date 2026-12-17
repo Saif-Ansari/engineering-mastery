@@ -1,0 +1,5 @@
+An array makes position meaningful. Reading `tasks[2]` gets the third row. It tells you nothing about task ID 2. Reordering changes positions while record IDs should survive.
+
+Appending with `push` is usually cheap for a dense array. Inserting at the front normally shifts existing entries. Repeatedly removing the first item from a long queue can become costly. A moving read index avoids shifting on every removal, though you must eventually release consumed entries.
+
+Use a small ordered array for a tab bar. Even if a lookup scans all six tabs, a separate index may complicate more changes than it saves.

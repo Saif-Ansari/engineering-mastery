@@ -1,0 +1,14 @@
+```js
+function rows(tasks, people, selected) {
+  const byId = new Map(people.map(p => [p.id, p]));
+  return tasks.map(task => ({
+    id: task.id,
+    assignee: byId.get(task.ownerId)?.name ?? "Unassigned",
+    checked: selected.has(task.id)
+  }));
+}
+```
+
+The outer array preserves display order. The index is built once per call, outside the row loop. If selection changes much more often than people, the caller could retain the index until the people snapshot changes.
+
+Decide what a missing owner means. When the people request is still loading, “Unassigned” could be misleading. Show a loading state until you know whether a matching person exists.

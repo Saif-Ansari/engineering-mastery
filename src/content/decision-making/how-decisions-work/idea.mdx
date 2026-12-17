@@ -1,0 +1,5 @@
+Should the board show a task in Done immediately or wait until the server confirms the move? Both approaches can be defensible. Your job is to explain which outcome matters, what could go wrong and which evidence would change your mind.
+
+An **optimistic update** shows the intended change before confirmation. Waiting for confirmation keeps the displayed result closer to the server’s known state but can make a slow connection feel unresponsive.
+
+Start by writing a prediction. “If we show a pending move immediately, people will submit fewer duplicates without mistaking an unconfirmed move for a saved one.” You now have two effects to check and a reason to reject a design that improves only one.

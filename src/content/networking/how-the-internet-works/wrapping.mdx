@@ -1,0 +1,13 @@
+Encapsulation means carrying one protocol’s data inside another protocol’s message. Here is a simplified view of an HTTPS request using TCP.
+
+```text
+Local link frame
+  IP packet
+    TCP segment
+      Part of an encrypted TLS record
+        HTTP request data
+```
+
+The sender adds addressing, sequencing and other control information. At the destination the network stack processes the layers and the receiving software decrypts and interprets the request. A router normally forwards packets without reading the task title.
+
+A link’s maximum transmission unit limits the size of a packet it can carry directly. A common Ethernet value is 1,500 bytes for the IP packet, including IP headers. Other paths differ. HTTP messages, TLS records and TCP segments can cross each other’s boundaries. One browser request can involve many packets.

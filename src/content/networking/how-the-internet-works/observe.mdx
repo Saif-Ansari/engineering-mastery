@@ -1,0 +1,14 @@
+Open the Network panel in your browser’s developer tools, reload a page and select its document request. Inspect the request URL, status, protocol and Timing panel. Then select a later request to the same host.
+
+- **DNS lookup** measures name resolution when needed.
+- **Initial connection and TLS** describe connection setup. Some timing bars overlap.
+- **Waiting for the first byte** includes network travel and work before the server starts responding.
+- **Content download** covers receiving the body.
+
+Try a public example from a terminal if one is available.
+
+```text
+curl -I https://example.com/
+```
+
+This sends a HEAD request for response headers. It does not download and render the full page. A browser may use different caches, proxies and protocols, so compare the evidence before drawing conclusions.

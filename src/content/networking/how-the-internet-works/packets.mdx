@@ -1,0 +1,5 @@
+A large image and a tiny save request can share one connection to a router. Sending manageable pieces gives other traffic opportunities to use the link. It also lets a reliable transport recover lost data without sending the entire file again.
+
+**Bandwidth** describes capacity, often in bits per second. **Latency** describes delay. A round trip is the time for a message to go out and a reply to return. A fast connection can still have a long round trip to another continent.
+
+Suppose a file contains 1 megabyte, or roughly 8 megabits. At 10 megabits per second, transferring the payload alone takes at least about 0.8 seconds. Setup, competing traffic and protocol overhead add time. A tiny response might instead be dominated by the wait before any bytes arrive.

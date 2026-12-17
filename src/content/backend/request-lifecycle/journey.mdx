@@ -1,0 +1,11 @@
+When a task panel opens, the browser asks for a record. The backend is the software that checks who is asking, enforces the rules and retrieves the data.
+
+```js
+const response = await fetch("/api/tasks/42");
+if (!response.ok) throw new Error("Task request failed: " + response.status);
+const task = await response.json();
+```
+
+Imagine a signed-in user who can see task 42. The browser sends the request, a gateway forwards it to an application process, a handler checks access and a database returns the record. The handler builds a response and the gateway sends it back.
+
+Try changing 42 to 43 in your mental model. The server must check access again. Hiding a link in the browser cannot protect another project’s data. Treat every client input as untrusted.

@@ -1,0 +1,13 @@
+An architecture decision record is a short explanation of an important technical choice. Keep the context and the alternatives so a future reader can judge whether the original reasoning still applies.
+
+### Example · Moving a task
+
+**Context.** Slow saves lead to duplicate clicks. Users also rely on Done to mean their work was accepted.
+
+**Options.** Wait for confirmation, show final success immediately, or show an immediate pending state.
+
+**Decision.** Show the new position with a pending label. Confirm only after the service acknowledges the operation. Keep the draft if the outcome is unknown.
+
+**Cost.** The client must handle pending, rejected and uncertain states. A pending label can still be misunderstood.
+
+**Review.** The feature owner will compare duplicate submissions and mistaken success reports after a staged rollout. Pause expansion if users lose work. Record a replacement decision if these assumptions change.

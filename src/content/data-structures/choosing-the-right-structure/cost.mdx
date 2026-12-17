@@ -1,0 +1,11 @@
+Let `n` be the number of rows. Big O describes how work grows as the input grows. It leaves out constant factors, so it cannot tell you how many milliseconds a screen will take.
+
+| Growth | Example | When rows double |
+| --- | --- | --- |
+| O(1) | Read a known index in a typical dense array | Roughly unchanged |
+| O(log n) | Binary search in sorted IDs | About one more comparison |
+| O(n) | Scan for a missing ID | Twice the checks |
+| O(n log n) | A typical comparison sort | A little over twice the work |
+| O(n²) | Compare each row with every row | Four times the checks |
+
+Distinguish the **worst case** from a typical one. A first-position hit ends a scan immediately. A miss tests every candidate. Also count memory. An extra index over n distinct users needs space for n entries even if it shares the user objects.

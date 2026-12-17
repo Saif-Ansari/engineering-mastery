@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. Two paths share a host. Will they require two DNS lookups?**
+
+<details>
+<summary>Answer</summary>
+
+The browser can reuse an address or connection. The different paths matter to HTTP routing.
+
+</details>
+
+**2. Why can a tiny response feel slow?**
+
+<details>
+<summary>Answer</summary>
+
+Connection setup, network round trips, queuing and backend work can dominate transfer time.
+
+</details>
+
+**3. What changes at a router?**
+
+<details>
+<summary>Answer</summary>
+
+The local frame is replaced for the next link and the IP hop limit or time to live is reduced. Address translation may change addresses too.
+
+</details>
+
+**4. Why can an HTTP response arrive in several packets?**
+
+<details>
+<summary>Answer</summary>
+
+Transport and link constraints divide the data. The receiver reconstructs the stream and the application interprets the message.
+
+</details>
+
+**5. A browser receives 403. Should DNS be your first check?**
+
+<details>
+<summary>Answer</summary>
+
+An HTTP responder has already returned a refusal. Check permissions, credentials and gateway policy first.
+
+</details>

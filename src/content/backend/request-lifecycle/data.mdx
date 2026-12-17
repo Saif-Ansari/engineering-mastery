@@ -1,0 +1,5 @@
+The database holds the durable task record in this design. A cache can keep a faster copy of frequently requested data. When the cache has no usable entry, the service reads the database and may populate the cache for next time.
+
+**A cache key is a design decision.** If task IDs are unique only inside a project, keying by task ID alone can mix projects. Include the relevant scope and enforce authorization even on a cache hit.
+
+Now rename a task. Validate the title, check the expected version, commit the change and invalidate or update cached copies. A timeout after commit leaves the browser unsure whether the save succeeded. Preserve the draft and reconcile using an operation receipt or a fresh read before retrying a write that could duplicate an action.

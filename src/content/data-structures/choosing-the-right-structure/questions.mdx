@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. A board runs includes on 2,000 selected IDs for each of 5,000 rows. How much work could that take?**
+
+<details>
+<summary>Answer</summary>
+
+Up to ten million comparisons. Build a Set once and check membership in each row. Include the cost of rebuilding when selection changes.
+
+</details>
+
+**2. Why might a single find beat a Map?**
+
+<details>
+<summary>Answer</summary>
+
+The scan can stop at the first match. Constructing an index visits every input and allocates additional storage.
+
+</details>
+
+**3. Why did changing a filtered result edit the original task?**
+
+<details>
+<summary>Answer</summary>
+
+Filtering creates a new array that shares its element objects. Replace the changed object and copy any nested fields you edit.
+
+</details>
+
+**4. What does sorting 10, 1 and 2 with the default comparator produce?**
+
+<details>
+<summary>Answer</summary>
+
+1, 10, 2. The values are compared as strings. Supply a numeric comparator for numerical order.
+
+</details>
+
+**5. Can a WeakMap tell you how many detached nodes are still cached?**
+
+<details>
+<summary>Answer</summary>
+
+No. Weak entries are deliberately not enumerable. Use explicit lifecycle tracking if counts are required.
+
+</details>

@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Removing a button treatment can take one deployment. Reversing an email sent to customers is impossible. A database migration might be reversible in theory but require hours of downtime to recover.
+
+Trace the consequences beyond the code. Switching off a feature may stop new writes while leaving old records unreadable. A safer migration can add a new field, support both formats, verify backfilled data and retire the old field only after readers have migrated.
+
+<ScenarioLab title="Choose the level of review" prompt="A teammate proposes a change today. Predict what an emergency rollback would actually restore." options={[
+  {
+    "label": "Button wording",
+    "result": "Try a small, reversible change.",
+    "explanation": "Check that the label still describes the action. Watch for mistaken clicks and keep the previous copy ready."
+  },
+  {
+    "label": "Shared file format",
+    "result": "Plan compatibility before migration.",
+    "explanation": "Old clients may overwrite fields they cannot read. Test mixed versions and recovery on copies before allowing new writes."
+  },
+  {
+    "label": "Send notifications",
+    "result": "Protect the irreversible step.",
+    "explanation": "A rollback cannot unsend a message. Preview recipients, test with an internal destination and guard against duplicate sends."
+  }
+]} />

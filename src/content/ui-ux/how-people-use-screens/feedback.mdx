@@ -1,0 +1,28 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A person can get stuck before an action because the controls don’t reveal how to achieve a goal. They can also get stuck afterward because the result is unclear. These are often called the gulfs of execution and evaluation.
+
+For a task move, a visible **Move to** control bridges the first gap. A visible destination, pending state and confirmation bridge the second. If the task disappears because of an active filter, explain where it went.
+
+<ScenarioLab title="Design the feedback after a move" prompt="A user moves Review checkout to Done while viewing only open tasks. What should the board say in each case?" options={[
+  {
+    "label": "Still saving",
+    "result": "Moving Review checkout to Done…",
+    "explanation": "Keep an accessible pending indicator near the action. Avoid showing the change as confirmed and prevent duplicate submissions."
+  },
+  {
+    "label": "Confirmed",
+    "result": "Moved to Done. Hidden by the Open filter.",
+    "explanation": "Offer View task or Undo if reversal is supported. Make the result discoverable even after the original card disappears."
+  },
+  {
+    "label": "Connection lost",
+    "result": "Move unconfirmed. Checking the latest status.",
+    "explanation": "Preserve the intended change. A missing response cannot tell you whether the service saved it. Check the outcome before repeating the action."
+  },
+  {
+    "label": "Permission denied",
+    "result": "You no longer have permission to move this task.",
+    "explanation": "Return to the confirmed position and preserve any unsaved text. Explain who can grant access instead of inviting endless retries."
+  }
+]} />

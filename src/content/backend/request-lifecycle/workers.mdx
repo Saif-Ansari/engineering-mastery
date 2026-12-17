@@ -1,0 +1,5 @@
+A worker keeps a dictionary of login sessions in its own memory. Worker A handles sign-in and records the session. The next request lands on worker B. Its dictionary is empty, so the user appears signed out.
+
+A **stateless application worker** can handle a request without relying on a previous request having reached the same process. The system still has state. Store shared session records in a suitable shared service or use appropriately verified credentials with a clear expiry and revocation design.
+
+Sending a user back to the same worker can mask the problem until it restarts. Test by alternating workers and restarting one. The same reasoning applies to counters, drafts and jobs that must survive a crash.

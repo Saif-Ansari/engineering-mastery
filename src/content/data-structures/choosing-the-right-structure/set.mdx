@@ -1,0 +1,13 @@
+Selecting a row twice should still leave one selection. A Set gives that rule a direct representation.
+
+```js
+const selected = new Set([7, 7, 9]);
+selected.size; // 2
+const next = new Set(selected);
+next.delete(7);
+selected.has(7); // true
+```
+
+Use IDs when a refresh can replace row objects. A Set containing the old objects will not recognize newly fetched copies. Copying a large Set on every toggle also costs a full pass. Measure update cost as well as lookup cost.
+
+To persist numeric IDs as JSON, serialize `[...selected]` and reconstruct the Set when loading. For a Map with JSON-safe keys and values, serialize its entries and reconstruct with `new Map(entries)`.

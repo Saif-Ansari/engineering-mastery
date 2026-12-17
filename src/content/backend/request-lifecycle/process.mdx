@@ -1,0 +1,5 @@
+A program is code on disk. A process is a running instance with its own memory and operating system resources. A listening socket gives other programs a way to contact it. The address and port identify where to connect for a given transport.
+
+For instance, a development server might listen on `127.0.0.1:8000`. The address is loopback, reachable from the same network namespace. Port 8000 identifies the listener there. Another machine or a separate container has its own loopback.
+
+If startup reports “address already in use,” check what already owns that address and port. An existing development server may be doing exactly what you need. Choose a free port and update the caller if you intend to run both. Avoid stopping an unfamiliar process.

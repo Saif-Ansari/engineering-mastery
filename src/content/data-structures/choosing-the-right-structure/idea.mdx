@@ -1,0 +1,9 @@
+A task board shows 5,000 rows. Each row needs an assignee name and a checkbox. The user also expects the board to keep its custom order. Would you store everything in an array?
+
+Write the three questions the screen asks on each render.
+
+- **What comes next?** An array keeps the display sequence.
+- **Who owns task 42?** A lookup table connects an ID to a record.
+- **Is row 42 selected?** A set records membership without duplicates.
+
+One screen can need several structures. Start with the simplest representation that answers the frequent questions. Add an index when repeated searches justify building and maintaining it.

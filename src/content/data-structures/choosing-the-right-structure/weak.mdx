@@ -1,0 +1,12 @@
+Suppose a tool associates measurements with DOM elements. A long-lived Map would keep those elements reachable through its keys even after they leave the page.
+
+```js
+const measurements = new WeakMap();
+function remember(node, width) {
+  measurements.set(node, { width });
+}
+```
+
+When nothing else keeps a node alive, its WeakMap entry need not retain it. A WeakSet can similarly remember whether an object has been visited. Objects and non-registered symbols are eligible weak keys. Numeric task IDs are not.
+
+You cannot enumerate these entries or rely on when collection happens. Use explicit cleanup for subscriptions and a normal Map with an eviction policy if you need a bounded cache.

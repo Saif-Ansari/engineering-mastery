@@ -1,10 +1,10 @@
 # Current handoff
 
-**Stage — JavaScript, React and Frontend System Design available.** See [run instructions](../README.md). No deployment or remote data storage.
+**Stage — Eight subjects available with 17 topics and 214 sections.** See [run instructions](../README.md). No deployment or remote data storage.
 
 ## Curriculum tracker
 
-The Library derives publication status from the [ordered roadmap](../src/roadmap.ts) and published MDX files. The initial roadmap has 12 subjects and 97 topics. At introduction, JavaScript had 10 of 10 published, React 1 of 12 and Frontend System Design 1 of 15. The other nine subjects were outlined only. Home and Library show all subjects in a single list. Future subjects display Planned without a link. Only published topics are shown in the app. See the live Library for current counts. Publication does not imply learner completion or a full technical audit.
+The Library derives publication status from the [ordered roadmap](../src/roadmap.ts) and published MDX files. The roadmap has 12 subjects and 97 topics. JavaScript has ten published topics. React, Frontend System Design, Practical Data Structures, Engineering Decisions, UI and UX Design, Networking and Backend Engineering each have one. Home and Library show all subjects in a single list. Future subjects display Planned without a link. Only published topics are shown in the app. See the live Library for current counts. Publication does not imply learner completion or a full technical audit.
 
 ## Working now
 
@@ -12,6 +12,7 @@ The Library derives publication status from the [ordered roadmap](../src/roadmap
 - Ten JavaScript topics, 122 independently loadable sections. Values and identity lead to scope and closures, function calls and receivers, prototype lookup, the event loop and promises. Function values come before binding rules. Introduce callbacks, promises and await before tracing the loop. Every topic remains directly accessible.
 - React begins with How React Renders. Its 14 sections follow a task board through rendering, reconciliation, state identity and composition. The key experiment uses real component state. Checked React documentation on 2026-12-17. All 14 routes passed Chromium checks at 360px in Paper and 1440px in Studio. The production build and 29 tests passed, including reordering and resetting the experiment.
 - Frontend System Design starts with How to Run a Design Round. Its 17 sections use a shared map editor, an interactive polling estimate and seven recall questions. Checked the framework, web metrics, status messages, HTTP contracts, Fetch and collection references on 2026-12-17. The production build and 32 tests passed. Chromium covered all 17 routes at 360, 768 and 1440px and the load comparison. The numbers model hypothetical traffic, not a measured service.
+- Five introductory topics add 61 sections. Choosing the Right Structure counts actual searches and Map operations. How the Internet Works and The Request Lifecycle follow the same task lookup. How People Use Screens and How Decisions Work include scenarios about feedback and reversibility. The four scenario exercises illustrate outcomes with text, without live services. Each lesson includes five recall prompts. Checked topic references on 2026-12-17. The build and all 41 tests passed. Chromium exercised the production assets for all 61 routes at 360, 768 and 1440px with no page overflow or runtime errors.
 - Topic folders under each subject in src/content contain index.mdx with public metadata, ordered section IDs and references. Each ID maps to a sibling MDX file. Use stable identifiers. Include mistakes, recap and questions for the shared review modes.
 - Collapsible outline, text sizing, three reading modes, reversible topic completion, notes, bookmarks and section ratings. Local storage saves the current section, not the exact pixel offset. No device sync.
 - Interactive examples in object identity, closures, function receivers and prototype lookup use real JavaScript operations. Exercise controls reset locally and never mark a lesson complete.

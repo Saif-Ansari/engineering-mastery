@@ -1,0 +1,9 @@
+import { LookupLab } from "../../../activities/Foundations"
+
+Predict the number of comparisons for ten rows. Finding the first ID takes one check, the second takes two, and so on. Searching for each ID once takes 55 comparisons.
+
+<LookupLab />
+
+For n rows the total is `n × (n + 1) / 2`. At 1,000 rows that reaches 500,500 comparisons. The index instead needs 1,000 entries and 1,000 calls to get. The exercise counts operations. A lookup and a comparison can take different amounts of time.
+
+With separate lists of T tasks and U users, a scan per task can take O(T × U). A typical hash index brings expected work toward O(U + T), at the cost of O(U) additional space.

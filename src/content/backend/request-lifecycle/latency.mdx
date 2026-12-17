@@ -1,0 +1,5 @@
+A browser reports 900 milliseconds. A correlated trace records a 700 ms application span including 600 ms waiting on a database query. The database time sits inside the application time. Adding 900, 700 and 600 double-counts the same wait.
+
+The first useful question is whether the database query explains most slow requests. Inspect more traces, compare fast and slow examples and record the request ID across boundaries. The remaining 200 ms can include network time, queuing and gateway work.
+
+Compare the median with the 95th percentile. If the median is 80 ms and p95 is 900 ms, a typical request looks healthy while the slow tail deserves investigation. Track failed requests separately so fast failures do not make the service look faster.

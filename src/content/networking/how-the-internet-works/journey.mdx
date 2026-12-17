@@ -1,0 +1,8 @@
+Open a project board and click task 42. Your browser needs data from `https://api.example.com/tasks/42`. Assume the browser has no cached answer or open connection.
+
+1. **Find an address.** The Domain Name System (DNS) resolves the host name to one or more Internet Protocol (IP) addresses. The path `/tasks/42` stays out of this lookup.
+2. **Connect securely.** For HTTP/2 over TLS, the browser establishes a TCP connection and negotiates encryption and server identity with Transport Layer Security (TLS).
+3. **Request the task.** The browser sends an HTTP request. The service sends a status, headers and usually a body.
+4. **Display it.** Your app reads the response, parses the data and updates the page.
+
+The internet is a collection of connected networks. Several routers may forward the traffic before it reaches the service. A cached response can avoid the network entirely. An existing connection can avoid repeating setup.

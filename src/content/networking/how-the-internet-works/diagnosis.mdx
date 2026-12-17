@@ -1,0 +1,26 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A name-resolution failure gives you no application response to inspect. A 404 means an HTTP responder answered. A slow first byte alone cannot isolate the server. Start with the last stage you know succeeded.
+
+<ScenarioLab title="Read the network evidence" prompt="A teammate says the task page is broken. Pick a symptom and predict which check will narrow it down." options={[
+  {
+    "label": "Host not found",
+    "result": "Start with name resolution.",
+    "explanation": "Check the hostname, then whether the configured resolver can answer it. The task handler has not received this request through that failed lookup."
+  },
+  {
+    "label": "Connection times out",
+    "result": "An address alone is insufficient.",
+    "explanation": "Check the destination port, network path and service availability. A timeout alone cannot distinguish a route problem from a server that never responds."
+  },
+  {
+    "label": "HTTP 404",
+    "result": "An HTTP responder was reached.",
+    "explanation": "Check the path, method and gateway routing. The response may have come from an intermediary before the application ran."
+  },
+  {
+    "label": "Slow first byte",
+    "result": "Separate the network wait from service work.",
+    "explanation": "Compare request timing with a server trace for the same request. Look for distance, queuing and slow dependencies before blaming bandwidth."
+  }
+]} />

@@ -1,0 +1,5 @@
+- Calling `map` to find one record creates an unnecessary array. Choose `find` and handle a miss.
+- A Set of new object literals can contain repeated IDs. Store the IDs themselves.
+- Building a Map inside every row repeats the expensive step. Build outside the loop.
+- Sorting props in place mutates a shared array. Copy first or use `toSorted`.
+- Serializing a Map directly with JSON loses its entries by default. Store an explicit representation.

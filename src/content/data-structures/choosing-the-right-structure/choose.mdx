@@ -1,0 +1,9 @@
+| Question | Starting point | Watch for |
+| --- | --- | --- |
+| Keep order or render a page | Array | Repeated scans |
+| Represent a known record | Object | Key coercion |
+| Find a record by ID repeatedly | Map | Index invalidation |
+| Check uniqueness | Set | Object identity |
+| Attach metadata to objects | WeakMap | No enumeration |
+
+Ask who owns each structure and when it becomes invalid. A stale index can be much worse than a slow scan because it silently returns the wrong answer.

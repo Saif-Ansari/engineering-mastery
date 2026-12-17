@@ -1,0 +1,72 @@
+export const topic = {
+  "subject": "Backend Engineering",
+  "order": 1,
+  "title": "The Request Lifecycle",
+  "summary": "Trace a task lookup through a gateway, application worker and database, then diagnose slow responses."
+}
+
+export const outline = [
+  {
+    "id": "journey",
+    "title": "Where fetch goes"
+  },
+  {
+    "id": "entry",
+    "title": "Before your handler runs"
+  },
+  {
+    "id": "process",
+    "title": "Programs, processes and ports"
+  },
+  {
+    "id": "server",
+    "title": "The application server and the framework"
+  },
+  {
+    "id": "data",
+    "title": "Database, cache and writes"
+  },
+  {
+    "id": "workers",
+    "title": "Why two workers can disagree"
+  },
+  {
+    "id": "latency",
+    "title": "Find where the time went"
+  },
+  {
+    "id": "debug",
+    "title": "Diagnose a production symptom"
+  },
+  {
+    "id": "mistakes",
+    "title": "Common mistakes"
+  },
+  {
+    "id": "recap",
+    "title": "Explain it in 1 minute"
+  },
+  {
+    "id": "questions",
+    "title": "Check yourself"
+  }
+]
+
+export const references = [
+  {
+    "title": "Uvicorn and ASGI",
+    "url": "https://uvicorn.dev/concepts/asgi/"
+  },
+  {
+    "title": "FastAPI deployment concepts",
+    "url": "https://fastapi.tiangolo.com/deployment/concepts/"
+  },
+  {
+    "title": "502 Bad Gateway",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/502"
+  },
+  {
+    "title": "OpenTelemetry traces",
+    "url": "https://opentelemetry.io/docs/concepts/signals/traces/"
+  }
+]

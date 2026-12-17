@@ -1,0 +1,10 @@
+```js
+const people = [{ id: 7, name: "Jo" }];
+const byId = new Map(people.map(person => [person.id, person]));
+byId.get(7)?.name; // "Jo"
+byId.get("7");     // undefined
+```
+
+A Map preserves insertion order and distinguishes numeric IDs from string IDs. Object keys match by identity. Two separately created objects with equal fields are different keys. Setting an existing key replaces its value, so check for duplicate IDs before indexing if duplicates indicate corrupt data.
+
+The language requires sublinear access on average. Constant-time lookup is a common model for a hash table, not a universal worst-case guarantee. Build the index when the input changes and reuse it while that snapshot is current.

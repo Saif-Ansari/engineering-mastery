@@ -1,0 +1,13 @@
+For a new connection, the browser can look up the host with DNS and negotiate a secure HTTPS connection. A **reverse proxy** accepts requests on behalf of an application. It might terminate encryption, limit request size or forward a path to the right service.
+
+A **load balancer** selects a healthy destination from several workers or machines. One product can perform both jobs. Small development setups may have neither.
+
+```text
+Browser → HTTPS gateway
+              ├─ worker A
+              └─ worker B
+                   ↓
+               shared database
+```
+
+Suppose the gateway accepts a request but cannot obtain a valid upstream response. It can return 502 Bad Gateway. Check whether the selected worker is running and reachable before debugging the database query.

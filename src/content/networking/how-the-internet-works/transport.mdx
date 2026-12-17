@@ -1,0 +1,5 @@
+**TCP** provides an ordered byte stream. When data goes missing, later bytes can wait for recovery. Applications still define where messages begin and end.
+
+**UDP** carries individual datagrams without promising delivery or ordering. A protocol built on top can add those features. HTTP/3 uses QUIC over UDP. QUIC integrates secure connection setup and provides reliable streams. Missing bytes in one stream need not block delivery of data already available on another independent stream.
+
+A browser can reuse one connection for many requests. That is why a later task fetch may have no separate DNS or connection timing in developer tools. The browser can also use a proxy, so the machine you connected to may forward the request elsewhere.

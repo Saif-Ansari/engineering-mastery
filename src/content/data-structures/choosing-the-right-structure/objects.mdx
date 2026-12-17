@@ -1,0 +1,9 @@
+A fixed record such as `{ id: 7, title: "Review" }` is easy to inspect and send as JSON. An object also works as a dictionary for string IDs.
+
+```js
+const byId = Object.create(null);
+byId[7] = "Review";
+Object.hasOwn(byId, "7"); // true
+```
+
+The number 7 became the string "7". Plain objects also inherit properties unless you remove the prototype. Use an own-property check to distinguish missing keys from keys whose value happens to be undefined. For mixed key types or frequently changing entries, compare this with a Map.

@@ -1,0 +1,24 @@
+```js
+const tasks = [
+  { id: 7, done: false },
+  { id: 9, done: true }
+];
+tasks.find(t => t.id === 7);    // one object or undefined
+tasks.map(t => t.id);           // [7, 9]
+tasks.filter(t => !t.done);     // array containing task 7
+tasks.some(t => t.done);        // true
+tasks.every(t => t.done);       // false
+tasks.reduce((n, t) => n + Number(t.done), 0); // 1
+```
+
+Choose by the shape of the answer. `find` and `some` can stop early. `map` transforms each present element. Use `forEach` for side effects when you don’t need a returned collection. Use `findIndex` if you need a position, and handle its missing value of -1.
+
+### Will the original change?
+
+`sort`, `reverse` and `splice` mutate. Their copying counterparts are `toSorted`, `toReversed` and `toSpliced`. For numbers, supply `(a, b) => a - b` because default sorting compares strings.
+
+A fresh array may still point at old objects. To mark one task done without modifying its previous snapshot, copy the changed record too.
+
+```js
+const next = tasks.map(t => t.id === 7 ? { ...t, done: true } : t);
+```

@@ -1,0 +1,1 @@
+> I start with the operation and how often it runs. For a small ordered list I’d scan an array. For repeated joins I’d build a Map once per input snapshot, and I’d track selected IDs in a Set. I’d check how many reads happen between writes because an index needs memory and maintenance. Then I’d measure the actual interaction and test missing IDs, duplicate IDs and reordered rows.
