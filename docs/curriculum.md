@@ -1,0 +1,76 @@
+# Curriculum and editorial guide
+
+## Source inventory
+
+This structural audit counts source material, not published lessons. It does not establish technical accuracy or redistribution rights. Keep raw collections outside the public repository.
+
+| Source area | Guides | Level-two sections |
+| --- | ---: | ---: |
+| JavaScript | 10 | 122 |
+| React | 12 | 164 |
+| Data structures | 7 | 92 |
+| Frontend system design | 15 | 293 |
+| Decision-making | 7 | 121 |
+| UX | 7 | 115 |
+| Total | 58 | 907 |
+
+All 58 guides include checks with expandable answers. 57 have an explanation recap. Common mistakes sometimes use different headings. Map by meaning. Ten resource lists and additional references for CSS, TypeScript, testing, tooling, Node.js and leadership can inform research.
+
+| Handbook | Chapters | Tables | Hyperlinks |
+| --- | ---: | ---: | ---: |
+| Backend | 17 | 52 | 63 |
+| Networking | 14 | 50 | 31 |
+| Deployment | 1 | 11 | 4 |
+
+The backend and networking chapters include troubleshooting, questions, answers and further reading. Three existing interactive lessons and three diagrams cover the first backend chapter and first two networking chapters. Inspect them individually before adapting. Check converted tables, lists, code, text diagrams and links against each source.
+
+## Editorial priorities
+
+- Teach JavaScript, React, browser behaviour, architecture and decision-making in depth. Include UI design, accessibility and practical critique throughout.
+- Keep HTML, CSS and TypeScript concise. Cover essentials, common failures and realistic decisions. Link deeper references as needed.
+- Start backend and networking from the beginning. Define terms before relying on them. Follow a request from familiar browser behaviour into unfamiliar systems.
+- Keep data structures practical. DSA drills and machine coding are optional. Defer AI, broader infrastructure, leadership and business tracks.
+- Publish one topic per session as needed. Any published subject may be explored independently.
+
+## JavaScript topic order
+
+1. Values, Types and References
+2. Scope and Closures
+3. this and Functions
+4. Prototypes and Classes
+5. The Event Loop
+6. Promises and async/await
+7. Async Patterns
+8. Memory
+9. Useful Patterns
+10. Extras (modules, iterators and other language features)
+
+## First proposed topic — The Event Loop
+
+Use this as a representative lesson because it exercises prose, code, interactive state, tables and recall. Its curriculum position stays fifth even if it is the first published topic.
+
+| Section | What the reader should get |
+| --- | --- |
+| 01 The idea | Why a busy main thread delays interaction |
+| 02 The parts | Distinguish the stack, browser APIs, tasks and microtasks |
+| 03 The loop step by step | Explain a task, a microtask checkpoint and a rendering opportunity |
+| 04 Worked example | Trace a promise chain, an await continuation and a timer |
+| 05 Zero-delay timers | Explain eligibility versus actual execution |
+| 06 Microtask starvation | Recognise why more microtasks can keep a page blocked |
+| 07 Rendering | Explain where requestAnimationFrame fits |
+| 08 Long tasks | Compare yielding, reducing work and workers |
+| 09 React | Relate scheduling to an interface without equating React and the browser |
+| 10 Node.js | Explain the scope of the browser model and relevant differences |
+| 11 Common mistakes | Diagnose incorrect assumptions |
+| 12 One-minute explanation | Reuse in Revise |
+| 13 Check yourself | Predict, explain and reveal answers in Interview |
+
+The worked example logs 1, schedules a timer for 2, chains resolved promise handlers for 3 and 4, immediately runs an async function logging 5 before awaiting null and 6 after, then logs 7. Verify output 1 5 7 3 6 4 2. Explain why 6 is queued before 4. Distinguish a pending timer from a queued task. Provide step forward, back, replay and a readable trace table.
+
+## Checklist for every new topic
+
+1. Inventory every section and map it to a destination. Record intentional merges and any unresolved gaps. Preserve the original outside the app.
+2. Write plain-language explanations of the problem, prerequisites and internal mechanism before the interaction. Include a worked example, a real use case, trade-offs, failures and a concise recap where relevant.
+3. Choose interaction by subject. Walk through code for JavaScript, trace a request for backend, compare layouts for design or vary constraints for architecture. Include a text alternative.
+4. Verify claims against primary references such as MDN, the HTML and ECMAScript specifications, React documentation, W3C WAI, FastAPI and PostgreSQL. Test examples. Record specific URLs and the actual review date.
+5. Use original or appropriately licensed text and assets. Remove private details. Check attribution, links, mobile layout, both themes, keyboard interaction and completeness before marking published.
