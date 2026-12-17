@@ -1,5 +1,7 @@
 # Working on Engineering Mastery
 
+When resuming in the same workspace, read `CLAUDE.local.md` if present for local source locations and design review notes. It is optional and must stay untracked.
+
 Read [current status](docs/status.md) first, then the [delivery plan](docs/plan.md) and the relevant specifications linked from [README](README.md). These files are the shared context for all contributors. A new session should be able to continue without chat history or access to another repository.
 
 - Follow the current request. A roadmap item alone does not authorise implementation, deployment or publication.

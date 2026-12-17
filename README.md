@@ -4,7 +4,18 @@
 
 A free learning platform for engineers who want to understand how software works, explore examples and practise technical decisions.
 
-**Design and planning stage.** This repository contains the project specification. There is no runnable application yet.
+**Scaffold stage.** The home route renders a plain MDX heading. The design and learning content are planned.
+
+## Run locally
+
+Use Node.js 24 and npm. No account, environment variables or backend are required.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. Run `npm test` for route tests, `npm run typecheck` for TypeScript and `npm run build` for a type-checked production build in `dist/`. Run `npm run preview` to serve the build locally.
 
 ## Start here
 
