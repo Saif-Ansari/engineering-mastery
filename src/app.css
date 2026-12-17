@@ -1,1 +1,275 @@
 @import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --page: #131724;
+  --surface: #212941;
+  --ink: #ebefff;
+  --dim: #acb6d1;
+  --accent: #b0c2ff;
+  --line: #323a50;
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+}
+:root[data-theme="paper"] {
+  color-scheme: light;
+  --page: #faf9f2;
+  --surface: #e6eee4;
+  --ink: #233e34;
+  --dim: #536e62;
+  --accent: #205d4c;
+  --line: #cddbd0;
+}
+header,
+main {
+  width: min(100% - 40px, 1024px);
+  margin-inline: auto;
+}
+header {
+  padding-top: 18px;
+  border-bottom: 1px solid var(--line);
+}
+main {
+  padding: clamp(24px, 4vw, 48px) 0 72px;
+}
+a,
+button,
+summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+a,
+button,
+.bar,
+nav,
+.sectionTitle,
+.search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+button {
+  min-height: 44px;
+  font-size: 14px;
+}
+svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.bar,
+.sectionTitle {
+  justify-content: space-between;
+}
+.brand {
+  color: var(--ink);
+  font-size: clamp(16px, 3vw, 20px);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.brand svg {
+  color: var(--accent);
+  width: 24px;
+  height: 24px;
+}
+nav {
+  gap: 28px;
+  margin-top: 8px;
+}
+nav a {
+  font-size: 15px;
+  padding: 12px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--dim);
+}
+nav [aria-current] {
+  color: var(--accent);
+  border-color: currentColor;
+  font-weight: 600;
+}
+.hero {
+  background: linear-gradient(
+    115deg,
+    var(--surface) 40%,
+    color-mix(in srgb, var(--accent) 17%, var(--surface))
+  );
+  display: grid;
+  grid-template-columns: 1fr 34%;
+  align-items: center;
+  border-radius: 18px;
+  padding: clamp(24px, 4vw, 48px);
+  overflow: hidden;
+}
+.orbit {
+  color: var(--accent);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.85;
+  width: 100%;
+  height: auto;
+  max-width: 265px;
+  justify-self: center;
+  opacity: 0.8;
+}
+small {
+  display: block;
+  font:
+    600 12px/1.5 ui-monospace,
+    monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+h1,
+h2 {
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+h1 {
+  font-size: clamp(32px, 4vw, 42px);
+  margin-bottom: 12px;
+}
+small + h1 {
+  margin-top: 12px;
+}
+.hero h1 {
+  font-size: clamp(34px, 5vw, 52px);
+}
+.hero p {
+  color: var(--dim);
+  max-width: 40ch;
+  font-size: clamp(16px, 2vw, 18px);
+  line-height: 1.6;
+}
+.primary {
+  background: var(--accent);
+  color: var(--page);
+  border-radius: 9px;
+  width: fit-content;
+  padding: 13px 19px;
+  font-weight: 600;
+  font-size: 15px;
+  margin-top: 28px;
+}
+.primary:hover {
+  filter: brightness(1.08);
+}
+.sectionTitle {
+  margin: 36px 0 14px;
+}
+h2 {
+  font-size: 21px;
+}
+.sectionTitle a,
+.back {
+  font-size: 14px;
+  min-height: 40px;
+}
+.row {
+  padding: 18px 0;
+  border-block-start: 1px solid var(--line);
+  gap: 16px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.row svg {
+  margin-left: auto;
+  color: var(--dim);
+}
+.row:hover,
+nav a:hover,
+button:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.badge {
+  padding: 12px;
+  min-width: 46px;
+  text-align: center;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+  font: 600 15px monospace;
+}
+em {
+  display: block;
+  font: 400 14px/1.6 system-ui;
+  color: var(--dim);
+}
+.search {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 0 16px;
+  margin-top: 24px;
+}
+.search input {
+  width: 100%;
+  padding: 14px 0;
+  min-width: 0;
+}
+.back {
+  width: fit-content;
+  margin-bottom: 16px;
+}
+article {
+  max-width: 760px;
+  margin: auto;
+}
+article h2 {
+  margin: 32px 0 16px;
+  font-size: 24px;
+}
+article p {
+  margin: 16px 0;
+  line-height: 1.75;
+  font-size: 18px;
+}
+[data-theme="paper"] article p {
+  font-family: Georgia, serif;
+}
+article p a {
+  display: inline;
+  text-decoration: underline;
+}
+pre {
+  padding: 22px;
+  border-radius: 12px;
+  overflow: auto;
+  font-size: 15px;
+}
+details {
+  margin: 22px 0;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+}
+@media (max-width: 600px) {
+  .hero {
+    display: block;
+    position: relative;
+    isolation: isolate;
+  }
+  .orbit {
+    position: absolute;
+    right: -32px;
+    bottom: -26px;
+    width: 142px;
+    z-index: -1;
+    opacity: 0.45;
+  }
+  .hero p {
+    max-width: 28ch;
+  }
+  .sectionTitle {
+    margin-top: 24px;
+  }
+}

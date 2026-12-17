@@ -6,9 +6,16 @@ import { App } from "./App";
 afterEach(cleanup);
 
 it.each([
-  ["/", "Engineering Mastery"],
+  ["/", "The Event Loop"],
+  ["/library", "Library"],
+  ["/library/javascript", "JavaScript"],
+  ["/library/javascript/event-loop", "The Event Loop"],
   ["/missing", "Page not found"],
 ])("renders %s", (path, name) => {
-  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
   expect(screen.getByRole("heading", { level: 1, name })).toBeDefined();
 });

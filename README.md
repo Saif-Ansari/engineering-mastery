@@ -4,7 +4,7 @@
 
 A free learning platform for engineers who want to understand how software works, explore examples and practise technical decisions.
 
-**Scaffold stage.** The home route renders a plain MDX heading. The design and learning content are planned.
+**Early preview.** Explore Home and Library, switch between Studio and Paper, and open a short JavaScript preview. The full lesson reader is still in development.
 
 ## Run locally
 

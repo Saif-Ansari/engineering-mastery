@@ -1,13 +1,249 @@
-import { Route, Routes } from "react-router";
-import Home from "./Home.mdx";
+import { useCallback, useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  Layers,
+  Moon,
+  Search,
+  Sun,
+} from "lucide-react";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router";
+import { subjects, topics } from "./catalogue";
+
+function readSetting(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function usePreference(key: string) {
+  const [value, setValue] = useState(() => readSetting(key));
+  const [failed, setFailed] = useState(false);
+  const update = useCallback(
+    (next: string) => {
+      setValue(next);
+      try {
+        localStorage.setItem(key, next);
+      } catch {
+        setFailed(true);
+      }
+    },
+    [key],
+  );
+  return { value, update, failed };
+}
+
+function Orbit() {
+  return (
+    <svg className="orbit" viewBox="0 0 240 240" aria-hidden="true">
+      {Array.from({ length: 20 }, (_, i) => (
+        <ellipse
+          key={i}
+          cx="120"
+          cy="120"
+          rx="108"
+          ry="47"
+          transform={"rotate(" + i * 9 + " 120 120)"}
+        />
+      ))}
+      <circle cx="120" cy="120" r="8" fill="currentColor" />
+    </svg>
+  );
+}
+
+function Home({ last }: { last: string | null }) {
+  const recent = topics.find((t) => t.path === last);
+  const topic = recent ?? topics[0];
+  return (
+    <>
+      <section className="hero">
+        <div>
+          <small>
+            {recent ? "Recently opened" : "Start here"} · {topic.subject}
+          </small>
+          <h1>{topic.title}</h1>
+          <p>{topic.summary}</p>
+          <Link className="primary" to={topic.path}>
+            {recent
+              ? "Reopen topic"
+              : topic.preview
+                ? "Read preview"
+                : "Start reading"}{" "}
+            <ArrowRight />
+          </Link>
+        </div>
+        <Orbit />
+      </section>
+      <div className="sectionTitle">
+        <h2>Explore subjects</h2>
+        <Link to="/library">
+          Library <ArrowRight />
+        </Link>
+      </div>
+      <SubjectList />
+    </>
+  );
+}
+
+function SubjectList() {
+  return subjects.map((s) => (
+    <Link className="row" key={s.id} to={s.path}>
+      <span className="badge">
+        {s.id === "javascript" ? "JS" : s.name.slice(0, 2)}
+      </span>
+      <span>
+        {s.name}
+        <em>
+          {s.items.length} {s.items.length === 1 ? "topic" : "topics"}
+        </em>
+      </span>
+      <ChevronRight />
+    </Link>
+  ));
+}
+
+function TopicList({ items }: { items: typeof topics }) {
+  return items.map((t) => (
+    <Link className="row" key={t.path} to={t.path}>
+      <span className="badge">{String(t.order).padStart(2, "0")}</span>
+      <span>
+        {t.title}
+        <em>
+          {t.subject}
+          {t.preview && " · Preview"}
+        </em>
+      </span>
+      <ChevronRight />
+    </Link>
+  ));
+}
+
+function Library() {
+  const [query, setQuery] = useState("");
+  const search = query.trim().toLowerCase();
+  const results = topics.filter((t) =>
+    [t.title, t.subject, t.summary].join(" ").toLowerCase().includes(search),
+  );
+  return (
+    <>
+      <h1>Library</h1>
+      <label className="search">
+        <Search />
+        <input
+          type="search"
+          aria-label="Search topics"
+          placeholder="Search subjects and topics"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </label>
+      <h2 className="sectionTitle">
+        {search ? "Matching topics" : "Subjects"}
+      </h2>
+      {!search ? (
+        <SubjectList />
+      ) : results.length ? (
+        <TopicList items={results} />
+      ) : (
+        <p role="status">
+          No matching topics.{" "}
+          <button onClick={() => setQuery("")}>Clear search</button>
+        </p>
+      )}
+    </>
+  );
+}
 
 export function App() {
+  const theme = usePreference("em.v1.theme");
+  const last = usePreference("em.v1.lastTopic");
+  const paper = theme.value === "paper";
+  const { pathname } = useLocation();
+  const { update } = last;
+  useEffect(() => {
+    document.documentElement.dataset.theme = paper ? "paper" : "studio";
+  }, [paper]);
+  useEffect(() => {
+    if (topics.some((t) => t.path === pathname) && pathname !== last.value)
+      update(pathname);
+  }, [pathname, last.value, update]);
+
   return (
-    <main>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="*" element={<h1>Page not found</h1>} />
-      </Routes>
-    </main>
+    <>
+      <header>
+        <div className="bar">
+          <Link className="brand" to="/">
+            <Layers />
+            Engineering Mastery
+          </Link>
+          <button
+            onClick={() => theme.update(paper ? "studio" : "paper")}
+            aria-label={paper ? "Switch to Studio" : "Switch to Paper"}
+          >
+            {paper ? <Moon /> : <Sun />}
+            {paper ? "Studio" : "Paper"}
+          </button>
+        </div>
+        <nav aria-label="Primary">
+          <NavLink to="/">Home</NavLink>
+          <NavLink to="/library">Library</NavLink>
+        </nav>
+      </header>
+      <main>
+        {(theme.failed || last.failed) && (
+          <p role="status">Changes are available for this session only.</p>
+        )}
+        <Routes>
+          <Route path="/" element={<Home last={last.value} />} />
+          <Route path="/library" element={<Library />} />
+          {subjects.map((s) => (
+            <Route
+              key={s.path}
+              path={s.path}
+              element={
+                <>
+                  <Link className="back" to="/library">
+                    <ArrowLeft /> Library
+                  </Link>
+                  <h1>{s.name}</h1>
+                  <h2 className="sectionTitle">Topics</h2>
+                  <TopicList items={s.items} />
+                </>
+              }
+            />
+          ))}
+          {topics.map(
+            ({ path, subjectId, subject, title, Content, preview }) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <article>
+                    <Link className="back" to={"/library/" + subjectId}>
+                      <ArrowLeft /> {subject}
+                    </Link>
+                    {preview && <small>Topic preview</small>}
+                    <h1>{title}</h1>
+                    <Content />
+                  </article>
+                }
+              />
+            ),
+          )}
+          <Route
+            path="*"
+            element={
+              <>
+                <h1>Page not found</h1>
+                <Link to="/library">Browse the library</Link>
+              </>
+            }
+          />
+        </Routes>
+      </main>
+    </>
   );
 }
