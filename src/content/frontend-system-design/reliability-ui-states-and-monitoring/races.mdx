@@ -1,0 +1,5 @@
+You open map A, then map B. A arrives last. If every response calls the same setter, you might see A under B’s title.
+
+Keep the requested map ID with the result. For two refreshes of the same map, also track the request number or server revision. Ignore outdated failures as well as outdated successes. Cancel obsolete reads with an AbortController when useful.
+
+For edits, the server might finish even after the browser stops waiting. Treat a cancelled read and an uncertain save differently. Try the [out-of-order reply exercise](/library/react/effects/race).

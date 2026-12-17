@@ -1,0 +1,5 @@
+- A removed spinner doesn’t establish success.
+- Replacing the whole board after one failure can lose later edits.
+- Retrying an unchanged permission error just wastes requests.
+- Version checks need to guard the actual write, not an earlier read alone.
+- A dashboard of successful server requests can miss failures in the browser.

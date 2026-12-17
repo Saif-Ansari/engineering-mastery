@@ -1,0 +1,13 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A timeout means you stopped waiting. The server might never have received the request, or it might have saved the route and lost the reply.
+
+<ScenarioLab title="What should Save say?" prompt="Pick the evidence you have. Decide whether repeating the write is safe." options={[
+ {label:"Reply lost",result:"Save unconfirmed",explanation:"Keep the draft and look up the original operation ID. A second create request could produce a duplicate."},
+ {label:"Version changed",result:"Compare changes",explanation:"Load the latest version and keep your local edit. A blind retry could overwrite another person’s work."},
+ {label:"Receipt found",result:"Original edit confirmed",explanation:"Match the receipt to the submitted draft. Keep later edits pending and refresh the latest server version."}
+]} />
+
+For temporary read failures, limit retries and increase the pause each time. Add a little randomness so many clients don’t retry together. Respect a server-requested delay.
+
+For writes, an **idempotency key** identifies the same intended action across attempts. The server must recognize duplicate submissions and define how long it keeps receipts. Reusing the key with different content should be rejected.

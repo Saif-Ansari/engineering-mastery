@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. A spinner vanishes after a timeout. Can the user close the editor safely?**
+
+<details>
+<summary>Answer</summary>
+
+Only if the edit is confirmed or recovery is guaranteed. Otherwise keep the draft and show the uncertainty.
+
+</details>
+
+**2. What if the first move fails after a second move?**
+
+<details>
+<summary>Answer</summary>
+
+Remove the failed operation and reapply remaining edits over confirmed data. Avoid restoring an entire obsolete snapshot.
+
+</details>
+
+**3. Why send a version tag?**
+
+<details>
+<summary>Answer</summary>
+
+It lets the service prevent a stale write from silently overwriting a newer version.
+
+</details>
+
+**4. Why distinguish saves from attempts?**
+
+<details>
+<summary>Answer</summary>
+
+One user action may require several requests. Count user outcomes and retry load separately.
+
+</details>
+
+**5. Why might server success exceed visible success?**
+
+<details>
+<summary>Answer</summary>
+
+A lost reply, navigation, rendering failure or missing telemetry could interrupt the path. Trace the same operation across both sides.
+
+</details>

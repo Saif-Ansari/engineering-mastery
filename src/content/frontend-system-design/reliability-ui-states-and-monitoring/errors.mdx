@@ -1,0 +1,8 @@
+“Something went wrong” leaves you guessing. Before writing the message, decide what the person can safely do.
+
+- **Invalid coordinates.** Keep the entered values and point to the field that needs correction.
+- **Permission changed.** Explain why editing stopped and who can grant access.
+- **Service unavailable.** Keep the draft and offer another check.
+- **Preview failed to render.** A React error boundary around the preview can keep the editor usable.
+
+Handle request failures in the action that made the request. A rendering boundary won’t automatically handle a rejected save in a click handler. Keep private details and raw stack traces out of user-facing messages.

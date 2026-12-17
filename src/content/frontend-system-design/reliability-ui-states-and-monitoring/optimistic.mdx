@@ -1,0 +1,5 @@
+You move a marker. Waiting a second before letting it move makes dragging feel broken. Show the new position immediately and label it pending. This is an **optimistic update**.
+
+Keep the last confirmed position separately. If the server refuses the move, you can restore that position and offer to keep the attempted coordinates for correction.
+
+What if the person moved the marker again before the refusal arrived? Rolling the whole map back to an old snapshot could erase newer changes. Give each operation an ID. Remove only the rejected move and apply the remaining pending changes over the confirmed record.

@@ -1,0 +1,14 @@
+Mina renames a marker. Jo moves it. Both started from the same version. Mina saves first. Jo’s request includes the tag for the version Jo saw.
+
+```text
+PATCH /maps/8/markers/42
+If-Match: "v7"
+
+{"x":24,"y":36}
+```
+
+The service checks the version and applies the write together. If the version no longer matches, a failed precondition can return 412. Jo still has the draft.
+
+Compare the starting record, Jo’s draft and the current server record. A rename and a move may fit together. Two different moves need a choice. Save the resolved change against the new version. For autosave, allow one active write per marker and keep the latest unsent complete position.
+
+A published map is a separate snapshot. Restoring an old map should preserve later history and check that the current publication hasn’t changed during review.

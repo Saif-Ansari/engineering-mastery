@@ -1,0 +1,5 @@
+Imagine 1,000 save attempts. The service reports 990 successes. The browser shows only 950 confirmations. Where did the other 40 go?
+
+Track the stages separately. Record when a logical save starts, when the server accepts it and when the client shows the matching confirmation. Use a safe correlation ID to join these events. Count retries of one action separately from new actions.
+
+Investigate missing replies, navigation, client crashes and missing telemetry. A gap in measurements alone doesn’t prove data loss. Avoid logging route contents, personal notes or credentials.
