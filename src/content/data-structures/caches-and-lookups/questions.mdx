@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. Why does one network failure prevent every future retry?**
+
+<details>
+<summary>Answer</summary>
+
+A rejected Promise may still be stored under the same key. Remove the pending entry on settlement and let a new attempt start.
+
+</details>
+
+**2. A cache holds two entries. Read A, B, A, C. What remains?**
+
+<details>
+<summary>Answer</summary>
+
+A and C. The second read of A made B the least recently used entry.
+
+</details>
+
+**3. Why might two equivalent filter objects miss the cache?**
+
+<details>
+<summary>Answer</summary>
+
+They can be different object references or serialize in different property orders. Use a stable key built from the relevant fields.
+
+</details>
+
+**4. Why can mutating a task break a WeakMap calculation?**
+
+<details>
+<summary>Answer</summary>
+
+Its identity stays the same even though an input changed. Replace the object or explicitly invalidate the result.
+
+</details>
+
+**5. After a release, why might an old script still run?**
+
+<details>
+<summary>Answer</summary>
+
+Check the HTML response, script names, HTTP cache and service worker. A long-lived old HTML file can keep referencing the old script.
+
+</details>

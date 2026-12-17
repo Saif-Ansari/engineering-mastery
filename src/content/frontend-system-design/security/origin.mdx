@@ -1,0 +1,7 @@
+Open your bank and a news site in two tabs. The news page shouldn’t be able to read the bank page just because both run in your browser. The browser limits how pages from different **origins** can read one another’s data.
+
+An origin combines the scheme, host and port. `https://app.example.com` and `https://api.example.com` have different hosts, so they have different origins. Changing the port also changes the origin.
+
+A **site** groups addresses more broadly. In this example both HTTPS hosts normally belong to the same site under example.com. Cookie rules about same-site requests and browser rules about same-origin reads answer different questions.
+
+The browser can allow a request to be sent while preventing the calling script from reading the answer. This distinction matters for actions that change data.

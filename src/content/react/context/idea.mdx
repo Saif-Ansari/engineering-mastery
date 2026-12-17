@@ -1,0 +1,12 @@
+A board shows the current project in its heading and again in a button inside the toolbar. The toolbar doesn’t display the name. It simply passes it on to the button.
+
+```text
+Board knows the project
+└─ Toolbar passes it along
+   └─ Actions passes it along
+      └─ ExportButton uses it
+```
+
+Passing a prop through a few components is often the clearest option. But when many unrelated components pass the same value through several layers, moving one button can mean editing several files.
+
+**Context** lets a component make a value available to the part of the tree below it. The button can ask for the project directly. The toolbar doesn’t have to know that the button uses it.

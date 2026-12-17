@@ -1,0 +1,29 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Draw four boxes and label what crosses each line.
+
+```text
+Editor → task service → database
+             ↓
+        teammate’s browser
+```
+
+The note is the **asset**, the thing you need to protect. The line between the editor and service is a **trust boundary**. Information coming across it needs checks. The line into a teammate’s browser matters too, because another person wrote the text.
+
+<ScenarioLab title="Choose a change to the board" prompt="Which part of the design needs a new check? Choose a feature and compare your answer." options={[
+  {
+    "label": "Share by link",
+    "result": "Decide exactly what a link grants.",
+    "explanation": "Give links a narrow scope, an expiry and a way to revoke them. Avoid putting private content or reusable secrets in analytics events."
+  },
+  {
+    "label": "Rich comments",
+    "result": "Decide which formatting is allowed.",
+    "explanation": "Render plain text by default. For rich content use a maintained sanitizer with a small allowlist. Check links and images separately."
+  },
+  {
+    "label": "Move between projects",
+    "result": "Check both ends of the move.",
+    "explanation": "The service needs permission to remove from the source and add to the destination. Recheck visibility of attached files and inherited permissions."
+  }
+]} />

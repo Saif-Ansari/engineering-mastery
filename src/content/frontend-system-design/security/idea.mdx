@@ -1,0 +1,9 @@
+Imagine two teams use the same task app. One team is planning a product launch. Nobody on the other team should see its drafts.
+
+Start with three questions about that board.
+
+1. **Who can see or change this record?** Someone might be signed in but belong to another project.
+2. **Can a comment change how the page behaves?** Text from a user should stay text when someone else reads it.
+3. **Did the user intend this action?** A browser can send a saved login cookie with a request that the person never meant to make.
+
+These risks have different fixes. Checking permission won’t make unsafe HTML safe. Escaping a title won’t stop a server from returning another team’s record. Follow each decision to the place that can actually enforce it.

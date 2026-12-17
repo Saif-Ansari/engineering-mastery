@@ -1,0 +1,18 @@
+You open a task editor and click **Rename**. The title is already there. You want the cursor in the box with the old title selected, ready to replace.
+
+React state can tell the screen which title to display. Selecting the text is a different job. The browser already knows how to select text in an input. We just need a way to reach that particular input.
+
+```tsx
+const input = useRef<HTMLInputElement>(null);
+
+function rename() {
+  input.current?.focus();
+  input.current?.select();
+}
+
+return <input ref={input} defaultValue="Review checkout" />;
+```
+
+Connect `rename` to your button. After React puts the input on the page, it assigns the browser element to `input.current`. When the input is removed, that value becomes null. The question mark handles the moment when there is no input.
+
+A ref also works for a timer ID. Updating a ref won’t redraw the screen. If the user needs to see a changing value, use state.

@@ -1,0 +1,1 @@
+> I choose the order rule first. A stack gives me the latest change for Undo. A queue starts the oldest waiting upload. For a title editor I serialize saves per task and keep only the latest unsent complete title. For recent diagnostics I use a bounded ring. If visible work should jump ahead, I use priorities and make sure older work eventually gets a turn.

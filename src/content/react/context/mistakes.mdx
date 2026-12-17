@@ -1,0 +1,5 @@
+- Creating a context inside a component makes a different context on later renders. Define it at module scope.
+- A provider returned below a reader can’t supply that same reader.
+- Passing a fresh object through a busy provider can trigger unrelated work.
+- Combining mouse position with theme and language forces unrelated readers to follow pointer updates.
+- A client-side role in context can guide the interface. The server still needs to enforce permission.

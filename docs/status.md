@@ -1,12 +1,15 @@
 # Current handoff
 
-**Stage — Eight subjects available with 26 topics and 351 sections.** See [run instructions](../README.md). No deployment or remote data storage.
+**Stage — Eight subjects available with 32 topics and 432 sections.** See [run instructions](../README.md). No deployment or remote data storage.
 
 ## Curriculum tracker
 
-The Library derives publication status from the [ordered roadmap](../src/roadmap.ts) and published MDX files. The roadmap has 12 subjects and 97 topics. JavaScript has ten published topics. React, Frontend System Design and Practical Data Structures each have four. Engineering Decisions, UI and UX Design, Networking and Backend Engineering each have one. Home and Library show all subjects in a single list. Future subjects display Planned without a link. Only published topics are shown in the app. See the live Library for current counts. Publication does not imply learner completion or a full technical audit.
+The Library derives publication status from the [ordered roadmap](../src/roadmap.ts) and published MDX files. The roadmap has 12 subjects and 97 topics. JavaScript has ten published topics. React, Frontend System Design and Practical Data Structures each have six. Engineering Decisions, UI and UX Design, Networking and Backend Engineering each have one. Home and Library show all subjects in a single list. Future subjects display Planned without a link. Only published topics are shown in the app. See the live Library for current counts. Publication does not imply learner completion or a full technical audit.
 
 ## Working now
+
+- The fifth and sixth topics of React, Frontend System Design and Practical Data Structures add 81 sections. Refs, Portals, Events and Errors (10), Accessibility (18), Queues and Stacks (12), Context (10), Security (18) and Caches and Lookups (13) each include an interactive example. Source links checked on 2026-12-18. Security scenarios illustrate defensive decisions without performing network operations.
+- Production build and 58 tests passed. Chromium checked all 81 routes at 360, 768 and 1440px and exercised all six examples. The checks covered layout overflow and runtime errors. Physical-device and screen-reader evaluation remain open.
 
 - React Internals (16 sections), Web Performance and the Browser (20) and Graphs and Dependencies (14) follow the fourth guides. On 2026-12-18, checked the linked references and tested the three teaching models. Production build and 52 tests passed. Chromium checked all 50 routes at 360, 768 and 1440px.
 
@@ -45,4 +48,4 @@ Production build and route tests run via npm run build and npm test. Local Chrom
 
 ## Next session
 
-Follow the latest request. Review the reader before expanding the catalogue. The next proposed Frontend System Design topic is Accessibility. Check guide claims against current primary sources as each topic is written. All ten JavaScript guides are represented. The next proposed React topic is Refs, Portals, Events and Errors. The next proposed Practical Data Structures topic is Queues and Stacks. Wait for a request before adding it. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).
+The requested batches are complete. Wait for a new request before adding content. Use the [roadmap](../src/roadmap.ts) for subject order and the [teaching style](curriculum.md#teaching-style) for tone. Keep free exploration and personal progress separate from publication status.

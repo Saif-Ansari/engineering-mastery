@@ -1,0 +1,19 @@
+A project name was fetched at 10:00. The product allows a copy to be reused for a minute. At 10:00:30 you can use it. At 10:01:05 you need to check again.
+
+That time window is called **time to live**, or TTL. Store the time when the answer became available.
+
+```js
+function readFresh(cache, key, now) {
+  const entry = cache.get(key);
+  if (!entry) return { hit: false };
+  if (now >= entry.expiresAt) {
+    cache.delete(key);
+    return { hit: false };
+  }
+  return { hit: true, value: entry.value };
+}
+```
+
+An explicit hit flag lets you cache a legitimate answer such as false or zero. This version removes expired entries when read. Entries nobody reads again can still occupy memory, so a separate size limit helps.
+
+If the user just renamed the project, you already know the previous answer is wrong. Update it or mark it stale immediately instead of waiting a minute.

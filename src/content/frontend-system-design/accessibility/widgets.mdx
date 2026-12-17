@@ -1,0 +1,7 @@
+A small set of destinations might need only a native select. Searchable results for thousands of people might justify a **combobox**, a text input with an associated list of suggestions.
+
+Keep typing focus in the input. Let arrow keys highlight a suggestion, Enter choose it and Escape dismiss the popup. With `aria-activedescendant` the input can identify the highlighted option while keeping keyboard focus. That option must actually exist and have a stable ID.
+
+Other widgets move real focus among children. A tab list can keep one tab in the normal Tab order and move between tabs with arrows. This is called **roving tabindex**. Don’t treat every expandable navigation section as an application menu.
+
+For large lists that draw only visible rows, keep the active option available. Offer a reachable way to load more results. Always include a single-click or tap alternative to dragging as well as keyboard operation.

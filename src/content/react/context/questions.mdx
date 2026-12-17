@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. A memoized toolbar sits between the provider and a reader. Will the new project reach the reader?**
+
+<details>
+<summary>Answer</summary>
+
+Yes. The reader directly depends on that context. The intermediate memo boundary doesn’t block the update.
+
+</details>
+
+**2. Why can a provider trigger updates when its items stayed the same?**
+
+<details>
+<summary>Answer</summary>
+
+It may construct a fresh object or callback on every render. Compare the identity of the whole supplied value.
+
+</details>
+
+**3. Would you put a pointer position and board settings in the same context?**
+
+<details>
+<summary>Answer</summary>
+
+Usually no. Keep the rapidly changing value close to the drag interaction or use a focused subscription.
+
+</details>
+
+**4. Should fetched tasks live in context?**
+
+<details>
+<summary>Answer</summary>
+
+They can, but context supplies values and doesn’t manage freshness or request reuse. Choose an owner for those responsibilities first.
+
+</details>
+
+**5. What does a provider with an undefined value return to readers?**
+
+<details>
+<summary>Answer</summary>
+
+Undefined. React uses the default only in the absence of a matching provider.
+
+</details>

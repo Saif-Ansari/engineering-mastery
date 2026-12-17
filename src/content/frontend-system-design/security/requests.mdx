@@ -1,0 +1,7 @@
+Your browser remembers a login. Another site might be able to cause the browser to send a request with that login attached. If the server treats the cookie alone as proof of intent, it can accept an unwanted change. This is **cross-site request forgery**, or CSRF.
+
+Use the framework’s protection for cookie-authenticated changes. This can include a token tied to the session, checks on the request’s origin and suitable cookie settings. Keep GET requests free of intended state changes.
+
+**CORS** lets a server tell a browser which other origins may read responses. Allow only the origins that actually need access, especially for credentialed requests. CORS doesn’t decide who may edit an individual task.
+
+For sign-in return links, use known destinations. For messages between windows, specify the intended destination origin, check the sender and expected window on receipt, and validate the message structure before acting.

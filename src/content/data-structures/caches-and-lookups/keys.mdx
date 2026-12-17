@@ -1,0 +1,15 @@
+Two components ask for the same page of open tasks. One writes the filter first. The other writes the page number first. A direct conversion of each object to a string can produce different keys because the properties were inserted in a different order.
+
+Choose the fields that affect this answer and put them in a predictable order.
+
+```js
+function listKey({ accountId, projectId, status, page, language }) {
+  return JSON.stringify([
+    "tasks", accountId, projectId, status, page, language
+  ]);
+}
+```
+
+This example assumes validated, consistently typed inputs. Include ordering, permissions or other variations if they can change the answer. Clear private entries when the account or access changes. Never use a raw password or session token as a convenient key.
+
+A Map keyed by a fresh filter object also misses when you create an identical-looking object next time. Object keys compare by identity.

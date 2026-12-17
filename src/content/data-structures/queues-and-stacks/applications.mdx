@@ -1,0 +1,6 @@
+- **Nested dialogs.** Escape should generally close the most recently opened dialog first. A stack can remember where to restore focus.
+- **Background uploads.** A queue chooses what gets a free slot. A small concurrency limit avoids flooding the connection.
+- **Tree traversal.** A stack explores one branch deeply. A queue visits the nearest level first.
+- **Recent actions.** A ring buffer discards older entries automatically.
+
+Try one change to the requirements. If an upload must be cancelled by ID, the queue also needs a way to find that item or mark it cancelled. The order rule alone doesn’t answer every question.

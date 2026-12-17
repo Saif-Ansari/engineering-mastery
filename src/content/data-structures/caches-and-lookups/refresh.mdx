@@ -1,0 +1,8 @@
+Open yesterday’s project list on a train. A saved copy could give you something useful to read while the app checks for changes. This is called **stale-while-revalidate**.
+
+1. With no saved answer, show a loading state and fetch.
+2. With a fresh answer, show it immediately.
+3. With a slightly old answer, show it with a refreshing indicator and start one shared check.
+4. If the check succeeds, replace the old copy. If it fails, show the age and offer recovery.
+
+Choose a limit on how old the displayed copy can be. A stale public description might be harmless. The current price at checkout and permission to download a private file require stronger guarantees. Never rely on a stale client copy to authorize an action.

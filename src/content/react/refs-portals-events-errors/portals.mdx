@@ -1,0 +1,14 @@
+A task card sits inside a scrolling panel. The panel hides anything outside its edges. You open a dialog inside the card and half the dialog disappears.
+
+A **portal** lets React place the dialog’s browser elements elsewhere while keeping it inside the same React component tree.
+
+```tsx
+return createPortal(
+  <TaskDialog task={task} />,
+  document.body
+);
+```
+
+The dialog can still read context from the board. Its physical location has changed, so CSS rules that relied on the old parent may no longer apply.
+
+A portal alone doesn’t manage keyboard focus, prevent interaction behind a modal or restore focus on close. Use a tested dialog component or a native dialog opened with `showModal()` when that fits. Ensure the browser target exists before creating a portal in a server-rendered app.

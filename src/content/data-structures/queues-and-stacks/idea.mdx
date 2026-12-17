@@ -1,0 +1,11 @@
+You type three edits to a task. Press Undo and you expect the **last** change to disappear first. Now imagine three people waiting to upload files. You usually want the **first** person in line to go first.
+
+Both problems involve keeping a collection of items. The important difference is the rule for taking one out.
+
+```text
+Add A, then B, then C
+Undo history  → C, B, A
+Waiting line  → A, B, C
+```
+
+The first rule gives us a stack. The second gives us a queue. Before choosing a data structure, finish this sentence. “When I have space to process one more item, I should pick …”

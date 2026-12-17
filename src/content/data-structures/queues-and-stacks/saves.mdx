@@ -1,0 +1,15 @@
+You type “Pay,” then “Payment,” then “Payment page.” The first save is on the network. Sending every later title immediately risks an older save arriving last.
+
+For a field where the latest complete value replaces the previous one, keep two places per task.
+
+```text
+Already sending    "Pay"
+Waiting            "Payment"
+Next keystrokes    replace waiting with "Payment page"
+```
+
+Wait until the first save is confirmed. Start the latest waiting title against the newly confirmed version. Clear the pending marker only if that answer covers the draft still on screen.
+
+If the first response disappears, pause this task’s queue. Check whether the server accepted that operation before retrying. If the saved version changed elsewhere, compare the draft and latest record.
+
+This technique is called **coalescing**. It’s safe only when the newer value includes everything you need from the old one. Two separate payments or two “add one” operations must not collapse into one.

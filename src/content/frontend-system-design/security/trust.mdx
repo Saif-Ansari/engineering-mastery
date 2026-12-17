@@ -1,0 +1,10 @@
+A reader opens a board. The interface doesn’t show Delete because the reader isn’t an administrator. That’s a useful design choice. It tells readers what they can do.
+
+But the server can receive a request without the person using that particular screen. It needs to answer its own questions every time.
+
+- Which account does this verified session belong to?
+- Which project owns the requested board?
+- Does that account currently have permission to delete this board?
+- Is the board in a state where deletion is allowed?
+
+The browser can send a board ID. It can’t prove permission by sending a field that says “admin.” Build the permission check into the service that performs the operation so another route cannot accidentally bypass it.

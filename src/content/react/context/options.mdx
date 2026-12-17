@@ -1,0 +1,12 @@
+First remove accidental changes. If the provider keeps creating a new function and object for the same inputs, you can stabilize them.
+
+```tsx
+const addItem = useCallback(item => {
+  setItems(old => [...old, item]);
+}, []);
+const value = useMemo(() => ({ items, addItem }), [items, addItem]);
+```
+
+Here the callback uses the stable state setter and an updater, so it doesn’t need to capture the previous list. Include other changing values if the real function reads them.
+
+This helps when nothing meaningful changed. Adding an item still changes the value. If some components only send actions, split the actions and data into separate contexts. If hundreds of rows independently subscribe to frequently changing records, consider a store that supports reading a small selected value per row.

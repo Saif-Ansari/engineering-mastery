@@ -1,0 +1,14 @@
+The entire task card opens details when clicked. Inside it, a button saves a change. You click Save and the details panel opens too.
+
+Events can travel from an ancestor toward the target during **capture**, then back up during **bubbling**. React’s `onClickCapture` can observe the first part. The button’s `onClick` normally runs before an ancestor’s bubbling click handler.
+
+```tsx
+<button type="button" onClick={event => {
+  event.stopPropagation();
+  save();
+}}>Save</button>
+```
+
+Stopping propagation prevents this click from continuing up the React tree. A portal can still send clicks up that tree. `preventDefault()` has another job, such as preventing a form’s normal page navigation.
+
+Prefer a clearly labeled link to open the task and a separate Save button. Avoid nesting one interactive control inside another. For a click on a backdrop, compare `event.target` with `event.currentTarget` to distinguish the backdrop itself from a child.

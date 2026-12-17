@@ -1,0 +1,5 @@
+- A ref-backed click count changes in memory without updating the visible number. Use state.
+- Trying to focus immediately after requesting a new field can run before the element exists. Focus when the field is attached.
+- Moving content into a portal doesn’t stop React click propagation.
+- A single boundary around the entire dashboard can remove useful work when one widget crashes.
+- A network failure during Save needs a recovery path in the action itself.

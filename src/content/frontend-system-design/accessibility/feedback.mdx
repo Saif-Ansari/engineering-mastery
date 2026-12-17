@@ -1,0 +1,9 @@
+import { FormLab } from "../../../activities/FocusExamples"
+
+Try saving with the title empty. Then enter a title and submit again using Enter. Watch where focus goes and which message changes.
+
+<FormLab />
+
+A visible label names the input. The error explains the repair. The input uses `aria-invalid` and `aria-describedby` to expose the problem and connect it to the field. The example keeps the typed value and never sends it anywhere.
+
+For ordinary success feedback, keep an empty `role="status"` region on the page and update its text when the result arrives. A screen reader can announce the change without moving focus. Reserve urgent alerts for problems that need prompt attention. Listen for repeated messages when testing with actual assistive tools.

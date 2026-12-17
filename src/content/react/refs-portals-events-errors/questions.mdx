@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. Why does increasing ref.current leave the visible count unchanged?**
+
+<details>
+<summary>Answer</summary>
+
+React doesn’t schedule a render when a ref changes. Put the displayed count in state.
+
+</details>
+
+**2. How can a React 19 parent focus the field inside a TextField?**
+
+<details>
+<summary>Answer</summary>
+
+Pass a ref that the child attaches to its input, or expose a focused method through an imperative handle.
+
+</details>
+
+**3. Why does clicking a portal dialog still trigger a board handler?**
+
+<details>
+<summary>Answer</summary>
+
+The dialog remains a descendant in the React tree. Review handler placement or stop that event at the intended boundary.
+
+</details>
+
+**4. A save handler throws. Why is the chart boundary silent?**
+
+<details>
+<summary>Answer</summary>
+
+Ordinary event handler errors fall outside its render recovery job. Handle the failed action explicitly.
+
+</details>
+
+**5. Where would you place a boundary for a chart on a busy dashboard?**
+
+<details>
+<summary>Answer</summary>
+
+Around the chart or its independently recoverable panel. Keep editing and navigation available if the chart fails.
+
+</details>

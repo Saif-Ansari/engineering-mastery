@@ -1,0 +1,17 @@
+A link takes you somewhere. A button does something. A checkbox represents an on or off choice. Start there and the browser supplies familiar behavior.
+
+```tsx
+<main>
+  <h1>Edit task</h1>
+  <form onSubmit={saveTask}>
+    <label htmlFor="title">Task title</label>
+    <input id="title" name="title" required />
+    <button type="submit">Save task</button>
+  </form>
+  <a href="/tasks">Back to tasks</a>
+</main>
+```
+
+The label also gives a larger place to click. A placeholder can disappear the moment someone types. Keep instructions visible.
+
+Use headings for sections, lists for related items and table headers for tabular data. Someone should be able to jump to the right section without stepping through every control.

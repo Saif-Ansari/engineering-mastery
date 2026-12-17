@@ -1,0 +1,13 @@
+Your code stores each visible input in a Map using a callback ref. During development the list appears to register inputs more than once. Before removing Strict Mode, ask what happens when an input disappears.
+
+```tsx
+<input ref={node => {
+  if (!node) return;
+  fields.set(id, node);
+  return () => { fields.delete(id); };
+}} />
+```
+
+React 19 supports cleanup returned by a callback ref. Here `fields` is a stable Map owned by the editor. The cleanup removes an old entry. Without it, removed fields could stay reachable.
+
+Strict Mode can repeat ref setup and cleanup in development, as well as render and Effect checks. Test the lasting result. After removing one row, only the remaining inputs should be registered.

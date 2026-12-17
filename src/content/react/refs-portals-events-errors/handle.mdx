@@ -1,0 +1,18 @@
+import { FocusLab } from "../../../activities/FocusExamples"
+
+Suppose the editor only needs one action, “select the title.” You may later replace the input with a richer editor. Keep the browser details in the child and give the parent just that one operation.
+
+<FocusLab />
+
+```tsx
+useImperativeHandle(ref, () => ({
+  selectTitle() {
+    input.current?.focus();
+    input.current?.select();
+  }
+}), []);
+```
+
+The parent calls `field.current?.selectTitle()`. The small object you expose is called a **handle**. The empty dependency list works here because the method reads a stable local ref. Include changing values that the method captures.
+
+Prefer ordinary props for things the page can describe, such as a disabled state. A handle is useful for actions like focus, scrolling or selecting text.

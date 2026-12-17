@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. You undo a rename and then change the task’s status. What happens to Redo?**
+
+<details>
+<summary>Answer</summary>
+
+A new edit starts a different path. In linear history, clear the redo stack.
+
+</details>
+
+**2. What if a save for the old title reaches the service last?**
+
+<details>
+<summary>Answer</summary>
+
+Serialize writes per record and check versions at the service. A latest-only waiting slot can reduce unnecessary writes for full title replacements.
+
+</details>
+
+**3. When is shift reasonable?**
+
+<details>
+<summary>Answer</summary>
+
+For small or infrequently used queues, it’s clear and simple. Measure repeated front removals on large queues before changing the implementation.
+
+</details>
+
+**4. How do you retain just the latest 200 actions?**
+
+<details>
+<summary>Answer</summary>
+
+Use 200 reusable slots and wrap the write pointer. Keep the entries small and free of sensitive values.
+
+</details>
+
+**5. Why avoid restoring a whole old board to undo one edit?**
+
+<details>
+<summary>Answer</summary>
+
+A colleague might have changed other records. Apply a targeted inverse operation after checking the current version.
+
+</details>

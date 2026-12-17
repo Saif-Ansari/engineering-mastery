@@ -1,0 +1,5 @@
+For a new app, decide how sessions work, where permissions are enforced and which content formats are allowed before building the first editor. Provide one reviewed way to render rich content and one way to make authenticated requests.
+
+For an older app, trace one complete user action. Identify where credentials live, where permission checks occur and which information reaches the browser. Fix the highest-impact gap first.
+
+When moving to server-managed sessions, plan expiration of old credentials and test sign-in, sign-out, multiple tabs and interrupted connections. Roll out gradually and monitor errors. A rollback plan should never silently restore a known exposure.

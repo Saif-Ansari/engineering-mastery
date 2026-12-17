@@ -1,0 +1,27 @@
+import { ContextLab } from "../../../activities/ContextLab"
+
+Imagine a sample preview inside the real board. The board shows Shop, but the preview must always show Demo. Try switching projects, then turn off the preview override.
+
+<ContextLab />
+
+```tsx
+const Project = createContext("No project");
+
+function ExportButton() {
+  const project = useContext(Project);
+  return <button>Export {project}</button>;
+}
+
+function Board({ name }) {
+  return (
+    <Project value={name}>
+      <ExportButton />
+      <Project value="Demo">
+        <ExportButton />
+      </Project>
+    </Project>
+  );
+}
+```
+
+The component supplying a value is the **provider**. A reader uses the closest matching provider above it. With no provider, it gets the default from `createContext`. In React 19 you can use `<Project>` directly. Older examples use `<Project.Provider>`.

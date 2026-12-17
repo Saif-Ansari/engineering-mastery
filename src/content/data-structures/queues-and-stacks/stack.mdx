@@ -1,0 +1,15 @@
+Picture a pile of plates. You put a plate on top and take one from the same place. The last one in is the first one out, often shortened to **LIFO**.
+
+```js
+const history = [];
+history.push("Draft");
+history.push("Review");
+history.at(-1); // "Review", still there
+history.pop();  // "Review", removed
+history.pop();  // "Draft"
+history.pop();  // undefined
+```
+
+An array’s end is a convenient place for these operations. Appending and removing at the end are typically cheap. Handle the empty case. An Undo button with nothing left to undo should make that clear.
+
+When you follow a deep branch in a folder tree, a stack can also remember where to return when that branch ends.

@@ -1,0 +1,12 @@
+A customer uploads A, B and C. One upload slot is available. A starts first, then B, then C. This is **first in, first out**, or FIFO.
+
+```js
+const uploads = [];
+uploads.push("A", "B", "C");
+uploads.shift(); // "A"
+uploads.shift(); // "B"
+```
+
+With two slots, A and B can start in that order while B finishes first. A queue decides who gets to start next. It doesn’t promise when network requests finish.
+
+If the outcome depends on completion order, use one active write per item or enforce ordering at the server. Don’t rely on the speed of the network.

@@ -1,0 +1,15 @@
+A report groups a task’s long activity history. You don’t want to repeat that work each time the same task object appears.
+
+```js
+const summaries = new WeakMap();
+function summaryFor(task) {
+  if (!summaries.has(task)) {
+    summaries.set(task, summarize(task.history));
+  }
+  return summaries.get(task);
+}
+```
+
+When the task is replaced with a new object after an edit, the new identity causes a fresh calculation. Once nothing else holds the old task, the WeakMap doesn’t keep it alive just to preserve the summary.
+
+Mutate the original history in place and the object identity stays the same. The summary can now be stale. Also include other inputs such as language if they affect the calculation. WeakMap can’t list its keys or tell you its size, so it isn’t an LRU replacement.

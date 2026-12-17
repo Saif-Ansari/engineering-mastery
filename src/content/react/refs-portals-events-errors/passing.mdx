@@ -1,0 +1,19 @@
+Your team wraps the input in a TextField to keep labels consistent. The editor still needs to focus it. In React 19 a function component can receive `ref` as a prop.
+
+```tsx
+function TextField({ ref, label }) {
+  return <label>{label}<input ref={ref} /></label>;
+}
+
+function Editor() {
+  const field = useRef(null);
+  return (
+    <>
+      <TextField ref={field} label="Task title" />
+      <button onClick={() => field.current?.focus()}>Rename</button>
+    </>
+  );
+}
+```
+
+The child decides where to attach the ref. Passing it through to the input gives the parent access to the entire browser element. Older React code often uses `forwardRef` to receive the same ref. Check the React version when maintaining a shared component.

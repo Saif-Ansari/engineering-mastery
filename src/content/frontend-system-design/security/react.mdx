@@ -1,0 +1,7 @@
+A server-rendered page starts on the server, but the HTML and data sent to the browser are visible to the recipient. If a component only needs a display name, send that field instead of an entire account record.
+
+React Server Components can read server-side resources. Keep the private parts there. Review the props and serialized results that cross into client components. A value hidden by CSS is still delivered.
+
+A Server Function that changes data is a callable entry point. Check the session, validate arguments and enforce permissions inside the trusted operation. A protected page or navigation check doesn’t establish that every later action is allowed.
+
+If the server retrieves an external preview, restrict where it can connect and which redirects it accepts. A user-supplied link must not grant access to internal services.

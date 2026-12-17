@@ -1,0 +1,5 @@
+A **tenant** is a customer or organization sharing the service with others. Scope database lookups, cache keys and background jobs to the authorized tenant. A globally unique ID alone doesn’t grant access.
+
+For file uploads, check the actual contents, permitted type and size. Generate storage names, isolate untrusted files and authorize downloads too. Sharing a task shouldn’t automatically expose every attachment in its project.
+
+For embedded third-party pages, use a restrictive iframe sandbox and grant only required capabilities. For a live WebSocket connection, validate the connecting origin where applicable, authenticate it and check access to each subscription and action. Handle permission changes during a long session.

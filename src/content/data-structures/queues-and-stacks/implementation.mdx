@@ -1,0 +1,23 @@
+Removing the first element with `shift` is fine for small lists. In a large busy queue, repeatedly moving the remaining entries can be costly. Keep a number pointing to the next item instead.
+
+```js
+class Queue {
+  items = [];
+  head = 0;
+  add(value) { this.items.push(value); }
+  take() {
+    if (this.head === this.items.length) return undefined;
+    const value = this.items[this.head];
+    this.items[this.head++] = undefined;
+    if (this.head > 512 && this.head * 2 >= this.items.length) {
+      this.items = this.items.slice(this.head);
+      this.head = 0;
+    }
+    return value;
+  }
+}
+```
+
+Clearing the consumed slot releases its reference. Occasionally copying the remaining tail keeps the backing array from growing forever. Most removals just advance the pointer. The occasional copy is spread across many removals, giving constant work per removal on average under typical array behavior.
+
+The number 512 is an example tuning choice. This queue reserves undefined as the empty result.

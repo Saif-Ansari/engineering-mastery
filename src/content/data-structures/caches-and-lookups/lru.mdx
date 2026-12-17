@@ -1,0 +1,11 @@
+import { CacheLab } from "../../../activities/CacheLab"
+
+You have room for two tasks. Read A, read B, then read A again. Both spaces are full. Which task should leave when you read C?
+
+<CacheLab />
+
+B leaves because A was used more recently. This rule is **least recently used**, or LRU. It assumes a recently viewed task is more likely to be needed again.
+
+A JavaScript Map remembers insertion order. Updating an existing key alone keeps its position. To move A to the newest end, remove it and insert it again. When the limit is exceeded, remove the first key.
+
+The example limits the number of entries. Two tiny titles and two large photos use very different amounts of memory. For large objects, also consider a byte budget.

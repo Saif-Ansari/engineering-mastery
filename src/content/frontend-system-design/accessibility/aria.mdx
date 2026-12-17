@@ -1,0 +1,13 @@
+A button marked Filters opens and closes a panel. The browser knows it’s a button, but it doesn’t know your application’s open state unless you expose it.
+
+```tsx
+<button aria-expanded={open} aria-controls="filters"
+        onClick={() => setOpen(!open)}>
+  Filters
+</button>
+<section id="filters" hidden={!open}>…</section>
+```
+
+**ARIA** supplies information such as a name, relationship or current state to assistive technology. It doesn’t implement behavior. A generic element given a button role still needs keyboard handling and focus support. A real button already has those.
+
+Keep the announced state and actual visibility tied to the same value. Never hide a focused control from the accessibility tree.

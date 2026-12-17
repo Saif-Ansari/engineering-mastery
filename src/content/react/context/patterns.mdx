@@ -1,0 +1,17 @@
+Put a board provider around the board that needs it. A second board can then have its own filter and selection. If using the board outside this area would be a mistake, make it easy to spot.
+
+```tsx
+const BoardContext = createContext(null);
+
+function useBoard() {
+  const board = useContext(BoardContext);
+  if (board === null) {
+    throw new Error("useBoard needs a board provider");
+  }
+  return board;
+}
+```
+
+In this design null means “provider missing.” Use a different signal if null is a valid business value.
+
+For a reducer-based feature, one provider can supply the current board and another the stable dispatch function. An Add button that only dispatches doesn’t need to subscribe to every board record. Its parent can still render it normally.

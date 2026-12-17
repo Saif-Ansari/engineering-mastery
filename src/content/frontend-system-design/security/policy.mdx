@@ -1,0 +1,7 @@
+Imagine your app expects scripts only from the code you approved for this page. A **Content Security Policy**, or CSP, lets the server tell the browser which resources it may use.
+
+A strict script policy can identify approved scripts using a per-response unpredictable value called a nonce or a hash of the allowed script. A broad list of trusted hosts can still admit scripts you didn’t intend. A CSP supplements careful rendering.
+
+For an existing app, start with a report-only policy. Review violations without collecting private page data. Fix legitimate scripts and test essential journeys before enforcing the policy. Where supported, Trusted Types can help direct sensitive DOM assignments through reviewed conversion policies.
+
+Other headers solve different problems. Use `frame-ancestors` to restrict who can embed a sensitive page, `nosniff` to discourage treating one file type as another and a suitable referrer policy to limit URL details sent to other sites.

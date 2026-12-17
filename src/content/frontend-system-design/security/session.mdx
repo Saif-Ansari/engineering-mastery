@@ -1,0 +1,9 @@
+After sign-in, the service needs a way to recognize the next request. One common design gives the browser a random session ID in a cookie. The server keeps the session record and checks it on later requests.
+
+- **Secure** restricts sending the cookie to secure connections.
+- **HttpOnly** prevents ordinary page JavaScript from reading the cookie. It doesn’t stop the browser sending it with a request.
+- **SameSite** limits when cookies accompany requests from another site. Choose a setting compatible with the sign-in flow and add protection for state changes.
+
+A backend for the frontend can hold provider credentials on the server and give the browser a session cookie. JavaScript-readable storage exposes any tokens there to scripts running on the page. A cookie design still needs protection against unintended requests.
+
+For external sign-in, use a maintained identity library and authorization code flow with PKCE, which ties the returned code to the login attempt. Validate redirects and bind the response to the intended session. Plan expiration, renewal and server-side logout. Don’t depend on invisible third-party frames always being able to read cookies. Passkeys can help authenticate a user, but the resulting session still needs protection.

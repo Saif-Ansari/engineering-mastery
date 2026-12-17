@@ -1,0 +1,64 @@
+Try each question before revealing the explanation.
+
+**1. Why check access again when the button is hidden?**
+
+<details>
+<summary>Answer</summary>
+
+A request can reach the service independently of the screen. The service must verify the current user’s permission for the actual resource.
+
+</details>
+
+**2. Is ordinary React text rendering enough for a rich-text editor?**
+
+<details>
+<summary>Answer</summary>
+
+It safely displays strings as text. Rich markup needs a deliberately limited rendering or sanitization policy and safe handling of links.
+
+</details>
+
+**3. Does HttpOnly stop all actions by page scripts?**
+
+<details>
+<summary>Answer</summary>
+
+It limits direct cookie access. The browser can still include the cookie in requests. Protect sessions, content and actions together.
+
+</details>
+
+**4. Can CORS decide who owns task 42?**
+
+<details>
+<summary>Answer</summary>
+
+No. It controls browser access across origins. The service checks the caller’s permission on task 42.
+
+</details>
+
+**5. A person loses project access during a live session. What else changes?**
+
+<details>
+<summary>Answer</summary>
+
+Recheck subscriptions, future messages, cached views and downloads so previously granted access doesn’t silently continue.
+
+</details>
+
+**6. What should happen after an urgent dependency advisory?**
+
+<details>
+<summary>Answer</summary>
+
+Confirm affected deployed versions, follow the vendor guidance, mitigate or patch, test essential flows and verify deployment. Review evidence of exposure with the security team.
+
+</details>
+
+**7. Why can hidden-frame sign-in renewal fail?**
+
+<details>
+<summary>Answer</summary>
+
+Browsers may restrict access to third-party cookies. Use a supported sign-in flow with explicit recovery when renewal fails.
+
+</details>

@@ -1,0 +1,11 @@
+import { HistoryLab } from "../../../activities/HistoryLab"
+
+Change Draft to Review, then Publish. Undo once. What should Redo do? Now make a different edit by setting Review after undoing all the way back to Draft.
+
+<HistoryLab />
+
+The newest entry sits on the right of each list. On an edit, push the current title onto the past stack, adopt the new title and clear the redo stack. Undo sends the current title to the redo stack and takes the latest past title. Redo reverses that move.
+
+After undoing Publish, changing the current task in a new way starts another branch. The old future no longer follows from the new edit. This example keeps one path, so a new edit clears Redo.
+
+For a small form, storing old snapshots is simple. For a shared board, restoring an entire old board might erase someone else’s updates. An inverse action like “move this card back” can be safer if you check that it still applies.

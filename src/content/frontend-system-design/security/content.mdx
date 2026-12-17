@@ -1,0 +1,13 @@
+A teammate writes a comment containing the words `<strong>urgent</strong>`. Should the angle brackets appear as typed or make the text bold? Decide what the product promises before choosing how to render it.
+
+```tsx
+function Comment({ text }) {
+  return <p>{text}</p>;
+}
+```
+
+React escapes a string rendered this way as text. If you instead ask the browser to interpret untrusted content as page instructions, you can create a **cross-site scripting** risk, usually called XSS. Code could run with the page’s privileges.
+
+Content might come from a saved comment, the current URL or a third-party message. Follow it from where it enters to where the browser uses it. A safe text field doesn’t make the same string safe as a destination URL or raw HTML.
+
+Prefer a limited structured format for rich text. When HTML is essential, use a maintained sanitizer configured for the allowed elements, attributes and URL schemes. Avoid changing sanitized markup afterward in ways that introduce unsafe content. Keep the sanitizer updated.

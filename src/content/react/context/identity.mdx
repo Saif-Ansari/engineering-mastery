@@ -1,0 +1,13 @@
+Suppose a provider returns this value every time its parent runs.
+
+```tsx
+<Cart value={{ items, addItem }}>
+  {children}
+</Cart>
+```
+
+Open an unrelated help panel. The parent runs again. The items may be exactly the same, but the braces create a fresh object. React compares the old and new context values with `Object.is`. That comparison reports a change.
+
+Every component reading this context can now receive an update, including the one that only uses `addItem`. React doesn’t automatically subscribe that component to one field of the object.
+
+Use the React profiler to see which interaction creates expensive work. A few small updates can be perfectly fine.

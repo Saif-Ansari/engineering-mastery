@@ -1,0 +1,16 @@
+A bug report needs the last 200 actions. Keeping every action from a week-long session wastes memory. Allocate 200 positions and reuse the oldest one when full. This is a **ring buffer**.
+
+```js
+const slots = new Array(3);
+let next = 0;
+let count = 0;
+function record(event) {
+  slots[next] = event;
+  next = (next + 1) % slots.length;
+  count = Math.min(count + 1, slots.length);
+}
+```
+
+After A, B, C and D the physical array holds D, B, C. The oldest surviving item is B. Read from `next` when full, wrapping at the end, to get B, C, D. Before the first wrap, start at zero and read only the filled slots.
+
+Store safe event names rather than typed values or private records. A fixed number of entries only bounds memory well if the entries themselves are reasonably small.

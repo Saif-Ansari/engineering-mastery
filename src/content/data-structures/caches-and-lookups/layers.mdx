@@ -1,0 +1,9 @@
+You edited a task and refreshed the page. The old title is still there. Trace the copies from the screen back toward the service.
+
+- The component might hold a draft copied from earlier props.
+- A query library might reuse its last result without making a request.
+- A service worker might answer from its own stored responses.
+- The browser’s HTTP cache or a shared server near the user might reuse an earlier response.
+- The application server may also have its own cache.
+
+Start in the Network panel. Was there a request? What title is in the response? If the response is current but the screen is stale, focus on the application. If the response is old, follow its source and freshness headers.

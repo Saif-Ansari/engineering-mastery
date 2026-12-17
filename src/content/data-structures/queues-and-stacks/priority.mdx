@@ -1,0 +1,5 @@
+A user scrolls to a new section while 30 off-screen thumbnails wait. Loading the newly visible images first may help more than serving the oldest request.
+
+A **priority queue** chooses the most important waiting item. For a handful of jobs, scanning for the highest priority may be enough. For a busy queue, a binary heap keeps the next item at the top. Reading the top is constant time. Adding or removing the top typically takes logarithmic time.
+
+Use arrival order to break ties. If new urgent jobs keep arriving, older work may starve. Increase its priority as it waits or reserve some capacity for it. Changing the queue order doesn’t cancel an upload that already started.

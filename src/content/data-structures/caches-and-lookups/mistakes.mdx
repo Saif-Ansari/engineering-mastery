@@ -1,0 +1,5 @@
+- A stored rejected Promise can make every later attempt fail immediately. Remove it when the attempt finishes.
+- An incomplete key can mix accounts or pages. Include every input that changes the answer.
+- A time limit alone doesn’t cap memory if nobody removes old entries.
+- Updating an existing Map value doesn’t move its key to the newest position.
+- A slow old refresh can overwrite a newer save. Check versions or discard outdated requests.
