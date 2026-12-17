@@ -1,0 +1,5 @@
+A list has rows of heights 20, 35 and 15 pixels. Their starting positions are 0, 20 and 55. The list ends at 70.
+
+A pointer 54 pixels down lands in the second row. At exactly 55 it enters the third. You want the last starting position less than or equal to the pointer. Find the first start strictly greater than the offset and subtract one index.
+
+This is the **upper bound** version of binary search. Change the earlier condition to `values[mid] <= target`. Check that the offset is within the list first. When a row grows after an image loads, update the positions below it or your search will use stale measurements.

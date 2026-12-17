@@ -1,0 +1,21 @@
+import { SearchLab } from "../../../activities/SearchLab"
+
+Suppose your sorted priorities are 2, 5, 9, 14, 18, 23 and 30. Where would you insert 16? The middle value is 14. Since everything to its left is smaller, you can ignore that half.
+
+<SearchLab />
+
+The goal is the first position whose value is at least the target. This position is called the **lower bound**. For 16 the answer is index 4, just before 18. For 31 it’s index 7, after the last item.
+
+```js
+function lowerBound(values, target) {
+  let low = 0, high = values.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (values[mid] < target) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+```
+
+Each comparison roughly halves the remaining range. That’s logarithmic search time. Inserting into the middle of an array can still move many entries and take linear time. If you need an exact match, check the value at the returned index.

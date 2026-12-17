@@ -1,0 +1,11 @@
+You want tasks containing both “review” and “payment”. Build a lookup that points from each word back to the tasks containing it. This is an **inverted index**.
+
+```text
+review   → 7, 12, 20
+payment  → 3, 12, 20
+checkout → 7
+```
+
+The IDs present in both first lists are 12 and 20. To match either word, combine the lists and remove duplicates. For a phrase in a specific order, you need positions or a second check against the original text.
+
+When task 12 changes, remove links for words it lost as well as adding new ones. Keeping this index useful costs memory and update work.

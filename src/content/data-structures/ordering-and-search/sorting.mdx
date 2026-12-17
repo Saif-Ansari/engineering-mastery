@@ -1,0 +1,15 @@
+```js
+[10, 2, 1].sort();                 // [1, 10, 2]
+[10, 2, 1].sort((a, b) => a - b); // [1, 2, 10]
+```
+
+By default JavaScript sorts these values as strings. A comparison function returns a negative number when a should come first, zero for a tie and a positive number when b should come first.
+
+```js
+const names = new Intl.Collator("en", { numeric: true });
+const ordered = tasks.toSorted((a, b) =>
+  a.dueTime - b.dueTime || names.compare(a.id, b.id)
+);
+```
+
+Here due times are numbers and IDs are strings. Decide explicitly where missing dates belong. Modern JavaScript sorting preserves the input order of ties, but two devices may start with different input orders. Agree on a unique tie-breaker and consistent comparison rules with the server. Use a copying sort when the original order still matters.

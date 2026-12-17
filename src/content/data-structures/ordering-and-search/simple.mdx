@@ -1,0 +1,12 @@
+Someone types “pay” and expects both “Payment page” and “Review payment” to appear. A substring search fits.
+
+```js
+const query = input.trim().toLocaleLowerCase("en");
+const matches = tasks.filter(task =>
+  task.title.toLocaleLowerCase("en").includes(query)
+);
+```
+
+`filter` returns every matching task in the original order. Use `find` for one matching record and `some` for a yes-or-no question. An empty query here shows everything.
+
+Decide what punctuation, accents and language should mean for your product. A simple lowercase conversion won’t capture every language’s search rules.

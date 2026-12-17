@@ -1,0 +1,11 @@
+Imagine a list of commands containing “save”, “saved” and “send”. The first two share several letters.
+
+```text
+s
+├─ a → v → e ✓ → d ✓
+└─ e → n → d ✓
+```
+
+A **trie** is a tree of prefixes. Follow s, then a, and only the first branch remains. The marks show where complete words end. Without a mark at e you might lose “save” just because “saved” also exists.
+
+Finding the prefix depends on how many letters you follow with efficient child lookups. Listing every completion still costs time. Limit suggestions and rank them. For a small dictionary, filtering an array is often easier to maintain.

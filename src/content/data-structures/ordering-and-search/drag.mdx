@@ -1,0 +1,5 @@
+A, B and C have ranks 100, 200 and 300. Move C between A and B by giving C rank 150. Now one record can change instead of the whole list.
+
+Repeated insertions can exhaust the available gap. Integer ranks eventually become neighbors and floating-point ranks also have limited precision. Plan how to spread ranks out again. Another option is a sortable string position designed for inserting between neighbors.
+
+Two editors can choose the same gap. Send stable item and neighbor IDs, check the current list version and let the service resolve the final order. A screen index alone is ambiguous when one person has filtered the board.
