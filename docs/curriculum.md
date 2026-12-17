@@ -1,5 +1,11 @@
 # Curriculum and editorial guide
 
+## Subject and topic tracker
+
+[The roadmap](../src/roadmap.ts) defines the ordered subject and topic names used in the Library. Plan titles there first. A matching MDX topic under the subject ID supplies its one-based order, exact title and content. The catalogue derives publication counts and remaining topics automatically. Keep published paths stable. Run the catalogue tests when changing titles or order.
+
+The six main guide series, networking, backend and the first deployment chapter follow the inventory below. HTML/CSS, TypeScript and optional DSA practice are provisional short outlines. Deferred areas remain outside these counts. Topic order guides browsing without gating access.
+
 ## Source inventory
 
 This structural audit counts source material, not published lessons. It does not establish technical accuracy or redistribution rights. Keep raw collections outside the public repository.
@@ -26,7 +32,7 @@ The backend and networking chapters include troubleshooting, questions, answers 
 
 ## Editorial priorities
 
-- Treat frontend system design as a high-priority track for a later session. Give it a dedicated subject with foundations and case studies. Work from requirements and constraints through architecture, trade-offs, failure modes and how to defend decisions. Keep it independently accessible.
+- Keep frontend system design a high-priority subject with foundations and case studies. Work from requirements and constraints through architecture, trade-offs, failure modes and how to defend decisions. Keep it independently accessible.
 
 - Teach JavaScript, React, browser behaviour, architecture and decision-making in depth. Include UI design, accessibility and practical critique throughout.
 - Keep HTML, CSS and TypeScript concise. Cover essentials, common failures and realistic decisions. Link deeper references as needed.

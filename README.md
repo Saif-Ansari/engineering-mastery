@@ -23,6 +23,7 @@ Open the local URL printed by Vite. Run `npm test` for catalogue, route and acti
 | --- | --- |
 | [Product](docs/product.md) | What can a learner do? How do suggestions and progress work? |
 | [Design](docs/design.md) | How should screens look and behave on different devices? |
+| [Subject roadmap](src/roadmap.ts) | Which topics are planned in each subject? The Library tracks which are published. |
 | [Curriculum](docs/curriculum.md) | What material exists and how do we publish a topic? |
 | [Architecture](docs/architecture.md) | How will the app render, store data and deploy? |
 | [Delivery plan](docs/plan.md) | What comes first and how will we test it? |

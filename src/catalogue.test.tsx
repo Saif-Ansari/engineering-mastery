@@ -1,7 +1,8 @@
+import { roadmap } from "./roadmap";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ComponentType } from "react";
 import { expect, it } from "vitest";
-import { subjects } from "./catalogue";
+import { subjects, topics } from "./catalogue";
 
 const files = import.meta.glob<{ default: ComponentType }>([
   "./content/*/*/*.mdx",
@@ -31,3 +32,13 @@ it("renders each outlined section and catches orphaned pages and missing review 
   }
   expect([...remaining]).toEqual([]);
 }, 15000);
+
+it("matches every published topic to one roadmap position", () => {
+  expect(new Set(roadmap.map((s) => s.id)).size).toBe(roadmap.length);
+  expect(subjects.flatMap((s) => s.items)).toEqual(topics);
+  for (const topic of topics) {
+    const subject = roadmap.find((s) => s.id === topic.subjectId);
+    expect(subject?.name).toBe(topic.subject);
+    expect(subject?.topics[topic.order - 1]).toBe(topic.title);
+  }
+});

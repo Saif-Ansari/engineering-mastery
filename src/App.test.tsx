@@ -95,3 +95,19 @@ it("lets readers explore design constraints without completing the topic", async
   expect(screen.getByText("10 requests/s")).toBeDefined();
   expect(localStorage.getItem("em.read." + path)).toBeNull();
 });
+
+it("keeps planned matches separate from published links and personal progress", () => {
+  render(
+    <MemoryRouter initialEntries={["/library"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  const search = screen.getByRole("searchbox");
+  fireEvent.change(search, { target: { value: "Concurrent Rendering" } });
+  expect(screen.getByText("Planned matches")).toBeDefined();
+  expect(screen.getByText("Concurrent Rendering").closest("a")).toBeNull();
+  expect(screen.queryByText(/No matching topics/)).toBeNull();
+  fireEvent.change(search, { target: { value: "How React Renders" } });
+  expect(screen.getByRole("link", { name: /How React Renders/ })).toBeDefined();
+  expect(screen.queryByText("Planned matches")).toBeNull();
+});

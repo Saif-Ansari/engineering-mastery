@@ -1,3 +1,4 @@
+import { roadmap } from "./roadmap";
 import { lazy, type ComponentType } from "react";
 
 type Lesson = {
@@ -13,7 +14,7 @@ const parts = import.meta.glob<Part>([
   "./content/*/*/*.mdx",
   "!./content/*/*/index.mdx",
 ]);
-const subjectOrder = ["javascript", "react", "frontend-system-design"];
+const subjectOrder = roadmap.map((subject) => subject.id);
 function rank(id: string) {
   const index = subjectOrder.indexOf(id);
   return index < 0 ? subjectOrder.length : index;
@@ -48,9 +49,20 @@ export const topics = Object.entries(files)
       a.order - b.order,
   );
 export type Topic = (typeof topics)[number];
-export const subjects = [...new Set(topics.map((t) => t.subjectId))].map(
-  (id) => {
-    const items = topics.filter((t) => t.subjectId === id);
-    return { id, name: items[0].subject, items, path: "/library/" + id };
-  },
-);
+export const curriculum = roadmap.map(({ id, name, topics: outline }) => {
+  const items = topics.filter((t) => t.subjectId === id);
+  const planned = outline.flatMap((title, index) =>
+    items.some((t) => t.order === index + 1)
+      ? []
+      : [{ title, order: index + 1 }],
+  );
+  return {
+    id,
+    name,
+    items,
+    planned,
+    total: outline.length,
+    path: "/library/" + id,
+  };
+});
+export const subjects = curriculum.filter((s) => s.items.length > 0);

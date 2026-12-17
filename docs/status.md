@@ -2,6 +2,10 @@
 
 **Stage — JavaScript, React and Frontend System Design available.** See [run instructions](../README.md). No deployment or remote data storage.
 
+## Curriculum tracker
+
+The Library derives publication status from the [ordered roadmap](../src/roadmap.ts) and published MDX files. The initial roadmap has 12 subjects and 97 topics. At introduction, JavaScript had 10 of 10 published, React 1 of 12 and Frontend System Design 1 of 15. The other nine subjects were outlined only. See the live Library for current counts. Publication does not imply learner completion or a full technical audit.
+
 ## Working now
 
 - Home, Library, subject lists, topic search and Progress. Studio and Paper themes. First visits start with values and references. Returning readers resume their last section.
@@ -25,7 +29,7 @@
 
 ## Verification and limits
 
-The catalogue test renders every section, checks review modes and detects orphan pages. The 122 JavaScript section counts and IDs were checked against the ten outlines and source section counts. On 2026-12-17, checked the first five topic references and reviewed the event-loop timing explanations. Original study material was adapted and generalised. A full technical review of every earlier example remains open. Do not assume the structural audit verifies every statement.
+The roadmap change passed the production build and 34 tests. Chromium checks at 360, 768 and 1440px covered keyboard expansion, planned search results and the React outline. The catalogue test renders every section, checks review modes and detects orphan pages. The 122 JavaScript section counts and IDs were checked against the ten outlines and source section counts. On 2026-12-17, checked the first five topic references and reviewed the event-loop timing explanations. Original study material was adapted and generalised. A full technical review of every earlier example remains open. Do not assume the structural audit verifies every statement.
 
 Production build and route tests run via npm run build and npm test. Local Chromium smoke checks covered the first 62 section routes, the trace, notes, ratings and resume. Checked the worked example at 360, 390, 768, 1024, 1440 and 1600px. Sidebar hover and selection use colour and an inset indicator without changing label weight or wrapping. The four foundation experiments were also checked at 360px in Paper and 1440px in Studio. Full accessibility review and testing on physical devices remain open.
 

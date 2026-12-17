@@ -273,3 +273,34 @@ details {
     margin-top: 24px;
   }
 }
+
+.planned {
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+}
+.planned summary {
+  padding: 16px 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.planned summary::marker,
+.planned summary:hover {
+  color: var(--accent);
+}
+.planned summary span,
+.planned ol {
+  font-size: 14px;
+  color: var(--dim);
+  font-weight: 400;
+}
+.planned ol {
+  padding: 0 0 18px 2rem;
+  list-style: decimal;
+  line-height: 2;
+}
+.coverage {
+  color: var(--dim);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
