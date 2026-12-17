@@ -12,6 +12,11 @@ it.each([
     "Reply lost",
     "Save unconfirmed",
   ],
+  [
+    "react/concurrent-rendering/choose",
+    "Too many requests",
+    "Control when requests start.",
+  ],
 ])("checks and resets the example on %s", async (route, action, answer) => {
   render(
     <MemoryRouter initialEntries={["/library/" + route]}>

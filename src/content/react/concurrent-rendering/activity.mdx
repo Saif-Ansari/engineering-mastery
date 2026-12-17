@@ -1,0 +1,11 @@
+You type a note in a panel, switch to a chart and return. Should the draft still be there? Removing the panel from the tree normally removes its local state too.
+
+```tsx
+<Activity mode={tab === "notes" ? "visible" : "hidden"}>
+  <NotesEditor />
+</Activity>
+```
+
+React’s Activity component can preserve state and hide the content. When hidden, its Effects are cleaned up. React can still prepare hidden content at lower priority. When visible again, Effects start again.
+
+Make subscriptions safe to restart. Hidden panels still consume memory. If a draft must survive a page reload or closing the browser, it needs another form of storage.

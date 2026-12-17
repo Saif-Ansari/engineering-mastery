@@ -1,0 +1,5 @@
+You’re reading January’s report. You select February and the entire report turns into a spinner. The new view isn’t ready yet, but the old report was still useful.
+
+When the month change runs in a transition, React can often keep already revealed content visible while the replacement suspends. Show “Loading February” while the visible report still says January.
+
+This doesn’t prevent every fallback. Newly introduced boundaries can still show their own loading state. When switching to a different private account, clear the old content promptly and use an appropriate identity boundary. Showing the previous account while waiting would expose the wrong data.

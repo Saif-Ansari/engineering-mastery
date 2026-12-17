@@ -1,0 +1,20 @@
+You open Reports for the first time. The chart code is still downloading. React needs to know which part of the screen may temporarily show a loading message.
+
+```tsx
+const Chart = lazy(() => import("./Chart"));
+
+function Reports() {
+  return (
+    <>
+      <h1>Reports</h1>
+      <Suspense fallback={<p>Loading chart…</p>}>
+        <Chart />
+      </Suspense>
+    </>
+  );
+}
+```
+
+The heading remains visible. The nearest **Suspense boundary** supplies the fallback while Chart is waiting. Place boundaries around parts that make sense to reveal together.
+
+Suspense works with sources React understands, such as lazy code or a supported data framework. An ordinary fetch started in an Effect won’t automatically activate this fallback. Handle failures with an appropriate error boundary or explicit error state.

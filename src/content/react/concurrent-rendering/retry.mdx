@@ -1,0 +1,5 @@
+Imagine trying to draw a report whose chart module is still arriving. A Suspense-enabled source signals that the result isn’t ready and gives React a pending Promise it can follow.
+
+React can show the nearest fallback while the rest of the page is usable. When the pending work finishes, React tries rendering the affected part again. A component that suspended before its first successful mount can start over from scratch.
+
+Avoid creating a fresh uncached request on every render. Each retry might encounter another new wait. Use a supported resource or framework that reuses the same pending work.

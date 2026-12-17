@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. Which update stays outside a transition when typing?**
+
+<details>
+<summary>Answer</summary>
+
+The state controlling the input itself. Mark the slower results update separately.
+
+</details>
+
+**2. Can useDeferredValue replace request debouncing?**
+
+<details>
+<summary>Answer</summary>
+
+No. Deferral changes rendering priority. Debouncing changes when you start work after a pause.
+
+</details>
+
+**3. Why won’t an Effect fetch show a Suspense fallback automatically?**
+
+<details>
+<summary>Answer</summary>
+
+It starts after commit. The render didn’t encounter a supported source signaling it was waiting.
+
+</details>
+
+**4. Why can an old report remain visible during a transition?**
+
+<details>
+<summary>Answer</summary>
+
+React can keep already revealed content while preparing its replacement. Label which report is actually shown.
+
+</details>
+
+**5. What happens to an Effect inside a hidden Activity?**
+
+<details>
+<summary>Answer</summary>
+
+React cleans it up while hidden and restarts it when shown. The component’s state can survive.
+
+</details>

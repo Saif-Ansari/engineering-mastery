@@ -1,0 +1,8 @@
+Suppose React has prepared half the results for “tr” when you type “a”.
+
+1. The browser reports the new input when the main thread is available.
+2. React can pause lower-priority work between units and process the urgent text update.
+3. Work for “tr” may now be obsolete. React can restart the results using “tra”.
+4. Once it has a usable result, React commits the changes to the live page.
+
+The earlier draft may never reach the screen. That’s why sending requests or changing external state directly during render can create problems. The [render trace](/library/react/react-internals/commit) models the difference between a draft and a commit.

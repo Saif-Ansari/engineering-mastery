@@ -1,0 +1,26 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+The same symptom can have different causes. Decide whether the problem is the cost of drawing results, the number of network requests or both.
+
+<ScenarioLab title="Choose the control you have" prompt="Pick a constraint and predict where you would change the code." options={[
+  {
+    "label": "I own the setter",
+    "result": "Mark the results update as a transition.",
+    "explanation": "Keep the input state immediate. Give the slower results their own update and use the pending state to explain the delay."
+  },
+  {
+    "label": "I only receive props",
+    "result": "Defer the value passed to the expensive view.",
+    "explanation": "Allow the parent to keep supplying the current query. Reuse the old view while its deferred input is unchanged."
+  },
+  {
+    "label": "Too many requests",
+    "result": "Control when requests start.",
+    "explanation": "Debounce the request or reuse cached answers. Ignore obsolete replies. Rendering priority alone does not limit request volume."
+  },
+  {
+    "label": "One long calculation",
+    "result": "Reduce or move that calculation.",
+    "explanation": "React cannot pause a running synchronous loop. Consider a better index, smaller chunks or a worker and measure again."
+  }
+]} />

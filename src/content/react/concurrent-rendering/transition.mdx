@@ -1,0 +1,17 @@
+```tsx
+const [text, setText] = useState("");
+const [filter, setFilter] = useState("");
+const [pending, startTransition] = useTransition();
+
+function change(event) {
+  const next = event.target.value;
+  setText(next);
+  startTransition(() => setFilter(next));
+}
+```
+
+Connect the input to `text` and the slower results to `filter`. The first setter stays urgent. The second requests a **transition**, an update React can interrupt. The Hook also gives you `pending` for feedback while the transition is unfinished.
+
+The function you pass runs immediately. Doing a large calculation directly inside it still blocks the current call. Mark the state update and let the results render from it. Keep the controlled input’s own update outside the transition.
+
+React also exports a standalone `startTransition` for places where you don’t need the pending indicator. For updates after an await, wrap the later setter in a transition too under the current API.

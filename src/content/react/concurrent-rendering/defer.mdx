@@ -1,0 +1,18 @@
+A shared search bar already passes its current text to your panel. You can’t change the code that sets it. Instead, let the results use a copy that may lag behind.
+
+```tsx
+function SearchPanel({ query }) {
+  const deferred = useDeferredValue(query);
+  const stale = query !== deferred;
+  return (
+    <>
+      <p role="status">{stale ? "Updating results…" : ""}</p>
+      <Results query={deferred} />
+    </>
+  );
+}
+```
+
+React can first render with the previous value, then try the newer value in the background. A memoized Results component can skip expensive work while its query is unchanged. If it still renders heavily on every urgent update, check its other props and context.
+
+There’s no fixed waiting period. Deferring a value also doesn’t guarantee fewer network requests.
