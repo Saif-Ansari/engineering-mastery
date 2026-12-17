@@ -1,3 +1,5 @@
+import { Lookup } from "../../../activities/Experiments"
+
 ```js
 const arr = [1, 2, 3];
 arr.map(x => x * 2);
@@ -25,8 +27,8 @@ Object.getPrototypeOf(Object.prototype);                      // null: end of ch
 
 (You'll also see `obj.__proto__` in old code. It's the same link, but it's legacy. Use `Object.getPrototypeOf`.)
 
-### Reading goes up the chain. Writing does not.
-Writing a property always puts it **on the object itself**, even if the prototype has one with the same name. The prototype is not changed:
+### When does a write create an own property?
+Here the prototype has a writable data property and the task can accept new properties. Assigning a new status creates a property on the task, leaving the prototype unchanged.
 
 ```js
 const base = { status: "open" };
@@ -39,3 +41,26 @@ base.status;          // "open": untouched
 ```
 
 The object's own property now **hides** (shadows) the one on the prototype.
+
+Add a status on the task, remove the one on the prototype, then delete the task’s own status. Predict the next result before each change.
+
+<Lookup />
+
+### When assignment behaves differently
+
+A setter on the prototype can handle the write without creating a property of the same name.
+
+```js
+const defaults = {
+  set status(value) {
+    this.lastStatus = value;
+  },
+};
+const draft = Object.create(defaults);
+draft.status = "done";
+
+Object.hasOwn(draft, "status"); // false
+draft.lastStatus; // "done"
+```
+
+The inherited setter runs with the draft as its receiver. If you inherit a non-writable data property or a getter without a setter, assignment fails and throws a TypeError in strict mode.

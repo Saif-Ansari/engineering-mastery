@@ -1,10 +1,10 @@
 ### a) State that "doesn't update"
-React compares old and new state with `Object.is`, which is basically `===`. If you change the object and pass the **same address** back, React thinks nothing changed and doesn't re-render.
+React compares the next state with the previous one using `Object.is`. It can skip updating the UI when both refer to the same object. For numbers, `Object.is` also treats two NaN values as equal and distinguishes positive and negative zero.
 
 ```js
 // Bug: same array, mutated
 tasks.push(newTask);
-setTasks(tasks);            // same address, so no re-render
+setTasks(tasks);            // same object, so React can skip the update
 
 // Fix: new array
 setTasks(prev => [...prev, newTask]);
@@ -21,7 +21,7 @@ function TaskList({ boardId }) {
 }
 ```
 
-Fix: depend on the primitives (`[boardId]`), or build the object inside the effect, or wrap it in `useMemo`.
+Build the filters inside the effect and depend on `[boardId]` if it is the only reactive input. Do not drop an object from the dependency list while still reading it from the outer scope.
 
 ### c) `React.memo` not helping
 By default, `React.memo` compares each prop with `Object.is` and can skip rendering when props are unchanged. If a parent passes `style={{ color: "red" }}` or `onClick={() => ...}`, those are new objects every render, so memo never skips.
@@ -36,4 +36,6 @@ function createTask(base = EMPTY) {
 ```
 
 ### e) Detecting changes cheaply
-Redux, Zustand and React Query selectors all rely on this rule: if the address is the same, nothing inside changed. Immutable updates make that rule true, so comparing two big objects is just one `===` check.
+With immutable updates, a selector can reuse an unchanged branch by reference. If code mutates that branch, equality alone can miss the change. A new reference, on the other hand, does not prove that any field changed.
+
+See [React’s state update caveats](https://react.dev/reference/react/useState#caveats).

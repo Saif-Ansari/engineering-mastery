@@ -1,3 +1,5 @@
+import { Closures } from "../../../activities/Experiments"
+
 Combine two facts:
 1. A function can see the variables of the scope where it was **written** (lexical scope).
 2. Functions can be returned, stored and called later.
@@ -29,3 +31,7 @@ const b = createCounter();
 a.increment(); a.increment();
 b.get(); // 0: b has its own backpack
 ```
+
+Try incrementing a twice. Before you touch b, predict what b.get() will return.
+
+<Closures />

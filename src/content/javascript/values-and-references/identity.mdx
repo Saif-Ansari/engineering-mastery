@@ -1,28 +1,30 @@
-Think of an address here as a label for an object’s identity. JavaScript does not expose the physical memory address, and engines can move objects.
+import { Identity } from "../../../activities/Experiments"
 
+Imagine opening a task in an edit form. You change its title and notice that the list behind the form updates before you press Save. The list and the draft can have different variable names and still refer to **one object**.
 
-Simple picture of memory:
+Assignment copies a value. With a number, copying `5` into another variable gives you another place to store that number. With an object, the copied value is a reference. Both variables can reach the same properties.
 
-```
-Variables                 Memory where objects live (the "heap")
----------                 --------------------------------------
-a      = 5
-task1  = → #101  ───────► #101: { title: "Fix signup" }
-task2  = → #101  ─────┘
-```
+### Try the edit both ways
 
-- `a` holds the number directly.
-- `task1` and `task2` both hold the same address, `#101`.
-- `=` with an object **copies the address**. It never copies the object.
-- `===` with objects **compares addresses**. It never looks inside.
+Edit the title, then switch between sharing and copying. Each choice reruns the example from the beginning. A and B label distinct objects, not physical memory addresses.
+
+<Identity />
+
+### Same properties, different identity
 
 ```js
 const x = { id: 1 };
 const y = { id: 1 };
 const z = x;
 
-x === y  // false: different addresses, even though the content is the same
-x === z  // true: same address
+x === y; // false — two object literals
+x === z; // true — two names for one object
 ```
 
-This "compare the address" check is very fast, and it's exactly how React decides whether something changed.
+For objects, `===` tests identity. It never walks through the properties. Even an object with a million entries compares equal to itself after you change an entry.
+
+### What would you ship?
+
+For a form with one title field, keep the draft title as a string until Save. For multiple top-level fields, a spread copy can work well. A nested array like `task.tags` still belongs to both versions after a shallow copy. Copy it too before editing its contents.
+
+React uses `Object.is` to compare a proposed state value with the current one. For objects this tests the same identity as `===`. Passing back a mutated object can cause React to skip the update. A new object gives it a distinct state value.

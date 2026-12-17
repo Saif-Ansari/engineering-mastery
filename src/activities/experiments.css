@@ -1,0 +1,59 @@
+.experiment {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 16px;
+  padding: clamp(14px, 3vw, 26px);
+  margin-block: 24px;
+}
+.lab-head,
+.lab-actions,
+.lab-pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lab-head {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.lab-actions {
+  margin-block: 10px 18px;
+}
+.experiment button {
+  border: 1px solid var(--line);
+  background: var(--page);
+}
+.experiment .lab-head button {
+  background: transparent;
+  border-color: transparent;
+}
+.reader .experiment button[aria-pressed="true"] {
+  color: var(--page);
+  background: var(--accent);
+  font-weight: 500;
+}
+.reader .experiment button {
+  font-weight: 500;
+  min-height: 44px;
+}
+.lab-pair {
+  border-bottom: 1px solid var(--line);
+  padding-block: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr);
+  gap: 12px;
+}
+.lab-pair span {
+  color: var(--dim);
+}
+.reader .experiment p {
+  margin-bottom: 12px;
+  font-size: 1rem;
+}
+.reader .experiment pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--page);
+  padding: 14px;
+}

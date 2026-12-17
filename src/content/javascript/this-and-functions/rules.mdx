@@ -1,15 +1,19 @@
+import { Receiver } from "../../../activities/Experiments"
+
 For a normal function, look at **the call**, and check these rules from top to bottom:
 
 | # | How it's called | `this` is | Example |
 |---|---|---|---|
 | 1 | With `new` | the new object being created | `new Task()` |
-| 2 | With `call` / `apply` / `bind` | whatever you passed | `fn.call(task)` |
+| 2 | With `call` / `apply` | the supplied receiver for an unbound strict function | `fn.call(task)` |
 | 3 | As a method: `obj.fn()` | the object **left of the dot** | `task.complete()` |
 | 4 | Plain call: `fn()` | `undefined` in strict mode, otherwise the global object | `complete()` |
 
 **Strict mode** is a safer mode of JavaScript. ES modules and classes are always strict, so in modern frontend code rule 4 gives you `undefined`.
 
-**Arrow functions skip all four rules.** They always use the outer `this`.
+`bind` creates a new function that remembers a receiver for ordinary calls. If the target is constructible, calling the bound function with `new` ignores that receiver. Non-strict ordinary functions substitute the global object for a null or undefined receiver and box primitive receivers.
+
+**Arrow functions** use the enclosing `this`. You cannot construct them with `new` or change their receiver with `call`, `apply` or `bind`.
 
 ```js
 const task = {
@@ -28,3 +32,7 @@ show.call({ title: "Other" }); // "Other": rule 2
 ```
 
 The function is the same in all three calls. Only **how it's called** changes `this`.
+
+Try detaching the method, then compare an explicit receiver with a bound one. This example runs in strict mode.
+
+<Receiver />
