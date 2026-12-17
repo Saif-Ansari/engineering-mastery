@@ -1,0 +1,5 @@
+For a new app, start with a reproducible build, a fast check for core rules and one real journey that proves the product works.
+
+For an older app with hundreds of fragile tests, pick the failure you most fear releasing. Write one stable test around it. Remove arbitrary waits and shared state from that path. Measure whether the new check catches the next regression.
+
+After a release incident, add a test at the cheapest layer that can reproduce the actual failure. If the problem was a missing old asset, a component test alone cannot reproduce it. Test upgrading between two builds.

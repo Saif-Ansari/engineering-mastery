@@ -1,0 +1,30 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A request can finish before or after the next action. Control the order explicitly. Start a save, type a newer title, then complete the first request. Check that the newer draft remains pending.
+
+An **end-to-end test** drives the browser through the real flow in a test environment. Save, reload and check the title from storage. This is especially useful when server-rendered components, navigation and client code must agree.
+
+A **contract test** checks that the consumer and service agree on fields and status codes. A **visual test** compares screenshots to spot changes such as a clipped error on a phone. Neither proves by itself that the edit survived a reload.
+
+<ScenarioLab title="Choose a test for the failure" prompt="Pick the bug. Which check would catch it most directly?" options={[
+  {
+    "label": "Reply arrives late",
+    "result": "Control the order of two replies.",
+    "explanation": "Resolve the newer request first and the older one last. Assert the title and save status after each response."
+  },
+  {
+    "label": "Title lost on refresh",
+    "result": "Read back the saved record.",
+    "explanation": "Run a browser journey against a test service. Reload or reopen in a fresh session and verify the stored title."
+  },
+  {
+    "label": "Button cut off",
+    "result": "Check the narrow layout.",
+    "explanation": "Use a stable viewport and a long translated label. Compare the screen and verify the button is reachable by keyboard."
+  },
+  {
+    "label": "Field renamed by service",
+    "result": "Check the contract.",
+    "explanation": "Validate the consumer against representative service responses. Include optional fields, error bodies and older supported versions."
+  }
+]} />

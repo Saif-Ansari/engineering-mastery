@@ -1,0 +1,12 @@
+Can a form say Saved without a confirmed version? Make the answer visible in the type.
+
+```ts
+type SaveResult =
+  | { state: "saving" }
+  | { state: "saved"; version: string }
+  | { state: "failed"; message: string };
+```
+
+TypeScript can reject a saved object that lacks its version. It can also stop a component from reading the error message before checking the state.
+
+The service response arrives at runtime. A type assertion doesn’t inspect it. Validate external data before treating it as a trusted result. Keep a test for a missing or malformed version.

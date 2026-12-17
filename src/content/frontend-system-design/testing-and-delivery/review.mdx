@@ -1,0 +1,5 @@
+Instead of only reading the successful path, walk through a bad connection. What does the user see if the write succeeded and the reply vanished? What happens to a newer draft? Can an old client still save?
+
+For an important choice, write a short **architecture decision record** explaining the problem, alternatives, reason and reconsideration point. A future maintainer can see why older response fields still exist.
+
+A repetitive migration can use a **codemod**, a program that edits source code by recognizing its structure. Try it on a small example, inspect the diff and run tests. Leave ambiguous cases for review.

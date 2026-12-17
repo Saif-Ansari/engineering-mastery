@@ -1,0 +1,7 @@
+A user opened version A this morning. You deploy B at lunch and delete A’s files. The user opens Reports for the first time. The old tab asks for A’s chart file and gets a 404.
+
+Keep versioned files available for an overlap period. Publish new files before switching the HTML that points to them. Let HTML check for updates and give immutable files distinct names. Check service worker behavior too.
+
+This mismatch between versions is sometimes called **version skew**. The same problem occurs when a new service removes a field old tabs still need. Add the replacement first and allow time for older clients to migrate.
+
+If recovery requires a reload, preserve unsaved work and ask before discarding it. Don’t create a reload loop. Keep secrets out of browser configuration because people can inspect the delivered files.

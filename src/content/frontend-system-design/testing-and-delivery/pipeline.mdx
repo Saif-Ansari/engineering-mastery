@@ -1,0 +1,11 @@
+You submit the rename fix. A shared service checks it automatically whenever code changes. That habit is called **continuous integration**, or CI.
+
+```text
+Install → check types → run tests → build
+        → test the built app → release to a small group
+        → check real outcomes → expand or stop
+```
+
+Run independent checks together if it shortens feedback. Put inexpensive checks early. A broken critical save journey should stop a release. Give slower checks an explicit place and owner.
+
+Continuous delivery keeps a verified build ready to release. Continuous deployment goes further by automatically releasing changes that pass the required checks. Prefer promoting the tested build rather than producing a different one after approval.

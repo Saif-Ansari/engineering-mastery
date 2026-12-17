@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. The form says Saved but the old name returns on reload. Which test was missing?**
+
+<details>
+<summary>Answer</summary>
+
+A read-back check against the real test service. A mocked success can’t establish persistence.
+
+</details>
+
+**2. Why wait for a visible result instead of sleeping?**
+
+<details>
+<summary>Answer</summary>
+
+The result is the condition you need. A fixed delay might be too short or waste time.
+
+</details>
+
+**3. How do you test that an old reply cannot erase new input?**
+
+<details>
+<summary>Answer</summary>
+
+Hold the first reply, type another title and then release the reply. Check the current draft and pending status.
+
+</details>
+
+**4. Why keep old script files after a release?**
+
+<details>
+<summary>Answer</summary>
+
+An open tab may request an older lazy-loaded feature for the first time after deployment.
+
+</details>
+
+**5. What can a type check miss?**
+
+<details>
+<summary>Answer</summary>
+
+An unexpected runtime response, a broken layout or a workflow that saves the wrong record despite valid field types.
+
+</details>

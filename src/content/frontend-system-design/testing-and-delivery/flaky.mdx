@@ -1,0 +1,7 @@
+A test waits one second after clicking Save. On your laptop the reply takes 100 ms. On a busy build machine it takes two seconds. Sometimes the test checks too early.
+
+Wait for the result you care about, such as visible confirmation or an enabled retry button. Use a bounded timeout so a missing result still fails. A sleep can pass without proving anything about the state.
+
+Give each test its own data. Two tests renaming the same task can interfere even when each works alone. Capture a trace on failure and assign an owner to intermittent failures. Retrying may help collect evidence but shouldn’t make repeated failures invisible.
+
+Coverage tells you which code ran. Change a success response to a failure and ask whether any assertion notices.

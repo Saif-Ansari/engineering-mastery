@@ -17,6 +17,11 @@ it.each([
     "Too many requests",
     "Control when requests start.",
   ],
+  [
+    "frontend-system-design/testing-and-delivery/journeys",
+    "Title lost on refresh",
+    "Read back the saved record.",
+  ],
 ])("checks and resets the example on %s", async (route, action, answer) => {
   render(
     <MemoryRouter initialEntries={["/library/" + route]}>

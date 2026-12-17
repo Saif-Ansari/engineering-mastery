@@ -1,0 +1,13 @@
+A **unit test** checks one small rule. For example, a title containing only spaces should fail validation. A **component test** interacts with the form as a person would.
+
+```tsx
+render(<RenameForm />);
+const field = screen.getByRole("textbox", { name: "Task title" });
+await user.type(field, "Review checkout");
+await user.click(screen.getByRole("button", { name: "Save" }));
+expect(await screen.findByText("Saved")).toBeVisible();
+```
+
+This sketch assumes Testing Library, a configured user helper and a successful test response. Finding a control by its role and name makes the test sensitive to the label people use.
+
+An **integration test** can also check the request path, submitted title and handling of the response. Return a version conflict and verify the text is still editable. This catches a different failure from a successful submit.

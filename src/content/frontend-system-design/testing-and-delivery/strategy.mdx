@@ -1,0 +1,10 @@
+Think of a test as a question. Pick the smallest setup that can answer it honestly.
+
+| Question | Useful test |
+| --- | --- |
+| Is a blank title rejected? | Call the validation function |
+| Does the message identify the field? | Render the form and submit it |
+| Does a rejected save keep the draft? | Exercise the form with a controlled service reply |
+| Can another visit read the saved title? | Use a browser and a real test service |
+
+The last test covers more pieces but takes more setup and can fail for more reasons. Use a few broad journeys for important promises and focused tests for the many ways a rule can behave.
