@@ -1,0 +1,9 @@
+A senior engineer might design an editor that preserves drafts and detects stale writes. A broader design discussion also asks how an older client, a publishing service and a support engineer will see the same change. Titles vary, so treat these as ways to extend an answer.
+
+### A change that crosses team boundaries
+
+Suppose the editor team adds a new marker type for road closures. An older editor loads the map, ignores the unfamiliar markers and saves the entire document. Those closures could disappear.
+
+A partial update to a known marker limits the damage. For clients that can only replace whole documents, require a compatible format version or open the document read-only. Coordinate the rollout with the service owner and measure how many clients still need the old format.
+
+State the cost as well. Supporting two formats increases test coverage needs. Set an explicit removal condition, such as all supported clients being able to round-trip the new fields without loss.

@@ -69,7 +69,11 @@ function SubjectList() {
   return subjects.map((s) => (
     <Link className="row" key={s.id} to={s.path}>
       <span className="badge">
-        {s.id === "javascript" ? "JS" : s.name.slice(0, 2)}
+        {s.id === "javascript"
+          ? "JS"
+          : s.id === "frontend-system-design"
+            ? "SD"
+            : s.name.slice(0, 2)}
       </span>
       <span>
         {s.name}

@@ -1,0 +1,29 @@
+Suppose you load a small ordered list. You want one marker, then a list of labels for a picker.
+
+```ts
+const selected = markers.find(m => m.id === selectedId);
+const labels = markers.map(m => m.label);
+```
+
+`find` stops at the first match and can return `undefined`. `map` creates an output for each entry. Repeatedly scanning a large array for every incoming edit can become expensive.
+
+```ts
+const byId = new Map(markers.map(m => [m.id, m] as const));
+const current = byId.get("m7");
+if (current) {
+  const draft = { ...current, point: { ...current.point, x: 42 } };
+  // Keep the confirmed marker intact until the save is acknowledged.
+}
+```
+
+Building the index takes a pass and extra memory. A JavaScript `Map` supports sublinear lookup on average. It doesn't answer “which points are inside this rectangle?” For that, query the server by viewport or measure whether a spatial index is worthwhile.
+
+The index holds references. Mutating `current.point.x` could also change the original array’s object and ruin your rollback snapshot. Copy each changed level. Keep a separate list of IDs if display order differs from insertion order.
+
+### Three versions, three jobs
+
+- **Marker revision** detects stale edits to one marker.
+- **Published map version** identifies an immutable snapshot of the whole map. A restore can create a new version from an older snapshot, preserving history. Check the current published version before replacing it.
+- **Schema version** tells the reader how to interpret the file format.
+
+Keep the selected marker ID in the URL if it should be shareable. Keep unsubmitted fields in a draft keyed by account, map and marker. Derive visible counts from the loaded data and label partial totals clearly.

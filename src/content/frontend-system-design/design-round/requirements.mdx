@@ -1,0 +1,19 @@
+Ask a question, make an assumption if necessary, then say what the answer changes. These example answers describe one hypothetical product.
+
+| Question | Working assumption | Consequence |
+| --- | --- | --- |
+| Who can edit? | Project members with edit access | Check permissions on every write |
+| Can two people edit? | Yes, usually different markers | Detect conflicts per marker |
+| How fresh? | Within 60 seconds for routine work | Start by evaluating polling |
+| How large? | 100,000 markers, hundreds visible | Fetch by viewport and zoom |
+| What survives a reload? | Unsaved edits on this device | Persist drafts locally and expose storage failures |
+
+### Define success in terms you can test
+
+An example functional requirement is “an editor can move a marker.” A quality target might be “95% of confirmed changes appear on another active, connected client within 60 seconds.” Define the start and end of that measurement and collect the slow cases too.
+
+Track whether users can select, move and save a marker entirely by keyboard. Offer a searchable list and coordinate fields alongside the visual map. Announce save outcomes without moving focus for every update.
+
+For page experience, the good Core Web Vitals thresholds are 2.5 seconds for Largest Contentful Paint, 200 milliseconds for Interaction to Next Paint and 0.1 for Cumulative Layout Shift. Evaluate each at the 75th percentile of page visits, separately for mobile and desktop. Measure save confirmation and cross-client freshness separately.
+
+**Rank the constraints.** Protect edits first, keep local interactions responsive, then improve remote freshness. If the map becomes safety-critical, revisit that ranking and how long stale data may remain usable.

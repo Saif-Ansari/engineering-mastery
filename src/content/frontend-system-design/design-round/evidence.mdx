@@ -1,0 +1,14 @@
+Interview rubrics vary. Use these prompts to review your own reasoning after a practice round.
+
+| Claim | Evidence to show |
+| --- | --- |
+| I understand the problem | Explain who can lose work and how |
+| I can design the client | Trace a marker through selection, editing and saving |
+| I can define a contract | Show a request, a success response and a rejected write |
+| I can reason about scale | Estimate traffic and name the first bottleneck to measure |
+| I can handle failure | Demonstrate a timeout after a successful write |
+| I can lead | Propose the next decision and explain why it matters |
+
+Consider the claim “we’ll retry on failure.” Ask what happens if the server already committed the edit. A second history entry might appear. That one counterexample reveals a missing part of the contract.
+
+**Practice:** Pick one row and give yourself 45 seconds to produce evidence. If your answer ends with the name of a library, explain what happens when its request fails.

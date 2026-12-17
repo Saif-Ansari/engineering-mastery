@@ -1,0 +1,11 @@
+“Design a map” could lead to three different conversations. Clarify the expected outcome before going deep.
+
+- **Product.** Design the whole editing flow. Follow a user from opening a project through saving, sharing and recovering a version.
+- **Component.** Design a reusable marker picker. Specify its selected value, events, loading states, keyboard controls and behavior when a selection disappears.
+- **Platform.** Several teams need map editing. Decide who owns the data format, how older editors behave when new fields appear and how teams migrate.
+
+Ask which boundary matters. Then suggest a cut.
+
+> I’ll cover editing and publishing markers on an existing base map. I’ll assume sign-in and map tiles already exist. I’ll leave simultaneous freehand drawing for another discussion because merging strokes changes the problem.
+
+A good scope still includes the hardest part. Removing concurrent edits would make this version much easier while hiding the risk that motivated the design.

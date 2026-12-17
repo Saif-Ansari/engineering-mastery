@@ -1,0 +1,22 @@
+Use one concrete path to explain the boundaries. For a signed-in editor with long sessions, start with client-side interaction and fetch only the map area in view. A public, read-only preview might benefit from server-rendered content and separately cached assets.
+
+```text
+Map canvas or accessible list
+    ↓ select marker m7
+Editor → draft store on this device
+    ↓ save change against version 12
+Map service → permission and version checks
+    ↓ confirmed marker, version 13
+Client cache → canvas and list
+```
+
+The editor owns the selection and draft. The map service owns accepted changes. The cache holds a copy of confirmed data. Both views read from that same copy and apply the pending draft on top, so switching views doesn't lose work.
+
+### Walk through a broken connection
+
+1. The editor saves the draft locally and shows **Saving**. If local persistence fails, explain the risk before the user closes the tab.
+2. The server commits version 13. The response is lost.
+3. The client shows **Save unconfirmed**, keeps the operation ID and asks the service for its outcome when connected again.
+4. A receipt for that ID confirms success. Refresh the latest marker, which may already be newer than version 13. Clear only the changes covered by the receipt.
+
+A rejected Promise tells the caller that the operation failed from its perspective. It cannot establish whether a remote write committed. Also, `fetch` can resolve with an HTTP error response. Check `response.ok` and handle the status explicitly.

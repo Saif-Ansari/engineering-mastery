@@ -1,0 +1,64 @@
+Answer aloud before opening each explanation.
+
+**1.** You hear “design a video site.” How do you lead the first minute?
+
+<details>
+<summary>Answer</summary>
+
+Ask whether discovery, playback or upload is the priority. Propose one journey, name the main failure and outline what you will draw first. For playback, ask about devices and startup delay before choosing a delivery strategy.
+
+</details>
+
+**2.** You need a label for every marker, one selected marker and repeated lookups for incoming edits. Which operations fit?
+
+<details>
+<summary>Answer</summary>
+
+Use map() for the labels, find() for a one-off search and a Map keyed by ID for repeated lookups if the memory and maintenance costs are justified. A missing marker can be outside the loaded viewport.
+
+</details>
+
+**3.** A request resolves with status 412. Another request rejects after a connection drop. What should each user see?
+
+<details>
+<summary>Answer</summary>
+
+The first user needs a conflict flow for the failed version check. The second needs an unconfirmed state and a receipt lookup. Keep both drafts. A rejected network request alone cannot tell you whether the server committed.
+
+</details>
+
+**4.** Two editors change different fields on the same marker. Can you merge automatically?
+
+<details>
+<summary>Answer</summary>
+
+Compare both edits with the same starting version. Merge independent fields only if the result satisfies product rules. Save against the current tag and handle another race. Ask for a choice if the edits overlap.
+
+</details>
+
+**5.** A publisher wants to restore map version 7 while version 12 is live. What do you protect?
+
+<details>
+<summary>Answer</summary>
+
+Preview the difference, verify permission and check that the live version is still 12. Publish the restored content as a new snapshot. Preserve history and warn editors whose drafts were based on a different version.
+
+</details>
+
+**6.** You discover at minute 30 that the map has 100,000 markers. How do you recover?
+
+<details>
+<summary>Answer</summary>
+
+State which assumption broke. Fetch the visible area at the current zoom, cluster dense regions and keep pending drafts independent of eviction. Measure transfer size and interaction delay. Explain which earlier decisions still hold.
+
+</details>
+
+**7.** A teammate proposes a new streaming service. How do you close the discussion?
+
+<details>
+<summary>Answer</summary>
+
+Compare the freshness target, polling load and stream recovery cost. Recommend a starting point, define a load test and choose a signal for revisiting it. Assign an owner for rollout and recovery.
+
+</details>

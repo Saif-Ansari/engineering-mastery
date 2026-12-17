@@ -1,0 +1,11 @@
+GreatFrontEnd’s [RADIO framework](https://www.greatfrontend.com/front-end-system-design-playbook/framework) gives you five questions to return to when a discussion branches.
+
+1. **Requirements.** What outcome must survive a failure? A user can recover a pending edit.
+2. **Architecture.** Which parts cooperate? The editor, a local draft store and the map service.
+3. **Data model.** What do they remember? A marker ID, its starting version and changes made since.
+4. **Interface.** What crosses each boundary? A conditional update and a receipt for that operation.
+5. **Optimizations and deep dives.** Where could this break? Simultaneous saves, unreliable networks or too many updates.
+
+Use the sequence flexibly. If a new requirement appears during the interface discussion, revisit the earlier decision it affects.
+
+**Transition to practice:** “We’ve agreed that losing an edit is worse than showing slightly stale markers. I’ll draw the save path first, then check how the second editor catches up.”

@@ -1,0 +1,7 @@
+> I’d focus on two people editing the same map. My first priority is protecting their work. The client keeps a confirmed copy and a separate draft. It requests the visible area and looks up loaded markers by ID.
+>
+> Each save carries the version the editor started from. A stale version triggers a comparison with the latest marker. A lost response leaves the outcome unknown, so I keep the draft and check the operation receipt. Publishing creates a separate map snapshot.
+>
+> For routine updates I’d start with polling and measure delay and request load. If the delay budget shrinks, I’d evaluate server push and test reconnection. The first scenario I’d demonstrate is two editors moving the same marker while one loses connectivity.
+
+**Now change one assumption.** The map is read-only for everyone except one publisher. Which parts of your proposal can you simplify, and which failures are still possible?

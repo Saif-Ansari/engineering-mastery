@@ -15,6 +15,8 @@ it.each([
   ["/library/react", "React"],
   ["/library/react/how-react-renders", "How React Renders"],
   ["/library/javascript/event-loop", "The Event Loop"],
+  ["/library/frontend-system-design", "Frontend System Design"],
+  ["/library/frontend-system-design/design-round", "How to Run a Design Round"],
   ["/progress", "Progress"],
   ["/missing", "Page not found"],
 ])("renders %s", (path, name) => {
@@ -73,4 +75,23 @@ it("steps through the trace, replays and keeps review separate from completion",
   fireEvent.click(screen.getByText("Mark topic as read"));
   fireEvent.click(screen.getByText(/Topic read · Undo/));
   expect(localStorage.getItem("em.read." + path)).toBe("no");
+});
+
+it("lets readers explore design constraints without completing the topic", async () => {
+  const path = "/library/frontend-system-design/design-round";
+  render(
+    <MemoryRouter initialEntries={[path + "/trade-offs"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByText("10 requests/s")).toBeDefined();
+  fireEvent.click(screen.getByText("Within 2 s"));
+  expect(screen.getByText("300 requests/s")).toBeDefined();
+  fireEvent.click(screen.getByText("30,000 tabs"));
+  expect(screen.getByText("30,000 requests/s")).toBeDefined();
+  fireEvent.click(screen.getByText("Within 60 s"));
+  expect(screen.getByText("1,000 requests/s")).toBeDefined();
+  fireEvent.click(screen.getByText("Reset"));
+  expect(screen.getByText("10 requests/s")).toBeDefined();
+  expect(localStorage.getItem("em.read." + path)).toBeNull();
 });

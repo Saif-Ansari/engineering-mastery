@@ -1,0 +1,13 @@
+**Design a shared map editor.** Two people open the same map. One moves a marker while the other renames it. The first person presses Save and loses their connection. What should either person see?
+
+Before drawing boxes, give the discussion a direction. Try saying this aloud.
+
+> I’ll start by narrowing down who edits what. Then I’ll trace one edit from the screen to storage and back. I’d like to spend most of our time on concurrent edits and recovery, because a successful-looking save that loses work is the biggest risk here. Does that match what you want to explore?
+
+That opening proposes a scope, a sequence and a reason. It also gives the other person a chance to correct you. If they agree, take the next step yourself.
+
+### Make one promise to the user
+
+A green **Saved** label means the server confirmed this particular change. If the outcome is uncertain, the user can still see their draft and has a way to resolve it. Keep checking the design against that promise.
+
+Try the exercise without a diagramming tool. On paper, draw three columns labeled **Browser**, **Server** and **Second editor**. Add a line each time one of them learns something new.

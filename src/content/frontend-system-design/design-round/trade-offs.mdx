@@ -1,0 +1,17 @@
+import { FreshnessExercise } from "../../../activities/DesignRound"
+
+**Polling** means asking the server for changes at intervals. It is easy to start with, but every active tab asks even when nothing changed. **Server-sent events** let a server stream notifications to the browser over a persistent connection. The browser can still send edits through regular HTTP requests.
+
+<FreshnessExercise />
+
+### Explain the result without the controls
+
+At 300 tabs, one poll every 30 seconds averages 10 requests per second. At 30,000 tabs, the same interval averages 1,000. Cut the interval to one second and that becomes 30,000. These figures estimate demand. They don't predict what your servers can handle.
+
+If edits are rare and notifications must arrive quickly, compare the cost of idle polling with open streams. If thousands of people watch the same active map, measure how many messages one edit generates across all clients. WebSockets may be worth evaluating for frequent two-way traffic such as live cursors.
+
+### Design the recovery path
+
+After a disconnect, resume from the last processed event ID if the service supports replay. If the history expired, reload a snapshot with its matching stream position, then consume later changes. Ignore duplicates and preserve pending local drafts. Show when the view is stale.
+
+**Say the decision aloud.** “I’d start with polling for the routine map. It costs us empty requests. If the freshness target tightens or empty polls dominate capacity, I’d test a stream and measure recovery after reconnects.”

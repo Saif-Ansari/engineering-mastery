@@ -1,0 +1,37 @@
+Two editors load marker m7 with the same strong entity tag, `"m7-v12"`. This tag identifies the version they read. The first editor moves the marker.
+
+```text
+PATCH /maps/8/markers/m7
+If-Match: "m7-v12"
+Content-Type: application/json
+
+{"operationId":"op-91","point":{"x":42,"y":18}}
+```
+
+The service checks permission and applies the change only if the tag still matches. Make the version check, write and operation receipt atomic so concurrent requests cannot both pass the same check. Return the new representation and its tag.
+
+```text
+200 OK
+ETag: "m7-v13"
+
+{"id":"m7","label":"Gate","point":{"x":42,"y":18}}
+```
+
+### What if another editor renamed the marker first?
+
+A stale `If-Match` precondition on a new write ordinarily produces **412 Precondition Failed**. A service can use **409 Conflict** for a separate domain conflict. Agree on which response means what.
+
+```text
+412 Precondition Failed
+Content-Type: application/problem+json
+
+{"title":"Marker changed","status":412,"markerId":"m7"}
+```
+
+Fetch the current marker. Compare the original, local draft and latest server value. If only the name changed remotely and the position changed locally, offer to keep both when product rules allow it. If both moved the marker, show both positions and ask which to keep. Submit the resolved edit against the latest tag with a new operation ID.
+
+### What if the response never arrived?
+
+In this proposed contract, `GET /maps/8/operations/op-91` returns an authorized receipt. For a retry, the server checks the operation ID and matching payload before treating it as a fresh write. Scope IDs to the actor and resource, reject reuse with different content and define a retention window. An expired receipt leaves uncertainty. Reconcile with the latest state before retrying.
+
+Expose these distinctions in the component too. A save control needs states for pending, confirmed, unknown outcome, conflict and permission denied. Only offer a retry when it is safe.

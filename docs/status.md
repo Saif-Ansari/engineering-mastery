@@ -1,12 +1,13 @@
 # Current handoff
 
-**Stage — JavaScript and first React topic implemented.** See [run instructions](../README.md). No deployment or remote data storage.
+**Stage — JavaScript, React and Frontend System Design available.** See [run instructions](../README.md). No deployment or remote data storage.
 
 ## Working now
 
 - Home, Library, subject lists, topic search and Progress. Studio and Paper themes. First visits start with values and references. Returning readers resume their last section.
 - Ten JavaScript topics, 122 independently loadable sections. Values and identity lead to scope and closures, function calls and receivers, prototype lookup, the event loop and promises. Function values come before binding rules. Introduce callbacks, promises and await before tracing the loop. Every topic remains directly accessible.
 - React begins with How React Renders. Its 14 sections follow a task board through rendering, reconciliation, state identity and composition. The key experiment uses real component state. Checked React documentation on 2026-12-17. All 14 routes passed Chromium checks at 360px in Paper and 1440px in Studio. The production build and 29 tests passed, including reordering and resetting the experiment.
+- Frontend System Design starts with How to Run a Design Round. Its 17 sections use a shared map editor, an interactive polling estimate and seven recall questions. Checked the framework, web metrics, status messages, HTTP contracts, Fetch and collection references on 2026-12-17. The production build and 32 tests passed. Chromium covered all 17 routes at 360, 768 and 1440px and the load comparison. The numbers model hypothetical traffic, not a measured service.
 - Topic folders under each subject in src/content contain index.mdx with public metadata, ordered section IDs and references. Each ID maps to a sibling MDX file. Use stable identifiers. Include mistakes, recap and questions for the shared review modes.
 - Collapsible outline, text sizing, three reading modes, reversible topic completion, notes, bookmarks and section ratings. Local storage saves the current section, not the exact pixel offset. No device sync.
 - Interactive examples in object identity, closures, function receivers and prototype lookup use real JavaScript operations. Exercise controls reset locally and never mark a lesson complete.
@@ -30,4 +31,4 @@ Production build and route tests run via npm run build and npm test. Local Chrom
 
 ## Next session
 
-Follow the latest request. Review the reader before expanding the catalogue. Keep frontend system design high on the upcoming curriculum list. All ten JavaScript guides are represented. The next proposed React topic is State. Wait for a request before adding it. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).
+Follow the latest request. Review the reader before expanding the catalogue. The next proposed Frontend System Design topic is Architecture. Check guide claims against current primary sources as each topic is written. All ten JavaScript guides are represented. The next proposed React topic is State. Wait for a request before adding it. Add content incrementally. Keep recommendations optional and avoid bulk imports. See [delivery plan](plan.md) and [curriculum](curriculum.md).

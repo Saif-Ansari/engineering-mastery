@@ -1,0 +1,18 @@
+Capture a consequential decision in a short architecture decision record. A reversible styling choice needs less ceremony than a change to the saved map format.
+
+### Example decision record
+
+**Context.** Two editors can unknowingly overwrite a marker. Most edits affect different markers.
+
+**Decision.** Use a version per marker for edits and an immutable snapshot for publication. Preserve unconfirmed drafts.
+
+**Alternative.** A map-wide lock is simpler, but one open editing session blocks unrelated changes. For rare, tightly controlled releases, a publishing lock might still be appropriate.
+
+**Remaining risk.** Moving a group of linked markers can violate a cross-marker rule even when each individual version matches. Validate the group and update it atomically if that rule matters.
+
+### Ship in stages
+
+1. Agree on backward compatibility with the service owner. Test an older client against new data.
+2. Simulate lost responses, permission changes, two editors and a keyboard-only conflict resolution flow.
+3. Enable the new path for a small cohort. Measure time to confirmation, unresolved saves and duplicate writes. Keep private map contents out of telemetry.
+4. If data loss appears, stop expansion, disable unsafe writes and preserve drafts for recovery. Rolling back the UI alone cannot undo incompatible data changes.

@@ -13,6 +13,12 @@ const parts = import.meta.glob<Part>([
   "./content/*/*/*.mdx",
   "!./content/*/*/index.mdx",
 ]);
+const subjectOrder = ["javascript", "react", "frontend-system-design"];
+function rank(id: string) {
+  const index = subjectOrder.indexOf(id);
+  return index < 0 ? subjectOrder.length : index;
+}
+
 export const topics = Object.entries(files)
   .map(([file, lesson]) => {
     const dir = file.slice(0, -"index.mdx".length);
@@ -35,7 +41,12 @@ export const topics = Object.entries(files)
       sections,
     };
   })
-  .sort((a, b) => a.subject.localeCompare(b.subject) || a.order - b.order);
+  .sort(
+    (a, b) =>
+      rank(a.subjectId) - rank(b.subjectId) ||
+      a.subject.localeCompare(b.subject) ||
+      a.order - b.order,
+  );
 export type Topic = (typeof topics)[number];
 export const subjects = [...new Set(topics.map((t) => t.subjectId))].map(
   (id) => {
