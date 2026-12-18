@@ -1,0 +1,9 @@
+Suppose one second contains five latency samples in milliseconds.
+
+```text
+40   40   1040   40   40
+```
+
+The last value is 40. The mean is 240. Neither communicates that a request took over a second. Keep a minimum and maximum per time bucket when short spikes matter. Label the aggregation so people know what the line represents.
+
+An hour of one-second buckets gives 3,600 points per series. A 600-pixel chart can combine adjacent buckets for display. Keep the extrema and fetch finer data when someone zooms. Mark missing intervals as gaps. A missing sample is different from a measured zero.

@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. Why can a healthy connection still display old data?**
+
+<details>
+<summary>Answer</summary>
+
+The upstream producer may have stopped while the connection keeps sending heartbeats.
+
+</details>
+
+**2. How much does the backlog grow in five seconds at 1,000 arrivals and 600 processed per second?**
+
+<details>
+<summary>Answer</summary>
+
+The deficit is 400 per second, so 2,000 readings accumulate.
+
+</details>
+
+**3. Which values can safely replace one another?**
+
+<details>
+<summary>Answer</summary>
+
+Newer complete readings of the same gauge can replace older ones for the current view. Increments and incidents need their own handling.
+
+</details>

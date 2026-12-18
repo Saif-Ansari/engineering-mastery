@@ -1,0 +1,5 @@
+A tab processes 600 readings per second while 1,000 arrive. After ten seconds, a queue that keeps everything is 4,000 readings behind. A smoother animation won’t fix that arithmetic.
+
+Start upstream. Subscribe to visible stores, request coarser intervals and combine measurements before sending them. In the browser, cap history with a circular buffer that reuses the oldest slots. Hold a single pending replacement per store for current values.
+
+If the client can’t account for dropped increments, stop showing the total as current and request a new snapshot. Move expensive calculations to a worker only after measuring the cost. A worker also needs a bounded queue.

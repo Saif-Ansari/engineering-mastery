@@ -1,0 +1,9 @@
+```text
+Initial snapshot + position → store values → table
+Incoming readings           → time buckets → charts
+Stored alert history        → open alerts  → acknowledge
+```
+
+Fetch a snapshot and subscribe from its position. For a mostly one-way dashboard, server-sent events can deliver updates while normal HTTP requests handle acknowledgement. Use a bidirectional connection if subscriptions change frequently enough to justify it.
+
+Each reading carries a source, metric, measurement time and ordering information. Ignore older replacements for current values. Late readings may still correct historical buckets. A changed filter needs a new subscription and protection against late results from the previous one.

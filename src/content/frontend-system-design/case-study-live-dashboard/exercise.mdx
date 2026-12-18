@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+The alert service stores each incident with an ID and status. Acknowledged means a person has seen it. Resolved means the underlying condition ended.
+
+<ScenarioLab title="A failure between paints" prompt="Checkout fails and recovers within one 250 ms display batch. What should the operator see?" options={[
+  {
+    "label": "Current healthy status and incident history",
+    "result": "The screen explains both facts.",
+    "explanation": "Keep the recovered incident with its start and end times. Use the alert policy to decide whether anyone still needs to acknowledge it."
+  },
+  {
+    "label": "Only the final green value",
+    "result": "The signal has been lost.",
+    "explanation": "Keeping only the latest value works for some gauges. It can erase an incident from the operator’s view."
+  },
+  {
+    "label": "Leave the gauge red forever",
+    "result": "The current state becomes misleading.",
+    "explanation": "Preserve the incident separately so the gauge can accurately show recovery."
+  }
+]} />

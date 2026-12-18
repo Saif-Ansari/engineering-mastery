@@ -1,0 +1,5 @@
+Imagine 200 stores each send five readings per second. That’s 1,000 readings every second. At 100 bytes each the raw data alone is about 100 KB per second, or 360 MB an hour.
+
+A person comparing store totals doesn’t need a thousand redraws per second. Try updating the visible table four times a second. That gives roughly 250 readings per batch.
+
+Ask which values can be combined. The latest queue length can replace an older measurement. A count of new orders needs addition. An outage alert must survive even if recovery follows immediately. Those choices determine the data model.

@@ -1,0 +1,5 @@
+An incoming heartbeat means a connection is alive. The data source behind it may have stopped. Track both the last message received and the last successful measurement for each source.
+
+Suppose readings normally arrive every second. Agree with operators on a warning after five missed seconds. Show “Last measured 12 seconds ago” next to affected values. A daily report needs a different threshold.
+
+Account for clock differences using a trusted server time and elapsed local time. If events are missing, replay them or fetch a snapshot. Fetch open alerts separately so a fresh gauge does not silently clear an incident.
