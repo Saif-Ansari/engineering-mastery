@@ -1,0 +1,5 @@
+Suppose you type five letters 80 ms apart. Searching after each letter sends five requests. Restarting a 200 ms timer after each edit sends one request 200 ms after the final letter. This pause is called **debouncing**.
+
+Update the visible input immediately. Delay only the search. A longer delay saves requests but makes fast servers feel slow. Measure the time from the last keystroke to a useful suggestion.
+
+If 1,000 people each type five letters during the same second, a request per edit could produce 5,000 calls. A pause can reduce that number, but slow typists can still trigger every request. Limit result size and handle server rate limits too.

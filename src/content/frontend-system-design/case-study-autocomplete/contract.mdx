@@ -1,0 +1,11 @@
+Two cities can share a name. Show enough context to choose between them and store the stable ID the server recognizes.
+
+```text
+GET /cities?q=portland&locale=en&limit=8
+→ [{ id: 17, label: "Portland", region: "Oregon" },
+   { id: 38, label: "Portland", region: "Maine" }]
+```
+
+The parent supplies the selected city and receives selection changes. The picker owns the draft text, whether the popup is open, the active option and the latest request number. The search function accepts a query, locale and cancellation signal.
+
+When someone edits a selected city, clear the committed ID. Otherwise they could see “Portland” and book the previous destination. Keep the highlighted suggestion separate from the committed choice.

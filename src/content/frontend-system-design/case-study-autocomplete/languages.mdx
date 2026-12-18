@@ -1,0 +1,5 @@
+When typing Japanese, a person may enter sounds, choose a conversion and press Enter to confirm the characters. The city picker must leave that Enter to the input method.
+
+During composition keep displaying the current text, invalidate older searches and avoid selecting an option. At composition end schedule a search for the finalized value. Handle the final input event without launching a duplicate search. Test actual browser and keyboard combinations.
+
+On a phone, open the keyboard and check that the options remain visible above it. Keep the list short enough for the task. A long virtualized list needs special handling to keep the active option present.

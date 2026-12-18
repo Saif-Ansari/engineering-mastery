@@ -1,0 +1,29 @@
+Trace the numbers. Request 4 searches for “to”. A keystroke changes the input to “tok”. Request 5 won’t start for another 200 ms. If reply 4 arrives during that pause, it is already obsolete.
+
+Advance the number **on edit**. Here is the core rule in a small controller created once per picker. The caller supplies the search and display functions.
+
+```js
+function makePicker(search, show, fail) {
+  let generation = 0;
+  let timer;
+  let active;
+  return function edit(text) {
+    const mine = ++generation;
+    clearTimeout(timer);
+    active?.abort();
+    show([]);
+    if (!text.trim()) return;
+    timer = setTimeout(async () => {
+      active = new AbortController();
+      try {
+        const rows = await search(text, active.signal);
+        if (mine === generation) show(rows);
+      } catch (error) {
+        if (mine === generation) fail(error);
+      }
+    }, 200);
+  };
+}
+```
+
+Cancellation asks old work to stop. The number protects the display even when cancellation comes too late. In a component, also clear timers, invalidate the generation and abort on disposal. Closing the menu or changing locale must invalidate old work too. Guard pending indicators with the same rule.

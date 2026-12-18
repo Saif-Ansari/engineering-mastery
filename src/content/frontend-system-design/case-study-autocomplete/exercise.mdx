@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+An empty field needs no city request. It still changes which old replies are allowed to update the menu.
+
+<ScenarioLab title="Clear while waiting" prompt="An old request for \u201cto\u201d is in flight. The user clears the box. A moment later the old reply arrives. What keeps the menu empty?" options={[
+  {
+    "label": "Invalidate immediately",
+    "result": "The old request no longer owns the screen.",
+    "explanation": "Cancel the timer, advance the generation, clear the highlight and results, and ask the request to stop."
+  },
+  {
+    "label": "Wait for another request",
+    "result": "There may be no next request.",
+    "explanation": "An empty query usually skips the network. The old reply can still pass a check based on the last request started."
+  },
+  {
+    "label": "Increase the delay",
+    "result": "The race remains possible.",
+    "explanation": "A slower timer reduces traffic for some users. It cannot control the order of replies already in flight."
+  }
+]} />

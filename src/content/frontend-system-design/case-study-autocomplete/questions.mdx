@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. Why can an old result appear before a new request even starts?**
+
+<details>
+<summary>Answer</summary>
+
+The debounce interval leaves a gap. Invalidate the previous generation as soon as the user edits.
+
+</details>
+
+**2. Why can comparing only the query string be insufficient?**
+
+<details>
+<summary>Answer</summary>
+
+The user can return to identical text after changing locale or scope. A newer attempt may also have fresher results.
+
+</details>
+
+**3. How should Enter behave while a word is being composed?**
+
+<details>
+<summary>Answer</summary>
+
+Let the input method finish the conversion. Delay option acceptance and search the finalized text.
+
+</details>

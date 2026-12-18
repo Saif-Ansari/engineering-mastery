@@ -1,0 +1,8 @@
+Start with a visible label and an editable combobox connected to a listbox. Focus stays in the input. The active option gets a stable ID so assistive technology can follow it.
+
+- Set `aria-expanded` to match visibility and `aria-controls` to identify the popup.
+- Arrow keys move the highlight. Update `aria-activedescendant` to the mounted option’s ID. Scroll it into view.
+- Enter accepts the highlighted choice. Escape dismisses the menu. Tab leaves the control without forcing a choice in this design.
+- Clear the active reference when the option disappears. Keep ordinary text editing keys working.
+
+Provide accessible names including the region. Announce meaningful results or errors without reading every keystroke twice. Test keyboard navigation, screen readers and touch selection. An input losing focus before an option’s click fires can close the menu too early.
