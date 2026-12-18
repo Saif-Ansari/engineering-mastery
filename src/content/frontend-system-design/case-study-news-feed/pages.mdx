@@ -1,0 +1,13 @@
+Start with five posts ordered newest first. Fetch three at a time.
+
+```text
+First page         E D C | B A
+New arrival      F E D C | B A
+Skip three       F E D | C B A
+```
+
+Skipping three now returns C again. A deletion above your position can make you miss a post instead. Counting rows is called offset pagination.
+
+Ask the server for items **after C** in the agreed order. The server returns B and A. A **cursor** is a bookmark supplied by the server for that boundary. Keep it opaque. The browser passes it back unchanged.
+
+For a chronological feed the server can order by publication time and a unique ID to resolve ties. The cursor can carry both values so deleting C doesn’t destroy the boundary. If posts change rank, a snapshot token or a documented refresh policy is still needed.

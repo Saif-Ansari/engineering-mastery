@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A successful first page and a failed continuation are different states. Place recovery beside the part that failed.
+
+<ScenarioLab title="Page three timed out" prompt="A reader is halfway through page two. New posts have arrived at the top. Which retry preserves their session?" options={[
+  {
+    "label": "Use the last successful cursor",
+    "result": "The reader keeps their place.",
+    "explanation": "Keep the same account, filter and snapshot. Merge by ID. If the bookmark expired, explain that a refresh is needed."
+  },
+  {
+    "label": "Fetch the first page and replace everything",
+    "result": "The reader loses their place.",
+    "explanation": "A fresh view is useful when requested. It interrupts a retry for older posts."
+  },
+  {
+    "label": "Advance to the next cursor",
+    "result": "You can miss a page.",
+    "explanation": "The failed request never supplied a trustworthy new bookmark. Keep the previous one until the merge succeeds."
+  }
+]} />

@@ -1,0 +1,7 @@
+Start with an unliked post and 10 likes. Tap once and show 11 immediately. Tap again before the reply and show 10. A late confirmation of the first tap mustn’t override the second intention.
+
+Keep the last confirmed state and the latest desired state. Send an explicit desired value such as `liked: true`. While one request runs, coalesce further taps. On confirmation update the base, then send the latest desired value if it still differs.
+
+Compute the visible count from the confirmed count plus the difference between desired and confirmed membership. Other people can change the count too. Refresh the authoritative total when needed.
+
+A timeout leaves the outcome uncertain. Check the current state or retry using the service’s duplicate protection. Preserve a comment draft separately. Two identical comments may be intentional, so give each submission its own operation ID.

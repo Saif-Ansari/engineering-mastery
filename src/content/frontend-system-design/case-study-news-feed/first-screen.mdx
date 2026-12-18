@@ -1,0 +1,5 @@
+Suppose each summary takes 1 KB and each photo takes 300 KB. Twenty summaries cost about 20 KB. Twenty photos cost about 6 MB. Halving the JSON won’t solve the largest delay.
+
+Send image dimensions with the summary so the browser can leave space. Request an appropriately sized image and prioritize the main visible photo. Defer distant images. Keep text readable if a picture fails.
+
+A sentinel near the end of the list can trigger the next page when it approaches the viewport. If a page takes 600 ms and a reader scrolls 800 pixels per second, they travel about 480 pixels while waiting. Try that as a starting distance and measure wasted requests as well as waiting time.

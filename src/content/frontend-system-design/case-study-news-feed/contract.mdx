@@ -1,0 +1,13 @@
+```text
+GET /feed?limit=3
+→ ids [E, D, C], next "p9", more true
+
+GET /feed?limit=3&after=p9
+→ ids [B, A], next null, more false
+```
+
+A page owns the account, filters and cursor. A list owns the ordered post IDs. Each row reads its record from a lookup by ID. A separate pending map holds actions like “like C”. Keep these structures scoped to the current account.
+
+Only one request for the same next cursor should run at a time. Advance the bookmark after a successful merge. If page two fails, leave page one and its bookmark intact. Retry at the bottom. When someone changes filters, ignore replies from the old sequence.
+
+Deduplicate by post ID on merge. That protects against repeats. It can’t reconstruct an item the server skipped.
