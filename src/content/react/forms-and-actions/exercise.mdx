@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+React resets uncontrolled fields after a function action succeeds. Returning a normal result containing a business error can still count as a completed action. The user’s definition of success can differ.
+
+<ScenarioLab title="Keep a rejected draft" prompt="A duplicate title returns a normal error result. The user needs to change just one word. Which approach protects the draft?" options={[
+  {
+    "label": "Hold the title in state",
+    "result": "The draft survives the return.",
+    "explanation": "Keep the controlled value until the server confirms success. Then decide whether this editor should clear or show the saved title."
+  },
+  {
+    "label": "Start with defaultValue only",
+    "result": "The original value can return.",
+    "explanation": "An uncontrolled reset can replace the rejected words with the initial value. Return and restore the draft if using that approach."
+  },
+  {
+    "label": "Throw every field error",
+    "result": "The surrounding form may disappear.",
+    "explanation": "Expected validation belongs beside the field. Reserve error boundaries for unexpected failures."
+  }
+]} />

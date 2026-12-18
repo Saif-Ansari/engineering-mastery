@@ -1,0 +1,15 @@
+A plain input remembers its own text. Give it `defaultValue` once and read it when the form submits. This is an **uncontrolled** input. It suits a search box when you only care about the final words.
+
+```tsx
+<input name="title" defaultValue="Review" />
+```
+
+When a live preview or a failed save needs the exact current draft, React can hold it. In a **controlled** input, the value you render comes from state.
+
+```tsx
+const [title, setTitle] = useState("Review");
+<input name="title" value={title}
+  onChange={event => setTitle(event.target.value)} />
+```
+
+Update the draft immediately. Delay an expensive preview separately. Keep the value a string throughout the input’s lifetime. Each example assumes a visible label in the enclosing form.

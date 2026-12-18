@@ -1,0 +1,24 @@
+Put the previous function in scope and import `useActionState` and `useState` from React. This version freezes the draft during a save so the result always refers to the visible words.
+
+```tsx
+function Editor() {
+  const [title, setTitle] = useState("Review");
+  const [message, submit, pending] = useActionState(rename, "");
+  return (
+    <form action={submit}>
+      <label>Task title
+        <input name="title" required readOnly={pending}
+          value={title} onChange={e => setTitle(e.target.value)} />
+      </label>
+      <button type="submit" disabled={pending}>
+        {pending ? "Saving…" : "Save"}
+      </button>
+      <p role="status">{pending ? "" : message}</p>
+    </form>
+  );
+}
+```
+
+Trace “ Review ” through it. The field contributes its value under `title`. The action trims it. React exposes the pending flag until the action finishes and renders the returned message.
+
+For a longer form return structured field errors. Connect each error to its field, clear obsolete feedback as someone edits and move focus to the first invalid field after a failed submit.

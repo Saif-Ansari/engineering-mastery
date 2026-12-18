@@ -1,0 +1,14 @@
+Imagine two editors. Saving the top one shouldn’t lock the other. A shared button component can read its own parent form with `useFormStatus` from `react-dom`.
+
+```tsx
+function SaveButton() {
+  const { pending } = useFormStatus();
+  return <button type="submit" disabled={pending}>
+    {pending ? "Saving…" : "Save"}
+  </button>;
+}
+```
+
+Render this button inside the form. Calling the hook in the component that creates that same form looks above it for a parent form. It won’t see the submission you expected.
+
+For large forms keep keystroke state close to the fields that need it. A shared pending flag is useful for one submission. Splitting independent saves gives them independent feedback.

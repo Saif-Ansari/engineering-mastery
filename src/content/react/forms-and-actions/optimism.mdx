@@ -1,0 +1,5 @@
+When a title changes, the board can show the draft with a small “Saving” label. `useOptimistic` can display that temporary value during an Action. The confirmed title remains the base.
+
+If the save succeeds, update the base with the server’s returned title. If it fails, the temporary view falls away. Keep the rejected words in the editor so the user can correct them.
+
+For a destructive operation or an uncertain payment, show progress and wait for confirmation. A disabled button reduces repeated clicks. The server still needs duplicate protection for requests repeated after a lost response.

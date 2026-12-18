@@ -1,0 +1,13 @@
+A function passed to a React form’s `action` receives the submitted fields as `FormData`. Pressing Enter in a simple text field and clicking the submit button use the same path.
+
+```tsx
+async function rename(previous: string, fields: FormData) {
+  const title = String(fields.get("title") ?? "").trim();
+  if (!title) return "Enter a title";
+  return await saveTitle(title);
+}
+```
+
+Here `saveTitle` stands for an application function returning a message such as “Saved” or “This title is taken”. The extra first argument comes from `useActionState`, which passes the previous result before the submitted fields.
+
+A function action in a client component can call an API. A server function requires framework support. In either case the server must check identity, access and input again.
