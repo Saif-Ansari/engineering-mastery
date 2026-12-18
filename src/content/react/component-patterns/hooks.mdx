@@ -1,0 +1,14 @@
+The sidebar and dialog need the same title filtering. Start with a plain function for matching. Add a custom hook when you also want to reuse the state that holds the typed text.
+
+```tsx
+function useTaskFilter(rows: { id: number; title: string }[]) {
+  const [text, setText] = useState("");
+  const query = text.trim().toLowerCase();
+  const visible = rows.filter(row =>
+    row.title.toLowerCase().includes(query)
+  );
+  return { text, setText, visible };
+}
+```
+
+Call it twice and you get two independent searches. To share one search, call it once in the parent and pass its result down. The filtered rows are calculated from current inputs, so there’s no second update to keep them synchronized.

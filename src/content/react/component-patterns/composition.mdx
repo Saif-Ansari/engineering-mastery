@@ -1,0 +1,16 @@
+A frame can own spacing and a heading while the caller supplies the contents. React calls the elements between the opening and closing tags `children`.
+
+```tsx
+function Panel({ children }: { children: React.ReactNode }) {
+  return <section><h2>Choose a task</h2>{children}</section>;
+}
+
+<Panel>
+  <p>No matching tasks</p>
+  <button type="button">Clear filters</button>
+</Panel>
+```
+
+This is **composition**. The panel can display a list or an empty state without learning the rules for either one. If the footer needs a fixed position, accept a named `footer` element as a separate slot.
+
+Use a simple property for a stable choice like compact spacing. Use a slot when the caller needs to arrange actual elements.

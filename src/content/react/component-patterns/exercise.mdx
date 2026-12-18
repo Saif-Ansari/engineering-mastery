@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Suppose the archive needs to add a date, but focus, selection and keyboard behavior should remain identical.
+
+<ScenarioLab title="One row looks different" prompt="Which change gives the archive room to show a date while keeping the existing controls?" options={[
+  {
+    "label": "Add a details slot",
+    "result": "The caller supplies the extra content.",
+    "explanation": "Keep the interactive row and its label in one place. A small render function can receive the current task."
+  },
+  {
+    "label": "Copy the entire picker",
+    "result": "The behavior can drift.",
+    "explanation": "A future keyboard fix now has two destinations. A copy makes more sense if the controls genuinely diverge."
+  },
+  {
+    "label": "Replace every element with an as prop",
+    "result": "The contract becomes harder to enforce.",
+    "explanation": "A link and a button have different keyboard and navigation behavior. Changing one date does not require that freedom."
+  }
+]} />

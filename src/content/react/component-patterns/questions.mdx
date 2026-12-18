@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. Two lists call the same hook. Why does typing in one leave the other unchanged?**
+
+<details>
+<summary>Answer</summary>
+
+Each call owns separate state. Call it in their shared parent if both should use the same query.
+
+</details>
+
+**2. When would a boolean be simpler than a slot?**
+
+<details>
+<summary>Answer</summary>
+
+When there are exactly two meaningful presentations, such as compact and standard spacing, and the component owns both.
+
+</details>
+
+**3. What would you test after extracting a picker?**
+
+<details>
+<summary>Answer</summary>
+
+Verify name and focus, keyboard and pointer selection, parent resets and whether independent instances stay independent.
+
+</details>

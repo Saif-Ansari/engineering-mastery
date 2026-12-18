@@ -1,0 +1,10 @@
+A dialog has a picker and a preview. Choosing a task should change both. Put the selected ID in their nearest shared parent and pass it down.
+
+```tsx
+const [selectedId, setSelectedId] = useState<number | null>(null);
+<Picker selectedId={selectedId} onSelect={setSelectedId} />
+```
+
+The picker reports an intention. The parent decides whether to accept it. This makes a reset from the dialog straightforward.
+
+For an independent picker that never needs outside coordination, an initial `defaultSelectedId` and internal state can be simpler. Avoid mirroring a parent value into another state variable on every render. The copies can disagree while an edit is in progress.
