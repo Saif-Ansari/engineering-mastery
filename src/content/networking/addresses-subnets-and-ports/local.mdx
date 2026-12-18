@@ -1,0 +1,7 @@
+The phone knows the laptop’s IP address. On a typical local network it also needs a link-layer address for the next hop. On Ethernet that’s a **MAC address**.
+
+For IPv4, the phone can ask “Who has 192.168.1.23?” The matching device responds with its local hardware address. The phone keeps that answer briefly. This lookup is called ARP.
+
+For a remote website, the next hop is usually the router. The phone looks up the router’s MAC address while keeping the website’s IP as the packet destination. Each routed hop can use a new local frame. IPv6 handles neighbour discovery differently.
+
+A MAC address may change for privacy or move with a virtual interface. Avoid treating it as a permanent identity for a person.

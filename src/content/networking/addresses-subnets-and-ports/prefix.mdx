@@ -1,0 +1,9 @@
+A `/26` leaves six bits free in IPv4. Six bits give 64 possible addresses. The last number now falls into groups of 64.
+
+```text
+0–63      64–127      128–191      192–255
+```
+
+The phone at .70 is in the 64–127 block. The laptop at .23 is in the 0–63 block. They share the first three numbers, yet the phone’s local route no longer covers the laptop.
+
+For the phone’s ordinary `/26` subnet, .64 names the network and .127 is the broadcast address. That leaves .65 through .126 for hosts. Special links such as `/31` use different rules. The useful habit is checking the prefix before guessing from the digits.

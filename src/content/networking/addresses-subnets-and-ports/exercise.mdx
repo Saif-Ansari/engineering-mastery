@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Suppose both devices use the original /24 network and the phone now uses the laptop’s address. You inspect the preview’s startup message. It reports only `127.0.0.1:5173`.
+
+<ScenarioLab title="Read the evidence" prompt="The laptop preview works locally. The phone can reach other permitted services on that laptop. What explains this particular failure?" options={[
+  {
+    "label": "The preview listens only on loopback",
+    "result": "The incoming Wi-Fi connection has no matching listener.",
+    "explanation": "The phone targeted the right device and port. The program only accepts connections addressed through the laptop’s own loopback interface."
+  },
+  {
+    "label": "The phone needs port 53120 in the URL",
+    "result": "That was the temporary source port.",
+    "explanation": "The destination remains the port where the preview listens. The phone manages its own end."
+  },
+  {
+    "label": "The devices need identical IP addresses",
+    "result": "That would create a conflict.",
+    "explanation": "Each interface needs a distinct address on this network. They already share a local prefix."
+  }
+]} />

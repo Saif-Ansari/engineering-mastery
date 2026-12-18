@@ -1,0 +1,8 @@
+Suppose the phone shows `192.168.1.70/24`. The slash says the first 24 bits describe the network. Three groups of eight make 24. In this example, addresses starting with `192.168.1.` belong to the same block.
+
+That block is a **subnet**. A device often shows the same boundary as the mask `255.255.255.0`.
+
+- `192.168.1.23` matches the phone’s local block. On an ordinary home network the phone tries to reach it directly.
+- `192.168.2.23` falls outside. With no more specific route the phone sends the packet to its usual way out, the **default gateway**.
+
+The phone consults its routing table. A VPN can add a more specific route and change the answer. Sharing the same Wi-Fi name also doesn’t guarantee devices can talk to each other.

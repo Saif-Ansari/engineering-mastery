@@ -1,0 +1,7 @@
+Your neighbour’s laptop may also be `192.168.1.23`. That works because each home uses its own private network. Think of two buildings that both have a room 23.
+
+Common private IPv4 ranges are `10.0.0.0` through `10.255.255.255`, `172.16.0.0` through `172.31.255.255` and `192.168.0.0` through `192.168.255.255`.
+
+Public internet routers don’t route those private destinations globally. A home router often translates several outgoing connections so they share a public address. A website can therefore see the same public address for both devices.
+
+A private address alone provides no permission check. A guest on the same network may still reach a service. A public address can also be protected by a firewall.

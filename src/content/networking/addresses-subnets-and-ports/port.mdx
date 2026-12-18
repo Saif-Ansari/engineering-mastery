@@ -1,0 +1,10 @@
+Your laptop can run a preview on port 5173 and an API on port 3000. The address identifies where to send the packet. The transport protocol and port help the operating system deliver it to the correct program.
+
+```text
+Phone 192.168.1.70:53120  →  Laptop 192.168.1.23:5173
+Phone 192.168.1.70:53120  ←  Laptop 192.168.1.23:5173
+```
+
+Here the phone picked a temporary source port, 53120. The reply travels back to that port. Another connection can use a different source port. TCP and UDP have separate port spaces.
+
+A program listening on `127.0.0.1` accepts IPv4 connections through the same device’s loopback interface. An IPv4 listener bound to `0.0.0.0` can accept traffic addressed to any of its local IPv4 interfaces, subject to network rules. Use a real destination address when connecting. Don’t expose a development service to an untrusted network.
