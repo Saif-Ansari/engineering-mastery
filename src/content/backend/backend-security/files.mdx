@@ -1,0 +1,5 @@
+Start an upload in a private holding area. Generate a storage identifier independently of the supplied filename. Limit allowed formats, file size and processing work. Check actual content using appropriate tools. A filename extension and a claimed type are weak evidence on their own.
+
+Keep the file unavailable while scanning or processing is incomplete. Treat a failed scan as a separate state. Remove abandoned uploads after the agreed retention period.
+
+At download time check current authorization. A short-lived signed link grants access to whoever possesses it for its usable lifetime. If revocation must be immediate, choose a delivery path that can check access on every request.

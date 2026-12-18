@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+An upload began while a user was an editor. Before processing finished the user was removed from the board. The client asks to publish the attachment.
+
+<ScenarioLab title="The editor lost access" prompt="What should happen before the record becomes visible?" options={[
+  {
+    "label": "Recheck current access and the processing result",
+    "result": "Both conditions matter.",
+    "explanation": "Refuse an unauthorized publication and handle staged bytes under the cleanup policy. Record the decision without logging file contents."
+  },
+  {
+    "label": "Trust the original screen",
+    "result": "The browser can show a stale permission.",
+    "explanation": "A long upload can outlive the grant that started it."
+  },
+  {
+    "label": "Approve every successfully scanned file",
+    "result": "Safe content and permission are different checks.",
+    "explanation": "A valid document can still belong to a private task the caller no longer controls."
+  }
+]} />
