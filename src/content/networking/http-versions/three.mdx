@@ -1,0 +1,5 @@
+HTTP/3 uses QUIC over UDP. QUIC provides secure, reliable streams with ordering inside each stream. If the photo stream has a gap, already available avatar data on an independent stream can still be delivered.
+
+A lost packet can carry pieces of multiple streams. All streams share the available path and congestion control. Shared dependencies can still delay work. HTTP/3 removes one particular cause of waiting.
+
+QUIC also supports connection migration under suitable conditions. A phone switching from Wi-Fi to cellular may preserve a connection after the new path is validated. The app must still handle disconnects.

@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Now remove our opening assumption. The page waits for JavaScript. The script requests the user profile. Only the profile contains the avatar URL.
+
+<ScenarioLab title="Find the earliest possible start" prompt="The browser negotiated HTTP/3. The avatar request still starts after the profile completes. What should you investigate?" options={[
+  {
+    "label": "When the browser discovers the URL",
+    "result": "There is an application dependency.",
+    "explanation": "If the avatar matters immediately, include its URL in the initial data or markup when permitted. Then measure the change."
+  },
+  {
+    "label": "Open more connections",
+    "result": "A new connection still needs a request.",
+    "explanation": "Until the URL is available the browser cannot request the correct image."
+  },
+  {
+    "label": "Combine all photos into one file",
+    "result": "This changes caching and transfer costs.",
+    "explanation": "A bundle can download unnecessary images. It doesn’t explain the original discovery delay."
+  }
+]} />

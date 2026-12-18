@@ -1,0 +1,5 @@
+Under HTTP/1.1, reducing the number of separate requests can save queueing. With multiplexing, independently cached resources can become more attractive. Each request still has costs, and JavaScript still needs parsing and execution.
+
+Split around what the current view needs. Avoid a chain where one small module discovers the next repeatedly. Keep frequently reused resources cacheable. Measure with realistic latency, packet loss and a cold cache as well as a repeat visit.
+
+Splitting one site across many domains solely to gain more connections can work against connection reuse. Check the actual waterfall before changing delivery.

@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. Why can HTTP/2 finish a small response while a large one is in progress?**
+
+<details>
+<summary>Answer</summary>
+
+Frames from several streams can interleave. The large response doesn’t own the entire connection until completion.
+
+</details>
+
+**2. What does HTTP/3 change when one stream loses data?**
+
+<details>
+<summary>Answer</summary>
+
+An independent stream can deliver its available bytes without waiting for the first stream’s missing range. Shared network limits still apply.
+
+</details>
+
+**3. Which change helps if the page discovers an important image too late?**
+
+<details>
+<summary>Answer</summary>
+
+Make the correct URL available earlier through markup or initial data when possible. Check its start time again.
+
+</details>

@@ -1,0 +1,11 @@
+Imagine cutting each reply into small envelopes and writing a different number on each conversation. Now the same connection can carry pieces of several replies.
+
+```text
+Stream 1   photo part A                photo part B
+Stream 3                logo complete
+Stream 5                              avatar complete
+```
+
+HTTP/2 uses binary frames with stream IDs. The receiver separates them again. Sharing a connection this way is called **multiplexing**. Header compression also reduces repeated information across requests.
+
+A large photo needn’t finish before the avatar gets a turn. Available bandwidth, stream limits and scheduling still affect when each piece arrives.

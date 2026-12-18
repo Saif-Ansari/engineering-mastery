@@ -1,0 +1,5 @@
+Open the Network panel in browser developer tools. Enable the Protocol column if it’s hidden. Reload a page and inspect the main document, an image and an API request.
+
+Common labels include `http/1.1`, `h2` and `h3`. Different origins can negotiate different protocols. A browser may learn that HTTP/3 is available from an earlier response, and a network that blocks UDP may lead it to use a TCP-based alternative.
+
+Compare the request start, waiting time and download. Check the initiator to see what triggered the request. A long wait before receiving the first byte can also reflect application processing. A protocol label alone cannot establish the cause.

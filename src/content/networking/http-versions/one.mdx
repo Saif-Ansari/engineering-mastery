@@ -1,0 +1,10 @@
+A simplified HTTP/1.1 request begins with a readable line and headers.
+
+```text
+GET /avatar.png HTTP/1.1
+Host: board.example.org
+```
+
+A connection can stay open for later requests. Browsers commonly handle one outstanding request at a time per HTTP/1.1 connection and use a small pool of connections to work in parallel. Limits vary. Even pipelined responses have to come back in request order.
+
+Imagine two available connections. One carries the photo and one carries the logo. The avatar can start when a slot becomes free. Extra connections help, but each can require setup and compete for capacity.

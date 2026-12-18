@@ -1,0 +1,5 @@
+Underneath those numbered conversations is usually one ordered TCP stream. Imagine a missing range of TCP bytes containing part of the photo. Some later bytes belonging to the avatar have already arrived.
+
+TCP must fill the gap before delivering those later bytes to the HTTP/2 implementation. The browser can’t use the avatar bytes behind the gap yet. This is transport-level **head-of-line blocking**.
+
+The distinction matters. HTTP/2 fixed the need to finish entire responses in request order. The transport can still make several conversations wait behind one missing piece.
