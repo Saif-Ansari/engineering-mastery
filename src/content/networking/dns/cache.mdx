@@ -1,0 +1,12 @@
+At 09:00 your friend’s resolver saves the old answer with a lifetime of 600 seconds. At 09:04 the owner changes the record. At 09:05 your phone asks a different resolver that has no saved answer.
+
+```text
+09:00   First resolver stores old address
+09:04   Published address changes
+09:05   Second resolver gets new address
+09:10   Original saved lifetime runs out
+```
+
+That lifetime is called **time to live**, or TTL. Here it measures seconds of reuse. It has a different job from the hop budget on an IP packet.
+
+Lowering the new record’s TTL at 09:04 doesn’t reach back into the first resolver’s saved copy. For a planned move, lower it ahead of time, allow the earlier lifetime to pass and keep the old destination working through the transition. Existing connections and other caches can also affect what people see.

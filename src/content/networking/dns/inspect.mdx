@@ -1,0 +1,9 @@
+On a system with `dig` installed, `dig example.org A` asks for IPv4 records. Here is a fictional answer for the practice board.
+
+```text
+board.example.org.  120  IN  A  192.0.2.42
+```
+
+Read from left to right. The name, a remaining lifetime in seconds, the internet class, the record type and an example destination. A browser using another resolver may see something different.
+
+An operating system can also have a local hosts file. Private networks can provide internal names. A DNS tool and an app can therefore disagree. Compare network context, resolver and record type before changing settings.

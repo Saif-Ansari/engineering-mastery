@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A name lookup, a connection and an HTTP reply are separate checkpoints. Choose the one supported by the evidence.
+
+<ScenarioLab title="The board moved this morning" prompt="A colleague sees the old welcome page. Their lookup returns the previous address with 180 seconds remaining. What should you check first?" options={[
+  {
+    "label": "Check the saved lifetime and both destinations",
+    "result": "The old answer is still reusable.",
+    "explanation": "Verify the intended published address and keep the old site serving during the transition. Check again after expiry."
+  },
+  {
+    "label": "Change the task path",
+    "result": "The old destination is chosen earlier.",
+    "explanation": "The lookup uses the host name. Editing the path won’t invalidate that address."
+  },
+  {
+    "label": "Assume the new server failed",
+    "result": "The colleague may never have contacted it.",
+    "explanation": "Compare the destination they actually reached with a fresh lookup and the service logs."
+  }
+]} />

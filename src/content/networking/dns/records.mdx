@@ -1,0 +1,12 @@
+Suppose the board and its mail service share the same domain. Asking for a website address and asking where to deliver email are different questions.
+
+| Record | What it tells you |
+| --- | --- |
+| A | An IPv4 address |
+| AAAA | An IPv6 address |
+| CNAME | Another name to follow |
+| MX | Which hosts receive mail |
+| NS | Which servers publish a zone’s records |
+| TXT | Text often used for verification or policy |
+
+A CNAME can point the board at a hosting provider’s name. The resolver still needs an address for that target. A CNAME alone won’t send someone from one web path to another or change the address bar. An HTTP redirect does that later.

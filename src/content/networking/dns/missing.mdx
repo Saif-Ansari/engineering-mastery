@@ -1,0 +1,5 @@
+You try the board name before anyone creates it. The resolver receives an answer that the name doesn’t exist. Seconds later a teammate adds the record. Your browser may still see the earlier failure.
+
+This is **negative caching**. Remembering missing answers reduces repeated work. The reuse period comes from information about the zone. Repeated page refreshes needn’t force a fresh lookup.
+
+NXDOMAIN means the queried name doesn’t exist in that view. A successful lookup with no record of the requested type is different. A site with only an A record can exist even when the AAAA answer is empty.

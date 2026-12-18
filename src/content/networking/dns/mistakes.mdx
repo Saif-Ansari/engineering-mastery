@@ -1,0 +1,5 @@
+**Treating every connection failure as DNS.** If the name resolved and the expected service returned a 404, investigate the request path and routing first.
+
+**Assuming one name has one permanent address.** Different networks or regions may receive different healthy destinations.
+
+**Setting every TTL extremely low.** Short lifetimes reduce reuse and increase lookup traffic. Choose them around how often answers change and how quickly you need to move.

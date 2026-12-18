@@ -1,0 +1,8 @@
+Imagine a first visit with no useful saved answers. The browser asks a lookup service called a **resolver**. It might be provided by your network or selected by your browser.
+
+1. The resolver asks a root server where to find information for `org`.
+2. A server for `org` points it toward the servers responsible for `example.org`.
+3. A responsible server supplies the board’s record or points to another name to look up.
+4. The resolver returns the answer to the phone.
+
+A server responsible for publishing the zone’s records is **authoritative**. The resolver does the asking on your behalf. Usually it already knows some of the directions, so a lookup can skip steps.
