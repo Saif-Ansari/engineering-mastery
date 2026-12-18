@@ -1,0 +1,7 @@
+**Connection refused** often means a device actively rejected the attempt. The program may have stopped or may only listen locally. A firewall can also reject actively.
+
+**Timed out** means a reply didn’t arrive in time. Filtering, broken routes, overload and sleep can look similar. Compare with service health and logs before picking a cause.
+
+**HTTP 403** means an HTTP responder returned a refusal. Check application access, proxy rules and the identity being used. A proxy could answer before the application sees the request.
+
+In a hosted system the path may include a public load balancer, network rules and a host firewall. Follow one authorized request through the expected path. Changing every rule at once destroys the evidence you need.

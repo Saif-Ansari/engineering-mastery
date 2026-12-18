@@ -1,0 +1,11 @@
+Your phone and laptop both happen to choose source port 51000. Both connect to the same site over TCP. Their private addresses differ.
+
+```text
+Inside                     Public side
+192.168.1.20:51000    →    198.51.100.7:61001
+192.168.1.30:51000    →    198.51.100.7:61002
+```
+
+The router replaces each private source address with its public address. It uses distinct ports here so replies can be told apart. This is a common form of **network address translation**, or NAT, that also translates ports.
+
+A real mapping can include the protocol and remote endpoint. The addresses here are illustrative. Another router upstream may translate traffic again.

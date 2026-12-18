@@ -1,0 +1,5 @@
+The website sends its reply to `198.51.100.7:61002`. The router finds the matching conversation, changes the destination back to `192.168.1.30:51000` and forwards it to the laptop.
+
+The router doesn’t inspect a person’s name to decide where to send the reply. The website still uses its own login or session information to decide which account’s data to return.
+
+That’s why a public IP makes a poor user ID. An entire building can share one. A phone moving from Wi-Fi to mobile data can appear under a different address within seconds.

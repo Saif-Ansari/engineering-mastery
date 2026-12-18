@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Use the earlier table. Both devices used port 51000 inside. The router used 61001 for the phone and 61002 for the laptop.
+
+<ScenarioLab title="Which device receives this reply?" prompt="A matching TCP reply arrives on public port 61001 while both entries are active and return traffic is allowed." options={[
+  {
+    "label": "The phone",
+    "result": "The router restores 192.168.1.20 and port 51000.",
+    "explanation": "The public port identifies the phone’s mapping in this example. Its local port can be shared by a different device."
+  },
+  {
+    "label": "The laptop",
+    "result": "Its mapping uses 61002.",
+    "explanation": "The common public address alone doesn’t distinguish these two conversations."
+  },
+  {
+    "label": "Both devices",
+    "result": "The router has a specific destination.",
+    "explanation": "A matching reply is forwarded according to the mapping. Sending everyone a copy would break the conversation."
+  }
+]} />

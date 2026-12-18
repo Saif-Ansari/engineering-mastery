@@ -1,0 +1,5 @@
+A firewall applies traffic rules. A **stateful** firewall remembers active conversations, so it can allow replies to an outgoing connection while rejecting unrelated incoming attempts.
+
+Think through two separate questions. Does the router know which internal destination should receive this packet? Does the security policy allow it to go there?
+
+An unexpected inbound connection may have no matching translation. A configured forwarding rule can supply a destination for a particular service. Access policy still matters. A publicly routable IPv6 address can also sit behind a firewall without needing the same address sharing.
