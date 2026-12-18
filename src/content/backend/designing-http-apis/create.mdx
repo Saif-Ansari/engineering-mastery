@@ -1,0 +1,20 @@
+Here’s a shortened exchange. The request body carries the new information. The content type tells the receiver how to interpret it.
+
+```text
+POST /tasks
+Content-Type: application/json
+
+{"title":"  Review checkout  "}
+```
+
+The server checks the caller, validates the title, trims it and stores the task. Our contract returns a location and the saved record.
+
+```text
+201 Created
+Location: /tasks/42
+Content-Type: application/json
+
+{"id":42,"title":"Review checkout","done":false}
+```
+
+The browser can now replace its pending row with task 42. Use 200 for a successful read with a body. A 204 success has no response body to parse. A 202 means work was accepted for processing. Give the caller a way to check its progress.

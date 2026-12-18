@@ -1,0 +1,31 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A GET of task 42 returned a strong entity tag `"t42-v7"`. Include that tag in the next write so the server can check whether the version you edited is still current.
+
+```text
+PATCH /tasks/42
+If-Match: "t42-v7"
+Content-Type: application/json
+
+{"title":"Review guest checkout"}
+```
+
+Our PATCH contract updates only supplied fields. The server must compare and update atomically. A failed If-Match condition on this stale edit yields 412. A separate business conflict, such as trying to reopen an archived project, might use 409.
+
+<ScenarioLab title="Recover a competing edit" prompt="Another person saved version 8 before your patch. You receive 412. Which action protects both writers?" options={[
+  {
+    "label": "Fetch version 8 and retain the draft",
+    "result": "The user can compare the two.",
+    "explanation": "Show what changed. Submit the chosen result with the latest tag as a new intention."
+  },
+  {
+    "label": "Retry the old tag unchanged",
+    "result": "The precondition still fails.",
+    "explanation": "Waiting a second won’t make version 7 current again. Check the latest record."
+  },
+  {
+    "label": "Remove the condition",
+    "result": "The other change can disappear.",
+    "explanation": "The check was protecting a real edit. Skipping it silently changes the overwrite policy."
+  }
+]} />

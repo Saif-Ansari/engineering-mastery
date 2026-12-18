@@ -1,0 +1,17 @@
+Imagine “Save failed” after submitting a blank title. Should you type something, sign in or wait? The response should guide the next action.
+
+Our API uses 400 for malformed JSON and 422 for a well-formed request with an invalid title. Framework defaults vary. Document the actual behavior.
+
+```text
+422 Unprocessable Content
+Content-Type: application/problem+json
+
+{"type":"https://example.org/problems/task-title",
+ "title":"A task title is required",
+ "status":422,
+ "field":"title"}
+```
+
+The stable problem type lets the client choose the right field. The title helps a person understand it. Keep stack traces and private values out of replies.
+
+A 401 asks for valid authentication. A 403 indicates refusal. A 404 means the resource can’t be found or the service declines to reveal it. For a 429, slow down and respect a supplied Retry-After value. A server failure during a write may leave its outcome uncertain.

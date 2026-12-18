@@ -1,0 +1,5 @@
+You type “Review checkout” into a new task and click Save. A teammate building the phone app wants to do the same thing. What do both screens need to know?
+
+They need an address to send the request to, a way to describe the action, the fields the server expects and a way to understand the result. Together these promises form an **API contract**.
+
+Start with the screen after success. You want to open the new task, so the reply should tell you its ID. You also want the title exactly as it was stored. That tells us what to send back.

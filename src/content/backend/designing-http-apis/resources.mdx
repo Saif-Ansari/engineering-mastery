@@ -1,0 +1,13 @@
+Think of `/tasks` as the collection and `/tasks/42` as one task. The first part of an HTTP request says what to do with that address. It’s called the **method**.
+
+| Request | Intent |
+| --- | --- |
+| GET /tasks/42 | Read task 42 |
+| POST /tasks | Create a task in the collection |
+| PUT /tasks/42 | Replace the representation at that address |
+| PATCH /tasks/42 | Apply a defined set of changes |
+| DELETE /tasks/42 | Remove the task from that address |
+
+A GET should be safe to repeat without asking for a business change. A link preview may fetch it automatically. Avoid a GET that approves an invoice or deletes a record.
+
+A repeated DELETE can return success once and “missing” next time. The intended effect is still the same. That property is called **idempotence**. A PATCH that sets a title can have it. A PATCH that increments a counter may not.

@@ -1,0 +1,11 @@
+The board asks for twenty open tasks sorted by recent changes.
+
+```text
+GET /tasks?status=open&limit=20&sort=recent
+```
+
+The path identifies the collection. The query narrows and orders the view. Return a bounded page with a bookmark for the next slice. Enforce a maximum limit on the server.
+
+Break ties with a stable ID. If two rows have the same update time, ordering by time alone leaves their relative positions unclear. A cursor can encode both values. Keep the same filters when continuing.
+
+A task edited during browsing can move across that boundary. For an exact export, ask for a fixed snapshot. An interactive board may instead show a refresh notice. Avoid secrets in URLs because histories and logs can retain them.

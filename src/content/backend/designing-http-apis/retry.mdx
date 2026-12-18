@@ -1,0 +1,7 @@
+A second POST can create a second task. Disabling the button helps with rapid clicks but can’t prevent a retry after the connection drops.
+
+Give one creation attempt a unique key. Agree that the client sends it in an `Idempotency-Key` header under this API’s contract. The server scopes it to the caller and operation, records the request fingerprint and associates the outcome with the new task.
+
+If the same attempt arrives twice, return the stored outcome or report that it’s still running. Reject reuse with a different payload. Protect the check and creation against concurrent requests. Document expiry and recovery when the record has expired.
+
+A user deliberately creating another task with the same title gets a new key. The words alone can’t identify an intention.

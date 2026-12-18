@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. Why do an operation key and an entity tag solve different problems?**
+
+<details>
+<summary>Answer</summary>
+
+The key recognizes the same attempt after a retry. The tag checks whether the target is still the version someone edited.
+
+</details>
+
+**2. What can go wrong when a link deletes a record with GET?**
+
+<details>
+<summary>Answer</summary>
+
+A preview or automatic fetch can trigger the deletion without a deliberate user action.
+
+</details>
+
+**3. What should the UI do with a 202 response?**
+
+<details>
+<summary>Answer</summary>
+
+Show that processing has started and use the agreed progress endpoint or event. Wait for a final result before claiming completion.
+
+</details>
