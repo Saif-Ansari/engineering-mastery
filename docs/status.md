@@ -1,12 +1,14 @@
 # Current handoff
 
-**Stage — All 12 subjects available with 97 topics and 1,130 sections.** See [run instructions](../README.md). Vercel configuration ready. Production URL unverified. Progress is stored locally.
+**Stage — All 12 subjects available with 97 topics and 1,130 sections.** See [run instructions](../README.md). [Production site](https://engineering-mastery-three.vercel.app/) verified. Progress is stored locally.
 
 ## Curriculum tracker
 
 The Library derives publication status from the [ordered roadmap](../src/roadmap.ts) and published MDX files. All 97 topics in the current 12-subject roadmap are published. Backend Engineering includes all 17 topics. DSA Practice remains a separate optional subject with three topics. Publication tracks content availability independently of learner progress. A full technical and accessibility audit remains open.
 
 ## Working now
+
+- The Library search focus ring surrounds the rounded field and icon. The production build and 74 tests passed. Chromium checked Tab, blur, icon clicks and stable field dimensions in both themes at 320, 768 and 1440px.
 
 - Vercel uses the Vite preset at the repository root. The rewrite in vercel.json lets direct lesson and progress links load the React router. All 74 tests and the production build passed. Local preview returned the app shell for Home, Progress and a nested lesson. Verify a hard refresh on the production domain after import.
 

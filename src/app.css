@@ -214,6 +214,13 @@ em {
   padding: 0 16px;
   margin-top: 24px;
 }
+.search:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.search:focus-within input {
+  outline: none;
+}
 .search input {
   width: 100%;
   padding: 14px 0;
