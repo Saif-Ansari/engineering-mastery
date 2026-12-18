@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A person is comparing five tasks when a background refresh fails. The last successful update was at 10:32.
+
+<ScenarioLab title="Choose the recovery screen" prompt="What should the board show while it still has permission to display the previous data?" options={[
+  {
+    "label": "Keep the rows and show the last update",
+    "result": "The person can continue with context.",
+    "explanation": "Say “Last updated at 10:32. Couldn’t refresh.” Offer Retry and flag actions that need fresh information."
+  },
+  {
+    "label": "Replace the rows with No tasks",
+    "result": "The message makes an unsupported claim.",
+    "explanation": "No successful empty response arrived. The reader may think their work disappeared."
+  },
+  {
+    "label": "Show a brief failure toast only",
+    "result": "The screen can look current again too soon.",
+    "explanation": "A person who misses the toast has no reason to doubt the old values. Keep the freshness warning visible."
+  }
+]} />
