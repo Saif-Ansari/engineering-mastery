@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Consider a stream of integer IDs. Zero is a valid ID. The input is 5, 0, 0, 5.
+
+<ScenarioLab title="Follow the first failing case" prompt="What should the warning show?" options={[
+  {
+    "label": "0",
+    "result": "The third item is the first repeat.",
+    "explanation": "Check membership directly. The caller should compare the result with null so zero remains a valid answer."
+  },
+  {
+    "label": "5",
+    "result": "That is the first original item.",
+    "explanation": "Its second occurrence arrives later than the second zero. Follow the agreed arrival rule."
+  },
+  {
+    "label": "No duplicate",
+    "result": "Zero can be mistaken for a false flag.",
+    "explanation": "A value’s truthiness and its membership in a collection are separate questions."
+  }
+]} />

@@ -1,0 +1,16 @@
+Read one ID at a time. Compare it with everything before it. The first time you find a match, stop.
+
+```js
+function firstRepeatSlow(ids) {
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if (ids[j] === ids[i]) return ids[i];
+    }
+  }
+  return null;
+}
+```
+
+At the second 7, the inner loop finds the earlier 7. The outer loop checks candidates in arrival order, so this is the earliest repeat.
+
+Now try five different IDs. You compare zero earlier items, then one, two, three and four. That’s ten comparisons. With 100 unique IDs it’s 4,950. The repeated question is “Have I seen this before?”

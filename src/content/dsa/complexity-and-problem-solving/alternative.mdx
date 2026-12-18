@@ -1,0 +1,5 @@
+Sorting a copy of the sample gives `7, 7, 9, 42, 42`. Adjacent equal values are easy to spot. But try `9, 9, 1, 1`. The first repeated arrival is 9. A sorted scan finds 1 first.
+
+Sorting can work when the question is simply whether any duplicate exists. Preserving arrival order changes what information you need. Copying also uses memory, and an in-place sort changes the input.
+
+If IDs come from a tiny known range, a fixed table of flags may be cheaper than a general set. State the range assumption. If it grows, include its size in the space analysis.

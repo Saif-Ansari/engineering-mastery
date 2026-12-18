@@ -1,0 +1,18 @@
+Keep a Set of IDs already encountered. Predict what it contains just before the fourth item.
+
+```js
+function firstRepeat(ids) {
+  const seen = new Set();
+  for (const id of ids) {
+    if (seen.has(id)) return id;
+    seen.add(id);
+  }
+  return null;
+}
+```
+
+The set contains 42, 7 and 9. The next 7 is already there. Check before adding or every item will appear to repeat itself.
+
+With typical hash-based sets, lookups and insertions take expected constant time, so the full pass takes expected `O(n)` time and up to `O(n)` additional space. JavaScript requires sublinear average access, without promising constant time for every operation.
+
+The slow version uses constant extra storage. If the first two IDs match, both versions finish quickly. State whether you are describing a best case, a worst case or an expectation.

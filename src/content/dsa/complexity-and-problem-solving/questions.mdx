@@ -1,0 +1,28 @@
+Try each question before revealing the answer.
+
+**How many comparisons does the slow method make for six unique IDs?**
+
+<details>
+<summary>Answer</summary>
+
+Zero plus one plus two plus three plus four plus five gives fifteen.
+
+</details>
+
+**Why can sorting change the answer?**
+
+<details>
+<summary>Answer</summary>
+
+It moves IDs away from their arrival positions. The smallest repeated value can differ from the first repeated arrival.
+
+</details>
+
+**What would you store to return both positions?**
+
+<details>
+<summary>Answer</summary>
+
+Use a map from ID to its first index. When an ID repeats, return that saved index and the current one.
+
+</details>

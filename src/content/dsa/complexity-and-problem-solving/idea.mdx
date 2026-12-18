@@ -1,0 +1,11 @@
+A board receives task IDs in this order.
+
+```text
+42   7   9   7   42
+```
+
+Which ID should a duplicate warning mention first? If you said 42, you picked the earliest original item that eventually repeats. If you said 7, you picked the first duplicate encountered while reading left to right.
+
+Both answers make sense for different questions. Agree on the second rule for this lesson. Return the ID as soon as you see it again. Return null if no ID repeats. Inputs are integer IDs and we must preserve their order.
+
+Before writing code, make one small example where two plausible interpretations disagree. That can save more time than memorizing a faster algorithm.

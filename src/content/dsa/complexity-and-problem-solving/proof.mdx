@@ -1,0 +1,5 @@
+Before each iteration, the set contains exactly the distinct IDs in the prefix already read. A statement that stays true as the loop advances is called an **invariant**.
+
+At the start the prefix and the set are empty. When a new ID arrives, adding it preserves the statement. When an ID is already present, it occurred earlier. Every earlier position passed the same check, so this is the first repeat.
+
+If we reach the end, every ID was new when checked. Returning null follows directly. This argument also covers the empty list.

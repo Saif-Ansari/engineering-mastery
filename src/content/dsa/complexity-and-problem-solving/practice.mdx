@@ -1,0 +1,5 @@
+First, change the output to the index of the repeated arrival. Keep the Set and iterate with an index. For the original sample the answer is 3 using zero-based positions.
+
+Next, return both positions. A Set can’t tell you the original index. Use a Map from ID to first index and return the stored index with the current index. For the two sevens the answer is 1 and 3.
+
+Finally, ask whether the same ID appears within the last three positions. Keep the most recent index for each ID and compare the distance before updating it. Decide explicitly whether a distance of exactly three qualifies.

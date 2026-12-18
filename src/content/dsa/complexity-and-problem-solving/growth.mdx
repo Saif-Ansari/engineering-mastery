@@ -1,0 +1,12 @@
+Call the number of IDs `n`. The slow method can make `n × (n − 1) / 2` comparisons. Double a large input and the work roughly quadruples. We describe that worst-case growth as quadratic, or `O(n²)`.
+
+| Work pattern | 100 items | 1,000 items |
+| --- | ---: | ---: |
+| Read one known position | 1 | 1 |
+| Repeatedly halve the search range, at most | 7 | 10 |
+| Scan once | 100 | 1,000 |
+| Compare every distinct pair | 4,950 | 499,500 |
+
+The table counts operations in simplified examples. It doesn’t predict milliseconds. Halving gives logarithmic growth, `O(log n)`. Scanning gives linear growth, `O(n)`. Constant work is `O(1)`.
+
+Sorting with a typical efficient comparison sort often costs `O(n log n)`. Include that step when an approach needs sorted data.
