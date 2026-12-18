@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+The private site opens, shows your verified account and returns a message that you no longer belong to the project.
+
+<ScenarioLab title="The VPN says connected" prompt="Which check fits the evidence?" options={[
+  {
+    "label": "Change the public DNS provider",
+    "result": "The site already answered.",
+    "explanation": "A resolver change doesn’t grant a project role and may break private name lookup."
+  },
+  {
+    "label": "Dismiss certificate warnings",
+    "result": "This weakens identity checking.",
+    "explanation": "Treat a certificate warning as a separate problem requiring verification."
+  },
+  {
+    "label": "Confirm current membership with the project owner",
+    "result": "The request reached an access decision.",
+    "explanation": "Use the approved process to restore access if needed. A working tunnel doesn’t grant membership."
+  }
+]} />

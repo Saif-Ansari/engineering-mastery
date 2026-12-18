@@ -1,0 +1,8 @@
+```text
+Phone → encrypted tunnel → VPN gateway → private service
+Phone → HTTPS connection to the site through that route
+```
+
+A person watching the local Wi-Fi can observe traffic to the gateway, including volume and timing. The tunnel protects the packets it carries until they reach its endpoint. Beyond the gateway, protection depends on the remaining path.
+
+HTTPS can protect the application conversation through that tunnel. Verify the expected site certificate even on a private network. The tunnel doesn’t make a misleading link trustworthy or repair an unsafe device.
