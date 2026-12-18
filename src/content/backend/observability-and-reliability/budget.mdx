@@ -1,0 +1,7 @@
+Define a good save as an eligible submission that receives a correct confirmation within two seconds. Count timeouts in the denominator. Decide in advance how to treat invalid input and distinguish deliberate user retries from automatic attempts.
+
+The measured proportion of good saves is a **service level indicator**. A target such as 99.9% good saves over 28 days is a **service level objective**. These numbers are examples for this board.
+
+With exactly 100,000 eligible submissions, 99.9% means at least 99,900 good ones. The remaining 100 form the error budget. If 70 saves have already missed the target, 30 remain at this fixed volume.
+
+If a release consumes 20 of those 30 in ten minutes, investigate immediately. A rolling window and changing traffic alter the calculation. Track how quickly the allowance is being consumed over both short and longer periods.

@@ -1,0 +1,7 @@
+A **metric** is a measurement collected over time. A chart shows that slow saves rose from 1% to 12% at 14:00. You know when the problem became widespread.
+
+A **log** records a particular event. A gateway entry says request r17 timed out after five seconds. Search for the same identifier in the task service. It says the database eventually accepted the change.
+
+A **trace** links timed steps of a request across services. It can show which step held up the response. Each measured step is called a span.
+
+These answer different questions. Start with the chart for scale, follow a representative trace for location and use event details to check your explanation. Keep private titles, credentials and raw request bodies out of diagnostics. Use bounded labels like route and outcome on metrics. Individual request IDs belong in traces and logs.

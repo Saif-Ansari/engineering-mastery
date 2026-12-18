@@ -1,0 +1,5 @@
+A liveness check asks whether the process is functioning. A readiness check asks whether it should receive new traffic. Restarting every worker because a shared database is slow can amplify an outage.
+
+During a planned shutdown, stop accepting new traffic, allow active requests a bounded time to finish and leave unfinished jobs in a recoverable state. Check that clients can safely retry interrupted work.
+
+Restore the export rate gradually. Compare save confirmations, pool waits and the oldest pending export with the earlier baseline. Check that one group’s recovery hasn’t stranded the other.

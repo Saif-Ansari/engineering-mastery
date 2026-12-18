@@ -1,0 +1,5 @@
+If a new export worker is holding all the connections, temporarily limit exports. Let people edit while reports wait. Say which feature is delayed and keep its queued status visible. This is graceful degradation.
+
+Give each step a deadline that leaves time to answer its caller. Keep database transactions short. Avoid holding a connection across unrelated network calls. Limit retries and spread them out. Repeating an expensive operation during overload can create more failures.
+
+If an optional calendar integration repeatedly times out, temporarily stop ordinary calls and use limited recovery probes. This circuit breaker protects the core task path. Keep pending sync work recoverable.

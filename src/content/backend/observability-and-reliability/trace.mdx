@@ -1,0 +1,16 @@
+Here is an illustrative trace. Times are milliseconds since the gateway received the request.
+
+```text
+    0   Gateway receives PATCH
+   40   API asks for a database connection
+ 4970   Connection becomes available
+ 5000   Gateway stops waiting
+ 5030   Database confirms the write
+ 5050   API finishes its response
+```
+
+The API waited 4,930 ms to borrow a connection. The write itself took about 60 ms. Adding an index to this particular update could save only a small part of the wait.
+
+A connection pool is a set of connections callers borrow and return. Investigate why none were free. Compare healthy and slow traces. Did a new report hold connections while waiting for another service? Did traffic rise? Did one worker stop returning connections?
+
+The timeout didn’t undo the write. Preserve the draft, check the saved version and reconcile the original operation before sending it again.

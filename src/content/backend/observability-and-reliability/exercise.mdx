@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A release added exports at 14:00. Interactive traffic is steady. The pool is full, most waiting time precedes SQL execution and exports hold connections while uploading files.
+
+<ScenarioLab title="Pick the first response" prompt="Which action gives a fast, reversible test of the leading explanation?" options={[
+  {
+    "label": "Increase browser retries",
+    "result": "Each retry may join the same queue.",
+    "explanation": "More waiting work can make overload worse. Reconcile uncertain writes first."
+  },
+  {
+    "label": "Limit exports and watch save latency",
+    "result": "The change targets the shared resource.",
+    "explanation": "Check whether pool waits and failed confirmations fall. Then release connections before upload and test realistic concurrency."
+  },
+  {
+    "label": "Alert on every individual slow query",
+    "result": "This can bury the important signal.",
+    "explanation": "The measured delay is largely before query execution. Alert on affected saves and use pool data for diagnosis."
+  }
+]} />

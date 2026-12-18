@@ -1,0 +1,9 @@
+**Traffic.** How many saves arrive per second? Separate interactive edits from background exports so a surge in one doesn’t hide the other.
+
+**Errors.** How many edits fail or return the wrong result? A successful HTTP response containing an old title can still be a product failure.
+
+**Latency.** How long do people wait? If 95 out of 100 saves finish in 300 ms and five take five seconds, the median looks healthy. Inspect the slow tail and timeouts too.
+
+**Saturation.** Which resource is running out of room? Here, chart pool wait time, active connections and waiting callers together. A quiet CPU can coexist with an exhausted pool.
+
+These are often called the four golden signals. Split the view by deployment version or region when that helps isolate the change.
