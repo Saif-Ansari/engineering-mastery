@@ -1,0 +1,8 @@
+Follow a typical fresh TLS 1.3 connection over TCP.
+
+1. The browser sends a greeting with supported options and material for agreeing on a secret. It usually indicates the site name so a shared server can choose the appropriate certificate. This name indication is called SNI.
+2. The server selects compatible options and supplies its own key exchange material. Both sides can now derive keys for protecting subsequent handshake messages.
+3. The server presents its certificate and a signature covering the conversation so far. The browser verifies the evidence. Both sides check that the handshake hasn’t been altered.
+4. They use derived secret keys to protect application traffic. The browser can send the task request.
+
+Public-key techniques help establish trust and shared secrets. Efficient symmetric encryption protects the data. The site’s private key stays with the site. ALPN is the negotiation that lets both ends agree on an application protocol such as HTTP/2.

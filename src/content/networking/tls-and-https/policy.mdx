@@ -1,0 +1,5 @@
+A site can send a Strict-Transport-Security header over a trusted HTTPS connection. The browser remembers to use HTTPS for the stated period. This policy is called HSTS.
+
+An ordinary first visit over HTTP can happen before that policy is learned. Some domains are included in a browser preload list to cover that gap. Think carefully about subdomains and certificate renewal before applying a long policy across a whole domain.
+
+Inspect a page’s security information in your browser. Compare the requested hostname, covered names and expiry date. A valid certificate establishes a protected connection to that name. A deceptive site can have a certificate for its own name too.

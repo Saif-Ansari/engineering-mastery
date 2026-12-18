@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+The browser reports a certificate name mismatch when opening the board. A colleague says the server is running.
+
+<ScenarioLab title="A warning before the board opens" prompt="Which check addresses this warning?" options={[
+  {
+    "label": "Change the task ID",
+    "result": "The path comes later.",
+    "explanation": "The browser checks the server identity before sending the normal HTTP request."
+  },
+  {
+    "label": "Compare the exact host with the certificate names",
+    "result": "The gateway may be serving a different site’s certificate.",
+    "explanation": "Check the hostname and certificate selection before trusting the connection. A running service can present the wrong identity."
+  },
+  {
+    "label": "Enter the password again",
+    "result": "Login happens inside the protected session.",
+    "explanation": "Changing an account password cannot repair the site’s certificate. Avoid entering credentials while the warning remains."
+  }
+]} />

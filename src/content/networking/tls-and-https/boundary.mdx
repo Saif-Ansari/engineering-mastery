@@ -1,0 +1,9 @@
+A large site may place a gateway in front of several application servers.
+
+```text
+Phone → protected connection → gateway → application
+```
+
+The gateway may end the first TLS connection, read the path and choose an application server. The next hop has its own protection policy. If it crosses an untrusted network, establish and verify a separate protected connection.
+
+The gateway and application can still log the title. Keep sensitive content out of routine logs. When a service must also prove its identity to another service using a certificate, both sides can present certificates. This is mutual TLS.
