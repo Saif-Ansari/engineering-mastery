@@ -1,0 +1,5 @@
+Your last score event was 41. While disconnected, the other team equalizes. On reconnect, EventSource can supply the last event ID. The service needs retained updates to replay 42. If history expired, fetch a fresh score with a new position.
+
+For a WebSocket, design the reconnect explicitly. Increase the delay between failed attempts and add randomness so thousands of phones don’t reconnect at the same instant. Close unused subscriptions when leaving a match.
+
+Occasional check-ins can detect a broken path or keep an idle intermediary from closing it. They cost battery and traffic. A heartbeat confirms activity on the connection. It cannot prove that the stadium’s score feed is current.

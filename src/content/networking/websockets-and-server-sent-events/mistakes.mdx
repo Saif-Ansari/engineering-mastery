@@ -1,0 +1,5 @@
+**Using WebSockets for every live screen.** A one-way feed plus occasional ordinary writes may cover the job.
+
+**Assuming automatic reconnect guarantees recovery.** A new connection still needs replay or a snapshot.
+
+**Leaving old rooms subscribed.** Scope incoming updates to the active match and release old listeners.

@@ -1,0 +1,16 @@
+With long polling, the server holds a request until something changes or a timeout arrives. The browser immediately asks again. With server-sent events, or SSE, one HTTP response can carry many updates.
+
+```text
+Content-Type: text/event-stream
+
+id: 41
+event: score
+data: {"home":1,"away":0}
+
+id: 42
+event: score
+data: {"home":1,"away":1}
+
+```
+
+A blank line completes each event. A browser EventSource listener for the named score event receives the data as text. The ID gives the server a possible place to resume. People can still send a comment with a separate HTTP request.

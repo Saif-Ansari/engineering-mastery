@@ -1,0 +1,5 @@
+Imagine adding a live drawing board where both coaches move markers. A WebSocket lets each side send messages over one connection.
+
+In the classic HTTP/1.1 opening, the browser requests an upgrade. An accepting server responds with 101 Switching Protocols. From then on, the connection carries frames. A text or binary message can span frames. Control frames handle jobs such as closing the connection.
+
+Use a secure connection for private traffic. A browser application handles messages rather than individual TCP reads. The application still decides what each message means and whether a change has been saved.

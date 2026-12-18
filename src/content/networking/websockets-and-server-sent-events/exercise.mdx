@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A proxy collects small response chunks and sends them together every thirty seconds. The application log shows a score event immediately after the goal.
+
+<ScenarioLab title="A delayed celebration" prompt="What should you compare first?" options={[
+  {
+    "label": "The scoreboard font",
+    "result": "The bytes have yet to arrive.",
+    "explanation": "Rendering changes won’t release a buffered response."
+  },
+  {
+    "label": "Event creation time and arrival through the proxy",
+    "result": "The delay may be in delivery.",
+    "explanation": "Compare a controlled direct stream with the proxied stream. Check buffering and idle settings for that route."
+  },
+  {
+    "label": "The number of event listeners",
+    "result": "Extra listeners can repeat a display.",
+    "explanation": "They don’t explain a regular batch arriving together over the network."
+  }
+]} />

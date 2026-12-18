@@ -1,0 +1,28 @@
+Try each question before revealing the answer.
+
+**Why can the score stream remain pending while working?**
+
+<details>
+<summary>Answer</summary>
+
+The HTTP response stays open so the server can keep sending events.
+
+</details>
+
+**What if the client’s last event ID is too old?**
+
+<details>
+<summary>Answer</summary>
+
+Load a current snapshot and resume from its position.
+
+</details>
+
+**Why might replaying a score be safer than replaying a goal increment?**
+
+<details>
+<summary>Answer</summary>
+
+A complete score replaces the previous value. An increment can count the same goal twice.
+
+</details>
