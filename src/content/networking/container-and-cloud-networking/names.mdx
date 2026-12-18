@@ -1,0 +1,5 @@
+On a typical Compose project network, services can look up one another by service name. If the database service is called db, the API can use db and the database’s internal port. Container addresses can change during replacement.
+
+A script downloaded from the web container runs in the browser. The browser usually has no access to the project’s private names. Give it a browser-reachable API address or a same-origin path such as `/api/tasks` routed through a gateway.
+
+After a restart, an old database connection can fail even if the name still works. Reconnect and resolve the service again. A started process may need time before accepting queries.

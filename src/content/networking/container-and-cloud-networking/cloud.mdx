@@ -1,0 +1,5 @@
+Imagine three copies of the API across two machines. A scheduler can replace one copy on another machine. Hard-coded addresses would go stale.
+
+In Kubernetes, a Pod groups containers sharing a network namespace. Containers inside that same Pod can use localhost to reach each other. A Service provides a stable way to reach a changing set of eligible Pods. A gateway can route external HTTP traffic to that Service.
+
+In a cloud network, trace the entry point, subnet routes and traffic rules separately. A private database can be reachable from the API without accepting public connections. A name resolving successfully only answers the address question.

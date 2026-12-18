@@ -1,0 +1,3 @@
+Write down the URL visible in the browser. Next, check the gateway’s destination service and port. Then check what address the program actually listens on. Finally, inspect the app’s database host and readiness logs.
+
+If the gateway received the request and the API didn’t, investigate the middle hop. If the API logged a database timeout, the first two hops have already carried the request. Change one setting at a time so the result teaches you something.

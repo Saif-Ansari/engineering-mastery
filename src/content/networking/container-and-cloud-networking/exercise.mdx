@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+The API can reach db. The browser console reports that the host api cannot be resolved. The frontend was configured with the address used between containers.
+
+<ScenarioLab title="The page opens but tasks fail" prompt="Where should the request go?" options={[
+  {
+    "label": "Use a browser-reachable gateway path",
+    "result": "The browser can reach the public entry point.",
+    "explanation": "Route the API path to the internal service. Keep private database names inside the application network."
+  },
+  {
+    "label": "Publish the database to the internet",
+    "result": "That exposes an unrelated service.",
+    "explanation": "The browser needs the API. The API already reaches the database."
+  },
+  {
+    "label": "Use localhost inside every container",
+    "result": "Each separate network namespace has its own loopback.",
+    "explanation": "That can work for processes sharing a namespace. It doesn’t identify a different Compose service."
+  }
+]} />

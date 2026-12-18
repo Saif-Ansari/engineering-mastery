@@ -1,0 +1,10 @@
+Suppose a development API listens on port 8000 inside a container. The host publishes that service on its own loopback port 9000.
+
+```text
+Laptop browser → 127.0.0.1:9000 → API container:8000
+API container  → db:5432       → database container
+```
+
+The API typically needs to listen on its container network interface. An IPv4 bind to 0.0.0.0 covers its local IPv4 interfaces. The host mapping separately controls how traffic enters. Binding inside the container doesn’t automatically publish a host port.
+
+For a local-only preview, restrict the host publication to loopback. The database can remain available only to the services that need it.

@@ -1,0 +1,28 @@
+Try each question before revealing the answer.
+
+**When can separate containers use localhost to talk?**
+
+<details>
+<summary>Answer</summary>
+
+When they share a network namespace, such as containers within one Kubernetes Pod.
+
+</details>
+
+**Why might a service name work in a server process but fail in frontend code?**
+
+<details>
+<summary>Answer</summary>
+
+The frontend code executes in the user’s browser, which normally uses a different resolver and network.
+
+</details>
+
+**What can go wrong after replacing a healthy container?**
+
+<details>
+<summary>Answer</summary>
+
+Existing connections may still point to the old instance. Resolve again and establish new connections.
+
+</details>
