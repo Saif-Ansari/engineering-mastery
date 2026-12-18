@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+You have verified that the old edit is rejected. The editor still clears the draft when it receives that rejection. A demo is in twenty minutes.
+
+<ScenarioLab title="Choose the next step" prompt="Which release would you defend with the evidence available?" options={[
+  {
+    "label": "Keep manual publishing and demonstrate the conflict",
+    "result": "The known failure is visible and contained.",
+    "explanation": "Show the test with sample data. Preserve the draft on rejection before expanding autosave. Assign the recovery fix and retest it."
+  },
+  {
+    "label": "Enable autosave for everyone",
+    "result": "The server protects only one side.",
+    "explanation": "The stored version survives, but the second author still loses their words. The original goal remains unmet."
+  },
+  {
+    "label": "Wait for perfect usage statistics",
+    "result": "The demonstrated loss already changes the decision.",
+    "explanation": "Usage data can help estimate the benefit. It cannot make the reproducible loss safe."
+  }
+]} />
