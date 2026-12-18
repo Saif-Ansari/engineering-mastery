@@ -1,0 +1,5 @@
+Suppose each of four worker processes has a database pool that can open ten connections. That is up to forty connections before overflow allowances. Deploying a second identical instance can raise the total to eighty.
+
+A pool lets requests borrow a limited resource. When every connection is busy, a new request waits. More workers can increase that queue if the database is already saturated.
+
+Measure queue time, time holding the connection, event loop delay and CPU usage separately. Set deadlines for acquiring a connection and doing work. Release borrowed resources during cancellation and errors. A caller giving up doesn’t prove a remote write stopped.

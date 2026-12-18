@@ -1,0 +1,5 @@
+Replace the cooperative sleep with a blocking sleep in your mental trace. While the loop’s thread sleeps, it can’t start the second timer or respond to another task. An async function declaration doesn’t turn every operation inside it into a cooperative one.
+
+FastAPI normally runs synchronous path functions in a thread pool. An ordinary helper called directly inside an async handler runs on the calling thread. Use an async driver where available or send appropriate blocking I/O to a bounded worker thread.
+
+A long report calculation needs a different plan. In a conventional GIL-enabled CPython build, only one thread per interpreter executes Python bytecode at a time. Native libraries can release the lock and free-threaded builds differ. Separate processes or background workers can isolate heavy computations.

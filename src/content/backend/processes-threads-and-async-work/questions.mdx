@@ -1,0 +1,28 @@
+Try each question before revealing the answer.
+
+**When can two one-second calls finish in roughly one second?**
+
+<details>
+<summary>Answer</summary>
+
+They must be independent and able to overlap their waits without blocking the event loop or exhausting the resource pool.
+
+</details>
+
+**Why might adding workers make latency worse?**
+
+<details>
+<summary>Answer</summary>
+
+More workers can compete for the same database or CPU. Each may open its own pool and increase queueing.
+
+</details>
+
+**Why can a race happen on one event loop?**
+
+<details>
+<summary>Answer</summary>
+
+A task can pause between reading and writing. Another task can change the underlying state during that gap.
+
+</details>

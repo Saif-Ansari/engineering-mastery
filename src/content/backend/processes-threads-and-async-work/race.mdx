@@ -1,0 +1,5 @@
+Two async tasks read an available seat count of one. Each pauses while checking payment. Both resume and confirm the seat. No two lines needed to execute at exactly the same instant.
+
+Protect the shared rule where the authoritative value lives. A conditional database change can claim a seat only if one remains. Check the affected row count. A lock inside one process can coordinate tasks there but cannot protect other processes independently.
+
+For long jobs, record a job ID and return a way to check progress. Make repeated delivery safe and define what cancellation means once an external operation has started.

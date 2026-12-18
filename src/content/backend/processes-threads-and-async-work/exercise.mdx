@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+The task endpoint responds quickly except during a pure Python computation that takes eight seconds. The worker’s CPU stays busy throughout.
+
+<ScenarioLab title="Choose where the report runs" prompt="Which change would you test first?" options={[
+  {
+    "label": "Move computation to a separate process with bounded capacity",
+    "result": "The request loop can stay responsive.",
+    "explanation": "Queue the work, return a job ID and measure task latency alongside report completion time."
+  },
+  {
+    "label": "Put async before the calculation",
+    "result": "The computation still occupies the loop.",
+    "explanation": "The function has no useful waiting point. A new declaration alone won’t let the loop answer other requests."
+  },
+  {
+    "label": "Double the database pool",
+    "result": "The evidence points to computation.",
+    "explanation": "More database connections add capacity for the wrong resource. Check the CPU trace first."
+  }
+]} />

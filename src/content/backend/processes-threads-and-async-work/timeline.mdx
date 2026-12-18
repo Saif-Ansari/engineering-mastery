@@ -1,0 +1,21 @@
+Imagine reading the board and the current user’s preferences. Each takes a second and neither needs the other’s answer. This Python example uses a timer in place of each network call.
+
+```python
+import asyncio
+
+async def read(name):
+    await asyncio.sleep(1)
+    return name
+
+async def main():
+    board, settings = await asyncio.gather(
+        read("board"), read("settings")
+    )
+    print(board, settings)
+
+asyncio.run(main())
+```
+
+Both reads can start before either finishes. The total wait is roughly one second plus overhead. Awaiting the first result before starting the second takes roughly two. The printed order follows the arguments to gather.
+
+A permission check that determines whether the board may be read is a real dependency. Complete it first. Starting every operation immediately can waste capacity or violate access rules.

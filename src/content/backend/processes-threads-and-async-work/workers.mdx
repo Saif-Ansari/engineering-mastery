@@ -1,0 +1,5 @@
+A **process** is a running program with its own memory space. Two web worker processes can handle different requests. A dictionary updated inside one worker won’t automatically change inside the other.
+
+A **thread** is an execution path inside a process. Threads share process memory, which makes exchanging data convenient and coordinating changes important. A bounded thread pool can let several requests wait on blocking file operations.
+
+An **async task** can share an event loop with other tasks. A task runs until it finishes or yields control. When it waits for a compatible network operation, the loop can resume another ready task.
