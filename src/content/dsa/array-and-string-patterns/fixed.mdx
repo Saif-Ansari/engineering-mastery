@@ -1,0 +1,21 @@
+Our first total is eight. Drop Monday’s two and add Thursday’s one to get seven. Drop Tuesday’s one and add Friday’s three to get nine. Wednesday through Friday wins.
+
+```js
+function bestTotal(values, k) {
+  if (!Number.isInteger(k) || k < 1 || k > values.length) {
+    return null;
+  }
+  let sum = 0;
+  for (let i = 0; i < k; i++) sum += values[i];
+  let best = sum;
+  for (let right = k; right < values.length; right++) {
+    sum += values[right] - values[right - k];
+    best = Math.max(best, sum);
+  }
+  return best;
+}
+```
+
+The running sum always contains exactly k values after each slide. Starting best with the first complete window also handles all-negative input. Zero would incorrectly win when every valid total is negative.
+
+The first loop reads k values. The second performs n minus k updates. Together that’s linear time and constant extra space.

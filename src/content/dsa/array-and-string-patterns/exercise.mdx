@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A chart has a year of daily readings. Users repeatedly select arbitrary start and end dates. The underlying readings stay fixed during the session.
+
+<ScenarioLab title="Choose a pattern" prompt="Which preparation makes each later range total cheap?" options={[
+  {
+    "label": "Sort the readings by value",
+    "result": "The dates lose their original positions.",
+    "explanation": "A range of dates depends on chronological order. Sorting by size answers a different question."
+  },
+  {
+    "label": "Keep only the most recent seven-day total",
+    "result": "The window size is too restrictive.",
+    "explanation": "It helps with one fixed rolling statistic. An arbitrary earlier month cannot be recovered from it."
+  },
+  {
+    "label": "Build prefix totals once",
+    "result": "Each range needs two lookups and a subtraction.",
+    "explanation": "Keep the initial zero and agree on an exclusive end index. Rebuild or update the structure when readings change."
+  }
+]} />

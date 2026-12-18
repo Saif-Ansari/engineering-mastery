@@ -1,0 +1,22 @@
+Now someone wants totals for Monday through Friday, Tuesday alone and then Thursday through Friday. The window keeps changing size and location.
+
+Build a list where entry i is the total of the first i days. The leading zero means “before Monday”.
+
+```text
+Counts     2   1   5   1   3
+Totals   0   2   3   8   9   12
+```
+
+```js
+function prefixTotals(values) {
+  const totals = [0];
+  for (const value of values) {
+    totals.push(totals[totals.length - 1] + value);
+  }
+  return totals;
+}
+```
+
+For the half-open range `[2, 5)`, include index 2 and stop before index 5. Subtract `totals[2]` from `totals[5]` to get 12 minus 3, or 9.
+
+Building prefix sums costs linear time and space. Each valid range total then needs one subtraction. Changing Monday’s count affects every later total, so consider how often the data changes.

@@ -1,0 +1,5 @@
+Consider “Find a shortest range with total at least five”. With nonnegative values, adding a value never decreases the total. Once you have enough, you can remove items from the left to look for a shorter answer.
+
+Try the same reasoning on `[1, -2, 5]`. The full total is four, so a method that shrinks only after reaching five never tries the final five alone. Removing a negative value can increase the total.
+
+This breaks that particular shrink rule. The fixed-size running sum still works with negatives. The difference is the proof you rely on when moving a boundary.

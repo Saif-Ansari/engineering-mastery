@@ -1,0 +1,21 @@
+Find the longest contiguous part of `abba` with no repeated characters. Start with a, then ab. The next b breaks the rule. Move the left boundary past the previous b. The final a gives ba. The best length is two.
+
+```js
+function longestUnique(text) {
+  const last = new Map();
+  let left = 0, right = 0, best = 0;
+  for (const ch of text) {
+    if (last.has(ch)) {
+      left = Math.max(left, last.get(ch) + 1);
+    }
+    last.set(ch, right);
+    best = Math.max(best, right - left + 1);
+    right++;
+  }
+  return best;
+}
+```
+
+The map remembers the most recent position of each character. When the final a arrives, its earlier position is outside the current window. Math.max prevents the left boundary from going backwards.
+
+The loop counts Unicode code points. A visible character made from several code points, such as a combined emoji, can require grapheme segmentation instead. Agree on the unit before comparing lengths. With typical map operations this takes expected linear time and space proportional to the number of distinct code points.
