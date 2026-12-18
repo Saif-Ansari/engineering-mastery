@@ -1,12 +1,14 @@
 # Current handoff
 
-**Stage — All 12 subjects available with 97 topics and 1,130 sections.** See [run instructions](../README.md). No deployment or remote data storage.
+**Stage — All 12 subjects available with 97 topics and 1,130 sections.** See [run instructions](../README.md). Vercel configuration ready. Production URL unverified. Progress is stored locally.
 
 ## Curriculum tracker
 
 The Library derives publication status from the [ordered roadmap](../src/roadmap.ts) and published MDX files. All 97 topics in the current 12-subject roadmap are published. Backend Engineering includes all 17 topics. DSA Practice remains a separate optional subject with three topics. Publication tracks content availability independently of learner progress. A full technical and accessibility audit remains open.
 
 ## Working now
+
+- Vercel uses the Vite preset at the repository root. The rewrite in vercel.json lets direct lesson and progress links load the React router. All 74 tests and the production build passed. Local preview returned the app shell for Home, Progress and a nested lesson. Verify a hard refresh on the production domain after import.
 
 - Observability and Reliability (12 sections) follows a delayed save from browser to gateway, connection pool and database, combining signals, incident response and recovery. DSA Practice covers Complexity and Problem Solving (11), Array and String Patterns (11) and Tree and Graph Practice (12). Each has a worked trace, optional scenario, recap and reasoning questions. Sources checked on 2026-12-18.
 - Production build and 74 app tests passed. Chromium checked the 46 new sections at 320, 360, 768 and 1440px across both themes, activating all 12 scenario choices with Enter. Separate checks ran the published JavaScript examples against 3,280 small arrays and 512 directed graphs, including duplicate IDs, Unicode code points, unreachable destinations and cycles. The minified entry bundle remains above Vite’s warning threshold at 533.42 kB (141.23 kB gzip).
@@ -80,6 +82,6 @@ Production build and route tests run via npm run build and npm test. Local Chrom
 
 ## Next session
 
-The initial roadmap is complete. Review entry bundle size, deep links and mobile reading before deployment. No deployment has been performed.
+The initial roadmap is complete. Verify the live domain, direct lesson links and mobile reading. Review the entry bundle size warning.
 
 A future extension could cover backend system design through end-to-end case studies. Start with requirements and capacity, then connect the client, API contracts, data model, consistency, queues, caching, authorization, failure recovery, observability and rollout. Ask learners to defend trade-offs across the whole system. This direction is outside the current 97 topics. Wait for a separate request before expanding the roadmap.
