@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+The team removed the confirmation for reversible archives. A new report shows that archived tasks with attachments come back without their files.
+
+<ScenarioLab title="Evidence changes halfway through rollout" prompt="How should the team respond?" options={[
+  {
+    "label": "Keep the release because the team already agreed",
+    "result": "The agreement depended on complete recovery.",
+    "explanation": "Following the original goal means reconsidering the decision when that condition changes."
+  },
+  {
+    "label": "Pause the affected flow and reproduce the loss",
+    "result": "The original reversibility assumption failed.",
+    "explanation": "Protect affected records, check recovery options and keep the simpler flow only for cases known to restore completely."
+  },
+  {
+    "label": "Restore every old dialog permanently",
+    "result": "That may be wider than necessary.",
+    "explanation": "Contain the risk immediately. Then identify the affected cases and retest the recovery rule before choosing a permanent design."
+  }
+]} />
