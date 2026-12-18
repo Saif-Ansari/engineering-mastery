@@ -1,0 +1,5 @@
+With adjacency lists and ordinary expected constant-time lookups, a full traversal visits each reachable vertex once and inspects each outgoing edge once. That gives `O(V + E)` time. The visited information and queue or stack can require `O(V)` additional space.
+
+A folder tree with one child at each level can make recursive calls as deep as the number of folders. In JavaScript a very deep tree can exhaust the call stack. Use an explicit stack when depth is unbounded. A wide tree can put many siblings in a BFS queue at once.
+
+When edges have different costs, fewest hops can be misleading. A direct path taking ten minutes loses to two paths of one minute each. For nonnegative edge weights, consider Dijkstra’s algorithm and prioritize total cost.

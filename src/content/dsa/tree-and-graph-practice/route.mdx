@@ -1,0 +1,26 @@
+```js
+function fewestClicks(graph, start, goal) {
+  const queue = [start];
+  const parent = new Map([[start, null]]);
+  for (let head = 0; head < queue.length; head++) {
+    const page = queue[head];
+    if (page === goal) {
+      const path = [];
+      for (let p = goal; p !== null; p = parent.get(p)) {
+        path.push(p);
+      }
+      return path.reverse();
+    }
+    for (const next of graph.get(page) ?? []) {
+      if (parent.has(next)) continue;
+      parent.set(next, page);
+      queue.push(next);
+    }
+  }
+  return null;
+}
+```
+
+Assume page IDs are strings. The parent map doubles as the visited set. Marking a node when it enters the queue prevents two parents from scheduling the same page. Moving an index through the array avoids repeatedly removing the first element.
+
+Try `fewestClicks(links, "Home", "Reset")`. You get Home, Account, Reset. The number of edges is one less than the number of pages. A missing destination returns null. Starting at the goal gives a one-page path.

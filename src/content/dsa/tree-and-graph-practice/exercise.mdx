@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Home links to Search and Account. Both link to Reset. Reset has no outgoing links. Search is processed first.
+
+<ScenarioLab title="Trace a shared neighbour" prompt="What happens when Account also discovers Reset?" options={[
+  {
+    "label": "Declare a cycle",
+    "result": "A shared child can be perfectly valid.",
+    "explanation": "There is no directed path from Reset back to a page on the current path."
+  },
+  {
+    "label": "Add Reset again for every parent",
+    "result": "That can multiply the work.",
+    "explanation": "For one shortest route the first parent is sufficient. Finding every shortest route would need a different result structure."
+  },
+  {
+    "label": "Keep Search as the first parent",
+    "result": "The first route is already shortest.",
+    "explanation": "Both routes take two clicks. Marking Reset when queued prevents duplicate work. A different neighbour order could find the other equally short path."
+  }
+]} />

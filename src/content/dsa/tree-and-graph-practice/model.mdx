@@ -1,0 +1,15 @@
+In a rooted folder tree, every folder except the root has one parent. Following children leads downward. In our help center, two pages point to Reset. A link back to Home can even create a cycle.
+
+List the outgoing neighbours of each page. A page with no outgoing link gets an empty list.
+
+```js
+const links = new Map([
+  ["Home", ["Search", "Account"]],
+  ["Search", ["Filters"]],
+  ["Account", ["Reset"]],
+  ["Filters", ["Reset"]],
+  ["Reset", ["Home"]]
+]);
+```
+
+This is an adjacency list. For a two-way path, record both directions. If a graph can have disconnected pages, a traversal from Home visits only those reachable from Home.

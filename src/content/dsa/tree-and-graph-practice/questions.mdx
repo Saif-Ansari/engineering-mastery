@@ -1,0 +1,28 @@
+Try each question before revealing the answer.
+
+**Why does the parent map also work as a visited set?**
+
+<details>
+<summary>Answer</summary>
+
+A node gets an entry at first discovery, including the starting node. Later incoming links can see it is already scheduled.
+
+</details>
+
+**How could a folder counter overcount on a graph?**
+
+<details>
+<summary>Answer</summary>
+
+Two branches could reach the same folder. Decide whether the goal counts paths or unique folders and track identity accordingly.
+
+</details>
+
+**Why does a directed edge to a finished node differ from an edge to an active ancestor?**
+
+<details>
+<summary>Answer</summary>
+
+The finished node was fully checked. An active ancestor already has a path down to the current node, so the new edge closes a loop.
+
+</details>

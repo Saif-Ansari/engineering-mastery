@@ -1,0 +1,27 @@
+Suppose Build needs both Lint and Test. Both need Install. Seeing Install twice is harmless. If Install also requires Build, the tasks can never start.
+
+Distinguish a node currently being explored from one whose entire dependency list has been checked.
+
+```js
+function hasCycle(graph) {
+  const active = new Set();
+  const finished = new Set();
+  function visit(node) {
+    if (active.has(node)) return true;
+    if (finished.has(node)) return false;
+    active.add(node);
+    for (const next of graph.get(node) ?? []) {
+      if (visit(next)) return true;
+    }
+    active.delete(node);
+    finished.add(node);
+    return false;
+  }
+  for (const node of graph.keys()) {
+    if (visit(node)) return true;
+  }
+  return false;
+}
+```
+
+A link to an active ancestor closes a directed loop. A link to a finished node reuses work. Starting from every remaining key catches cycles outside the first connected region. For undirected graphs, an edge back to the immediate parent needs different handling.

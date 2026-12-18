@@ -1,0 +1,12 @@
+Start with Home. Put its neighbours in a queue. A queue takes out the oldest waiting page first. Record the page you came from when you first discover a neighbour.
+
+| Page processed | Waiting afterward | Newly discovered |
+| --- | --- | --- |
+| Home | Search, Account | Search, Account |
+| Search | Account, Filters | Filters |
+| Account | Filters, Reset | Reset |
+| Filters | Reset | None |
+
+When Filters also points to Reset, keep the earlier discovery. Reset already has a parent, Account. Follow parents back to Home and reverse the route.
+
+This is breadth-first search, or BFS. A queue processes all pages at one distance before going farther. That’s why the first discovery gives the fewest clicks when every edge has equal cost.

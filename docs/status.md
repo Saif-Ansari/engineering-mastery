@@ -1,12 +1,15 @@
 # Current handoff
 
-**Stage — Eleven subjects available with 93 topics and 1,084 sections.** See [run instructions](../README.md). No deployment or remote data storage.
+**Stage — All 12 subjects available with 97 topics and 1,130 sections.** See [run instructions](../README.md). No deployment or remote data storage.
 
 ## Curriculum tracker
 
-The Library derives publication status from the [ordered roadmap](../src/roadmap.ts) and published MDX files. The roadmap has 12 subjects and 97 topics. JavaScript has ten published topics. React has all twelve planned topics and Frontend System Design has all fifteen. Practical Data Structures has all seven planned topics. Engineering Decisions and UI and UX Design each have all seven planned topics. Networking has all fourteen topics. Backend Engineering has sixteen. Observability and Reliability and the three DSA Practice topics remain planned. Deployment has one. HTML and CSS Essentials and TypeScript Essentials each have both planned topics. Home and Library show all subjects in a single list. Future subjects display Planned without a link. Only published topics are shown in the app. See the live Library for current counts. Publication does not imply learner completion or a full technical audit.
+The Library derives publication status from the [ordered roadmap](../src/roadmap.ts) and published MDX files. All 97 topics in the current 12-subject roadmap are published. Backend Engineering includes all 17 topics. DSA Practice remains a separate optional subject with three topics. Publication tracks content availability independently of learner progress. A full technical and accessibility audit remains open.
 
 ## Working now
+
+- Observability and Reliability (12 sections) follows a delayed save from browser to gateway, connection pool and database, combining signals, incident response and recovery. DSA Practice covers Complexity and Problem Solving (11), Array and String Patterns (11) and Tree and Graph Practice (12). Each has a worked trace, optional scenario, recap and reasoning questions. Sources checked on 2026-12-18.
+- Production build and 74 app tests passed. Chromium checked the 46 new sections at 320, 360, 768 and 1440px across both themes, activating all 12 scenario choices with Enter. Separate checks ran the published JavaScript examples against 3,280 small arrays and 512 directed graphs, including duplicate IDs, Unicode code points, unreachable destinations and cycles. The minified entry bundle remains above Vite’s warning threshold at 533.42 kB (141.23 kB gzip).
 
 - Ten topics add 95 sections. Networking adds WebSockets and Server-Sent Events (9), Container and Cloud Networking (9), Network Security and VPNs (9) and Performance and Troubleshooting (10). Backend adds Caching and Redis (9), Background Jobs, Queues and Events (9), Real-Time Backends (9), Architecture and Integration (10), Backend Security (10) and Testing Backend Systems (11). References checked on 2026-12-18.
 - Protocol and server delivery lessons share reconnect examples. Container, VPN and infrastructure configuration are explained through local scenarios. Redis, queue, webhook and upload examples describe contracts and recovery without live infrastructure. Testing uses an in-memory FastAPI example, with database and external-service checks discussed separately.
@@ -77,4 +80,6 @@ Production build and route tests run via npm run build and npm test. Local Chrom
 
 ## Next session
 
-The requested batches are complete. Wait for a new request before adding content. Use the [roadmap](../src/roadmap.ts) for subject order and the [teaching style](curriculum.md#teaching-style) for tone. Keep free exploration and personal progress separate from publication status.
+The initial roadmap is complete. Review entry bundle size, deep links and mobile reading before deployment. No deployment has been performed.
+
+A future extension could cover backend system design through end-to-end case studies. Start with requirements and capacity, then connect the client, API contracts, data model, consistency, queues, caching, authorization, failure recovery, observability and rollout. Ask learners to defend trade-offs across the whole system. This direction is outside the current 97 topics. Wait for a separate request before expanding the roadmap.

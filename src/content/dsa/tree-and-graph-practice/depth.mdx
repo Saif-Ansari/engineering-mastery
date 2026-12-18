@@ -1,0 +1,15 @@
+Now count every file under a folder. Each folder has a number of direct files and a list of child folders. Before the parent knows its total, it needs the totals of its children.
+
+```js
+function fileCount(folder) {
+  let total = folder.files;
+  for (const child of folder.children) {
+    total += fileCount(child);
+  }
+  return total;
+}
+```
+
+Imagine a root with one file and two children containing two and four files. Each child has no children of its own. The first returns two. The second returns four. The root returns seven.
+
+This is a depth-first traversal. Each call explores a complete subtree. The parent combines results after its children, a pattern called postorder. For a true tree you don’t need a visited set. If links can point back to ancestors, revisit that assumption.
