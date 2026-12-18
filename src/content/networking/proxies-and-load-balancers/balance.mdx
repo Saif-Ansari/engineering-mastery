@@ -1,0 +1,5 @@
+Round robin rotates through eligible destinations. It works well for similar machines doing similarly sized jobs. But imagine that A is processing three large exports while B has already finished three small lookups.
+
+Least connections can favor B when fewer connections suggest more capacity. It can still mislead when one connection carries many requests. Weighted routing can give a more capable machine a larger share.
+
+A transport-level balancer can choose a target for a connection using network information. An HTTP-aware balancer can choose by path, host or headers when it can read the request. Those are often called layer 4 and layer 7 respectively.

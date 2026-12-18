@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A gateway routes equally to A, B and C. After a release roughly one third of reads fail. All three answer the basic health check.
+
+<ScenarioLab title="One release, three servers" prompt="What comparison would most quickly test the bad-copy hypothesis?" options={[
+  {
+    "label": "Group failures by selected target and release",
+    "result": "You can see whether errors concentrate on C.",
+    "explanation": "Compare equivalent requests and inspect readiness if the failures follow one copy. Safely drain it while investigating."
+  },
+  {
+    "label": "Triple every timeout",
+    "result": "The failure may be immediate.",
+    "explanation": "Measure time spent and the selected target before changing the wait budget."
+  },
+  {
+    "label": "Turn on sticky sessions",
+    "result": "Some readers might stay on a broken copy.",
+    "explanation": "Affinity can hide the pattern from individual users while leaving the fault in place."
+  }
+]} />

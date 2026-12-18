@@ -1,0 +1,5 @@
+A process can answer a simple ping while failing every real task lookup. Separate two questions. Is the process alive? Is this copy ready to serve requests?
+
+Use a bounded readiness check that reflects the work the instance can do. Require enough evidence to avoid repeatedly adding and removing a server after one slow reply. If every copy depends on the same database, removing all of them during a brief outage can make recovery harder.
+
+During deployment, start a new copy, wait for readiness and route a small amount of traffic to it. Stop assigning new work to the old copy and give existing requests time to finish. This is connection draining.

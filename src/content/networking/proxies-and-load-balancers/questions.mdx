@@ -1,0 +1,28 @@
+Try each question before revealing the answer.
+
+**Why can a login work only on alternate requests?**
+
+<details>
+<summary>Answer</summary>
+
+A session may exist only on one instance. Compare request targets and session storage.
+
+</details>
+
+**When is HTTP-aware routing useful?**
+
+<details>
+<summary>Answer</summary>
+
+When routing depends on a host, path or another HTTP field, such as sending assets and tasks to different services.
+
+</details>
+
+**Can a 504 prove that an update failed?**
+
+<details>
+<summary>Answer</summary>
+
+No. The gateway may have stopped waiting while the upstream completed the write. Check the outcome before repeating it.
+
+</details>

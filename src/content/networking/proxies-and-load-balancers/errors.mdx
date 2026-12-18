@@ -1,0 +1,5 @@
+A 502 can mean the gateway received an invalid upstream response or the upstream connection failed. A 503 indicates temporary unavailability, sometimes because no eligible instances remain. A 504 indicates the gateway waited too long for an upstream response.
+
+Those numbers describe what a responder observed. Check which layer produced the response, the selected target and how long each step took. Match the request ID across gateway and application logs.
+
+Give downstream calls a smaller time budget than the caller has left. A timeout after a write leaves the result uncertain. Blind gateway retries can create duplicate orders.

@@ -1,0 +1,5 @@
+Suppose A keeps login sessions only in its own memory. B receives your next request and has no record of your sign-in.
+
+A sticky routing rule can send you back to A. That buys time, but the session still disappears when A restarts. Shared session storage or appropriately verified credentials can let any eligible instance handle the next request.
+
+A WebSocket remains associated with its established connection. A replacement instance can’t inherit the whole conversation automatically. Plan for reconnect, reauthorization and replay from a confirmed position when draining long-lived connections.

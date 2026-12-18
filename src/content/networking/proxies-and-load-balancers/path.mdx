@@ -1,0 +1,11 @@
+A forward proxy acts for clients going out to other sites. A reverse proxy acts for the site receiving requests. Follow a reverse proxy handling a task.
+
+```text
+Browser → board.example.org → gateway
+                              /assets → file service
+                              /tasks  → app A or B
+```
+
+The gateway can handle TLS, route paths, limit request sizes and pass a request ID downstream. The app may see the gateway’s network address as its immediate peer.
+
+Forwarded headers can communicate the original host, scheme and client address. Accept those claims only from configured trusted intermediaries that replace or sanitize incoming values. A client-supplied header alone is weak evidence of identity.
