@@ -1,0 +1,5 @@
+A cookie has rules about where it travels. Secure restricts it to secure transport in normal use. HttpOnly prevents page JavaScript from reading the cookie directly. SameSite controls when a browser includes it in cross-site requests.
+
+Automatic sending is convenient. It also means the presence of a valid cookie alone doesn’t establish that the user intended a change. For cookie-authenticated writes use the framework’s protection against cross-site request forgery, such as a verified token and appropriate origin checks. Choose SameSite settings that fit the sign-in flow.
+
+HttpOnly doesn’t prevent a harmful script already running on the page from making requests as the user. Safe rendering and script controls still matter.

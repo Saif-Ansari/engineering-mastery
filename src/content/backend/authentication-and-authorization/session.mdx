@@ -1,0 +1,5 @@
+Imagine signing in with a password. A trusted authentication library checks it against a stored password hash. Password storage uses a slow password-hashing algorithm such as Argon2id with a unique salt. Keep plaintext passwords out of storage and logs.
+
+After successful sign-in, the server can create a session record and give the browser a fresh random identifier in a cookie. The browser includes that cookie on matching requests. The server looks up the session, checks its lifetime and identifies the account.
+
+Rotate the session ID at sign-in and important privilege changes. Expire old sessions and invalidate the server record at sign-out. Deleting the visible account menu alone wouldn’t end the session.

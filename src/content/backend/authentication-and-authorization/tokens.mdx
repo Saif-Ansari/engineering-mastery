@@ -1,0 +1,5 @@
+An API can accept a bearer access token. Whoever holds a usable token can present it, so protect it in transit and keep it out of URLs and logs.
+
+A signed JWT can carry claims such as the issuer, intended audience and expiry. A signature allows the recipient to verify integrity. The payload is often readable. Use a maintained verifier with explicit trusted issuers, keys and algorithms. Check the audience and lifetime too.
+
+A role inside a token can become outdated when membership changes. Short lifetimes limit that window. Sensitive operations may need current server-side checks. A server session can be simpler when immediate revocation is important.

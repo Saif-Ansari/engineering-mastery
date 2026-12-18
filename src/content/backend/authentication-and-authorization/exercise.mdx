@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A teammate had editing rights yesterday. Today their membership is read-only. The old browser tab still shows Save.
+
+<ScenarioLab title="The tab stayed open overnight" prompt="What should happen when they submit?" options={[
+  {
+    "label": "Accept the change because the session is valid",
+    "result": "The user’s identity is only one input.",
+    "explanation": "A valid session can belong to someone whose board permissions have changed."
+  },
+  {
+    "label": "Check current permission on the task’s board",
+    "result": "The write is refused.",
+    "explanation": "Explain that editing access changed. Refresh the controls and handle any draft according to the current data policy."
+  },
+  {
+    "label": "Ask for the password again",
+    "result": "Reauthentication cannot grant an absent role.",
+    "explanation": "It may confirm who is present. The board still needs to authorize the action."
+  }
+]} />

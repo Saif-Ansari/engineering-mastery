@@ -1,0 +1,13 @@
+A person can be an editor on board 7 and a viewer on board 9. The server knows which board owns task 42. Use that relationship when deciding whether to allow a rename.
+
+```python
+def may_rename(user_id, task, membership):
+    if user_id is None:
+        return False
+    role = membership.get((user_id, task["board_id"]))
+    return role in {"owner", "editor"}
+```
+
+Here the caller supplies a verified user ID, a task loaded from trusted storage and current membership data. A missing membership denies access. A real handler must enforce the rule when it writes and account for changes between checking and saving.
+
+Test the same user on two boards, a missing membership and a revoked role. Hiding Edit helps explain the interface. Enforcing the rule at the service protects the data.
