@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Change one assumption at a time. This is called **sensitivity analysis**. It shows whether a conclusion depends on a number you barely trust.
+
+<ScenarioLab title="A new measurement" prompt="Automatic loading now scores 5 for data efficiency. Everything else stays the same. Which option leads?" options={[
+  {
+    "label": "Automatic loading",
+    "result": "Its total rises from 23 to 27.",
+    "explanation": "The two-point gain is multiplied by a weight of two. It narrowly passes Load more at 26. Check how reliable that estimate is."
+  },
+  {
+    "label": "Load more",
+    "result": "It still scores 26.",
+    "explanation": "It led under the original assumptions. The new measurement changes a criterion with enough weight to reverse the result."
+  },
+  {
+    "label": "They tie",
+    "result": "The margin is one point.",
+    "explanation": "That difference may be smaller than the uncertainty in the scores. A short trial could be more useful than arguing over one point."
+  }
+]} />
