@@ -1,0 +1,12 @@
+The screen needs each title beside the owner’s name. A **join** matches rows using a rule.
+
+```text
+SELECT t.title, p.name
+FROM tasks AS t
+LEFT JOIN people AS p ON p.id = t.owner_id
+ORDER BY t.id;
+```
+
+For Review, owner 1 matches Mina. Ship does too. Test has no owner. A left join keeps every row from the left table, so Test survives with a missing name. An inner join returns only matching pairs and drops Test.
+
+Notice the direction. Start from people instead if the question is “Who has no tasks?” The side you keep should match the promise the screen makes.

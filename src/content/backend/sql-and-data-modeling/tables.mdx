@@ -1,0 +1,23 @@
+Start with two tables. The examples in this lesson run in order in an empty PostgreSQL practice database.
+
+```text
+CREATE TABLE people (
+  id integer PRIMARY KEY,
+  name text NOT NULL
+);
+
+CREATE TABLE tasks (
+  id integer PRIMARY KEY,
+  title text NOT NULL CHECK (trim(title) <> ''),
+  owner_id integer REFERENCES people(id),
+  done boolean NOT NULL DEFAULT false
+);
+
+INSERT INTO people VALUES (1, 'Mina'), (2, 'Ari');
+INSERT INTO tasks (id, title, owner_id) VALUES
+  (42, 'Review', 1), (43, 'Ship', 1), (44, 'Test', NULL);
+```
+
+A **primary key** identifies one row. Two people can have the same name. They can’t share an ID in this table.
+
+The **foreign key** connects owner_id to a real person. A task can be unassigned because we allow NULL, meaning no owner value here. An invented owner 99 would fail. The title check rejects an empty title or one made of ordinary spaces.

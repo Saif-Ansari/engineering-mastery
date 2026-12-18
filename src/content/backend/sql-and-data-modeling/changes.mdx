@@ -1,0 +1,10 @@
+```text
+UPDATE people SET name = 'Min' WHERE id = 1;
+UPDATE tasks SET done = true WHERE id = 42;
+```
+
+Rerun the join. Both assigned tasks now show Min. Rerun the count and only Ship is open for Min. Before a broad update or delete, check which rows the same condition selects in a practice copy.
+
+A historical invoice might need the name exactly as it appeared when issued. Preserve that snapshot deliberately. Storing the current name once and retaining a historical value answer different questions.
+
+If one task needs many labels and a label belongs to many tasks, introduce a linking table with one row per task and label pair. A unique pair prevents adding the same label twice.

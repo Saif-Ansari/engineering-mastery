@@ -1,0 +1,14 @@
+A manager needs one line per teammate, even when they have nothing assigned.
+
+```text
+SELECT p.id, p.name, count(t.id) AS open_count
+FROM people AS p
+LEFT JOIN tasks AS t
+  ON t.owner_id = p.id AND t.done = false
+GROUP BY p.id, p.name
+ORDER BY p.id;
+```
+
+The join gathers matching open tasks. GROUP BY makes one group per person. Counting the task ID skips the missing match, so Mina has two and Ari has zero. Counting every output row with `count(*)` would give Ari one.
+
+Move the open-task condition into WHERE and the empty match disappears. Try explaining why before continuing.

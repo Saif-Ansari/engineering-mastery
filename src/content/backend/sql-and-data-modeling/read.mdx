@@ -1,0 +1,13 @@
+The board wants Mina’s open tasks in a predictable order.
+
+```text
+SELECT id, title
+FROM tasks
+WHERE owner_id = 1 AND done = false
+ORDER BY id
+LIMIT 10;
+```
+
+Read from the middle. Start with tasks. Keep open rows belonging to person 1. Return just the ID and title, in ID order, up to ten rows. You get Review and Ship.
+
+To find unassigned tasks use `owner_id IS NULL`. Comparing a missing value with an equals sign doesn’t produce a true match. If order matters, state it explicitly. The database can choose a different way to read rows tomorrow.

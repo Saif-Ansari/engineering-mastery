@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A Python service loads twenty tasks, then looks up each owner in a loop. If each lookup sends a separate query, that’s one list query plus twenty more. This pattern is called N+1.
+
+<ScenarioLab title="Build the board response" prompt="You need twenty tasks with their current owner names, including unassigned tasks. Which plan fits?" options={[
+  {
+    "label": "Fetch with a left join",
+    "result": "One query can return all twenty tasks.",
+    "explanation": "Join on the person ID and keep the task side. A second batched query for the distinct owner IDs can also work."
+  },
+  {
+    "label": "Fetch with an inner join",
+    "result": "Unassigned tasks vanish.",
+    "explanation": "The record must have a matching person to survive. That changes what the board means."
+  },
+  {
+    "label": "Store the name on every task",
+    "result": "Renaming gets expensive again.",
+    "explanation": "Each copy can drift. Keep a snapshot only when the feature needs a historical name."
+  }
+]} />
