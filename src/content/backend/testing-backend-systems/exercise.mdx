@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A test expects Review but sometimes sees Ship when run after a successful rename. Repeating the test alone always works.
+
+<ScenarioLab title="The test passes alone" prompt="Which change addresses the likely cause?" options={[
+  {
+    "label": "Wait two seconds before reading",
+    "result": "Shared state can remain changed indefinitely.",
+    "explanation": "A delay makes the suite slower without restoring the original record."
+  },
+  {
+    "label": "Create fresh state for each test",
+    "result": "A previous case may have changed shared data.",
+    "explanation": "Use a fresh app or isolated database setup. Run in several orders to confirm the dependency is gone."
+  },
+  {
+    "label": "Always run the successful rename last",
+    "result": "The dependency remains hidden.",
+    "explanation": "A later case or parallel worker can expose the same problem. Each test should establish its own starting point."
+  }
+]} />

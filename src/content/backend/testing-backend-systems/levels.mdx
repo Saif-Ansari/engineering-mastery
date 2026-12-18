@@ -1,0 +1,7 @@
+A **unit test** can check whether trimming spaces leaves an empty title. It runs without a browser or database.
+
+An **integration test** can send JSON through a framework route and inspect the resulting state. Another can exercise the real database constraints and transaction behavior.
+
+An **end-to-end test** can open the editor, type spaces, submit and reload. It verifies the journey across layers. When it fails, several different parts could be responsible.
+
+Keep many precise tests close to the rules and a smaller set of complete journeys covering important user promises. The right mix depends on where a mistake could hide.

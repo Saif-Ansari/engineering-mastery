@@ -1,0 +1,5 @@
+For an export, check separately that the endpoint records a job, the worker creates a result and a second delivery leaves one logical result. Simulate a crash between saving the file and acknowledging the job.
+
+Pass a controllable clock to expiry logic so you can check just before, exactly at and just after the deadline. Waiting in real time makes tests slow and unreliable. When polling is genuinely required, use a bounded deadline and report the last observed state.
+
+In continuous integration, run fast checks on each change and keep meaningful integration tests close to the code they protect. Coverage can reveal an untouched branch. It cannot tell you whether anyone checked the right outcome.

@@ -1,0 +1,5 @@
+Use an isolated test database running the same database engine for migrations, foreign keys, uniqueness and concurrent version checks. Start with known records. Create two independent sessions reading the same version and verify that only one conflicting edit succeeds.
+
+Use small data factories to create a viewer, an editor and a task on another board. Keep the important difference visible in the test. A large shared dataset can hide accidental dependencies.
+
+For an external calendar, substitute predictable replies in most tests. Include success, timeout and a repeated notification. Add a smaller contract check against an approved sandbox so your substitute doesn’t quietly drift away from the partner’s actual behavior.

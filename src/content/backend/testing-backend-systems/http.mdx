@@ -1,0 +1,20 @@
+```python
+@pytest.fixture
+def client():
+    with TestClient(make_app()) as session:
+        yield session
+
+def test_rejection_preserves_title(client):
+    response = client.patch("/task", json={"title": "   "})
+    assert response.status_code == 422
+    assert client.get("/task").json() == {"title": "Review"}
+
+def test_success_persists_trimmed_title(client):
+    response = client.patch("/task", json={"title": " Ship "})
+    assert response.status_code == 200
+    assert client.get("/task").json() == {"title": "Ship"}
+```
+
+Run `python -m pytest -q test_tasks.py` in the practice environment. Expect six cases including the three blank inputs. The fixture provides a fresh client to each test and closes it afterward.
+
+The second read proves what another request sees in this app instance. It cannot establish that a database committed or that a restart preserves the task. Test those properties with the actual storage layer.

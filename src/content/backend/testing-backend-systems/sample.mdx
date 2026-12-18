@@ -1,0 +1,38 @@
+Save this block as `test_tasks.py` in a practice folder. Use Python 3.10 or later with FastAPI, pytest and the test client dependencies installed. Append the next two blocks to the same file.
+
+```python
+import pytest
+from fastapi import FastAPI, HTTPException
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+class Rename(BaseModel):
+    title: str
+
+def clean_title(value):
+    result = value.strip()
+    if not result:
+        raise ValueError("Enter a title")
+    return result
+
+def make_app():
+    app = FastAPI()
+    record = {"title": "Review"}
+
+    @app.get("/task")
+    def read():
+        return record
+
+    @app.patch("/task")
+    def rename(change: Rename):
+        try:
+            title = clean_title(change.title)
+        except ValueError as error:
+            raise HTTPException(422, detail=str(error)) from error
+        record["title"] = title
+        return record
+
+    return app
+```
+
+Each call to make_app creates a new record. Notice that assignment happens after validation. That ordering is the rule we want to protect. Authentication and persistent storage are outside this small example.

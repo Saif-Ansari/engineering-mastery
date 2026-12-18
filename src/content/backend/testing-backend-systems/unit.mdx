@@ -1,0 +1,13 @@
+```python
+def test_trim():
+    assert clean_title("  Ship  ") == "Ship"
+
+@pytest.mark.parametrize("value", ["", " ", "   "])
+def test_blank(value):
+    with pytest.raises(ValueError, match="Enter a title"):
+        clean_title(value)
+```
+
+A plain assert expresses the expected result. The parameter list runs the blank test three times, so the report identifies the failing example. The raises block expects a particular exception from the enclosed call.
+
+If you know Jest, a Python test function plays the role of an individual test case. The useful habit is the same. Pick an input, perform one meaningful operation and check an observable result.
