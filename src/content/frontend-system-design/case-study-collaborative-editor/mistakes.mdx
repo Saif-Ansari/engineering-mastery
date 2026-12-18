@@ -1,0 +1,5 @@
+**Treating a socket as a merge algorithm.** A connection moves messages. Replicas still need rules for concurrent changes.
+
+**Using presence as history.** A cursor can vanish on disconnect. The edits behind it need durable storage.
+
+**Clearing local work on send.** A network handoff can precede a server crash. Use the acknowledgement your saving promise requires.

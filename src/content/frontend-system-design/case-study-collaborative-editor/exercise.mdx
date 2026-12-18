@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Both replicas show identical text after syncing. It now reads “Meet Monday Friday at noon”. The merge preserved characters, but the invitation is ambiguous.
+
+<ScenarioLab title="What did convergence guarantee?" prompt="Which response helps the authors resolve this?" options={[
+  {
+    "label": "Show the combined text and revision context",
+    "result": "The authors can choose the intended date.",
+    "explanation": "Agreement between replicas is a technical property. The meaning of the invitation still requires human judgment."
+  },
+  {
+    "label": "Use the fastest device clock",
+    "result": "Clock order cannot tell us the meeting date.",
+    "explanation": "A newer wall-clock value can erase a useful contribution. Clocks may also disagree."
+  },
+  {
+    "label": "Keep applying the same update",
+    "result": "The document may stay exactly the same.",
+    "explanation": "An idempotent update can safely repeat without resolving ambiguity. The next step is an intentional edit."
+  }
+]} />

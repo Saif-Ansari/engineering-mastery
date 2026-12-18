@@ -1,0 +1,5 @@
+Use five minutes to agree on offline guarantees and document types, ten to draw local editing and sync, fifteen on two competing operations, ten on access loss, comments and history, then five on tests.
+
+Run two clients from one starting document. Deliver updates in different orders, duplicate some and reconnect. Compare resulting content and verify local Undo. Test pasted content, unsupported formatting, keyboard access and input composition.
+
+Measure input delay, local queue age, initial document size and time to catch up. Pilot with compatible editor versions. A client that cannot preserve a new block type should avoid rewriting it.

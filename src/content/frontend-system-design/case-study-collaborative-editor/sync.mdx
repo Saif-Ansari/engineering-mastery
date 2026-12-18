@@ -1,0 +1,5 @@
+You have three local edits. The server has five updates you haven’t seen. Downloading the newest snapshot over your own document would lose the three.
+
+With Yjs, each replica can describe the updates it already knows using a **state vector**. Exchange those summaries and request the missing updates in both directions. Applying the same Yjs document update twice has the same document effect as applying it once. A separate “send email” side effect needs its own duplicate protection.
+
+After merging, keep unsent data until the server confirms storage. If permission changed, stop publishing, explain what happened and follow the product’s policy for recovering private drafts. The server must check access when joining and writing.

@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. How can all clients agree and the text still be wrong?**
+
+<details>
+<summary>Answer</summary>
+
+The merge algorithm can preserve changes and converge on an ambiguous sentence. It cannot infer the authors’ intended meaning.
+
+</details>
+
+**2. When is a version check enough?**
+
+<details>
+<summary>Answer</summary>
+
+For occasional overlapping saves where users can resolve conflicts manually, a conditional write and comparison UI may meet the need.
+
+</details>
+
+**3. Why can a clean snapshot still be unsafe for a returning device?**
+
+<details>
+<summary>Answer</summary>
+
+It may omit that device’s unsent changes. Reconcile them with the snapshot using a compatible sync protocol.
+
+</details>

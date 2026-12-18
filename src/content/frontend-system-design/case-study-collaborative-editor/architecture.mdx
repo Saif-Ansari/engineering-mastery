@@ -1,0 +1,12 @@
+```text
+Editor input → local document → immediate view
+                      ↓
+               pending updates ↔ sync service → durable history
+Remote selections ↔ temporary presence channel
+```
+
+The editor binding turns a keystroke into a local transaction. Update the view immediately. Store unsent updates locally if writing through a reload is promised. Send them when the connection allows. Show “Saved to server” only after the agreed durable acknowledgement.
+
+Let the editor manage text selection, composition and undo. The surrounding UI can own the toolbar, collaborators and sync status. Replacing the entire text on every remote edit can interrupt composition and reset the caret.
+
+Ten people typing five changes per second generate 50 changes. Forwarding each to nine peers gives 450 deliveries per second before batching. Batch small updates and send disposable cursor positions less often.

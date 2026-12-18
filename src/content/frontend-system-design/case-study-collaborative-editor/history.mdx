@@ -1,0 +1,5 @@
+Opening a three-year-old note by replaying every keystroke can be expensive. Store periodic snapshots with a known history boundary and a tail of later updates. Test that a fresh client and a long-offline client can both rejoin after compaction.
+
+Keep user-facing named revisions separate from internal synchronization data. Restoring an old revision on a live document should be an explicit new change with a preview. Check whether other people edited during that preview.
+
+For a whiteboard, many changes target separate shapes. Stable shape IDs help. Two users moving the same shape still need a rule. Cursor trails can expire while an accepted move must persist.

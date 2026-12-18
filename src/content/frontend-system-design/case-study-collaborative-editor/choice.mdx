@@ -1,0 +1,7 @@
+**Operational transformation**, or OT, adjusts operations against other edits. In our example an insertion before your position shifts your offset forward. A common design uses a server to order operations and clients to transform outstanding local changes.
+
+A **conflict-free replicated data type**, or CRDT, gives replicas rules for combining independently produced changes. A sequence CRDT can identify inserted content so that a position refers to neighbouring items as the text moves.
+
+For this offline-friendly editor, evaluate a mature CRDT library with an existing binding for the chosen rich-text editor. Budget for metadata, history and schema compatibility. A team with a reliable central OT service and mostly connected users may reasonably reuse it.
+
+Both approaches can make copies agree on text. Neither can decide whether a meeting should really happen on Monday.
