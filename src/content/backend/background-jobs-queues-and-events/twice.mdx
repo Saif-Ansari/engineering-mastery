@@ -1,0 +1,5 @@
+The worker stored the report. It crashed before acknowledging completion to the queue. Another worker receives job 81. What prevents a second report or notification?
+
+Use the same job identity throughout. Check the stored outcome, coordinate competing workers and publish the final result under a stable identity. A finished job can return its existing result. For external effects, use the provider’s duplicate protection when available.
+
+A broker confirming receipt to a producer and a worker acknowledging processing are separate events. Neither proves that a person opened the file. Design for a repeated delivery even if duplicates are uncommon.

@@ -1,0 +1,28 @@
+Try each question before revealing the answer.
+
+**Why can a job be delivered twice after apparent success?**
+
+<details>
+<summary>Answer</summary>
+
+The worker may finish its effect and fail before the broker receives its acknowledgement.
+
+</details>
+
+**What is the difference between accepted and ready?**
+
+<details>
+<summary>Answer</summary>
+
+Accepted records responsibility for the job. Ready confirms the result is available.
+
+</details>
+
+**When would you stop retrying?**
+
+<details>
+<summary>Answer</summary>
+
+When the error requires changed input or permission, or when the retry budget is exhausted and investigation is needed.
+
+</details>

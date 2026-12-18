@@ -1,0 +1,5 @@
+A temporary storage outage may recover. Retry with increasing waits, some randomness and a limit. An unsupported report format won’t improve with another minute of waiting. Give the user a useful correction.
+
+After repeated failures, isolate the job for investigation in a dead-letter queue. Record a safe reason and attempt count. Fix the cause before replaying. A replay can still repeat a side effect.
+
+For a scheduled daily export, use a stable identity for the schedule and intended business date. Define the time zone and what happens if yesterday’s job is still running.

@@ -1,0 +1,5 @@
+“Generate report 81” is a command for a responsible worker. “Report 81 became ready” is an event describing a fact. Notifications and audit processing can both care about that event.
+
+In a work queue, consumers typically compete to handle each job. In a retained log, independent consumer groups can keep their own positions and reread older events within the retention period.
+
+What if the database records Ready and the process dies before publishing the event? Save an outgoing event record alongside the status change in one transaction. A publisher delivers those records later. This outbox closes the gap between committing and scheduling publication. Consumers still need to handle repeats.

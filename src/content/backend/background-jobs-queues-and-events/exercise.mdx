@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A queue receives 12 reports each minute. Three workers each finish three reports per minute. Assume a steady rate and no retries.
+
+<ScenarioLab title="The line keeps growing" prompt="How many extra jobs accumulate in ten minutes?" options={[
+  {
+    "label": "30 jobs",
+    "result": "The group completes nine per minute.",
+    "explanation": "Twelve arrive and nine finish. The backlog grows by three per minute. Check the oldest waiting job and downstream capacity before adding workers."
+  },
+  {
+    "label": "120 jobs",
+    "result": "That counts arrivals only.",
+    "explanation": "The workers complete ninety reports during those ten minutes."
+  },
+  {
+    "label": "No jobs",
+    "result": "A working queue can still fall behind.",
+    "explanation": "Measure arrival and completion rates together. Successful individual jobs do not guarantee acceptable waiting times."
+  }
+]} />

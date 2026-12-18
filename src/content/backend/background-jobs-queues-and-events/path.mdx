@@ -1,0 +1,10 @@
+```text
+POST /exports     → 202 Accepted, job 81
+GET /exports/81   → queued
+GET /exports/81   → running
+GET /exports/81   → ready
+```
+
+A queue holds work until a worker can take it. The worker loads the permitted records, builds a file and records its location. The status endpoint checks the caller’s access before returning progress or a download.
+
+A small in-process background task can be convenient for best-effort housekeeping. If the application process stops, that work may disappear. A durable queue and stored job record are useful when a user depends on the result.
