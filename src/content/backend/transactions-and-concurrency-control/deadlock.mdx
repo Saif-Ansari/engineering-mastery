@@ -1,0 +1,5 @@
+One transaction locks task 42 and needs task 43. Another locks 43 and needs 42. Neither can finish first. That circular wait is a **deadlock**.
+
+Acquire shared sets of rows in a consistent order, such as ascending ID. Keep transactions short. PostgreSQL can detect a deadlock and abort a participant. Retry an eligible failed transaction with a limit and a delay.
+
+A rejection for a stale human draft is different. Retrying with a newer version without asking can erase the change you were trying to protect. Also keep irreversible effects such as sending a notification outside a retried block. Record the intent to send alongside the write when reliable delivery matters.

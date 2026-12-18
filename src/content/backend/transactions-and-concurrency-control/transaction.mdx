@@ -1,0 +1,18 @@
+Suppose a rename must also add a history entry. A crash between those writes could leave a new title with no explanation.
+
+Using the tasks table from SQL and Data Modeling, create a history table once in your practice database.
+
+```text
+CREATE TABLE task_history (
+  task_id integer REFERENCES tasks(id),
+  title text NOT NULL
+);
+BEGIN;
+UPDATE tasks SET title = 'Review checkout' WHERE id = 42;
+INSERT INTO task_history VALUES (42, 'Review checkout');
+COMMIT;
+```
+
+BEGIN groups the work into a **transaction**. COMMIT makes the group permanent. If a statement fails, roll back the transaction. Neither change should survive a rollback.
+
+Try changing COMMIT to ROLLBACK with a different sample title. Read both tables afterward. This all-or-nothing promise is called atomicity. It doesn’t tell us whether the editor began with an old title.

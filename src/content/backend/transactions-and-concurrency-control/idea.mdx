@@ -1,0 +1,5 @@
+You open “Review checkout” on your laptop. A teammate opens the same task. You rename it “Review mobile checkout”. A moment later they save “Review guest checkout”. Both screens say Saved. When you reload, your change is gone.
+
+Each request worked in isolation. The second request used a copy that was already out of date. This is a **lost update**.
+
+There are two different promises to make. One save should finish completely or leave no partial changes. Two saves happening together should also follow an agreed rule. Let’s separate them.

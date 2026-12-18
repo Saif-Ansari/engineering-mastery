@@ -1,0 +1,11 @@
+Imagine two workers trying to assign the last available room. The choice depends on reading current availability, checking a rule and writing several rows. A short lock can make the second worker wait for the first to finish.
+
+```text
+BEGIN;
+SELECT id, title FROM tasks WHERE id = 42 FOR UPDATE;
+ROLLBACK;
+```
+
+The practice block acquires a row lock and releases it without changing the task. A competing writer can wait while the transaction is open. Ordinary reads in PostgreSQL can still see a committed version.
+
+Use this pattern for short server-side decisions. Don’t keep a transaction open while a person edits a form or while you wait for a remote service. For a long editing session, checking a version at save time is usually easier.

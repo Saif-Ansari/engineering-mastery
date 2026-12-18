@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. Why doesn’t a transaction alone protect an hour-old draft?**
+
+<details>
+<summary>Answer</summary>
+
+The draft was read before the save transaction began. The database needs an expected version or another rule to detect the stale intention.
+
+</details>
+
+**2. Which change should reach history after a rejected save?**
+
+<details>
+<summary>Answer</summary>
+
+Only an accepted change should be recorded as a successful rename. Check the update result before inserting history.
+
+</details>
+
+**3. Why retry the entire transaction after a serialization failure?**
+
+<details>
+<summary>Answer</summary>
+
+Earlier reads influenced the decision. Repeating only the write can reuse assumptions that are no longer true.
+
+</details>

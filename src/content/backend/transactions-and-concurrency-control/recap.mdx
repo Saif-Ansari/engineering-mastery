@@ -1,0 +1,1 @@
+“I group related writes in a transaction and choose a separate rule for competing edits. For a long-lived draft I check the version during the update. For a short critical operation I may lock rows in a stable order. I distinguish an automatic database retry from a human conflict that needs comparison.”

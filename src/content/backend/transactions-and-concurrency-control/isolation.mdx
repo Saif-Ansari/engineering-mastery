@@ -1,0 +1,7 @@
+You load a board total, then load its rows. A teammate adds a task between those queries. You see ten in the header and eleven in the list.
+
+At PostgreSQL’s usual **Read Committed** level, each ordinary SELECT sees a snapshot as that statement starts. Two statements can see different committed data.
+
+**Repeatable Read** keeps a stable transaction snapshot for these reads. That helps with a consistent report. It can still allow some cross-row rule violations when writers update different records.
+
+**Serializable** aims for an outcome consistent with transactions taking turns. The database may reject one attempt to achieve that. Be ready to retry the whole transaction using fresh reads. Prefer a direct database constraint when it can express the rule.

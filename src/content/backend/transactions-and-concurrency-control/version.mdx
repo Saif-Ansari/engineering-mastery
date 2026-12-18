@@ -1,0 +1,14 @@
+Give the record a version. Use 7 here so we can follow the same number in both tabs.
+
+```text
+ALTER TABLE tasks ADD COLUMN version integer NOT NULL DEFAULT 7;
+
+UPDATE tasks
+SET title = 'Review mobile checkout', version = version + 1
+WHERE id = 42 AND version = 7
+RETURNING title, version;
+```
+
+The first editor gets version 8. Run the update again with a different title and the same expected version. No row matches. The check and write happen together, so the second editor can’t silently replace the first change.
+
+A zero-row result can also mean deletion or a scope mismatch. Check access before returning the current record. In the full save flow, add a history entry only when the update succeeds, in the same transaction.

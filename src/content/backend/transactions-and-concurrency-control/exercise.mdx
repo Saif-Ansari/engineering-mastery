@@ -1,0 +1,9 @@
+import { SaveRace } from "../../../activities/SaveRace"
+
+Both writers opened version 7. Save one draft and then the other. Reset and reverse the order. Then turn off the version check and repeat. This is a local simulation.
+
+<SaveRace />
+
+With the check enabled the first save advances the stored version. The second writer still expects 7, so the draft stays available for comparison. With the check off, the last writer replaces the title.
+
+The version check protects the saved words. The interface protects the rejected words. To resolve a conflict, show both versions and let the writer submit a deliberate new edit against the latest version.
