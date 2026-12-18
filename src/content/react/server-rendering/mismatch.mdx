@@ -1,0 +1,15 @@
+The server prints a sale time in UTC. Your browser calculates the local time in Tokyo. Both times describe the same event, but the initial strings differ. Hydration expects the same output.
+
+Render one deterministic value first. Then enhance it on the client.
+
+```tsx
+function SaleTime({ iso }: { iso: string }) {
+  const [local, setLocal] = useState<string | null>(null);
+  useEffect(() => {
+    setLocal(new Date(iso).toLocaleString());
+  }, [iso]);
+  return <time dateTime={iso}>{local ?? iso}</time>;
+}
+```
+
+For a changing event, key this component by its ISO timestamp to avoid briefly showing an earlier event’s local time. Reserve space for the formatted label. Other common sources of mismatches include random IDs, invalid nesting and reading browser storage during the initial render.

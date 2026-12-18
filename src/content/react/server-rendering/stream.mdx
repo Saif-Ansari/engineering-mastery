@@ -1,0 +1,12 @@
+The title is ready in 100 ms. Reviews need two seconds. Waiting for everything makes the slowest section decide when the page appears.
+
+```tsx
+<ProductSummary />
+<Suspense fallback={<p>Loading reviews…</p>}>
+  <Reviews />
+</Suspense>
+```
+
+With a streaming renderer and a Suspense-enabled data source, the server can send the summary and fallback first. The reviews follow when ready. A fetch started inside an effect after mounting won’t trigger this server fallback.
+
+React can hydrate boundaries separately and prioritize work around an interaction. Keep the main purchase details together so a visitor sees a coherent first view. Test whether your hosting path buffers chunks and whether the fallback reserves enough space.

@@ -1,0 +1,12 @@
+Imagine the server sends a button saying “Save for later”. The browser displays it. React runs the component with the same initial product and connects its behavior to the existing page. This handoff is **hydration**.
+
+```tsx
+import { hydrateRoot } from "react-dom/client";
+
+const root = document.getElementById("root");
+if (root) hydrateRoot(root, <ProductPage product={initialProduct} />);
+```
+
+Here the framework supplies the page and the initial data. Hydrating with the same data avoids a second fetch producing a different first view. Only send data the visitor is allowed to read.
+
+A plain link can navigate before React loads. A button that depends entirely on a client handler has fewer guarantees. Test the page with a slow script download before promising an interaction works immediately.

@@ -1,0 +1,7 @@
+**In the browser.** A client-rendered page might arrive with an empty container. The browser downloads JavaScript, starts React, requests the product and builds the view. This can suit a signed-in tool where most time is spent moving around after startup.
+
+**For each request.** The server can read the product and send HTML with the price already in it. This is server-side rendering. The phone may show useful content sooner, though a slow product database can delay the first HTML.
+
+**Ahead of time.** A build can produce the HTML once and reuse it. This is static generation. A public guide is a good fit. A changing price needs a refresh policy, and checkout must verify it again.
+
+Pick per page or region. A public description and a private saved-items count have very different sharing rules.

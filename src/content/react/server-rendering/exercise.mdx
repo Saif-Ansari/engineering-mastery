@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A cached page can be extremely fast. The cache key also determines who might receive the same bytes.
+
+<ScenarioLab title="Review a caching plan" prompt="The description is public. The page also says \u201cSaved by you\u201d. What can safely be shared across unrelated visitors?" options={[
+  {
+    "label": "Cache the complete personalized page by URL",
+    "result": "A visitor may see another account’s state.",
+    "explanation": "The URL alone doesn’t distinguish users. Check the actual response body, including embedded data."
+  },
+  {
+    "label": "Share the public description",
+    "result": "The reusable part has a clear boundary.",
+    "explanation": "Load the private state through an authorized account-specific path. Provide a neutral placeholder while it arrives."
+  },
+  {
+    "label": "Generate every page per request",
+    "result": "This can work with appropriate cache controls.",
+    "explanation": "It can cost more server time. Choose it if personalization dominates or the separate loading step harms the experience."
+  }
+]} />

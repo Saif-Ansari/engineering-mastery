@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. Why can a server-rendered page still ship a lot of JavaScript?**
+
+<details>
+<summary>Answer</summary>
+
+Interactive client components still need their code and dependencies in the browser. Sending HTML first doesn’t remove those dependencies.
+
+</details>
+
+**2. A visitor’s local date differs from the server date. What should the first render use?**
+
+<details>
+<summary>Answer</summary>
+
+Use the same supplied representation on both sides, then format locally after hydration or supply an agreed locale and time zone.
+
+</details>
+
+**3. Why might a Suspense fallback never appear during server rendering?**
+
+<details>
+<summary>Answer</summary>
+
+The data might already be ready or the request might only start in a client effect. Check the data source and streaming setup.
+
+</details>
