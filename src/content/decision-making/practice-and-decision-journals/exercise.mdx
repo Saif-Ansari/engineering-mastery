@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A release had no reported failures. The team skipped the planned recovery test because nobody had time. Later you learn that very few people used Archive.
+
+<ScenarioLab title="A good result from a weak process" prompt="What should the review say?" options={[
+  {
+    "label": "Count the prediction as correct",
+    "result": "No reported failures was a different measure.",
+    "explanation": "The forecast concerned independent recovery. You need observations of actual attempts."
+  },
+  {
+    "label": "Declare the design a failure",
+    "result": "A weak review process doesn’t prove a bad design.",
+    "explanation": "Improve the measurement and separate process quality from the outcome."
+  },
+  {
+    "label": "Record the low exposure and missing test",
+    "result": "There is too little evidence about recovery.",
+    "explanation": "The absence of reports is useful context. Schedule a direct check and leave the original prediction unresolved if it wasn’t measured."
+  }
+]} />
