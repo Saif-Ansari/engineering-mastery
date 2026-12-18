@@ -1,0 +1,5 @@
+The board needs tasks and teammates. Both requests only need the workspace ID. If the teammate list starts after the task list renders, two 300 ms waits cost roughly 600 ms. Starting them together can bring that closer to 300 ms.
+
+A comments request genuinely needs a selected task ID. Wait until you know it. For the next page of tasks, keep the server’s continuation token with the filter that produced it. Changing filters starts a new sequence.
+
+First load has no useful rows yet. A background refresh already has rows. If that refresh fails, keep the rows visible, say when they were last checked and offer Retry. Reserve “No tasks” for a successful empty result.

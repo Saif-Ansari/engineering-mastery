@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+You can update every affected list yourself when the membership rules are simple. If the server ranks, filters or paginates the list, refreshing it is often easier to get right.
+
+<ScenarioLab title="Close task 42" prompt="The detail says Done. The Open list still includes 42. The Done list is sorted by a server score. Which repair respects that ordering?" options={[
+  {
+    "label": "Refresh affected lists",
+    "result": "The server supplies membership and rank.",
+    "explanation": "Keep the confirmed detail and invalidate both list queries. Active lists can refresh while you show a small updating indicator."
+  },
+  {
+    "label": "Append to Done only",
+    "result": "Two copies can remain visible.",
+    "explanation": "Open still includes the task and the new position may be wrong. Page boundaries may change too."
+  },
+  {
+    "label": "Reload the entire app",
+    "result": "Unrelated work can disappear.",
+    "explanation": "This may fetch a correct list but can discard another draft. The affected query keys give you a smaller repair."
+  }
+]} />

@@ -1,0 +1,8 @@
+A read asks what exists. A write asks the server to change it. Query libraries often call a write a **mutation**.
+
+1. Start from version 7. Keep the typed title in a draft.
+2. Show the draft as pending if the change is easy to undo. Pause or ignore older reads that could overwrite it.
+3. The server returns version 8 with the cleaned title. Put that record in the detail entry. Mark affected lists stale so they can fetch their new contents.
+4. A delayed version 7 reply arrives. Ignore it. Use a server version for ordering when available, or guard a request against being superseded.
+
+If a live event already delivered version 9, keep it. On rejection remove only this pending change. For a timeout, check the outcome before assuming the server rejected it.

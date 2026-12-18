@@ -1,0 +1,5 @@
+Suppose the last successful read was at 10:00:00. We agree that a board can reuse its answer for 30 seconds. At 10:00:15 we can show it immediately. At 10:00:45 we can still show it while checking for changes.
+
+In TanStack Query, `staleTime` describes that freshness window. Becoming stale makes the answer eligible for a refresh. A returning tab or a newly mounted reader can trigger one. A timer reaching 30 seconds alone doesn’t schedule a request.
+
+A separate setting, `gcTime`, controls how long an unused query stays around. Keeping a copy for five minutes says nothing about how current it is. Choose freshness by the cost of being wrong. A seat availability check deserves more caution than a list of countries.

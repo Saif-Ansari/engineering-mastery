@@ -1,0 +1,11 @@
+Imagine filing replies in envelopes. A label saying “tasks” is useless when you have two workspaces and three filters. A **query key** describes exactly which answer belongs inside.
+
+```ts
+const detail = ["task", "shop", 42];
+const open = ["tasks", "shop", { status: "open" }];
+const done = ["tasks", "shop", { status: "done" }];
+```
+
+A shared query cache can let two readers of the same key use one in-flight request. When it settles, both readers get the result. The open list and task detail still occupy separate entries. Updating one doesn’t automatically rewrite the other.
+
+Include every input that changes the answer. Separate accounts and clear private data on sign-out. Keep access tokens out of keys and debugging tools.

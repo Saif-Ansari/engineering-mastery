@@ -1,0 +1,5 @@
+**Copying fetched rows into local state.** Each extra copy needs a synchronization rule. Keep local state for deliberate differences such as unsaved edits.
+
+**Retrying every error.** A temporary outage may recover. A permission denial needs a different action. A create request needs safe duplicate handling before a retry.
+
+**Assuming a library is mandatory.** A route loader may be enough for one screen. Shared caching earns its complexity as views overlap and refresh rules multiply.

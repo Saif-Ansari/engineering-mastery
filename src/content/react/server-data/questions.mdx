@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. Why can a cached answer be stale and still useful?**
+
+<details>
+<summary>Answer</summary>
+
+The last successful result may help someone keep reading while the app checks for changes. Show its age when it affects decisions.
+
+</details>
+
+**2. A user changes workspace and sees the previous board. What do you inspect?**
+
+<details>
+<summary>Answer</summary>
+
+Check workspace and account scope in the key, retained placeholder data and whether old requests can write into the new view.
+
+</details>
+
+**3. Why might a rename affect pagination?**
+
+<details>
+<summary>Answer</summary>
+
+A list sorted by title can move the record across a page boundary. Updating just its text leaves the order wrong.
+
+</details>
