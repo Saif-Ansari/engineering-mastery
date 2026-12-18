@@ -1,0 +1,13 @@
+Start with task 42 in To do. Its title is “Review checkout”.
+
+1. You drag it into Doing. The browser shows the move with a pending indicator.
+2. A teammate changes the title to “Review guest checkout”. Your browser receives that confirmed edit.
+3. The server rejects your move because the task version changed.
+
+A tempting fix is to restore the board you copied in step one. That would erase the new title from your screen.
+
+Instead, keep the latest confirmed board and a small list of changes you’re still waiting on. Derive the visible board by applying those changes over the confirmed records. This immediate preview is an **optimistic update**.
+
+On rejection, remove just your move and recompute. The card returns to To do with the new title intact. On success, incorporate the confirmed move and retire the matching pending operation together.
+
+For a first version, serialize moves of the same card. Other cards remain available. If the user must move the same card twice quickly, queue the second intent and recheck its destination against the first result.

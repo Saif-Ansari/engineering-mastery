@@ -1,0 +1,9 @@
+Your board last applied event 81. The connection returns and the first event you see is 84. Applying it immediately could leave two missing moves invisible.
+
+Ask for the changes after 81. The server either replays 82 onward or says the history is too old. In that case fetch a fresh board with its sequence and resume from there. Recheck pending operations against that board.
+
+This works because our contract gives each subscriber a continuous sequence for the events it can see. If events are filtered, ask the server for a resume token instead of assuming every numerical gap means a lost update.
+
+Use the same rule on first load. Fetch the board at a known sequence, then subscribe from that point so a move between those requests can be replayed. Ignore already applied events. A reply and an event may describe the same operation. Match their IDs and apply its effect once.
+
+For occasional updates, polling is simple. For this board, normal HTTP writes plus server-sent events let the server stream updates back. Consider WebSockets if frequent two-way updates such as live cursors become central. Transport alone doesn’t recover missed changes.

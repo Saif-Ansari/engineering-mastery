@@ -1,0 +1,9 @@
+Suppose scrolling is smooth, but dragging freezes every time a teammate edits a title. First record that interaction. Find out whether the browser spends the time recalculating layout, painting or running application code.
+
+If every card renders again, subscribe each card to its own record and preserve unchanged object references. Apply incoming events in sequence, but group visual updates so a burst can share one render.
+
+If thousands of offscreen cards dominate, draw the visible range plus a small buffer. This is **virtualization**. Keep a focused item mounted, account for different card heights and test dragging beyond the visible range. A position picker can reach destinations that aren’t mounted.
+
+During a drag, move a lightweight preview and avoid reading layout immediately after every style change. Send the actual move on drop. If another user deletes the dragged card, cancel the preview and explain why.
+
+At ten times the board size, revisit server filtering and paging. A partially loaded list needs stable neighbour IDs and an explicit way to request the next range.

@@ -1,0 +1,7 @@
+**Starting with a tool list.** Draw one move first. Now you can explain which part needs shared state, which needs ordering and which can stay local.
+
+**Treating every failure as a retry.** A lost reply needs reconciliation. A stale version needs comparison. Lost permission requires stopping the write.
+
+**Replacing the entire board with an older response.** Match the operation ID, respect the latest applied sequence and fill gaps before advancing. A late reply can confirm an attempt without supplying the freshest board.
+
+**Promising offline support without saying what survives.** Test closing the tab with an unsent change. The result tells you which promise the implementation actually makes.

@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A timeout only tells you how long the browser waited. The request may never have arrived, or the server may have committed it just before the connection dropped.
+
+Our server remembers each operation ID, the account it belongs to, its request contents and the outcome for a defined retry window. After checking access, it recognizes an identical completed operation before applying a fresh version check. Reusing an ID for a different change is an error.
+
+<ScenarioLab title="Recover a missing reply" prompt="Move 91 timed out. The board still shows the card in Doing with \u201cChecking save\u201d. What would you do next?" options={[
+  {
+    "label": "Repeat with a new ID",
+    "result": "The server sees a new intention.",
+    "explanation": "The move might run twice or fail against the version your first request already changed. You still don’t know which attempt succeeded."
+  },
+  {
+    "label": "Immediately restore the old board",
+    "result": "The screen can move backwards.",
+    "explanation": "A timeout gives no proof of rejection. A previous snapshot can also erase newer edits."
+  },
+  {
+    "label": "Check operation 91",
+    "result": "You can reconcile the original attempt.",
+    "explanation": "Ask for its result or retry the identical request under the same ID within the agreed window. If the record has expired, reload current state and ask before applying another move."
+  }
+]} />

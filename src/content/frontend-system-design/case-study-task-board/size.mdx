@@ -1,0 +1,9 @@
+Imagine the first request includes all 5,000 cards. A short card summary takes roughly 250 bytes in our estimate. That’s about 1.25 MB before compression. Add a 4 KB description per card and you add about 20 MB that most people won’t read.
+
+So fetch titles, IDs, ordering and versions first. Load the full description when someone opens a card. Check the estimate against a real response before deciding whether even the summaries need paging.
+
+Now count what gets drawn. At 15 elements per card the page could have 75,000 card elements. Compression won’t reduce that rendering work.
+
+Finally, if each of 50 people makes one change every ten seconds, expect about five changes per second on average. A group finishing a planning meeting can create a burst. Test a burst as well as the average.
+
+Each estimate earns a decision. If the typical board has 30 cards, start with a much simpler list.

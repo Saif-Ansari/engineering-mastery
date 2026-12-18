@@ -1,0 +1,7 @@
+With no connection at first load and no stored board, show that you couldn’t load the tasks. An empty board would imply there are none.
+
+If a loaded board loses its connection, keep the last known view visible. Mark it “Updates paused” and show how many changes are waiting. Under our initial promise, warn before the user discards unsent work. A tab crash can still lose it.
+
+If changes must survive closing the browser, record each intent in durable browser storage such as IndexedDB before promising it’s queued. This waiting list is called an **outbox**. Keep it separate by account and board. Decide what can safely stay on a shared device.
+
+On return, verify access, refresh the board and replay eligible operations in order with their original IDs. Pause dependent changes if a card was deleted. Show the specific failure and let unrelated changes continue. A full browser store or failed local write also needs visible feedback.

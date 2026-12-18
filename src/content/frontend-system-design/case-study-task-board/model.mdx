@@ -1,0 +1,20 @@
+A card is shown in a column, a search result and an open editor. If every view stores a full copy, renaming it means remembering to update three copies.
+
+Keep the latest confirmed record in one place. Give the columns ordered lists of IDs.
+
+```js
+const board = {
+  sequence: 81,
+  cards: {
+    42: { title: "Review checkout", version: 7 },
+    53: { title: "Check totals", version: 2 }
+  },
+  columns: { todo: [42], doing: [53] }
+};
+```
+
+Look up the title by ID. Use an array for each column because “before 53” matters. A set can answer whether a card is selected. These three jobs want different operations.
+
+Moving 42 before 53 removes it from To do and inserts it at the front of Doing in one state update. Check the rule **every active card appears exactly once**. With arrays, finding and shifting positions can take work proportional to column length. That’s often fine for a visible column.
+
+The card version tells us whether this card changed. The board sequence tells us whether we missed any board events. Editing card 53 advances the board without changing card 42’s version.

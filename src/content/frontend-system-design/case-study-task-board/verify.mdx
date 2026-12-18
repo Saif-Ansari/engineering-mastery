@@ -1,0 +1,7 @@
+Give two browser sessions the same starting board. Move a card in one and rename it in the other. Delay the reply, deliver its event twice and disconnect one session. After recovery, compare their ordered IDs, titles and versions with the server.
+
+Write smaller tests for the rules behind that scenario. A rejected move must preserve another user’s title. Replaying an event must leave the same order. A card may appear in only one column.
+
+For rollout, enable the new move flow on a small set of boards. Track time to visible feedback separately from time to confirmation. Watch pending changes that never settle, conflict frequency, replay failures and lost focus. Use operation IDs for diagnosis and keep private titles out of logs.
+
+If the new preview causes trouble, turn it off and wait for confirmation before moving cards. Preserve already pending operations until their outcomes are known.

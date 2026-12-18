@@ -1,0 +1,21 @@
+You drop task 42 just before 53. While your request travels, another card appears above 53. Sending “put it at index zero” could now place it above the wrong neighbour.
+
+Send the destination and the neighbour the user saw. Here’s one possible contract. Assume the server gave us the strong entity tag `"card-42-v7"` when we read the card.
+
+```text
+PATCH /cards/42
+If-Match: "card-42-v7"
+Content-Type: application/json
+
+{
+  "operationId": "move-91",
+  "column": "doing",
+  "beforeId": 53
+}
+```
+
+The server checks permission, board membership and the expected version. It checks that 53 still belongs to Doing. If the neighbour vanished, our contract returns a conflict and asks for a new destination. A null neighbour means append.
+
+The server commits the move and its operation record together. It returns the accepted position, new card version, operation ID and board sequence. The browser uses the server’s final order.
+
+For a small column the server can rewrite positions. At larger sizes it can assign sortable keys between neighbours. Repeated inserts in one gap can exhaust space, so the server needs a tie rule and occasional rebalancing. Keep those details out of the drag handler.

@@ -1,12 +1,15 @@
 # Current handoff
 
-**Stage — Ten subjects available with 40 topics and 535 sections.** See [run instructions](../README.md). No deployment or remote data storage.
+**Stage — Eleven subjects available with 43 topics and 570 sections.** See [run instructions](../README.md). No deployment or remote data storage.
 
 ## Curriculum tracker
 
-The Library derives publication status from the [ordered roadmap](../src/roadmap.ts) and published MDX files. The roadmap has 12 subjects and 97 topics. JavaScript has ten published topics. React and Frontend System Design each have eight. Practical Data Structures has all seven planned topics. Engineering Decisions, UI and UX Design, Networking, Backend Engineering and Deployment each have one. HTML and CSS Essentials has both planned topics. Home and Library show all subjects in a single list. Future subjects display Planned without a link. Only published topics are shown in the app. See the live Library for current counts. Publication does not imply learner completion or a full technical audit.
+The Library derives publication status from the [ordered roadmap](../src/roadmap.ts) and published MDX files. The roadmap has 12 subjects and 97 topics. JavaScript has ten published topics. React has eight and Frontend System Design has nine. Practical Data Structures has all seven planned topics. Engineering Decisions, UI and UX Design, Networking, Backend Engineering and Deployment each have one. HTML and CSS Essentials and TypeScript Essentials each have both planned topics. Home and Library show all subjects in a single list. Future subjects display Planned without a link. Only published topics are shown in the app. See the live Library for current counts. Publication does not imply learner completion or a full technical audit.
 
 ## Working now
+
+- Types, Unions and Narrowing (8 sections) and Generics and API Boundaries (9) cover save states and validating API replies. Case Study · Task Board (18) includes a 45-minute design round, pending moves, concurrent edits and recovery. Each topic has a local scenario. References checked on 2026-12-18.
+- All 67 tests and the production build passed. The TypeScript examples passed strict type checking. Chromium opened all 35 new sections at 360, 768 and 1440px and exercised the scenarios without page overflow or runtime errors. The collaborative board is a design exercise. There is no live service.
 
 - Semantic HTML and Forms (8 sections) previews real browser form data. Responsive Layout and the Cascade (9) includes a resizable grid. Linux Essentials (10) uses a simulated port conflict. No commands run on a server. References checked on 2026-12-18.
 - Production build and 67 tests passed. Chromium opened all 27 new sections at 360, 768 and 1440px without page overflow or runtime errors. The grid changed from one to two columns at 292px and to three at 444px. Physical-device and screen-reader checks remain open.

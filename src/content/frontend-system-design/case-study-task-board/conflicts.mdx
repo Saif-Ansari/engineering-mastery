@@ -1,0 +1,12 @@
+Both editors open version 7. You type “Review guest checkout”. A teammate saves “Review mobile checkout” first. The server now has version 8.
+
+Your conditional save carries the old tag. The server checks and writes as one operation. Since the tag no longer matches, it rejects the write with **412 Precondition Failed**. Fetch the latest record and show both titles.
+
+- **Current title** — Review mobile checkout
+- **Your draft** — Review guest checkout
+
+Offer to keep the current title or edit the draft. If the user combines them into “Review mobile guest checkout”, send that new intention with the latest tag and a new operation ID. Someone could edit again, so keep the check.
+
+What if the teammate only moved the card? A single card version can reject even independent changes. It’s a simple conservative first design. If harmless conflicts are frequent, compare the fields changed since the original version and allow a carefully defined merge.
+
+A permission loss is different. Stop retrying, remove restricted data as required and explain that editing access changed. Never treat a hidden button as authorization.

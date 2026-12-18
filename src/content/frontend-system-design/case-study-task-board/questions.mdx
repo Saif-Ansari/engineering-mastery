@@ -1,0 +1,46 @@
+Try each question before revealing the explanation.
+
+**1. A move fails after a teammate renames the card. What should remain visible?**
+
+<details>
+<summary>Answer</summary>
+
+Show the latest confirmed title in the confirmed column. Remove only the rejected move and preserve any independent pending changes.
+
+</details>
+
+**2. An event confirms a move before the HTTP reply arrives. Should the card move twice?**
+
+<details>
+<summary>Answer</summary>
+
+No. Retire the matching operation once and ignore duplicate effects. A late reply must not replace a newer board.
+
+</details>
+
+**3. Why send a neighbour ID instead of an array index?**
+
+<details>
+<summary>Answer</summary>
+
+Concurrent inserts can shift the index. A neighbour captures intent more precisely. Agree on a fallback if that neighbour moves or disappears.
+
+</details>
+
+**4. You have event 81 and receive 84. What assumption lets you infer a gap?**
+
+<details>
+<summary>Answer</summary>
+
+The service promises a continuous sequence for this subscriber. Otherwise use its resume protocol. Replay missing changes or obtain a fresh snapshot.
+
+</details>
+
+**5. The interviewer halves the board size and drops collaboration. What would you remove first?**
+
+<details>
+<summary>Answer</summary>
+
+Remove the live event stream and its replay machinery if refresh is sufficient. Measure the smaller board before adding virtualization. Keep safe saves and accessible movement.
+
+</details>

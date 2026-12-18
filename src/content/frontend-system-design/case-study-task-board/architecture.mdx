@@ -1,0 +1,18 @@
+Start with the part a user can point to. A card offers a Move action. Both dropping the card and choosing a destination from a menu should ask for the same change.
+
+```text
+Board page
+  Column list → Card → Move menu or drag
+                          ↓
+                    Move command
+                          ↓
+      Confirmed board + pending changes → visible board
+              ↑                 ↓
+     Replies and events     Request to server
+```
+
+The **board page** owns the board ID and loading state. **Columns** receive ordered IDs. A **card** reads its own summary. Keep a menu’s open state close to its button. A title draft belongs to the editor until the user commits it.
+
+One place handles moves from every input method. It records the intent, sends the request and reconciles the reply. If each card maintained a separate copy of the board, a late reply could leave two columns claiming the same task.
+
+For this signed-in workspace, start with a browser-rendered board and a small loading shell. If first view on slow connections dominates, measure whether sending an initial view with the page helps.
