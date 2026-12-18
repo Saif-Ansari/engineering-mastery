@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Someone shares task 42. You open it in a fresh tab. The app has no previous in-app results page.
+
+<ScenarioLab title="Design a route out" prompt="Which option gives a useful destination without inventing a browsing history?" options={[
+  {
+    "label": "Link to the parent project’s tasks",
+    "result": "The task has a real parent.",
+    "explanation": "Use a clear destination label. A normal browser Back action can still follow whatever history actually exists."
+  },
+  {
+    "label": "Only show a Back button",
+    "result": "The fresh tab may have no useful previous entry.",
+    "explanation": "Direct visits need another way to reach the surrounding product."
+  },
+  {
+    "label": "Recreate the sender’s last search",
+    "result": "That context belongs to another person.",
+    "explanation": "A task link doesn’t imply a shared query or identical permissions. Share a separate safe view link when needed."
+  }
+]} />
