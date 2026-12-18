@@ -1,0 +1,19 @@
+Now we have checked tasks. We also have users with names. Both have IDs. Do we need two copies of the same search?
+
+```ts
+function byId<T extends { id: number }>(
+  rows: readonly T[],
+  id: number
+): T | undefined {
+  return rows.find(row => row.id === id);
+}
+
+const task = byId([{ id: 42, title: "Review" }], 42);
+const user = byId([{ id: 7, name: "Mina" }], 7);
+```
+
+Think of `T` as a blank filled in for each call. The first call fills it with the task shape. The second fills it with the user shape. That reusable relationship is a **generic**.
+
+The `extends` part sets a minimum requirement. The function can read each row’s numeric ID. It doesn’t need to know about titles or names. The caller still gets those details back.
+
+What if task 42 was deleted? `find` can return `undefined`. Check for that before reading the title. A generic can preserve information, including uncertainty.

@@ -1,0 +1,23 @@
+Imagine opening a parcel. Before putting anything on the shelf, you check the contents. An **API boundary** is the point where another system hands yours a value. Start with `unknown` so you have to look before using it.
+
+```ts
+function readTask(raw: unknown): Task {
+  if (typeof raw !== "object" || raw === null ||
+      Array.isArray(raw)) {
+    throw new Error("Expected a task object");
+  }
+  if (!("id" in raw) || typeof raw.id !== "number" ||
+      !Number.isSafeInteger(raw.id)) {
+    throw new Error("Expected an integer task ID");
+  }
+  if (!("title" in raw) || typeof raw.title !== "string" ||
+      raw.title.trim() === "") {
+    throw new Error("Expected a task title");
+  }
+  return { id: raw.id, title: raw.title.trim() };
+}
+```
+
+Read one exit at a time. First reject values that can’t be our record. Then check each field. The final line builds a small object containing just what the screen needs.
+
+The sample assumes integer IDs and meaningful titles. An API using string IDs needs a different check. If many screens share this contract, keep one parser or use a shared schema that performs equivalent checks.

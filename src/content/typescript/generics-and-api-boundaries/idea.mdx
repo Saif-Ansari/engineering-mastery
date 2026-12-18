@@ -1,0 +1,15 @@
+You open task 42. The server replies successfully. The screen crashes on `task.title.trim()`. You inspect the reply and see `{ "id": 42, "title": null }`.
+
+“But the function returns a Task. How did that get through?”
+
+```ts
+type Task = { id: number; title: string };
+
+function trustReply(raw: unknown) {
+  return raw as Task;
+}
+```
+
+The last line asks TypeScript to take your word for it. It leaves the value untouched. The crash happens later, far from the request that introduced the problem.
+
+We’ll fix this in two steps. Check the reply as it enters the app. Then make sure shared helpers preserve what we’ve learned.

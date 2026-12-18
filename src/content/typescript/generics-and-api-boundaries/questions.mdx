@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. Why does a successful HTTP response still need checking?**
+
+<details>
+<summary>Answer</summary>
+
+The body might be empty, contain invalid JSON, have the wrong fields or identify a different record. Each failure belongs to a different step.
+
+</details>
+
+**2. Why does byId return the original row type instead of just an ID object?**
+
+<details>
+<summary>Answer</summary>
+
+The full input shape is captured in the type parameter. The constraint sets the minimum the helper needs without discarding the other fields.
+
+</details>
+
+**3. Does Pick remove a private field before you send an existing object?**
+
+<details>
+<summary>Answer</summary>
+
+No. Types disappear at runtime. Construct a new payload using the allowed fields and validate it on the server.
+
+</details>

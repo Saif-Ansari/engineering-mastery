@@ -1,0 +1,10 @@
+The editor can change a title. It should never assign itself a new ID. Starting with `Partial<Task>` makes every field optional, including the ID. That would allow an ID update.
+
+```ts
+type Rename = Pick<Task, "title">;
+const change = { title: "Review checkout" } satisfies Rename;
+```
+
+`Pick` selects the fields you want. `satisfies` checks the expression against that shape during development. Neither strips extra fields from an existing object at runtime.
+
+Build the outgoing payload explicitly from allowed fields. The server still has to check who can edit the task, which fields they may change and whether the version is current.

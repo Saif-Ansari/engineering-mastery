@@ -1,0 +1,5 @@
+**Using any for an unread reply.** It lets the next line call methods that might be missing. Keep the value unknown until a check succeeds.
+
+**Turning every helper into a generic.** If a function always takes a Task and returns its title, write that directly. Reach for a type parameter when it connects two parts of the contract.
+
+**Replacing bad data with an empty list.** “No tasks” tells someone their board is empty. A malformed response means you couldn’t establish what’s on the board. Show that distinction and preserve the last trusted view.

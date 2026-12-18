@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A teammate reports that editing one card sometimes opens another. Follow the value through the checks before you choose a fix.
+
+<ScenarioLab title="Trace a surprising reply" prompt="You requested task 42. The server returns HTTP 200 and a valid title, but the ID is 24. Which check detects it?" options={[
+  {
+    "label": "The HTTP status",
+    "result": "The request succeeded at the HTTP level.",
+    "explanation": "The status cannot tell whether the returned task belongs in this editor."
+  },
+  {
+    "label": "The reusable task parser",
+    "result": "24 is a valid integer.",
+    "explanation": "A parser can establish the shape without knowing which task the caller asked for."
+  },
+  {
+    "label": "The comparison in loadTask",
+    "result": "The caller knows the expected ID.",
+    "explanation": "Reject the mismatch before displaying or caching the result under 42. Keep the current draft and investigate the incorrect response."
+  }
+]} />

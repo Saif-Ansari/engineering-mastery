@@ -1,0 +1,25 @@
+A task screen and a profile screen both need to read a reply. They can share the steps that handle a failed request or unreadable JSON. Each knows its own field rules.
+
+```ts
+async function readReply<T>(
+  response: Response,
+  parse: (value: unknown) => T
+): Promise<T> {
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  const raw: unknown = await response.json();
+  return parse(raw);
+}
+
+async function loadTask(id: number) {
+  const response = await fetch("/tasks/" + id);
+  const task = await readReply(response, readTask);
+  if (task.id !== id) throw new Error("Unexpected task");
+  return task;
+}
+```
+
+Trace a 200 response with a null title. The status check passes. Reading JSON succeeds. `readTask` rejects the title. The caller can show an error and keep any existing draft.
+
+TypeScript infers `T` from the function doing the checking. A helper that only accepts a URL and lets the caller choose any result type offers no such evidence. Even a good parser still needs tests.
+
+This helper expects JSON on success. For a delete operation returning 204 with no body, skip the JSON step.
