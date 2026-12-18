@@ -1,0 +1,24 @@
+In a new practice folder with Python 3.10 or later, these commands create an isolated environment on Linux or macOS and install the framework and testing tools.
+
+```text
+python3 -m venv .venv
+.venv/bin/python -m pip install "fastapi[standard]" httpx2 pytest
+```
+
+Start `main.py` with this block.
+
+```python
+from fastapi import FastAPI, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, Field
+
+app = FastAPI()
+tasks = {42: {"id": 42, "title": "Review", "internal": "sample"}}
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+```
+
+Read the line beginning with `@` as a registration. When Python loads this file, FastAPI learns to call `health` for a GET to `/health`. The function returns a dictionary. FastAPI turns it into a JSON response.
+
+A passing health check here tells you the app can answer. It doesn’t check storage or any other service.

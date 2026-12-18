@@ -1,0 +1,22 @@
+Create `test_main.py` beside the first file. The test client passes requests to the app inside the Python process.
+
+```python
+from fastapi.testclient import TestClient
+from main import app
+
+def test_rename():
+    with TestClient(app) as client:
+        path = "/tasks/42"
+        bad = client.patch(path, json={"title": "   "})
+        assert bad.status_code == 422
+        assert client.get(path).json()["title"] == "Review"
+
+        good = client.patch(path, json={"title": "  Ship  "})
+        assert good.status_code == 200
+        assert good.json() == {"id": 42, "title": "Ship"}
+        assert client.get("/tasks/99").status_code == 404
+```
+
+Run `.venv/bin/python -m pytest -q` from the practice folder. The first read proves a rejected change left the record alone. Comparing the whole successful reply also checks the private note stayed out.
+
+This single example assumes fresh process state. For a larger suite, give each test its own clean store. Otherwise one successful rename can break an unrelated test that expects “Review”.

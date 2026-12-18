@@ -1,0 +1,5 @@
+Group task endpoints in an `APIRouter` once the project grows. Keep input models, business rules and storage code easy to test separately. Read deployment settings through configuration at startup. Reject missing required settings early and keep secrets out of replies.
+
+Middleware wraps a request and its response. It can measure elapsed time or attach a request ID across routes. Avoid recording full request bodies when titles may contain private data.
+
+To inspect the sample locally, run `.venv/bin/fastapi dev main.py` and open the local address it prints with `/docs` appended. The generated page describes the registered operations. Try the invalid limit and compare its response with the test. Stop the practice server with Ctrl+C.

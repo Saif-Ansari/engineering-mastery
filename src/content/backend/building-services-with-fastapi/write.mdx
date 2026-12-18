@@ -1,0 +1,14 @@
+Add the final block to `main.py`.
+
+```python
+@app.patch("/tasks/{task_id}", response_model=TaskView)
+def rename_task(task_id: int, change: Rename):
+    if task_id not in tasks:
+        raise HTTPException(status_code=404, detail="Task missing")
+    tasks[task_id]["title"] = change.title
+    return tasks[task_id]
+```
+
+The path says which task. The JSON body supplies the change. FastAPI reads it into the `Rename` model. If validation fails, the handler never reaches the assignment. For this tutorial FastAPI’s default request validation errors use 422 and a detail list.
+
+The example accepts any caller and doesn’t check concurrent versions. Keep it local with fictional data. A shared service needs authorization, durable storage and an atomic version check for competing edits.

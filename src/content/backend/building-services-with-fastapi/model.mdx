@@ -1,0 +1,17 @@
+The record includes an internal note. The browser only needs its ID and title. Add these definitions to `main.py`.
+
+```python
+class TaskView(BaseModel):
+    id: int
+    title: str
+
+class Rename(BaseModel):
+    model_config = ConfigDict(
+        str_strip_whitespace=True, extra="forbid"
+    )
+    title: str = Field(min_length=1, max_length=80)
+```
+
+Each class describes a shape. `TaskView` is the public reply. `Rename` is the input a caller may send. The Pydantic model trims surrounding spaces before checking the length and rejects undeclared fields.
+
+Try “  Review  ”, three spaces and an extra `owner` field. The first becomes “Review”. The second is too short after trimming. The third is outside the contract. A correct shape alone says nothing about permission to edit.

@@ -1,0 +1,5 @@
+Imagine the read, list and rename functions each repeat the same steps to open a database connection, identify the user and close the connection. One forgotten cleanup can cause trouble under load.
+
+FastAPI’s `Depends` lets a handler ask for a value from a provider. For example, a provider can open a session, yield it to the route and close it during cleanup. Tests can substitute a small fake store. Make sure each request checks whether its user can access the specific task.
+
+A route can raise `HTTPException` for a known HTTP outcome. A shared exception handler can translate repeated domain failures into a consistent response. Keep unexpected details in protected diagnostics and return a safe error to the caller.

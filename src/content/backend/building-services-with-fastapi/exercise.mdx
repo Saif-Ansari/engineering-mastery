@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+There are three different checks here. The address must match a route. The inputs must fit their types. The requested record must exist.
+
+<ScenarioLab title="Predict the response" prompt="All requests use GET. Choose one path and follow it through the service." options={[
+  {
+    "label": "/tasks/apple",
+    "result": "422 before the lookup.",
+    "explanation": "The path matches the task route. The word apple cannot become an integer task ID."
+  },
+  {
+    "label": "/tasks/99",
+    "result": "404 from the handler.",
+    "explanation": "The number is valid. The handler runs and finds no record with ID 99."
+  },
+  {
+    "label": "/tasks?limit=51",
+    "result": "422 before the list is read.",
+    "explanation": "The query is an integer but exceeds the declared maximum of 50."
+  }
+]} />

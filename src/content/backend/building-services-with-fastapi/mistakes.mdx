@@ -1,0 +1,5 @@
+**Returning an error dictionary with a success status.** Raise an HTTP exception or set the actual status explicitly.
+
+**Changing a hint and expecting the database to migrate.** Validation, storage and existing records need separate changes.
+
+**Assuming async makes blocking code disappear.** Use a compatible asynchronous driver when awaiting I/O. A synchronous library inside an async handler can still block other work.

@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. Why does apple fail differently from 99?**
+
+<details>
+<summary>Answer</summary>
+
+The first cannot become an integer. The second reaches the handler as a valid integer and fails the record lookup.
+
+</details>
+
+**2. What stops the internal note from appearing in the reply?**
+
+<details>
+<summary>Answer</summary>
+
+Both routes declare response models containing only public fields. This is separate from checking who may read the task.
+
+</details>
+
+**3. What is missing before two people can safely edit this task?**
+
+<details>
+<summary>Answer</summary>
+
+The example needs authenticated access checks, shared durable storage and a concurrency policy such as checking the expected version during the write.
+
+</details>
