@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+You ask two assistants. Both recommend caching. Both received the same prompt describing a slow database. Neither saw the browser timeline.
+
+<ScenarioLab title="What did agreement add?" prompt="Which next action would give you genuinely new evidence?" options={[
+  {
+    "label": "Measure when the search starts",
+    "result": "You can locate the delay independently.",
+    "explanation": "Record the keystroke, request start and visible results. A measurement can challenge the assumption both answers inherited."
+  },
+  {
+    "label": "Ask a third assistant to pick a winner",
+    "result": "The framing can still dominate.",
+    "explanation": "A fresh critique can uncover alternatives, but a vote doesn’t measure this screen."
+  },
+  {
+    "label": "Ship caching and see what happens",
+    "result": "You introduce a second variable.",
+    "explanation": "Cache freshness and invalidation add new risks. A timing trace is cheaper and more informative here."
+  }
+]} />

@@ -1,0 +1,12 @@
+Once somebody says “index”, the conversation moves to which columns to index. The first idea has become an **anchor**. Even disagreeing about those columns keeps the team inside the same assumption.
+
+Write down your own prediction before reading suggested fixes. Then draw a short timeline.
+
+```text
+Last keystroke        0 ms
+Request begins     1800 ms
+Response ends      1920 ms
+Results visible    2000 ms
+```
+
+The timeline tells you where to look. It doesn’t yet explain the 1.8 seconds. A deliberate timer, a blocked main thread and waiting for another request are different possibilities. Check when the input handler runs and when it schedules the search.

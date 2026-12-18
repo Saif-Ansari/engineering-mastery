@@ -1,0 +1,7 @@
+An assistant can rapidly list possibilities, propose test cases and spot gaps in a written explanation. It can also confidently describe a configuration or timing it has never seen.
+
+Try this prompt with invented timing data.
+
+> Suggestions appear at 2,000 ms. The request starts at 1,800 ms and finishes at 1,920 ms. Give three plausible causes for the delay before the request. For each, predict a specific observation, suggest a low-cost check and say what would rule it out. Identify what these timings alone cannot establish.
+
+Now compare the recommendations to the actual code and trace. If it names a library option, check the documentation for the installed version. If it proposes a change, read the diff and predict at least one regression before running it. Keep credentials, customer data and private logs out of prompts.
