@@ -1,0 +1,5 @@
+Suppose the server receives 100 cursor movements per second and the phone displays ten. Holding every obsolete coordinate creates a growing delay. Keep the latest position per collaborator.
+
+Task changes require stronger treatment. Put a bound on each connection’s pending messages. If a client falls too far behind, tell it to resynchronize or disconnect it with a recoverable position. A slow phone should never hold up all readers.
+
+Measure the age of the last delivered revision, queued bytes and reconnect frequency. An open socket count says little about how fresh the screen is.

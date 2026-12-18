@@ -1,0 +1,5 @@
+Ari loads board revision 80. Revision 81 commits before the live connection opens. If the server simply starts sending the next change, Ari can miss 81 forever.
+
+Return the snapshot with a position. Let Ari subscribe from that position. Replay subsequent events and switch to live delivery without leaving a gap. One implementation starts buffering live events before reading the missing range and then discards overlap by event identity.
+
+If the retained range is too short, send a fresh snapshot. Keep unsaved local drafts separate while rebuilding the confirmed board. Only infer a missing number when the sequence is continuous for that subscriber.

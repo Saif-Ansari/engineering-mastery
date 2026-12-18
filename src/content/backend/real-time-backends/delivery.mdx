@@ -1,0 +1,12 @@
+```text
+Move → API → database commit and outgoing event
+                         ↓
+                  shared event channel
+                     ↙        ↘
+                 server A   server B
+                   Mina        Ari
+```
+
+Publish a confirmed event containing the board, operation ID and revision. Each server forwards it to its own eligible connections. One event delivered to many readers is called fan-out.
+
+Redis Pub/Sub can distribute live notifications to current subscribers. A disconnected subscriber misses those messages. If the event needs to survive a gap, keep a durable history or a current snapshot that lets the service reconstruct the view.

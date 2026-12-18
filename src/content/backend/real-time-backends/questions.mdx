@@ -1,0 +1,28 @@
+Try each question before revealing the answer.
+
+**Why can a live connection miss updates from another server?**
+
+<details>
+<summary>Answer</summary>
+
+An in-memory connection list only contains local clients. The processes need a shared way to hear about changes.
+
+</details>
+
+**How can an update disappear between the snapshot and subscription?**
+
+<details>
+<summary>Answer</summary>
+
+A change can commit after the read and before the stream begins. Resume from the snapshot’s position.
+
+</details>
+
+**Why can you combine cursor events more freely than edits?**
+
+<details>
+<summary>Answer</summary>
+
+Only the newest cursor position normally matters. Intermediate edits may affect the meaning of later changes.
+
+</details>

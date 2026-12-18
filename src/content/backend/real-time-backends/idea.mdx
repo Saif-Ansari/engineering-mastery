@@ -1,0 +1,5 @@
+You move a task into Done. Mina sees it immediately. Ari sees it only after refreshing. All three browsers say Connected.
+
+Imagine the service runs on two machines. You and Mina are connected to A. Ari is connected to B. A loops over the open connections it knows about. Ari’s connection lives in another process and never gets the message.
+
+The network kept each connection alive. The backend still needs a way to share changes between servers.

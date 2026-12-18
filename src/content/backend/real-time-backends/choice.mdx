@@ -1,0 +1,5 @@
+For a board that updates once an hour, periodic requests might be enough. For a board where people need new changes within seconds, ordinary HTTP writes and an SSE stream can keep the responsibilities clear.
+
+A drawing tool sending positions in both directions may benefit from a WebSocket. In either design the server needs a record of which connections want board 7 and which users may receive its data.
+
+A typical streaming handler checks the user, joins an allowed room, sends updates as they arrive and unregisters when the connection closes. Make cleanup run even after cancellation so dead tabs stop consuming memory.

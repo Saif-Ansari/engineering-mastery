@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A viewer was authorized when the stream opened. An administrator removes that member while the browser stays connected.
+
+<ScenarioLab title="A member loses access" prompt="What should the service do?" options={[
+  {
+    "label": "Wait for the next page refresh",
+    "result": "An open stream can continue for hours.",
+    "explanation": "The server must apply the changed policy while the connection is alive."
+  },
+  {
+    "label": "Revoke the subscription and enforce access during recovery",
+    "result": "The original decision can expire.",
+    "explanation": "Propagate membership changes to every serving process. Stop restricted delivery and reject unauthorized replay."
+  },
+  {
+    "label": "Hide the board on the client only",
+    "result": "Data can still reach the device.",
+    "explanation": "Enforce membership before sending events and snapshots."
+  }
+]} />
