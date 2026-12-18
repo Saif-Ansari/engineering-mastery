@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Removing the confirmation cuts median archive time in half. Accidental archive reports double and some people can’t find Restore.
+
+<ScenarioLab title="A metric looks better" prompt="Which recommendation would you defend?" options={[
+  {
+    "label": "Ship because the median improved",
+    "result": "The measure covers only the first step.",
+    "explanation": "Someone who spends ten minutes recovering a task can disappear from a completion-time chart."
+  },
+  {
+    "label": "Check harm and recovery before expanding",
+    "result": "The faster path has a cost.",
+    "explanation": "Compare reports per archive, observe recovery and protect cases where the action is hard to reverse. Pause the risky part while checking."
+  },
+  {
+    "label": "Require a warning on every action",
+    "result": "The response is broader than the evidence.",
+    "explanation": "Identify which actions cause harm. Frequent irrelevant warnings can make important ones easier to dismiss."
+  }
+]} />
