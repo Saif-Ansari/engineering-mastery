@@ -1,0 +1,13 @@
+Use simplified byte positions starting at one. Imagine three pieces arriving in this order.
+
+```text
+1–100      received
+101–200    missing
+201–300    received early
+```
+
+The basic acknowledgement can say “I need 101 next”. The receiver can hold later bytes while waiting. Selective acknowledgements can also report which later ranges arrived. The sender uses feedback and timers to decide what to retransmit.
+
+When 101–200 arrives, the application can read the continuous stream through 300. If recovery fails, the connection can fail. Reliability doesn’t guarantee every connection will finish.
+
+TCP doesn’t preserve the boundaries between calls to send. A receiver might read half a message or parts of two. A protocol needs a length, delimiter or other framing rule.

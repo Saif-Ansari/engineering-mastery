@@ -1,0 +1,5 @@
+UDP keeps datagram boundaries. It doesn’t provide built-in retransmission, delivery ordering or a TCP-style handshake. A voice application can add sequence numbers, hold a short buffer and skip audio that is too late to play.
+
+That flexibility also brings responsibility. A sender still needs to avoid overwhelming the network. Applications that need privacy, recovery or ordering must arrange them through a suitable protocol.
+
+HTTP/3 is an instructive example. It uses QUIC over UDP. QUIC supplies reliable streams, security and congestion control. Your browser can still download a complete file.

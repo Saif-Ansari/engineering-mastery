@@ -1,0 +1,8 @@
+A **socket** is a handle a program uses to communicate through the operating system. Think of a server’s listening socket as a reception desk.
+
+1. The service binds a TCP socket to a local address and port, then listens.
+2. The browser connects from its own address and a temporary port.
+3. The service accepts the connection. It gets a connected socket and keeps the listener available.
+4. Both programs read and write through their connected sockets.
+
+Two browsers can reach the same server port because the local and remote address and port pairs distinguish their TCP connections. A UDP socket can exchange datagrams without accepting a new TCP-style connection for each peer.

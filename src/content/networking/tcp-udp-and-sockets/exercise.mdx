@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+The browser sends a rename. The receiving network stack acknowledges the bytes. Before any HTTP reply returns, the connection breaks.
+
+<ScenarioLab title="Choose the claim you can defend" prompt="What does the TCP acknowledgement tell the editor?" options={[
+  {
+    "label": "The remote TCP endpoint received bytes",
+    "result": "The application outcome is still unknown.",
+    "explanation": "A proxy could be the endpoint. The service may still be validating or storing the edit. Check the application result."
+  },
+  {
+    "label": "The database committed",
+    "result": "There is no commit evidence yet.",
+    "explanation": "Transport acknowledgement doesn’t describe storage. Reconcile the request before marking the draft saved."
+  },
+  {
+    "label": "The database rolled back",
+    "result": "The reply could have been lost after commit.",
+    "explanation": "A connection break doesn’t reverse a completed write. Preserve the draft while checking."
+  }
+]} />

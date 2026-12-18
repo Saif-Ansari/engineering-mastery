@@ -1,0 +1,5 @@
+A browser can reuse a healthy connection for another request. That saves setup time. HTTP connection reuse and TCP keepalive probes are separate mechanisms. The latter can help detect some dead peers during inactivity.
+
+An orderly TCP close lets one side say it has finished sending while the other can still send remaining data. A reset ends the connection abruptly. A refusal often arrives during connection setup. A timeout means an expected event didn’t happen in the allowed time.
+
+On Linux, `ss -tn` shows TCP connections with numeric addresses and ports. `ss -ltn` shows TCP listeners. Seeing a connection tells you little about whether the application completed a particular operation.

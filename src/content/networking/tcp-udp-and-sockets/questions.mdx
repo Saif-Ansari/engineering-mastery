@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. Why can bytes 201–300 wait when they already arrived?**
+
+<details>
+<summary>Answer</summary>
+
+TCP exposes a continuous stream. Earlier missing bytes must be recovered before later bytes are delivered in order.
+
+</details>
+
+**2. What if the receiver is full but the network is clear?**
+
+<details>
+<summary>Answer</summary>
+
+Flow control can still slow the sender because the receiving application needs time to drain its buffer.
+
+</details>
+
+**3. How can a thousand clients share one service port?**
+
+<details>
+<summary>Answer</summary>
+
+The endpoint pairs distinguish separate TCP connections. The listener accepts new connections while existing sockets serve current clients.
+
+</details>

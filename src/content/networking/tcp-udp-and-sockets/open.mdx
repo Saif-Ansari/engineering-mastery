@@ -1,0 +1,11 @@
+Imagine a browser opening a new TCP connection to a web service. Both sides need starting numbers so they can describe which bytes they’ve received.
+
+```text
+Browser → Server    SYN       I want to start here
+Server  → Browser   SYN-ACK   I heard you. Here is my start
+Browser → Server    ACK       I heard yours
+```
+
+This exchange is the three-way handshake. Once established, both sides can send bytes. The two directions have independent numbering.
+
+For an HTTPS request over TCP, the browser also needs a secure conversation with the expected site. A TCP handshake by itself doesn’t verify a website’s identity or encrypt your task title.
