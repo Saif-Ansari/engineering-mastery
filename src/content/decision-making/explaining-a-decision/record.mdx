@@ -1,0 +1,13 @@
+A reversible experiment may need a short team message saying what changes, who checks it and when to stop. A shared API change that several teams depend on deserves a longer decision record.
+
+A useful record for our example could read like this.
+
+**Context.** Slow searches are reported on mobile. We have one trace showing a long delay before dispatch.
+
+**Decision.** Instrument the input path and run a limited delay experiment once the cause is confirmed.
+
+**Consequences.** We may spend more server capacity. Keep the current behavior available for rollback.
+
+**Review.** The search owner compares mobile timings and request volume after the pilot. Revisit caching if repeated queries dominate.
+
+Give the record a date and status. When the decision changes, link the replacement so future readers can see which assumptions expired.

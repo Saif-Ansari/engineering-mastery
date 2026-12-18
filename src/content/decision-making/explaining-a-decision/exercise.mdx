@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Imagine the interviewer asks whether shortening the delay will make search faster for everyone. You have evidence from a single phone.
+
+<ScenarioLab title="Choose the most defensible answer" prompt="Which answer makes a recommendation while staying within the evidence?" options={[
+  {
+    "label": "It should help if the same delay dominates other searches",
+    "result": "The condition is explicit.",
+    "explanation": "Measure across devices and separate first searches from repeats. Say which result would change the plan."
+  },
+  {
+    "label": "Everyone will save 1.8 seconds",
+    "result": "The trace cannot support that promise.",
+    "explanation": "The delay may have several causes or affect only some users. Removing all of it may be impossible."
+  },
+  {
+    "label": "We need more data before saying anything",
+    "result": "You already have a useful lead.",
+    "explanation": "Propose a focused check and a low-risk next step. Explain what the current evidence does establish."
+  }
+]} />
