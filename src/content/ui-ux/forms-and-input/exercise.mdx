@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Picture the editor as two lines on paper. One line records the latest confirmed title. The other holds whatever you’re typing. They can differ while a save is in progress.
+
+<ScenarioLab title="A delayed confirmation" prompt="You submit \u201cCheck receipt\u201d, then add \u201ctoday\u201d before the reply arrives. The server confirms the shorter title. What should the editor do?" options={[
+  {
+    "label": "Keep the longer draft and show unsaved changes",
+    "result": "The reply belongs to the earlier revision.",
+    "explanation": "Update the confirmed value separately. Offer Save or schedule the next attempt according to the form’s promise."
+  },
+  {
+    "label": "Replace the box with the reply",
+    "result": "The word today disappears.",
+    "explanation": "The reply describes an earlier draft. Replacing the current input discards work."
+  },
+  {
+    "label": "Show Saved beside the longer title",
+    "result": "The label overpromises.",
+    "explanation": "A reload would restore the shorter title. Associate confirmation with the submitted revision."
+  }
+]} />

@@ -1,0 +1,11 @@
+A placeholder disappears once you type. Keep the question visible. Put a format hint where it can be read before entering a value.
+
+```text
+Task title (required)
+Use a short action, such as “Check receipt”.
+[                                      ]
+```
+
+After a failed attempt, “Invalid input” leaves the reader guessing. “Enter a task title” tells them what to do. If the limit is 80 characters and they typed 86, “Remove 6 characters” is more useful than repeating the rule.
+
+Connect the label to the input. Associate hints and errors with the field through `aria-describedby`. Mark a field invalid while the error applies. Pair the message with a visible cue so color is never the only signal.
