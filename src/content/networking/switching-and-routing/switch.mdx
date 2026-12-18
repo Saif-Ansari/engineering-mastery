@@ -1,0 +1,8 @@
+Picture a small switch with the laptop on port 1 and the printer on port 3. Here a port means a physical connection on the switch.
+
+1. A frame arrives from the laptop. The switch learns that the laptop’s source MAC is reachable through port 1.
+2. The ARP question is a broadcast. The switch sends it out the other eligible ports in that local network.
+3. The printer replies. The switch learns the printer’s source MAC on port 3 and already knows where the laptop is.
+4. Future frames for the printer can go straight to port 3.
+
+An unknown destination MAC can also cause a frame to go out multiple eligible ports. Old entries expire. The switch learns from the sender even when it doesn’t yet know the receiver.

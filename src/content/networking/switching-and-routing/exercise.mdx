@@ -1,0 +1,16 @@
+import { RouteLab } from "../../../activities/RouteLab"
+
+A routing table is a list of destinations and where to send them. Read `/24` as “match the first 24 bits”. A larger prefix length describes a smaller, more specific range.
+
+```text
+192.168.1.0/24    local network
+10.0.0.0/8        private gateway
+10.8.0.0/16       project tunnel
+0.0.0.0/0         home router
+```
+
+Try each address. Which one matches three entries? This exercise only compares numbers on this page.
+
+<RouteLab />
+
+For `10.8.2.4` the /16, /8 and /0 entries all match. Among these eligible routes, the longest matching prefix wins. The /0 route matches everything and acts as a fallback. A more specific route can explain why just one destination changes direction when a tunnel connects.

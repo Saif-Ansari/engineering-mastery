@@ -1,0 +1,5 @@
+The laptop checks its list of directions. The local entry covers `192.168.1.0/24`. The printer fits. The laptop can deliver the packet on this network.
+
+The laptop still needs a local delivery label, called a MAC address. It checks recently learned labels. If it has no entry, it asks the local network who owns `192.168.1.40`. The printer replies with its MAC address. This IPv4 lookup is called ARP.
+
+The laptop wraps the IP packet in a local envelope called a **frame**. On an Ethernet segment, the frame carries the sender and receiver MAC addresses. A Wi-Fi access point can bridge wireless devices to that segment.

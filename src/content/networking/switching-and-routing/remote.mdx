@@ -1,0 +1,10 @@
+Suppose the website has the example address `203.0.113.9`. It falls outside the local network. The laptop looks up the router’s local MAC address and sends the frame to the router.
+
+```text
+Local frame destination      router’s MAC
+IP packet destination        203.0.113.9
+```
+
+The router unwraps the frame, reads the destination IP, chooses the next step and wraps the packet for the next link. A single forwarding step is a **hop**.
+
+The local envelope changes as the packet crosses routed links. In ordinary forwarding without address translation the destination IP remains the website’s address. The laptop never needs to learn the distant server’s MAC address.

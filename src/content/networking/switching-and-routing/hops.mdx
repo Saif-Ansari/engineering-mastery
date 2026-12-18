@@ -1,0 +1,5 @@
+Two routers could each think the other is the next step. IPv4 packets carry a remaining travel budget called **Time to Live**, or TTL. A forwarding router reduces it by at least one. When it runs out, the router discards the packet and normally returns a time-exceeded message.
+
+A route tracing tool uses small budgets to learn about successive hops. A budget of one can reveal the first router. Two can reveal the next. A missing response may mean a router chooses not to answer. If later hops respond, traffic clearly got farther.
+
+Across the internet, separate network operators exchange information about which blocks of addresses they can reach. Policies and available paths affect the route. The reply may travel home another way.
