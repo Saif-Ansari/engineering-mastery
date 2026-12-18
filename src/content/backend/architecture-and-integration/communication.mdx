@@ -1,0 +1,11 @@
+Use a direct call when the next decision needs the answer immediately. Use a queued command for work that can finish later. Publish an event when several independent listeners need to know what happened.
+
+```text
+Save deadline → commit task and outgoing event → reply Saved
+                            ↓
+                 sync worker → calendar
+                            ↓
+                 synced or needs attention
+```
+
+An API gateway can route requests and apply common limits. A backend for frontend can combine task and sync information into one screen response for a particular client. Keep the actual deadline rule in the component that owns tasks so every client follows it.

@@ -1,0 +1,5 @@
+A webhook is an HTTP request a partner sends when something changes. Imagine a calendar event was moved on another device.
+
+Verify the sender using the partner’s documented signature procedure and the original request bytes where required. Check freshness and handle repeated event IDs. Validate the event’s connection to the correct account. Store accepted work durably before responding with success.
+
+The partner can deliver changes out of order. Compare revisions or fetch the current resource if the notification only says something changed. When both systems accept edits, define who owns each field and how to avoid sending the same change back forever.

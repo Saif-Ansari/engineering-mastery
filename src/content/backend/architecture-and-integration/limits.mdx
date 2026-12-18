@@ -1,0 +1,5 @@
+Suppose a screen has a two-second budget. Local work and response delivery need 500 ms. Two sequential partner calls with one-second timeouts can already exceed the remaining time before any retry.
+
+Give outgoing work a shared deadline. Limit retries to safe operations and leave room for the next step. If a partner keeps failing, temporarily stop sending ordinary calls and use occasional probes to check recovery. This pattern is called a circuit breaker.
+
+Bound the number of concurrent partner calls. A queue can absorb a short burst, but a steadily growing backlog calls for reduced demand, more capacity or a change in the promise.

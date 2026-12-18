@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+The partner created an appointment. Its reply got lost. The sync worker is about to retry the create request.
+
+<ScenarioLab title="The calendar has two events" prompt="Which design can reconcile the missing reply?" options={[
+  {
+    "label": "Create again with a fresh identity",
+    "result": "The partner can see two independent requests.",
+    "explanation": "A timeout cannot tell you whether the first appointment exists."
+  },
+  {
+    "label": "Mark the whole task as unsaved",
+    "result": "The local deadline already committed.",
+    "explanation": "Show the local and remote outcomes separately. Let the user resolve the sync problem."
+  },
+  {
+    "label": "Reuse a stable operation identity supported by the partner",
+    "result": "The retry refers to the same intended appointment.",
+    "explanation": "Store the mapping between local and partner records. If the partner lacks duplicate protection, reconcile before creating again."
+  }
+]} />

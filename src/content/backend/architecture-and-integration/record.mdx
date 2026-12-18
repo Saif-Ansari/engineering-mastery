@@ -1,0 +1,3 @@
+Write down who owns each fact, which failures the user sees and what makes a retry safe. For our example the board owns deadlines, the calendar may lag and the sync worker reports its last confirmed revision.
+
+Record why you chose an asynchronous worker and what would change the choice. If calendar approval becomes mandatory, revisit the workflow. If customers only need a nightly summary, a scheduled file exchange could be simpler than maintaining a live integration.

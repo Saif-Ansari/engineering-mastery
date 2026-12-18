@@ -1,0 +1,5 @@
+Give one application three clear areas. Tasks owns deadlines and editing rules. Integrations translates those changes into calendar requests. Notifications tells people when a problem needs attention.
+
+A single deployable application with clear internal boundaries is often called a modular monolith. It lets the team change several modules together and keep related database changes in one transaction.
+
+Consider a separate worker when calendar sync needs independent scaling or fault isolation. A separate service introduces network failures, versioned contracts, separate monitoring and deployment work. Name the concrete problem those costs solve before splitting.
