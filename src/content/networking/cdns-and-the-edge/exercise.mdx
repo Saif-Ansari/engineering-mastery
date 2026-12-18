@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Assume the public script has a new name whenever its content changes. The lesson HTML points at that name. Private notes come from an account-specific request.
+
+<ScenarioLab title="Choose a policy for each resource" prompt="Which policy lets a release update safely while keeping personal data separate?" options={[
+  {
+    "label": "Cache every URL publicly for a year",
+    "result": "The same URL can return different users’ notes.",
+    "explanation": "A long lifetime also holds back updates to the HTML that selects the script."
+  },
+  {
+    "label": "Purge the edge every time someone edits a note",
+    "result": "A purge is too late for privacy.",
+    "explanation": "The shared copy may already have reached someone else. Prevent storage in the first place."
+  },
+  {
+    "label": "Long-lived script, revalidated HTML, private notes bypass shared storage",
+    "result": "Each resource has a different promise.",
+    "explanation": "The HTML can discover new assets. The old asset remains valid at its old address. Sensitive replies can use no-store."
+  }
+]} />

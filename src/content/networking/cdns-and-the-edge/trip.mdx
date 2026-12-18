@@ -1,0 +1,5 @@
+The browser asks for a diagram. DNS or network routing takes it to an available edge location. The best route can depend on network conditions and capacity as well as geography.
+
+The edge checks whether it has a matching reusable copy. A **hit** can be served there. On a **miss**, the edge asks an upstream service for the file and may store the reply for later requests.
+
+A browser cache is another layer. If the phone already has a fresh copy it may skip the CDN entirely. A different edge location may still have to fetch the diagram for itself.

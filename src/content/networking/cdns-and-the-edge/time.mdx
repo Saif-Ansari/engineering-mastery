@@ -1,0 +1,9 @@
+Imagine this policy on a public lesson summary.
+
+```text
+Cache-Control: public, max-age=60, s-maxage=600
+```
+
+The browser’s freshness lifetime is one minute. A shared cache can reuse the response for ten minutes. The response’s existing age counts. A response already 120 seconds old at the edge doesn’t get a new browser minute just because it arrived now.
+
+When a copy is stale, a cache can ask whether it changed using an ETag and If-None-Match. A 304 response lets it reuse the body. A changed representation normally arrives with a new body and validator.

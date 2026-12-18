@@ -1,0 +1,5 @@
+A **cache key** determines which requests can share an answer. A public lesson might vary by path and language. If the server uses Accept-Language, advertise that difference with Vary and check that the CDN honors it.
+
+An account’s notes require authorization and isolation. For sensitive replies that shouldn’t be stored in HTTP caches, use `Cache-Control: no-store` and configure shared caches to bypass the route. A private response can permit browser storage while excluding shared caches. The directive `no-cache` allows storage but requires validation before reuse.
+
+A small edge function might choose a language or redirect an old path. If it personalizes the result, reassess cache policy. The edge may also terminate HTTPS, so protect its connection back to the origin.

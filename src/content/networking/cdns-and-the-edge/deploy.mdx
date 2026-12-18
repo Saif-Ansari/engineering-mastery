@@ -1,0 +1,5 @@
+Suppose yesterday’s HTML refers to `app.41a.js`. Today’s build produces `app.92b.js`. A reader with old HTML can still request the earlier script.
+
+Give changed assets new content-based names. Those files can use a long freshness lifetime when their bytes never change at that address. Let the HTML revalidate so it can discover the new names.
+
+Publish new files before updating the HTML. Keep older assets available while existing tabs or cached pages can depend on them. Purging the CDN cannot reach into every browser cache. Check a return visit after deployment as well as a fresh tab.
