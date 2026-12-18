@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A checkout team needs a destructive confirmation. Another team needs a red promotional button. They look similar in one theme.
+
+<ScenarioLab title="Review the proposed API" prompt="Should the shared button grow a red flag?" options={[
+  {
+    "label": "Name the destructive intent",
+    "result": "The theme can choose the warning treatment.",
+    "explanation": "Document when the action is destructive and pair it with clear words. Keep promotional styling separate unless a common role emerges."
+  },
+  {
+    "label": "Add a red boolean everywhere",
+    "result": "A visual coincidence becomes a dependency.",
+    "explanation": "Changing danger styling later could recolor unrelated promotions. Other themes may also use different palettes."
+  },
+  {
+    "label": "Require a shared confirmation dialog on every red button",
+    "result": "Two unrelated behaviors become coupled.",
+    "explanation": "Some destructive actions require confirmation or Undo. The product owns that decision and a promotion has different needs."
+  }
+]} />

@@ -1,0 +1,8 @@
+Suppose an older shared button already submits by default. Switching to the safer default can silently stop legitimate orders. Treat behavior as part of the public contract.
+
+1. Inventory usage and find buttons inside forms, including actions associated with a form elsewhere.
+2. Make intended types explicit in existing apps. Flag ambiguous cases for human review.
+3. Test both Cancel and Submit in a pilot checkout. Publish the breaking default under the agreed major-version policy.
+4. Roll out gradually. Keep the previous compatible release available while consumers migrate.
+
+A tool can add obvious props. It can’t always tell whether “Continue” advances a local step or submits a payment. Review those cases with the owning team.

@@ -1,0 +1,18 @@
+A simple starting contract uses a native button. Deliberately give ordinary actions a safe default. Allow form owners to request submission explicitly.
+
+```tsx
+type ButtonProps = React.ComponentPropsWithoutRef<"button">;
+
+function Button({ type = "button", ...props }: ButtonProps) {
+  return <button type={type} {...props} />;
+}
+
+<>
+<Button>Cancel</Button>
+<Button type="submit">Place order</Button>
+</>
+```
+
+These are two example uses inside a form. The native element supplies keyboard behavior. The wrapper forwards standard attributes and events. Decide whether consumers need a ref to restore focus before freezing the API.
+
+Document the accessible name for an icon-only button, who disables a pending action and where errors appear. Don’t let a styling variant silently change the action’s meaning.

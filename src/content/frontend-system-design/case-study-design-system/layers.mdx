@@ -1,0 +1,11 @@
+Imagine a designer changes the brand blue. Should that change the error text, focus outline and every link? A shared palette alone can’t answer that.
+
+```text
+Palette         blue-700
+Role            action-background
+Component       primary button background
+```
+
+A **design token** is a named decision. A palette entry describes a value. A role describes where to use it. A theme maps roles to values. Components consume roles so a dark theme can change the mapping without rewriting every button.
+
+Check the foreground and background together across hover, focus, pressed and disabled states. Keep focus visible on every surface. With two brands and two themes, one state already has four combinations.
