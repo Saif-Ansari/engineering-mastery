@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+An administrator is about to remove a member from one board. The member keeps their account and their existing comments remain.
+
+<ScenarioLab title="Write the confirmation" prompt="Which text makes the consequence clearest?" options={[
+  {
+    "label": "Remove Alex from Storefront?",
+    "result": "Name both the person and scope.",
+    "explanation": "Add “Alex will lose access to this board. Their comments will stay.” Use Remove member for the final action."
+  },
+  {
+    "label": "Delete Alex?",
+    "result": "This suggests the whole account may disappear.",
+    "explanation": "People may avoid a safe action or misjudge what will actually happen."
+  },
+  {
+    "label": "Continue?",
+    "result": "The reader must remember the previous step.",
+    "explanation": "Repeat the consequence at a decision that affects someone else’s access."
+  }
+]} />
