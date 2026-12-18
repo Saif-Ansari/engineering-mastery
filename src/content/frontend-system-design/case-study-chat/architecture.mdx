@@ -1,0 +1,11 @@
+A conversation list shows previews and unread counts. Opening one room loads the newest 40 messages. If each takes roughly 500 bytes, that’s 20 KB of message data before headers. There’s little reason to download years of history.
+
+```text
+Composer → pending sends → message service → stored history
+                 ↓                ↓
+Room timeline ← merge replies and live events
+```
+
+Fetch older pages over HTTP using a bookmark before the oldest loaded message. A WebSocket lets the room exchange messages and typing signals over one open connection. For occasional updates, ordinary writes plus a stream of incoming events can also work.
+
+Keep the draft per room. Store confirmed messages by ID and an ordered list of those IDs per room. A pending send needs its own identity before the server assigns one.

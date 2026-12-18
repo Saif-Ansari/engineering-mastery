@@ -1,0 +1,5 @@
+Your last complete room sequence is 51. The next event says 54. With a continuous per-room sequence, 52 and 53 are missing. Keep 54 aside, request events after 51 and merge by ID. Advance the confirmed position only across a complete run.
+
+If the service filters events or uses a different numbering scheme, ask it for an opaque resume token. If that token expires, reload the current room and reconcile pending sends separately.
+
+For the first load, return a history page with a position the client can resume from. Otherwise a message sent between loading history and joining the stream can fall into a gap. Phone clocks are poor ordering authorities because they can disagree.

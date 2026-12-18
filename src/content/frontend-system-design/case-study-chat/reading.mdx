@@ -1,0 +1,5 @@
+When someone scrolls up, loading earlier messages adds height above the current paragraph. Record a visible message ID and its distance from the viewport top. Restore that distance after inserting older rows. Reserve media space and account for browser scroll anchoring.
+
+At the bottom, follow incoming messages. Farther up, show a “3 new messages” control. Avoid jumping the reader to the end. Turn on virtualization only when measurements justify it and keep focused controls mounted.
+
+Give the conversation an accessible name. A live log can announce new messages politely. Keep history loading separate so fetching forty old messages doesn’t sound like forty arrivals.

@@ -1,0 +1,13 @@
+When you press Send, the client creates a unique request ID. We’ll shorten it to `m7`. The timeline immediately shows one pending bubble.
+
+```text
+Send      room 9, client ID m7, text "Meet at gate 4"
+Stored    room 9, message 812, sequence 51, client ID m7
+Reply     lost in the tunnel
+Retry     room 9, client ID m7, same text
+Result    existing message 812
+```
+
+The server enforces uniqueness for the sender, room and client ID as part of storing the message. A retry with the same contents returns the original outcome. Reusing that ID with different text is an error. Agree how long duplicate protection lasts.
+
+A live event can beat the reply. Match either to the pending bubble and attach the server ID once. Keep the same UI key so the bubble stays in place. A deliberate second “OK” gets a new ID.

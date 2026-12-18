@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. Why can a WebSocket still leave the sender uncertain?**
+
+<details>
+<summary>Answer</summary>
+
+A connection can drop after storage and before confirmation. Reconcile the original operation before creating another.
+
+</details>
+
+**2. What if event 54 arrives twice while 52 is missing?**
+
+<details>
+<summary>Answer</summary>
+
+Keep a single copy and recover the missing range. The latest complete position remains 51.
+
+</details>
+
+**3. How do two intentional identical messages survive deduplication?**
+
+<details>
+<summary>Answer</summary>
+
+Each Send action creates a different ID. Only retries reuse an ID.
+
+</details>

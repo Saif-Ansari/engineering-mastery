@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A pending send can live in memory during a brief outage. Surviving a browser restart requires a durable queue scoped to the signed-in account, with an explicit policy for private message storage.
+
+<ScenarioLab title="A reply went missing" prompt="You reconnect and receive message 812 carrying your client ID m7. The original bubble still says Sending. What happens next?" options={[
+  {
+    "label": "Confirm the existing bubble",
+    "result": "One message remains.",
+    "explanation": "Attach the confirmed identity and retire the pending send. A later acknowledgement can be ignored for display."
+  },
+  {
+    "label": "Append a second bubble",
+    "result": "The sender sees a duplicate.",
+    "explanation": "The incoming event already identifies the optimistic bubble. Both describe the same send."
+  },
+  {
+    "label": "Match every message with identical text",
+    "result": "Two deliberate replies can collapse.",
+    "explanation": "Message content can repeat. Match the operation identity and room instead."
+  }
+]} />
