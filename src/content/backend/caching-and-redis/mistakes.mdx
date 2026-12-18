@@ -1,0 +1,5 @@
+**Caching a cheap read by default.** Measure the extra network trip and operational cost against the work saved.
+
+**Confusing zero with missing.** An empty board has a real count of zero. Check for an absent entry explicitly.
+
+**Waiting forever for Redis.** Set a small time budget and choose a fallback that respects the database’s capacity.

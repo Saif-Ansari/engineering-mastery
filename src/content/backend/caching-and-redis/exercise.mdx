@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A viewer sees only their assigned tasks. A manager sees the whole board. Both visit board 7.
+
+<ScenarioLab title="Choose the safe key" prompt="Can the service reuse one cached count for both?" options={[
+  {
+    "label": "Use the board ID alone",
+    "result": "The manager’s answer can reach a viewer.",
+    "explanation": "Even a count can reveal restricted information. A shorter lifetime doesn’t fix the key."
+  },
+  {
+    "label": "Scope the answer to what the caller may see",
+    "result": "The two questions have different results.",
+    "explanation": "Verify access first. Include the relevant visibility scope or skip caching when membership changes make safe reuse difficult."
+  },
+  {
+    "label": "Use one key and hide the number in CSS",
+    "result": "The value already reached the browser.",
+    "explanation": "Enforce the visibility rule before returning data."
+  }
+]} />

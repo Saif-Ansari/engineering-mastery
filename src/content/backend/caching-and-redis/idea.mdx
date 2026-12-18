@@ -1,0 +1,5 @@
+Every visitor opens a board showing “128 open tasks”. Counting takes 200 milliseconds. A thousand people open the board after a meeting. Most ask the same question before anyone changes a task.
+
+What if the first request counted the tasks and left the answer somewhere the next visitor could find it? That saved answer is a cache. The original task records still decide what the correct count is.
+
+Before building it, ask how old the number may be. A slightly old dashboard total might be fine. A decision about whether someone still has access needs stronger guarantees.

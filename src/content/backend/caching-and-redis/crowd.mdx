@@ -1,0 +1,5 @@
+A thousand requests arrive together. All see a miss and all start the same expensive query. This surge is called a cache stampede.
+
+Let one request refresh the count while others wait briefly or use a permitted older result. Coordinate across workers if needed. Spread expiration times across different keys to avoid synchronized bursts. Random expiry alone won’t combine requests for one hot key.
+
+Redis can also remove entries early when memory fills, depending on its eviction policy. Track evictions, memory, hit rate, time saved and database load. Plan a bounded fallback for cache outages so the database doesn’t suddenly receive unlimited work.

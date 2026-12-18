@@ -1,0 +1,5 @@
+At 10:00 one reader starts counting and sees 128. Another person closes a task. The write commits and removes the cache entry. Then the slow reader finishes and stores 128 again.
+
+Removing a key after a successful write is a good starting rule. It still leaves this race. A short expiry limits the lifetime of a stale fill. For stronger behavior, associate each result with a revision and reject older fills or use a versioned key tied to the current revision.
+
+For the person who just saved, use the confirmed result where possible. For decisions that require a current balance or permission, read the authoritative state.

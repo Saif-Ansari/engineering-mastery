@@ -1,0 +1,8 @@
+After checking the caller’s access, build a key for the answer. For a board-wide count it might be `workspace:3:board:7:open-count:v1`.
+
+1. Look for that key in the cache. If it’s missing, ask the database.
+2. Save the answer for 30 seconds and return 128.
+3. A second request arrives five seconds later. It can read 128 directly.
+4. After the entry expires, the next reader may need to count again.
+
+This is **cache-aside**. The application decides when to look up and fill the cache. A process-local cache is simple but each worker has its own copy. Redis can share an in-memory answer across workers at the cost of another network call.

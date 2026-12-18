@@ -1,0 +1,12 @@
+Read these commands as a small conversation with a practice Redis instance.
+
+```text
+SET board:7:open 128 EX 30
+GET board:7:open
+TTL board:7:open
+DEL board:7:open
+```
+
+SET saves a value and EX gives it a lifetime in seconds. GET reads it. TTL reports the remaining lifetime. DEL removes it. The shorter example assumes a single workspace.
+
+Redis also provides counters, sets and sorted sets. A counter can track requests during a window. A sorted set can rank entries by score. Choose a structure that matches the operation. Don’t assume that data kept in memory will survive eviction or a restart.

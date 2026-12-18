@@ -1,0 +1,28 @@
+Try each question before revealing the answer.
+
+**Why might an entry vanish before its TTL?**
+
+<details>
+<summary>Answer</summary>
+
+Memory pressure can cause eviction, or a writer may deliberately invalidate it.
+
+</details>
+
+**How can old data return after invalidation?**
+
+<details>
+<summary>Answer</summary>
+
+A reader may finish a query begun before the write and fill the cache afterward.
+
+</details>
+
+**What makes a poor cache candidate?**
+
+<details>
+<summary>Answer</summary>
+
+An inexpensive, rarely repeated lookup or an answer that must always reflect the latest authoritative state.
+
+</details>
