@@ -1,0 +1,5 @@
+A key-value store resembles a dictionary. Given a known key such as `board:7:summary`, retrieve a prepared value quickly. Asking for every overdue task across all boards is a different operation. Plan how those keys would be found.
+
+A document store can keep an order and its line items together. That suits reading and updating them as a unit. Embedding a popular customer’s current name inside every order creates repeated facts to update.
+
+A wide-column store can organize high-volume records around predictable partition keys and ordered ranges. A design that groups everything under one popular account may overload that partition. Draw the read and write patterns before choosing the key.

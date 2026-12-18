@@ -1,0 +1,7 @@
+Suppose the API commits the new title, then crashes before sending it to search. The task page is right. The search result is stale. Reversing those writes just changes which system can end up wrong.
+
+Store the task change and a small record of the work to publish in one database transaction. A worker reads that pending record and updates search. This is a **transactional outbox**.
+
+If the worker updates search and crashes before recording completion, it may repeat the event. Give updates a stable identity and version. Ignore older revisions and represent deletes explicitly so an old event cannot restore removed content.
+
+The search index is a derived copy. Check access against current permissions before revealing a private result. Measure the oldest pending event and practise rebuilding the index from the authoritative records.

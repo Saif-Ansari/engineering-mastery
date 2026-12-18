@@ -1,0 +1,28 @@
+Try each question before revealing the answer.
+
+**Why can a task page and its search result disagree?**
+
+<details>
+<summary>Answer</summary>
+
+The search projection may update after the primary transaction. Track indexing lag and prevent older events overwriting newer versions.
+
+</details>
+
+**When is a document a natural fit?**
+
+<details>
+<summary>Answer</summary>
+
+When related values are usually read and changed together and their growth is bounded.
+
+</details>
+
+**What failure should an outbox worker expect?**
+
+<details>
+<summary>Answer</summary>
+
+It can publish successfully and crash before recording completion. A repeated event must be safe to process.
+
+</details>

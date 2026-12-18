@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A team has one reliable relational database. Attachments dominate backup size. Search is fast enough and title edits must remain consistent.
+
+<ScenarioLab title="Which upgrade would you pay for?" prompt="Which change targets the observed cost?" options={[
+  {
+    "label": "Move task ownership into a cache",
+    "result": "This leaves the large files untouched.",
+    "explanation": "It adds another consistency question to a relationship the database already enforces."
+  },
+  {
+    "label": "Introduce a separate search cluster",
+    "result": "The measured problem is elsewhere.",
+    "explanation": "Search may become worthwhile when real queries expose a ranking or capacity problem."
+  },
+  {
+    "label": "Move attachment bytes to object storage",
+    "result": "Keep ownership and upload state in the database.",
+    "explanation": "Plan cleanup and access checks. Measure backup size and download reliability after the change."
+  }
+]} />

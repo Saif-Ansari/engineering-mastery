@@ -1,0 +1,5 @@
+Keep the fields used for regular filtering and relationships in ordinary columns. Give common queries suitable indexes. PostgreSQL can also store structured JSON in a JSONB column for optional information such as a task’s import settings.
+
+Imagine an imported task has a source color and a ticket number. If colors are only displayed, keeping them together in optional data may work. If the business now requires each source ticket to be unique, give that rule an explicit constraint or carefully designed index.
+
+Before adding a search service, try the database’s built-in text search against real queries. Measure whether people find the right task, how long it takes and how much extra work indexing creates.
