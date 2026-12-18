@@ -1,0 +1,17 @@
+Write down what you can display at each moment. A successful save gives you a version. A failed one gives you a reason. While waiting, neither is available.
+
+```ts
+type SaveState =
+  | { kind: "idle" }
+  | { kind: "saving" }
+  | { kind: "saved"; version: number }
+  | { kind: "failed"; message: string };
+
+const result: SaveState = { kind: "saved", version: 8 };
+```
+
+Read the vertical bars as “or”. A **union** gives you a choice of shapes. The shared `kind` field tells you which one you have. That makes this a **discriminated union**.
+
+Try leaving out `version` from the last line. The checker can now point to the problem before the screen tries to display “Saved version undefined”.
+
+This describes one attempt. If you want to show the last successful save while a new one runs, keep that history separately. Both facts can legitimately be true.

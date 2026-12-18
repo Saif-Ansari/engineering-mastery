@@ -1,0 +1,36 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Suppose the server now says someone else edited this task. The product needs a “Compare changes” action. How do we find all the places that still assume the old four outcomes?
+
+```ts
+function caption(state: SaveState): string {
+  switch (state.kind) {
+    case "idle": return "Save";
+    case "saving": return "Saving…";
+    case "saved": return "Saved v" + state.version;
+    case "failed": return state.message;
+  }
+  const missed: never = state;
+  return missed;
+}
+```
+
+With every possibility handled, nothing can reach the last assignment. TypeScript calls that type `never`. Add a fifth variant and the compiler points to the unhandled case. This check only covers functions where you use it.
+
+<ScenarioLab title="Predict the compiler\u2019s response" prompt="Add a conflict variant carrying a server version. Leave caption unchanged. What happens during type checking?" options={[
+  {
+    "label": "The last assignment fails",
+    "result": "The conflict case can reach it.",
+    "explanation": "The value there is now a conflict object. Add a conflict branch that returns a useful label and the remaining type becomes never again."
+  },
+  {
+    "label": "The failed branch catches it",
+    "result": "The two tags differ.",
+    "explanation": "A switch compares the actual kind. A conflict needs its own branch unless you explicitly group cases."
+  },
+  {
+    "label": "The browser rejects the data",
+    "result": "The type disappears at runtime.",
+    "explanation": "Type checking can warn during development. Data arriving from outside still needs a real JavaScript check."
+  }
+]} />

@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. Why is a single optional message field weaker than a failed variant with a required message?**
+
+<details>
+<summary>Answer</summary>
+
+The optional field allows an error with no explanation. A required field on the failed branch makes the caller supply one, although we still need to check its quality.
+
+</details>
+
+**2. A task has zero comments. Why could a fallback say “Loading”?**
+
+<details>
+<summary>Answer</summary>
+
+A truthiness check treats zero as false. Use a nullish fallback when only missing values mean loading.
+
+</details>
+
+**3. Can the union stop an older save overwriting a newer one?**
+
+<details>
+<summary>Answer</summary>
+
+Both responses can be well shaped. Correlate them with attempt IDs or versions before accepting a result.
+
+</details>

@@ -1,0 +1,14 @@
+The question mark in `owner?: string` lets us create a task before anyone claims it. With strict null checks, reading the field gives us a string or `undefined`. Calling `trim()` on the missing value would crash.
+
+```ts
+function ownerLabel(task: Task) {
+  if (task.owner === undefined) return "Unassigned";
+  return task.owner.trim();
+}
+```
+
+The first line sends the missing case home. On the remaining path the value must be a string. TypeScript follows that reasoning. This is **narrowing**.
+
+A shorter version is `task.owner?.trim() ?? "Unassigned"`. It preserves an empty string. Decide whether a blank name should also count as missing before choosing the fallback.
+
+Try the same question with a count. If zero means “no comments” and missing means “still loading”, a truthiness check collapses two different situations.

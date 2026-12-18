@@ -1,0 +1,22 @@
+Imagine passing a task to a function that builds its label. What does the function need to know before it can safely use the task?
+
+```ts
+type Task = {
+  id: number;
+  title: string;
+  owner?: string;
+};
+
+function label(task: Task) {
+  return task.title.trim();
+}
+
+const draft = { id: 42, title: " Review ", done: false };
+label(draft); // "Review"
+```
+
+The type describes a shape. The draft fits because it has a numeric ID and a text title. The extra `done` property on this variable is fine. A fresh object literal passed directly can get an extra check for unexpected keys, which helps catch typos.
+
+TypeScript works out that `label` returns a string. That’s **inference**. You can let it work out simple local values and write down the shape where callers need a clear contract.
+
+These checks run during development. The browser still runs JavaScript. A type declaration alone won’t catch a bad response arriving tomorrow.

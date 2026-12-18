@@ -1,0 +1,15 @@
+You press Save. A green tick appears, but the red “Try again” message from the previous attempt is still there. Which one should you trust?
+
+Here’s one way that screen can happen.
+
+```ts
+const flags = {
+  saved: true,
+  saving: false,
+  error: "Try again"
+};
+```
+
+Each value looks reasonable on its own. The problem is the combination. The developer who handled success remembered to set `saved` and forgot to clear `error`.
+
+For a single save attempt, we can list the situations the screen actually needs. Then we can ask TypeScript to flag combinations we forgot to handle. First, how does it know what a value can contain?
