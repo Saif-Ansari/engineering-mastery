@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Start each attempt with the old title. Read the lookup first, then the title check, then the assignment. The order decides which failure the user sees.
+
+<ScenarioLab title="Which line changes the record?" prompt="Choose a request and follow its path through rename." options={[
+  {
+    "label": "42 with three spaces",
+    "result": "422 and the old title remains.",
+    "explanation": "The record exists. Stripping the spaces leaves an empty string. The exception returns an error before assignment."
+  },
+  {
+    "label": "99 with a valid title",
+    "result": "404 and no record is created.",
+    "explanation": "The lookup finishes the request early. A rename doesn’t silently create a new task."
+  },
+  {
+    "label": "42 with padded text",
+    "result": "200 and the trimmed title is stored.",
+    "explanation": "The input is text and still contains words after trimming. The assignment changes the dictionary in memory."
+  }
+]} />

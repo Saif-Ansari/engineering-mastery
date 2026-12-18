@@ -1,0 +1,5 @@
+**A default list is shared across calls.** In `def collect(items=[])` the list is created once. Use a default of `None` and create the list inside when needed.
+
+**The ID looks right but the lookup fails.** The text key `"42"` and the integer key `42` differ in a Python dictionary. Parse the route input deliberately.
+
+**Every exception becomes “invalid title”.** A failed database connection needs different recovery. Catch the expected input error narrowly and keep internal exception details out of public responses.

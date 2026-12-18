@@ -1,0 +1,11 @@
+Suppose task 42 lives in a remote database. The program spends some time waiting for a reply. With an asynchronous database driver, another request can make progress during that wait.
+
+```python
+async def load_title(store, task_id: int):
+    task = await store.find(task_id)
+    return None if task is None else task.title
+```
+
+Calling this Python function produces a coroutine object. Its body runs when you await or schedule it. In JavaScript, calling an async function starts its body immediately up to the first suspension. This difference explains many “coroutine was never awaited” warnings.
+
+A blocking library call inside an async function still ties up the event loop. Use a compatible driver or move blocking work to an appropriate worker. For a small synchronous service, ordinary functions may be simpler.

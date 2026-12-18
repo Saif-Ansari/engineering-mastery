@@ -1,0 +1,37 @@
+Try each question before revealing the explanation.
+
+**1. Why can a function annotated to return text still return the wrong value?**
+
+<details>
+<summary>Answer</summary>
+
+Ordinary annotations don’t enforce runtime behavior. Test the function and validate data crossing the boundary.
+
+</details>
+
+**2. Why does the original title survive a blank rename?**
+
+<details>
+<summary>Answer</summary>
+
+Validation raises an error before the assignment. The handler catches that specific error and returns early.
+
+</details>
+
+**3. What would you change before running two server workers?**
+
+<details>
+<summary>Answer</summary>
+
+Move shared records out of the process into persistent storage. Define how updates handle concurrent edits and failures.
+
+</details>
+
+**4. What does calling an async Python function give you?**
+
+<details>
+<summary>Answer</summary>
+
+A coroutine object. Await it or schedule it on a running event loop so its body executes.
+
+</details>

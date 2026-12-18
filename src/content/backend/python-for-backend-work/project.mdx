@@ -1,0 +1,19 @@
+For a small project keep the HTTP route in one module, the rename rule in another and storage access behind a small interface. A module is usually a Python file. If `read_title` lives in `rules.py` beside your script, `from rules import read_title` makes it available there.
+
+A virtual environment gives a project its own installed packages. In a practice folder on Linux or macOS you can use these commands.
+
+```text
+python3 -m venv .venv
+.venv/bin/python -m pip --version
+```
+
+The second command shows which installation of pip belongs to that Python. The examples above use the standard library. No web server or database is required.
+
+For a file that must close even when reading fails, use `with`. The context manager handles cleanup as the block exits.
+
+```python
+with open("sample.txt", encoding="utf-8") as source:
+    title = source.read().strip()
+```
+
+This last example assumes a sample file exists. Database libraries can offer similar blocks for connections or transactions. Check what each manager actually closes or commits.

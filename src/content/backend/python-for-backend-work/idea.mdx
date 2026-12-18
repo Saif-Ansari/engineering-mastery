@@ -1,0 +1,11 @@
+You type “Review checkout” and click Save. Your browser sends a task number and a title. Another program has to read the words, check them and decide what to send back.
+
+Suppose that program uses Python. You already know the shape of the message from JavaScript. Let’s look at the same information after the server’s web framework has read the JSON.
+
+```python
+body = {"id": 42, "title": "  Review checkout  "}
+title = body["title"].strip()
+print(title)  # Review checkout
+```
+
+The brackets fetch a value by its key. `strip()` removes extra space at the ends, much like `trim()` in JavaScript. We haven’t saved anything yet. We’ve only prepared a value in memory.

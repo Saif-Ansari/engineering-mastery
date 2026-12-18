@@ -1,0 +1,16 @@
+Try the opening example with a null title. Calling `strip()` on `None` fails. Put the check in one small function that can run without starting a server.
+
+```python
+def read_title(body: dict) -> str:
+    raw = body.get("title")
+    if not isinstance(raw, str):
+        raise ValueError("Enter a text title")
+    title = raw.strip()
+    if not title:
+        raise ValueError("Enter a title")
+    return title
+```
+
+`def` creates the function. The hints say it expects a dictionary and returns text. Python doesn’t enforce those annotations by itself. We assume the request layer has already checked that the outer value is a dictionary.
+
+Test it mentally. A number fails the first check. Three spaces pass the first check and become an empty string. A useful title reaches the return statement.

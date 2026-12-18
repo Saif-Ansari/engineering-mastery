@@ -1,0 +1,20 @@
+Use a tiny dictionary as a stand-in for storage. The example assumes the caller already has permission and the route supplied an integer ID.
+
+```python
+tasks = {42: {"title": "Old title"}}
+
+def rename(task_id: int, body: dict) -> dict:
+    task = tasks.get(task_id)
+    if task is None:
+        return {"status": 404, "error": "Task missing"}
+    try:
+        title = read_title(body)
+    except ValueError as error:
+        return {"status": 422, "error": str(error)}
+    task["title"] = title
+    return {"status": 200, "title": title}
+```
+
+The `try` block surrounds the operation we expect might reject input. The `except` block turns that known failure into useful feedback. Only the final path changes the record.
+
+These dictionaries describe outcomes for a lesson. A web framework must set the actual HTTP status. The in-memory dictionary disappears on restart and different workers can have different copies. A real shared service needs persistent storage and a rule for concurrent updates.

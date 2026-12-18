@@ -1,0 +1,20 @@
+A spelling mistake like `task["titel"]` can survive until that path runs. When many functions use the same record, give its fields a shared definition.
+
+```python
+from dataclasses import dataclass, field
+
+@dataclass
+class Task:
+    id: int
+    title: str
+    tags: list[str] = field(default_factory=list)
+
+first = Task(42, "Review")
+second = Task(43, "Publish")
+first.tags.append("urgent")
+print(second.tags)  # []
+```
+
+The decorator supplies a constructor. The factory creates a fresh list per task. This version uses `first.title` for attribute access. A dataclass alone won’t reject a number passed as a title.
+
+At an HTTP boundary, a validation tool such as Pydantic can turn incoming fields into a model and report errors. Decide whether conversion is acceptable. Even a valid model still needs an authorization check.

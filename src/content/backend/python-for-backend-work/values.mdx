@@ -1,0 +1,11 @@
+Python calls a collection of key-value pairs a **dictionary**, or `dict`. A JSON array usually becomes a list. JSON `true`, `false` and `null` become `True`, `False` and `None`.
+
+```python
+task = {"id": 42, "tags": ["review", "shop"], "done": False}
+for tag in task["tags"]:
+    print(tag)
+```
+
+The colon starts a block. Indentation tells Python which lines belong to it. Here the indented line runs once per tag.
+
+Reading `task["owner"]` raises `KeyError` because there’s no owner key. Reading `task.get("owner")` gives `None` by default. If explicitly clearing an owner is different from leaving it alone, check `"owner" in task` before reading the value.
