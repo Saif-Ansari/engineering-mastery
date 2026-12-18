@@ -1,0 +1,12 @@
+Open a phone book sorted by family name and then given name. It’s easy to find everyone called Kim. Finding everyone whose given name is Sam means checking many family groups.
+
+Our index groups by owner first. A request for all open tasks across owners may still need many groups. A PostgreSQL planner can sometimes skip between groups efficiently, but the order no longer matches a single global list by ID.
+
+If one screen only needs open tasks, a smaller partial index is another candidate.
+
+```text
+CREATE INDEX open_tasks_by_owner
+ON tasks (owner_id, id DESC) WHERE done = false;
+```
+
+The query must imply the index condition. Completed-task searches cannot use it to retrieve their results. Compare these alternatives before keeping both.

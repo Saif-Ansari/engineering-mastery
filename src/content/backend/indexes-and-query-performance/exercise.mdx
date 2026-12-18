@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+The planner estimates which route costs less. A plan change is evidence to investigate, not an error by itself.
+
+<ScenarioLab title="The table has 60 rows" prompt="A list returns 55 of them. The planner scans the table even though there\u2019s an owner index. What would you do first?" options={[
+  {
+    "label": "Check actual work and elapsed time",
+    "result": "The scan may already be cheap.",
+    "explanation": "Reading most of a small table directly can cost less than walking an index and revisiting the table."
+  },
+  {
+    "label": "Force all queries to use indexes",
+    "result": "That removes a useful choice.",
+    "explanation": "Other owners and other queries can have different distributions. Compare actual costs before changing anything."
+  },
+  {
+    "label": "Add another copy of the owner index",
+    "result": "The access pattern stays the same.",
+    "explanation": "A duplicate adds maintenance work. Look at selectivity, ordering and estimates first."
+  }
+]} />

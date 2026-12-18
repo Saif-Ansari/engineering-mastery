@@ -1,0 +1,5 @@
+A book index lists a word and the pages where you can find it. A database index keeps selected values in a structure that helps locate matching rows.
+
+A common PostgreSQL index uses a B-tree. Picture a directory of ranges. First find the range containing owner 17. Follow that branch to ordered entries for that owner. Then follow references to the rows you need.
+
+A sequential scan walks the table. It can be the cheapest choice for a tiny table or a query that needs nearly every row. An index is an additional route the database can choose.

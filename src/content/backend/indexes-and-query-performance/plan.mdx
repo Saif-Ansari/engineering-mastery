@@ -1,0 +1,12 @@
+```text
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, title FROM tasks
+WHERE owner_id = 1 AND done = false
+ORDER BY id DESC LIMIT 10;
+```
+
+EXPLAIN shows the chosen steps. ANALYZE actually runs the statement. Use the read-only example on practice data. A modifying statement would perform its changes.
+
+Read the scan near the bottom first. How many rows did it examine or discard? Is there a separate sort? Compare estimated rows with actual rows. If a step runs repeatedly, account for its loop count. Buffer figures help distinguish reused pages from pages that needed a read.
+
+On three sample tasks, expect a simple plan. The setup demonstrates syntax. It cannot predict performance on a large board.

@@ -1,0 +1,17 @@
+Use the previous lesson’s tasks table. For this example higher IDs stand in for newer tasks. For actual creation time use a timestamp and an ID to resolve ties.
+
+```text
+SELECT id, title FROM tasks
+WHERE owner_id = 1 AND done = false
+ORDER BY id DESC
+LIMIT 10;
+```
+
+Imagine filing cards first by owner, then by completion status, then by descending ID.
+
+```text
+CREATE INDEX tasks_owner_done_id
+ON tasks (owner_id, done, id DESC);
+```
+
+The two equality conditions take the database to a small ordered group. It can read the first matching entries and stop when it has enough visible rows. The index doesn’t contain the title, so retrieving it still needs the table.

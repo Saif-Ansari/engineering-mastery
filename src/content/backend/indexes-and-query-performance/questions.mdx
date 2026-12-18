@@ -1,0 +1,28 @@
+Try each question before revealing the explanation.
+
+**1. Why can LIMIT 10 still scan many rows?**
+
+<details>
+<summary>Answer</summary>
+
+The database may need to reject many candidates or sort the matching set before it knows which ten belong first.
+
+</details>
+
+**2. Why might a partial index be smaller?**
+
+<details>
+<summary>Answer</summary>
+
+It stores entries only for rows satisfying its condition. The benefit depends on how many rows qualify.
+
+</details>
+
+**3. An estimate says ten rows but the scan returns thousands. What next?**
+
+<details>
+<summary>Answer</summary>
+
+Check data distribution, current statistics and the actual parameter values. A poor estimate can make an otherwise sensible plan expensive.
+
+</details>

@@ -1,0 +1,5 @@
+**Indexing each column separately and expecting sorted output.** Combining matches may still require a sort. Check the plan for the exact filter and order.
+
+**Timing only one warm request.** Cached pages can hide the cost of other inputs. Compare representative runs.
+
+**Optimizing one fast query called 200 times.** Count the database trips per request before making a small lookup faster.

@@ -1,0 +1,5 @@
+Suppose a test scan discards 80,000 rows to return ten. After indexing, the same query returns the same IDs from a small range. That’s a promising mechanism. Measure time across many requests before claiming a win.
+
+Test a quiet owner, a busy owner and an empty result. Repeat with comparable cache conditions and realistic data. Compare the slow end of the distribution, such as the time that 95 percent of requests finish within.
+
+Each added index costs storage. Inserts maintain entries. Changing a task’s status can move an entry or remove it from the partial index. Include write latency and build impact in the decision.
