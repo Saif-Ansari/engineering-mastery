@@ -1,0 +1,5 @@
+Suppose a round trip takes 150 milliseconds. Three requests have to run in order because each needs the previous answer. Even with negligible processing and an existing connection, three round trips take about 450 milliseconds.
+
+If the requests are independent, starting them together may bring the waiting time closer to one round trip. If the second truly depends on the first, consider whether the first reply can include what the screen needs.
+
+For a new destination there may also be name lookup and connection setup. A reused connection can skip some of that work. Compare first visits and repeat visits separately.

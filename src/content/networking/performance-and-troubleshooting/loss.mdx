@@ -1,0 +1,5 @@
+A missing piece can force a reliable transport to wait for retransmission. Congestion control can reduce the sending rate. The result may be a long pause even when most packets arrive quickly.
+
+Each link also has a limit on the size of packet it can carry. Tunnel headers take space. If small requests succeed while large transfers consistently stall on one route, a path size problem is one possibility. Compare working and failing cases with a network owner. Several application limits can look similar.
+
+A timing spike alone doesn’t establish packet loss. Check connection reuse, device load and service saturation alongside network evidence.

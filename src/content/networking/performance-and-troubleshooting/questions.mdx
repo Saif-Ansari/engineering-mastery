@@ -1,0 +1,28 @@
+Try each question before revealing the answer.
+
+**Why can more bandwidth leave a small request slow?**
+
+<details>
+<summary>Answer</summary>
+
+Round trips, setup and processing can dominate the few milliseconds required to transfer the body.
+
+</details>
+
+**Does the first response byte measure database time?**
+
+<details>
+<summary>Answer</summary>
+
+It includes several stages. A service trace is needed to isolate the database.
+
+</details>
+
+**What should you inspect when the network ends at 500 ms but the page appears at two seconds?**
+
+<details>
+<summary>Answer</summary>
+
+Look for work or dependencies after the response, including parsing, script execution, rendering and other required resources.
+
+</details>

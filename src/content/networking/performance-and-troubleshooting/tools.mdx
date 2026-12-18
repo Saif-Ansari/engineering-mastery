@@ -1,0 +1,5 @@
+In a practice app, open the Network panel and repeat one slow action. Inspect the initiator, timing breakdown, transferred size and protocol. Compare a warm request with a fresh load.
+
+If the request starts late, inspect the input handler and dependencies. If no address resolves, check the hostname and DNS. If connection setup fails, check the listener and path. If the service answers quickly but the screen stays blank, inspect parsing and rendering.
+
+Resource Timing can collect similar measurements in real sessions. Some cross-origin details are restricted. Treat missing timing fields carefully. Keep sensitive query strings and response bodies out of shared traces.

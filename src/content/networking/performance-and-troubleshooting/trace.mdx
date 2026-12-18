@@ -1,0 +1,12 @@
+```text
+Tap                     0 ms
+Browser starts fetch   80 ms
+Request sent          280 ms
+First response byte  1680 ms
+Response complete    1720 ms
+Task visible         2000 ms
+```
+
+There are 80 ms before the fetch, 200 ms of setup or queueing, 1,400 ms waiting after sending, 40 ms receiving and 280 ms until display.
+
+The largest interval includes network travel and upstream work. It doesn’t identify the database by itself. Compare a request ID with gateway and application timings. If the app spent only 30 ms, check the other hops and whether the two measurements cover the same request.

@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Use the timeline above. Assume compression can reduce the 40 ms transfer interval by half without changing anything else.
+
+<ScenarioLab title="Pick the first experiment" prompt="What should you investigate first?" options={[
+  {
+    "label": "Expect compression to save a second",
+    "result": "The estimated saving is 20 ms.",
+    "explanation": "Compression may still help larger responses. This trace has little transfer time to recover."
+  },
+  {
+    "label": "Replace the UI immediately",
+    "result": "The UI accounts for a smaller interval.",
+    "explanation": "The final 280 ms deserves attention too. Measure it separately before changing the rendering approach."
+  },
+  {
+    "label": "Trace the 1,400 ms wait across the service path",
+    "result": "The largest interval has the most potential.",
+    "explanation": "Compare server processing with total wait to separate queueing, network travel and application work."
+  }
+]} />
