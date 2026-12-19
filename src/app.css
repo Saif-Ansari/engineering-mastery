@@ -293,3 +293,56 @@ details {
   font-size: 14px;
   margin-bottom: 16px;
 }
+
+.blogFilters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 30%);
+  gap: 16px;
+  margin-top: 24px;
+}
+.blogFilters label,
+.blogResults {
+  font-size: 14px;
+  color: var(--dim);
+}
+.blogFilters .search,
+.blogFilters select {
+  width: 100%;
+  height: 52px;
+  margin-top: 6px;
+}
+.blogFilters select {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding-inline: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+}
+.blogResults {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+}
+.blogGroup {
+  margin-block: 16px 36px;
+}
+.blogGroup h2 {
+  margin-bottom: 14px;
+}
+.blogGroup small {
+  margin-bottom: 4px;
+}
+.blogGroup em {
+  margin-top: 4px;
+}
+@media (max-width: 600px) {
+  nav {
+    gap: clamp(12px, 5vw, 24px);
+    flex-wrap: wrap;
+  }
+  .blogFilters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

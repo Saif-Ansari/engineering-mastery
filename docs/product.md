@@ -8,10 +8,13 @@ Engineering Mastery is a public learning library. A visitor can start reading wi
 | --- | --- | --- |
 | Home | Start or resume | Show one clear action, optional suggestions and other recent lessons. No duplicate of the featured lesson. |
 | Library | Browse or search | Group subjects by domain. Opening a subject lists **all published topics** in curriculum order. A topic opens its own sections. List all subjects on Home and in the Library. Label unpublished subjects Planned and keep them unlinked. Search covers subject names and published topics. Keep future topic outlines in the repository. |
+| Blogs | Explore external writing | Group original articles by category at `/blogs`. Combine category and text filters. Show the source and one reading question. Links open in a new tab without changing lesson progress. |
 | Practice | Choose an exercise | Offer recall, design critique, debugging and decision scenarios. Keep coding and DSA on demand. |
 | Progress | Review activity | Show reading history, completed topics, self-ratings and items marked for review across all subjects. |
 | Saved | Return to a passage | List bookmarks and section notes with direct links. Allow editing and removal. |
 | Preferences | Adjust reading | Theme, text size, suggestion preferences and optional session duration. |
+
+Select first-party engineering write-ups that add a concrete production constraint, architecture decision, measured experiment or incident beyond the lessons. Check for overlap before adding links. Use the reading question to highlight a specific trade-off. Skip introductory tutorials and duplicate explanations.
 
 Only expose working destinations. Offer search, saved items and preferences as secondary controls when available.
 

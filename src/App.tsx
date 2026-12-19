@@ -1,3 +1,4 @@
+import { Blogs } from "./Blogs";
 import { Progress } from "./Progress";
 import { useEffect, useState } from "react";
 import {
@@ -201,6 +202,7 @@ export function App() {
         <nav aria-label="Primary">
           <NavLink to="/">Home</NavLink>
           <NavLink to="/library">Library</NavLink>
+          <NavLink to="/blogs">Blogs</NavLink>
           <NavLink to="/progress">Progress</NavLink>
         </nav>
       </header>
@@ -211,6 +213,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<Home last={last.value} />} />
           <Route path="/library" element={<Library />} />
+          <Route path="/blogs" element={<Blogs />} />
           <Route path="/progress" element={<Progress />} />
           {subjects.map((s) => (
             <Route

@@ -8,6 +8,8 @@ The Library derives publication status from the [ordered roadmap](../src/roadmap
 
 ## Working now
 
+- Engineering Blogs at `/blogs` has 12 engineering case studies in four categories with search, category selection and reading prompts. Original links checked 2026-12-19. Local checks passed for the production build, 75 tests and Chromium filtering and reset at 320, 390, 768 and 1440px. The existing bundle size warning remains. External articles have no progress tracking.
+
 - The Library search focus ring surrounds the rounded field and icon. The production build and 74 tests passed. Chromium checked Tab, blur, icon clicks and stable field dimensions in both themes at 320, 768 and 1440px.
 
 - Vercel uses the Vite preset at the repository root. The rewrite in vercel.json lets direct lesson and progress links load the React router. All 74 tests and the production build passed. Local preview returned the app shell for Home, Progress and a nested lesson. Verify a hard refresh on the production domain after import.

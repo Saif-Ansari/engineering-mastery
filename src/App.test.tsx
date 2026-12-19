@@ -190,3 +190,34 @@ it("counts actual repeated scans and resets the lookup example", async () => {
   fireEvent.click(lab.getByText("Reset"));
   expect(lab.getByText(/10 comparisons/)).toBeDefined();
 });
+
+it("browses external articles by category and search without changing lessons", () => {
+  render(
+    <MemoryRouter>
+      <App />
+    </MemoryRouter>,
+  );
+  fireEvent.click(screen.getByRole("link", { name: "Blogs" }));
+  const main = within(screen.getByRole("main"));
+  const links = main.getAllByRole("link");
+  expect(new Set(links.map((link) => link.getAttribute("href"))).size).toBe(
+    links.length,
+  );
+  for (const link of links) {
+    expect(link.getAttribute("href")).toMatch(/^https:\/\//);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toContain("noopener");
+  }
+  fireEvent.change(main.getByLabelText("Category"), {
+    target: { value: "Rendering and performance" },
+  });
+  expect(main.getByRole("link", { name: /GitHub/ })).toBeDefined();
+  const search = main.getByRole("searchbox");
+  fireEvent.change(search, { target: { value: " netflix " } });
+  expect(main.getByRole("link").textContent).toContain("TV user interface");
+  fireEvent.change(search, { target: { value: "Spotify" } });
+  expect(main.getByRole("status").textContent).toBe("No matching articles");
+  fireEvent.click(main.getByRole("button", { name: "Clear filters" }));
+  expect(main.getAllByRole("link")).toHaveLength(links.length);
+  expect(localStorage.getItem("em.v1.lastTopic")).toBeNull();
+});
