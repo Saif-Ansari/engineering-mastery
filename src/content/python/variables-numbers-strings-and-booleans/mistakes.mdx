@@ -1,0 +1,21 @@
+**“It looks like a number, so it is one.”** `"240"` is text. Anything read from a file, a setting or a request is text until you convert it. `"18" + "240"` is `"18240"` and `"10" < "9"` is true.
+
+**“Python will convert for me, like JavaScript.”** `"Failed: " + 18` is a `TypeError`. Use an f-string to build messages and `int` or `float` to turn text into numbers.
+
+**“`/` gives a whole number when it divides evenly.”** `240 / 8` is `30.0`. Use `//` when you need an `int`, for example for a position in a list.
+
+**“`int` rounds.”** `int(7.9)` is 7. It cuts the decimal part off. `round(7.9)` gives 8. Be careful with `round` too: `round(2.5)` is 2, because a value exactly halfway goes to the nearest even number.
+
+**“`0.1 + 0.2` equals `0.3`.”** Floats are approximate. Round before comparing, and keep money as whole cents.
+
+**“I called `.strip()`, so the string is clean now.”** Strings never change in place. `line.strip()` on its own line does nothing useful. Write `line = line.strip()`.
+
+**“`=` and `==` are close enough.”** `=` names a value. `==` asks a question. Python rejects `if status = 200:` with a syntax error, so at least Python reports this mistake.
+
+**“`if not retries:` means ‘if retries is missing’.”** It is also true for 0 and for empty text. When zero or empty is a valid answer, test `is None`.
+
+**“The text `"False"` is false.”** Any non-empty string counts as true. A setting that arrives as `"false"` needs an explicit comparison such as `value.lower() == "true"`.
+
+**“`true`, `false` and `null` work.”** Python spells them `True`, `False` and `None`. The lowercase versions are a `NameError`.
+
+**“Formatting changed my number.”** `:.1%` and `:.2f` change the text that is shown. The value under the name keeps its full precision.

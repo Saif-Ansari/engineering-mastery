@@ -35,6 +35,8 @@ it("renders each outlined section and catches orphaned pages and missing review 
 
 it("matches every published topic to one roadmap position", () => {
   expect(new Set(roadmap.map((s) => s.id)).size).toBe(roadmap.length);
+  const titles = roadmap.flatMap((s) => s.topics);
+  expect(new Set(titles).size).toBe(titles.length);
   expect(subjects.flatMap((s) => s.items)).toEqual(topics);
   for (const topic of topics) {
     const subject = roadmap.find((s) => s.id === topic.subjectId);

@@ -1,0 +1,72 @@
+`report.py` ends with the guard from earlier, so it should be runnable. Run it the way you’ve run every file so far.
+
+```text
+$ python3 reminders/report.py
+Traceback (most recent call last):
+  File "/home/dev/team-tools/reminders/report.py", line 3, in <module>
+    from .dates import days_left, label
+ImportError: attempted relative import with no known parent package
+```
+
+The file is fine. The way it was started is the problem. When you hand Python a path, it runs that one file as `__main__` and knows nothing about the folder around it. The file has no package, so “the module next to me in this package” has no meaning.
+
+**Start it by module name.** The `-m` option takes a module name, the same dotted name you’d write after `import`, and runs that module as the program.
+
+```text
+$ python3 -m reminders.report
+Rotate keys: 2d overdue
+Renew cert: due in 2d
+Add index: due in 18d
+```
+
+It’s a name, so it has dots where a path has slashes and no `.py` on the end. Python finds the module through the normal search, which means it knows `report` belongs to the package `reminders`, and the relative import works. The module still gets the name `"__main__"`, so the guard at the bottom is true and `main()` runs.
+
+**Make the package itself runnable.** A package can have one file that says what running the whole package means. It’s called `__main__.py`. Add it to the `reminders` folder.
+
+```python
+from .report import main
+
+main()
+```
+
+```text
+$ python3 -m reminders
+Rotate keys: 2d overdue
+Renew cert: due in 2d
+Add index: due in 18d
+```
+
+This file needs no guard, because its only purpose is to be run. Without it, the same command fails with a message that names what’s missing.
+
+```text
+$ python3 -m reminders
+/usr/bin/python3: No module named reminders.__main__; 'reminders' is a package and cannot be directly executed
+```
+
+**The two ways of starting differ in what’s first on the search list.** A two-line file inside the package that prints `__name__` and the first entry of `sys.path` shows it.
+
+```text
+$ python3 reminders/show.py
+__main__ '/home/dev/team-tools/reminders'
+$ python3 -m reminders.show
+__main__ '/home/dev/team-tools'
+```
+
+| You run | First folder searched | Python knows the package | Relative imports |
+| --- | --- | --- | --- |
+| `python3 reminders/report.py` | the script’s folder, `reminders` | no | fail |
+| `python3 -m reminders.report` | your current folder | yes | work |
+
+Switching to absolute imports doesn’t fix the first row. With `from reminders.dates import …` in `report.py`, running the path fails with `ModuleNotFoundError: No module named 'reminders'`, because the search starts inside the `reminders` folder and there’s no `reminders` in there.
+
+**So work from the project folder.** With `-m`, the folder you’re in goes first on the list. From anywhere else the package can’t be found.
+
+```text
+$ cd reminders
+$ python3 -m reminders
+/usr/bin/python3: No module named reminders
+```
+
+The rule for the rest of this course, and for most Python projects you’ll join: **go to the project folder and start things with `python3 -m`**. A loose script in the project folder, such as `standup.py`, still runs by path, because its folder is the project folder.
+
+You’ll see `-m` on tools as well. `python3 -m venv` and `python3 -m pip` are coming in the next sections. It’s the same mechanism: find this module on this Python’s search list and run it.

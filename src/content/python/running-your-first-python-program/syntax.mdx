@@ -1,0 +1,40 @@
+Try a different mistake. Put `failed` back, then delete the colon at the end of line 4 so it reads `for status in statuses`. Save it.
+
+**Predict first.** Last time one line printed before the error. Line 8 is fine in this version too. Will it print?
+
+```text
+$ python3 check_responses.py
+  File "/home/dev/tasks/check_responses.py", line 4
+    for status in statuses
+                          ^
+SyntaxError: expected ':'
+```
+
+Nothing printed. No `Checked 5 responses`, and no “Traceback” heading either.
+
+Here’s why. Before Python runs line 1, it reads the whole file and checks that every line follows the grammar of the language. If one line doesn’t, Python can’t tell what the file means, so it refuses to start. That is a **syntax error**.
+
+So the two errors differ in timing.
+
+| | Syntax error | Exception such as `NameError` |
+| --- | --- | --- |
+| Found | Before anything runs | When that line runs |
+| Earlier output | None | Everything before the failing line |
+| Usual cause | Missing colon, bracket, quote or comma, or broken indentation | A misspelled name, a missing value or bad data |
+
+JavaScript makes the same split. A missing bracket stops the file from loading. A misspelled variable only fails when that line is reached. One TypeScript habit doesn’t apply here. Nothing checks your names before the run, so nobody finds `faild` until line 9 runs.
+
+**Indentation is part of the grammar.** Remove the spaces in front of line 6 so it lines up with the `if`.
+
+```text
+  File "/home/dev/tasks/check_responses.py", line 6
+    failed = failed + 1
+    ^
+IndentationError: expected an indented block after 'if' statement on line 5
+```
+
+`IndentationError` is a kind of syntax error. Again, nothing ran.
+
+One caution about the `^` marker. It shows where Python noticed the problem, and that can be just after the real mistake. If the marked line looks correct, check the line above it for an unclosed bracket or quote.
+
+Put the colon and the spaces back and run the file until you see both lines again.

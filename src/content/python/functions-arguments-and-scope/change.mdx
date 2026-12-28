@@ -1,0 +1,134 @@
+Go back to the `health.py` with five functions from two sections ago, ending in `main()`. You’ll make four changes. Predict each result before you run it, and undo each change before the next.
+
+**1. Print instead of return.** In `error_rate`, change line 9 from `return failures / requests` to `print(failures / requests)`.
+
+```text
+$ python3 health.py
+0.075
+Traceback (most recent call last):
+  File "/home/dev/tasks/health.py", line 33, in <module>
+    main()
+  File "/home/dev/tasks/health.py", line 30, in main
+    print(report_line(line))
+          ^^^^^^^^^^^^^^^^^
+  File "/home/dev/tasks/health.py", line 19, in report_line
+    label = label_for(rate, budget)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/tasks/health.py", line 13, in label_for
+    return "OVER" if rate > budget else "ok"
+                     ^^^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'NoneType' and 'float'
+```
+
+Four `File` lines this time. Read from the bottom. The comparison on line 13 failed because one side was `None`. `label_for` was called from line 19 in `report_line`, which was called from line 30 in `main`, which was called from line 33.
+
+The traceback never mentions line 9. The function with the mistake had already finished, and a finished call isn’t in the chain. What the chain gives you is the route. Follow the `None` backwards along it: `label_for` received `rate` from `report_line`, and `report_line` got it from `error_rate` on line 18. The extra `0.075` on the first line of output is the other clue. Something printed a number that should have been returned.
+
+The marks under the code may look different on your version of Python. The file names, line numbers and messages are the same.
+
+Put the `return` back.
+
+**2. Tighten the budget.** In `main`, change the print line to `print(report_line(line, budget=0.02))`. Predict which line of the report changes.
+
+```text
+$ python3 health.py
+auth 7.5% OVER
+tasks 3.0% OVER
+billing 0.0% ok
+```
+
+`tasks` is at 3%, which is over a 2% budget. The value travelled through two functions: `main` passed it to `report_line` by name, and `report_line` passed it on to `label_for` by position.
+
+Now break that second step. First undo the change in `main`. Then, in `report_line`, swap the two arguments so line 19 says `label_for(budget, rate)`.
+
+```text
+$ python3 health.py
+auth 7.5% ok
+tasks 3.0% OVER
+billing 0.0% OVER
+```
+
+Every label is wrong and nothing was raised. Both arguments are floats, so Python has no reason to object. The function compared the budget against the rate. Written as `label_for(rate, budget=budget)`, the call can’t be swapped by accident. Two arguments of the same type are the case where names help most.
+
+Put line 19 back.
+
+**3. Move a definition.** Cut the whole of `error_rate`, lines 6 to 9, and paste it at the very bottom of the file, below `main()`. Predict whether it fails, and on which line.
+
+```text
+$ python3 health.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/health.py", line 27, in <module>
+    main()
+  File "/home/dev/tasks/health.py", line 24, in main
+    print(report_line(line))
+          ^^^^^^^^^^^^^^^^^
+  File "/home/dev/tasks/health.py", line 12, in report_line
+    rate = error_rate(failures, requests)
+           ^^^^^^^^^^
+NameError: name 'error_rate' is not defined
+```
+
+`main()` ran before Python reached the `def` at the bottom, so the name didn’t exist yet when `report_line` needed it. Notice where the error is: inside `report_line`, at the moment the body looked the name up, not at the definition of `report_line`.
+
+Now move `error_rate` up by one step, so it sits below the definition of `main` and above the call `main()`.
+
+```text
+$ python3 health.py
+auth 7.5% OVER
+tasks 3.0% ok
+billing 0.0% ok
+```
+
+It works, although `report_line` is now far above the function it calls. The order of the definitions doesn’t matter. What matters is that all of them have run before the first call. Put `error_rate` back where it was.
+
+**4. Feed it a bad line.** In `main`, add a fourth line to the list: `"search 7",`. Somebody’s service sent its failures and forgot the requests.
+
+```text
+$ python3 health.py
+auth 7.5% OVER
+tasks 3.0% ok
+billing 0.0% ok
+Traceback (most recent call last):
+  File "/home/dev/tasks/health.py", line 34, in <module>
+    main()
+  File "/home/dev/tasks/health.py", line 31, in main
+    print(report_line(line))
+          ^^^^^^^^^^^^^^^^^
+  File "/home/dev/tasks/health.py", line 17, in report_line
+    name, failures, requests = parse_line(line)
+                               ^^^^^^^^^^^^^^^^
+  File "/home/dev/tasks/health.py", line 2, in parse_line
+    name, failures, requests = line.split()
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+```
+
+Three services were reported before the crash. The bottom of the traceback says the unpacking in `parse_line` wanted three values and got two, which is chapter 4’s unpacking error. The chain tells you it was reached through `report_line` from `main`.
+
+Change the new line to `"search seven 90",` and run it again.
+
+```text
+$ python3 health.py
+auth 7.5% OVER
+tasks 3.0% ok
+billing 0.0% ok
+Traceback (most recent call last):
+  File "/home/dev/tasks/health.py", line 34, in <module>
+    main()
+  File "/home/dev/tasks/health.py", line 31, in main
+    print(report_line(line))
+          ^^^^^^^^^^^^^^^^^
+  File "/home/dev/tasks/health.py", line 17, in report_line
+    name, failures, requests = parse_line(line)
+                               ^^^^^^^^^^^^^^^^
+  File "/home/dev/tasks/health.py", line 3, in parse_line
+    return name, int(failures), int(requests)
+                 ^^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: 'seven'
+```
+
+A different error, one line lower in the same function. Both bad lines failed inside `parse_line` and nowhere else. This is the benefit of the split: everything that can go wrong with the text of a line goes wrong in the one function whose job is the text of a line. When chapter 8 teaches you to handle such errors, there’s one place to do it.
+
+Remove the bad line.
+
+**Explain it in your own words.** Without looking back, follow the line `"tasks 12 400"` from `main` to the screen. Name each function it passes through, what goes in and what comes back. Then say why `main` is the only function that prints. Say it aloud or write it in the note below.

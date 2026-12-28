@@ -1,0 +1,244 @@
+Three projects, each from an empty folder. The first comes with steps. The second gives you only the behavior. The third gives you only a brief, a short description of the task, as a ticket would.
+
+For each one: decide which file is the program and which files are helpers before you type. Run everything from the project folder. Compare with the expected output and try the self-checks. Open the solution only after your version passes them. Your code doesn’t have to match the solution. It has to produce the same output.
+
+**Challenge 1 · A helper that stays quiet.**
+
+A status script reports which services are down and which are slow. A colleague wants to reuse the two checks in another tool, so they have to live in a module that can be imported without printing anything.
+
+Create a folder called `status`, and in it two files, `checks.py` and `status.py`. Use this data in `status.py`.
+
+```python
+RESULTS = [
+    {"name": "auth", "ms": 120, "ok": True},
+    {"name": "tasks", "ms": 640, "ok": True},
+    {"name": "search", "ms": 0, "ok": False},
+]
+```
+
+It should behave exactly like this.
+
+```text
+$ python3 status.py
+Down: ['search']
+Slow: ['tasks']
+$ python3 checks.py
+True
+True
+True
+```
+
+Steps.
+
+1. In `checks.py`, write `down(results)`. It returns the names of the services whose `ok` is false.
+2. In `checks.py`, write `slow(results, limit=500)`. It returns the names of the services that are up and took more than `limit` milliseconds.
+3. At the bottom of `checks.py`, add a guard. Under it, build a small list of two sample results and print three comparisons, each of which should be `True`: one for `down`, one for `slow`, one for `slow` with a limit that nothing exceeds.
+4. In `status.py`, bring in both functions with one `from` line. Put the two `print` calls in a `main` function and call it under a guard.
+5. Neither function prints, and neither changes `results`.
+
+Self-checks. Run each command from the `status` folder.
+
+| Command | Expected output |
+| --- | --- |
+| `python3 -c "import checks"` | nothing at all |
+| `python3 -c "import checks; print(checks.__name__)"` | `checks` |
+| `python3 -c "import status"` | nothing at all |
+| `python3 -c "import status; print(status.slow(status.RESULTS, 100))"` | `['auth', 'tasks']` |
+| `python3 -c "import status, checks; print(status.down is checks.down)"` | `True` |
+
+`python3 -c` runs the text in quotes as a tiny program, which makes it a quick way to import a module and see what happens. If the first command prints three `True` lines, your checks are outside the guard. The fourth works even though `status.py` never defines `slow`. Say why before you read on: a name brought in with `from` becomes a top-level name of the importing module. The last one shows that it’s the same function object under both names.
+
+<details>
+<summary>One possible solution</summary>
+
+`checks.py`
+
+```python
+def down(results):
+    return [r["name"] for r in results if not r["ok"]]
+
+
+def slow(results, limit=500):
+    return [
+        r["name"]
+        for r in results
+        if r["ok"] and r["ms"] > limit
+    ]
+
+
+if __name__ == "__main__":
+    sample = [
+        {"name": "a", "ms": 900, "ok": True},
+        {"name": "b", "ms": 0, "ok": False},
+    ]
+    print(down(sample) == ["b"])
+    print(slow(sample) == ["a"])
+    print(slow(sample, limit=1000) == [])
+```
+
+`status.py`
+
+```python
+from checks import down, slow
+
+RESULTS = [
+    {"name": "auth", "ms": 120, "ok": True},
+    {"name": "tasks", "ms": 640, "ok": True},
+    {"name": "search", "ms": 0, "ok": False},
+]
+
+
+def main():
+    print("Down:", down(RESULTS))
+    print("Slow:", slow(RESULTS))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Each file has definitions at the top level and its actions behind a guard, so both can be run and both can be imported. The checks under the guard in `checks.py` are a small step toward the tests of chapter 10.
+
+</details>
+
+**Challenge 2 · A package you can run.**
+
+In a new project folder, build a package called `uptime` that prints how often each service answered. `python3 -m uptime`, run from the project folder, is the only way it needs to start.
+
+- `uptime/stats.py` has `percent(up, total)`. It returns the share of checks that succeeded, as a percentage rounded to one decimal place. When `total` is 0 it returns `0.0`.
+- `uptime/render.py` has `line(name, up, total)`. It returns one line of text and uses `percent` from the module beside it.
+- The package’s entry point holds this data and prints one line per service.
+
+```python
+CHECKS = [
+    ("auth", 199, 200),
+    ("tasks", 194, 200),
+]
+```
+
+Expected behavior.
+
+```text
+$ python3 -m uptime
+auth: 99.5% up
+tasks: 97.0% up
+```
+
+Self-checks, all run from the project folder unless a line says otherwise.
+
+- `python3 -c "from uptime.stats import percent; print(percent(3, 4), percent(0, 0))"` prints `75.0 0.0`.
+- `python3 -c "import uptime.render; print(uptime.render.__name__)"` prints `uptime.render`.
+- `python3 -c "from uptime.render import line; print(line('x', 1, 3))"` prints `x: 33.3% up`, and prints nothing else. If the report appears too, something that should be in the entry point is in `render.py`.
+- `python3 uptime/render.py` fails with `ImportError: attempted relative import with no known parent package`. That’s the expected result. Say why, and say which command runs the module properly.
+- From inside the `uptime` folder, `python3 -m uptime` fails with `No module named uptime`. Say what’s first on the search list there.
+- List the files in the package. There should be four, and one of them is empty.
+
+<details>
+<summary>One possible solution</summary>
+
+`uptime/__init__.py` is empty.
+
+`uptime/stats.py`
+
+```python
+def percent(up, total):
+    if total == 0:
+        return 0.0
+    return round(up / total * 100, 1)
+```
+
+`uptime/render.py`
+
+```python
+from .stats import percent
+
+
+def line(name, up, total):
+    return f"{name}: {percent(up, total)}% up"
+```
+
+`uptime/__main__.py`
+
+```python
+from .render import line
+
+CHECKS = [
+    ("auth", 199, 200),
+    ("tasks", 194, 200),
+]
+
+for name, up, total in CHECKS:
+    print(line(name, up, total))
+```
+
+The entry point is the only file that acts. `render.py` fails when run by path because a file started that way has no package, so `.stats` has nothing to be relative to. `python3 -m uptime.render` runs it properly, and prints nothing because the module only defines a function. Inside the `uptime` folder, the first folder searched is `uptime` itself, which contains `stats.py` and `render.py` but no `uptime`.
+
+</details>
+
+**Challenge 3 · A table, and a project a teammate can run.**
+
+The brief: the team wants the uptime report as an aligned table with a heading row. Don’t write the alignment yourself. The `tabulate` package on PyPI does it: `tabulate(rows, headers=[...])` takes a list of rows and returns the table as one string. Deliver the `uptime` project so that a teammate with a fresh copy and no environment can run it with the four commands from the last teaching section.
+
+Expected output, in an activated environment.
+
+```text
+(.venv) $ python -m uptime
+service      up %
+---------  ------
+auth         99.5
+tasks        97
+```
+
+`tabulate` drops the trailing `.0` when it formats the second number. That’s the library’s choice, and matching this output exactly is enough.
+
+Self-checks.
+
+- `python -c "import sys; print(sys.prefix != sys.base_prefix)"` prints `True`. `sys.base_prefix` is the Python the environment was made from, so the two differ only inside an environment.
+- `python -m pip freeze` prints exactly one line, starting `tabulate==`.
+- `requirements.txt` exists, has that same line and is the only place the dependency is recorded.
+- `python -c "import tabulate; print(tabulate.__file__)"` prints a path inside your project’s `.venv`.
+- Delete `.venv`, create it again, install from `requirements.txt` and run. The output is identical. Don’t skip this one. It’s the only check that tests the list and not your machine.
+- After `deactivate`, `python3 -c "import sys; print(sys.prefix != sys.base_prefix)"` prints `False`.
+- Your `.gitignore` lists `.venv/` and `__pycache__/`.
+- `uptime/render.py` is no longer used by the entry point. Decide whether to keep it, and say what you’d check before deleting a module from a shared project.
+
+<details>
+<summary>One possible solution</summary>
+
+The commands, from the project folder.
+
+```text
+$ python3 -m venv .venv
+$ source .venv/bin/activate
+(.venv) $ python -m pip install tabulate
+(.venv) $ python -m pip freeze > requirements.txt
+```
+
+`requirements.txt` after that, with whichever version is current when you install.
+
+```text
+tabulate==0.10.0
+```
+
+`uptime/__main__.py`
+
+```python
+from tabulate import tabulate
+
+from .stats import percent
+
+CHECKS = [
+    ("auth", 199, 200),
+    ("tasks", 194, 200),
+]
+
+rows = [
+    (name, percent(up, total))
+    for name, up, total in CHECKS
+]
+print(tabulate(rows, headers=["service", "up %"]))
+```
+
+The third-party import comes first and the project’s own import follows after a blank line. Here `pip freeze` is a reasonable way to write the file, because the environment is brand new and holds only what this project needs. `stats.py` didn’t change at all, which is the benefit of keeping the arithmetic apart from the printing. Before deleting `render.py`, search the whole project and any tool that imports `uptime` for `render`. Nothing in Python will warn you that another file still imports it until that file runs.
+
+</details>

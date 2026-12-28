@@ -1,0 +1,94 @@
+Go back to the finished `nightly.py` and a good `report.json`. You’ll make four changes. Predict each result before you run it, and undo each change before the next.
+
+**1. Remove the decorator.** Delete the `@dataclass` line above `class Report:`. Leave the one above `Service`.
+
+```text
+$ python3 nightly.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/nightly.py", line 93, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/dev/nightly/nightly.py", line 76, in main
+    report = report_from_dict(json.load(file))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/nightly.py", line 63, in report_from_dict
+    return Report(data["date"], services)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Report() takes no arguments
+```
+
+The class is still defined, and its two lines with colons are still legal. Without the decorator nothing wrote an `__init__`, so the first attempt to build a `Report` fails.
+
+Look at what `main` did with it. Nothing. Its three `except` blocks name a missing file, bad JSON and `ValueError`, and this is a `TypeError`. That’s right. The report was fine and the bug is in the program, so it should end with a traceback and not with a calm sentence about the report.
+
+Put the line back.
+
+**2. Send a count that can’t be true.** In `report.json`, change `auth`’s `"failed": 18` to `"failed": 300`. The file is still valid JSON with every key present and every count a whole number.
+
+```text
+$ python3 nightly.py
+Report has the wrong shape: failed is more than requests
+$ echo $?
+1
+```
+
+The check lives in `Service.__post_init__`, three calls below `main`. The `ValueError` it raised passed through `service_from_dict` and `report_from_dict`, neither of which catches anything, and arrived at the `except` in `main`. Nobody wrote a line to connect the class’s rule to the job’s error handling. Making the object is the check.
+
+The message could be better: it doesn’t say which service. That’s a reasonable improvement to make in `report_from_dict`, which knows the position of each item.
+
+Restore the report.
+
+**3. Add a field.** Give `Service` a fourth field with a default, and change nothing else.
+
+```python
+    failed: int
+    region: str = "eu"
+```
+
+Predict what `summary.json` holds now. The report never mentions a region.
+
+```text
+$ python3 nightly.py
+Over budget: ['auth', 'search']
+$ cat summary.json
+{
+  "date": "2026-12-28",
+  "services": [
+    {
+      "name": "auth",
+      "requests": 240,
+      "failed": 18,
+      "region": "eu"
+    },
+    {
+      "name": "search",
+      "requests": 90,
+      "failed": 9,
+      "region": "eu"
+    }
+  ]
+}
+```
+
+One line in the class changed four things: `__init__` takes a fourth argument, the printed form shows it, `==` compares it, and `asdict` writes it. So the file that other tools read has a new key, and nobody edited `save`.
+
+One thing didn’t change. `service_from_dict` still passes three values, so a `region` in the report would be ignored and every service would be `eu`. `dataclass` keeps the generated parts matched to the fields. The functions that read outside data are yours to keep up to date.
+
+Remove the field.
+
+**4. Remove two parentheses.** In `Report.over`, call the method without them.
+
+```python
+        return [s for s in self.services if s.over]
+```
+
+```text
+$ python3 nightly.py
+Over budget: ['auth', 'tasks', 'search']
+```
+
+`tasks` is at 1% and it’s on the list. `s.over` without parentheses is the bound method, a method is an object, and an object counts as true. The condition passes for every service. There’s no error and no warning, and the job exits with status 0.
+
+This is the one change of the four that a type checker catches and a run doesn’t.
+
+**What the four have in common.** Each was one short edit to a class, and each changed what the program did somewhere else: in a function forty lines down, in the error handling, in a file on disk, in a list of names. A class is one place that many lines depend on. That’s what you wanted from it in the opening. It’s also why a change to a class deserves a run of everything that uses it, which is what chapter 10’s tests are for.

@@ -1,0 +1,59 @@
+The search takes the first match, and your own folder is searched first. That’s what lets `import remind` work. It also means a file of yours can hide a library with the same name.
+
+The team wants reminders to skip public holidays. Someone adds a file for the dates and gives it the obvious name.
+
+```python
+HOLIDAYS = ["2026-12-25", "2027-01-01"]
+```
+
+That’s `calendar.py`, and nothing goes wrong for weeks. Then you want the month’s name in the report heading. The standard library has a module for that, and its name is also `calendar`.
+
+```python
+import calendar
+
+print(calendar.month_name[12])
+```
+
+```text
+$ python3 month.py
+Traceback (most recent call last):
+  File "/home/dev/team-tools/month.py", line 3, in <module>
+    print(calendar.month_name[12])
+          ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'calendar' has no attribute 'month_name'
+```
+
+The documentation says `calendar.month_name` exists. Your editor may even autocomplete it. The message says it doesn’t. When the documentation and the error disagree about what a module contains, suspect that you have a different module, and check.
+
+```python
+import calendar
+
+print(calendar.__file__)
+```
+
+```text
+$ python3 month.py
+/home/dev/team-tools/calendar.py
+```
+
+That’s your holiday file. Python searched the project folder first, found a `calendar` and stopped. The real one, further down the list, was never reached. A file that hides a library like this is said to **shadow** it.
+
+**The fix is to rename your file.** Call it `holidays.py` and update the lines that import it. No setting changes the search order for you.
+
+**The same bug appears in three forms.** Which one you see depends on how the import was written and on who did the importing.
+
+- With `import calendar`, the failure comes later, on the dot, as above.
+- With `from calendar import month_name`, it fails on the import line, and the path in brackets shows the cause: `ImportError: cannot import name 'month_name' from 'calendar' (/home/dev/team-tools/calendar.py)`.
+- When a library you use imports `calendar` itself, the traceback ends deep inside that library’s files, in code you’ve never opened. The diagnosis section later has one of these.
+
+**Newer Pythons say so.** The outputs on this page come from Python 3.12. From 3.13 on, the same run adds a hint to the message.
+
+```text
+AttributeError: module 'calendar' has no attribute 'month_name' (consider renaming '/home/dev/team-tools/calendar.py' since it has the same name as the standard library module named 'calendar' and prevents importing that standard library module)
+```
+
+The hint appears only on those versions and doesn’t cover every case, so the `__file__` habit is worth keeping. It works on every Python and for every kind of module.
+
+**The beginner’s version.** You want to try the `random` module, so you save your experiment as `random.py`. Now the file imports itself. On 3.12 the message is `AttributeError: partially initialized module 'random' has no attribute 'randint' (most likely due to a circular import)`. From 3.13 it suggests renaming the file. It’s the same cause. Your file took the name.
+
+**Names to avoid.** Before saving a new file, ask whether a library already owns the name. These cause most of the trouble: `test.py`, `random.py`, `json.py`, `email.py`, `calendar.py`, `logging.py`, `types.py`, `secrets.py`, `queue.py`, and any file named after a package you’ve installed. A more specific name such as `holidays.py` or `task_types.py` is safer and also says more.

@@ -1,0 +1,136 @@
+The fields say `requests: int`. Give one a string and predict what happens, line by line.
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Service:
+    name: str
+    requests: int
+    failed: int
+
+    def failure_rate(self):
+        return self.failed / self.requests
+
+
+auth = Service("auth", "240", 18)
+print(auth)
+print(auth.failure_rate())
+```
+
+```text
+$ python3 types.py
+Service(name='auth', requests='240', failed=18)
+Traceback (most recent call last):
+  File "/home/dev/nightly/types.py", line 16, in <module>
+    print(auth.failure_rate())
+          ^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/types.py", line 11, in failure_rate
+    return self.failed / self.requests
+           ~~~~~~~~~~~~^~~~~~~~~~~~~~~
+TypeError: unsupported operand type(s) for /: 'int' and 'str'
+```
+
+The service was built, and printed, with text where a number should be. The error came later, from the division. It’s the opening of this chapter again: a bad value accepted on one line and discovered on another.
+
+The `: int` is a **type annotation**, also called a type hint. It’s a note attached to a name, saying what kind of value is meant to go there. When Python runs your program it stores the note and never compares it with the value.
+
+**So who reads them?**
+
+- **People.** `requests: int` answers a question that the dict version left open.
+- **Editors.** They use the notes to complete names after a dot and to underline `Service("auth", "240", 18)` as you type it.
+- **Type checkers.** These are separate programs, such as mypy and pyright, that read your code without running it and report every place where a value doesn’t fit its note. Teams run one alongside their tests.
+- **`dataclass`.** It reads the names to learn which fields exist. It doesn’t look at the values either.
+
+**Annotations go on functions too.** Parameters take the same colon, and an arrow before the final colon gives the type of the result.
+
+```python
+def double(n: int) -> int:
+    return n * 2
+
+
+print(double(4))
+print(double("ab"))
+```
+
+```text
+$ python3 double.py
+8
+abab
+```
+
+Again nothing is checked. `"ab" * 2` is legal Python, so the second call quietly returns text from a function that promised a number.
+
+You’ll meet a few forms in other people’s code: `str`, `int`, `float` and `bool`, `list[str]` for a list of strings, `dict[str, int]` for a dict from strings to whole numbers, and `str | None` for “text or `None`”. Reading them is enough for now.
+
+**Checking is code that you write.** A dataclass gives you a place for it. If the class has a method named `__post_init__`, the written `__init__` calls it as its last step, after the fields are stored.
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Service:
+    name: str
+    requests: int
+    failed: int
+
+    def __post_init__(self):
+        if type(self.requests) is not int:
+            raise ValueError("requests must be a whole number")
+        if type(self.failed) is not int:
+            raise ValueError("failed must be a whole number")
+        if self.failed > self.requests:
+            raise ValueError("failed is more than requests")
+
+
+auth = Service("auth", "240", 18)
+```
+
+```text
+$ python3 checked.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/checked.py", line 19, in <module>
+    auth = Service("auth", "240", 18)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 6, in __init__
+  File "/home/dev/nightly/checked.py", line 12, in __post_init__
+    raise ValueError("requests must be a whole number")
+ValueError: requests must be a whole number
+```
+
+The service is refused on the line that tried to build it. The middle `File` line is new: `"<string>"` is the `__init__` that `dataclass` wrote, which lives in no file, so the traceback can’t show its text. The two type tests use `type(…) is not int` and not `isinstance`, for the reason chapter 8 gave: `True` would pass as a whole number.
+
+The third test is a rule about two fields together. No annotation can say “failed is never more than requests”. Only code can.
+
+**What `__post_init__` doesn’t cover.** It runs when the object is made, and not when a field is assigned later.
+
+```python
+auth = Service("auth", 240, 18)
+auth.failed = "many"
+print(auth)
+```
+
+```text
+$ python3 checked.py
+Service(name='auth', requests=240, failed='many')
+```
+
+A check when the object is made covers only that moment. If a field must never change after that, the optional section has a switch that forbids assignment.
+
+**The two tools side by side.**
+
+| | An annotation | A check in `__post_init__` |
+| --- | --- | --- |
+| What it is | A note beside a name | Code that runs |
+| When it acts | Before the program runs, if you use a checker or an editor | Each time an object is made |
+| What it catches | Mistakes in code you wrote: the wrong argument, a misspelled attribute | Bad values from outside: a file, a request, another team |
+| What it can express | The kind of value | Anything you can write an `if` for |
+| What it costs | Nothing when the program runs | A few lines, and a moment for each object |
+
+You want both, for different halves of the problem. Annotations and a checker for your own code, where the mistakes are yours and can be found before anything runs. Checks that run for data that comes from outside, which no tool can read in advance.
+
+Some libraries do read the annotations while the program runs and check every value against them. Pydantic, which the FastAPI topic in Backend Engineering uses, builds exactly this on top of annotated classes. That’s the library’s work. Python on its own never does it.
+
+**From JavaScript.** TypeScript’s types are removed when the code is compiled, so they can’t be checked while it runs, and a JSON body cast with `as Service` is trusted without any check. Python keeps the notes on the class, and you can print `Service.__annotations__`, but it ignores them just as completely. The larger difference is the workflow. TypeScript won’t produce a program until the types agree. Python runs a file with wrong annotations without any warning, and the checker is a separate step that a project has to add. Pydantic is Python’s equivalent of a schema library such as Zod.

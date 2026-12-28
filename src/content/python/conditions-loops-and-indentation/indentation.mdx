@@ -1,0 +1,134 @@
+In JavaScript, braces say where a block starts and ends, and indentation only helps the reader. Python has no braces. **The indentation is the structure.** Moving a line four spaces to the left or right changes what the program does.
+
+Here are three versions of one file. They differ only in how far the last line is pushed in. Save the first as `so_far.py`.
+
+```python
+statuses = [200, 500, 503]
+failed = 0
+
+for status in statuses:
+    if status >= 500:
+        failed += 1
+        print("Failed so far:", failed)
+```
+
+`failed += 1` is short for `failed = failed + 1`. JavaScript has the same shorthand. Python has no `failed++`.
+
+The `print` is eight spaces in, level with `failed += 1`. So it belongs to the `if` block and runs only for a failing status.
+
+```text
+$ python3 so_far.py
+Failed so far: 1
+Failed so far: 2
+```
+
+**Version 2.** Move the `print` left by four spaces so it lines up with the `if`. Predict how many lines appear.
+
+```python
+for status in statuses:
+    if status >= 500:
+        failed += 1
+    print("Failed so far:", failed)
+```
+
+```text
+$ python3 so_far.py
+Failed so far: 0
+Failed so far: 1
+Failed so far: 2
+```
+
+Now the `print` belongs to the loop and not to the `if`. It runs once for every status, including the 200 that didn’t fail.
+
+**Version 3.** Move it all the way to the left edge.
+
+```python
+for status in statuses:
+    if status >= 500:
+        failed += 1
+print("Failed so far:", failed)
+```
+
+```text
+$ python3 so_far.py
+Failed so far: 2
+```
+
+The `print` is outside the loop. It runs once, after the loop has finished.
+
+All three files are valid Python. None raises an error. Python can’t know which one you meant, so when output appears too often, too rarely or with an old value, look at the left edge before you look at anything else.
+
+**How to read it.** A line ending in a colon opens a block. The block is every following line that sits further right than that line. The block ends at the first line that moves back left. To find out what a line belongs to, look straight up from its first character until you reach a line that starts further left and ends in a colon.
+
+**The rules.**
+
+- Use four spaces for each level. Python accepts other widths, but four is what the official style guide asks for and what nearly all Python code uses.
+- Every line in one block must be pushed in by exactly the same amount.
+- Let your editor do it. In most editors the Tab key inserts four spaces in a Python file. Select several lines and press Tab or Shift+Tab to move a whole block.
+
+**When the spacing is wrong, Python refuses to start.** These are syntax errors, so nothing runs, as you saw in chapter 1. Each mistake has its own message.
+
+A line pushed in for no reason:
+
+```text
+$ python3 so_far.py
+  File "/home/dev/tasks/so_far.py", line 3
+    print("Starting")
+IndentationError: unexpected indent
+```
+
+A line that moves back left to a position no earlier line used. Here the `print` had two spaces, which matches neither the `for` at zero nor the `if` at four:
+
+```text
+$ python3 so_far.py
+  File "/home/dev/tasks/so_far.py", line 7
+    print("Failed so far:", failed)
+                                   ^
+IndentationError: unindent does not match any outer indentation level
+```
+
+A tab character in a file that otherwise uses spaces. The two can look identical on screen:
+
+```text
+$ python3 so_far.py
+  File "/home/dev/tasks/so_far.py", line 7
+    print("Failed so far:", failed)
+TabError: inconsistent use of tabs and spaces in indentation
+```
+
+This one usually arrives with code pasted from a web page or a chat message. Turn on “show whitespace” in your editor, or use its “convert indentation to spaces” command.
+
+**A block can’t be empty.** Suppose you want to leave the decision for later.
+
+```python
+statuses = [200, 500, 503]
+
+for status in statuses:
+    if status >= 500:
+        # decide later what to do here
+
+print("Done")
+```
+
+```text
+$ python3 so_far.py
+  File "/home/dev/tasks/so_far.py", line 7
+    print("Done")
+IndentationError: expected an indented block after 'if' statement on line 4
+```
+
+A line starting with `#` is a comment, a note for people that Python skips. So Python sees an `if` with nothing under it. The word `pass` fills the gap. It’s a line that does nothing.
+
+```python
+    if status >= 500:
+        pass  # decide later what to do here
+```
+
+```text
+$ python3 so_far.py
+Done
+```
+
+Where JavaScript would write an empty `{}`, Python writes `pass`.
+
+**One consequence for tools.** A JavaScript formatter can repair messy indentation because the braces carry the meaning. A Python formatter can’t move a line into or out of a block for you. Only you know where it belongs.

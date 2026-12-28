@@ -1,0 +1,71 @@
+There are four ways to write an import. They all find and run the same file. They differ only in **which name appears in your file** afterwards. When you read an unfamiliar file, that’s the question to ask of each line at the top.
+
+| You write | The name you get | You use it as |
+| --- | --- | --- |
+| `import datetime` | `datetime`, the module | `datetime.date(2026, 12, 28)` |
+| `import datetime as dt` | `dt`, the same module | `dt.date(2026, 12, 28)` |
+| `from datetime import date` | `date`, one thing from inside it | `date(2026, 12, 28)` |
+| `from datetime import date as d` | `d`, that same thing | `d(2026, 12, 28)` |
+
+```text
+>>> import datetime
+>>> datetime.date(2026, 12, 28)
+datetime.date(2026, 12, 28)
+>>> from datetime import date
+>>> date(2026, 12, 28)
+datetime.date(2026, 12, 28)
+>>> import datetime as dt
+>>> dt.date(2026, 12, 28).isoformat()
+'2026-12-28'
+>>> datetime.date is date
+True
+```
+
+The last line shows that nothing was copied. `date` and `datetime.date` are two names for one object.
+
+- **`import x`** keeps the origin visible at every use. `datetime.date` tells a reader where `date` comes from without scrolling up.
+- **`from x import name`** is shorter at each use. It suits a name you use often and that reads clearly alone. You can list several: `from datetime import date, timedelta`.
+- **`as`** renames. Use it when a name would clash with one of yours, or when a short form is a widely shared habit.
+
+**A common confusion in this module.** `datetime` is the name of a module, and inside it there’s a type that is also called `datetime`.
+
+```python
+import datetime
+
+print(datetime.now())
+```
+
+```text
+Traceback (most recent call last):
+  File "/home/dev/team-tools/now.py", line 3, in <module>
+    print(datetime.now())
+          ^^^^^^^^^^^^
+AttributeError: module 'datetime' has no attribute 'now'
+```
+
+The word “module” in the message is the clue. After `import datetime`, the name is the whole module, and the call has to be `datetime.datetime.now()`. After `from datetime import datetime`, the same word names the type, and `datetime.now()` works. You can’t tell which one a line means without looking at the import. That’s the habit: when a dotted name confuses you, scroll to the top and see which form brought it in.
+
+**Two different failures, two different messages.** A wrong module name and a wrong name inside a module fail differently, and the message tells you which half to check.
+
+```text
+>>> import reminder
+Traceback (most recent call last):
+  ...
+ModuleNotFoundError: No module named 'reminder'
+>>> from remind import days_between
+Traceback (most recent call last):
+  ...
+ImportError: cannot import name 'days_between' from 'remind' (/home/dev/team-tools/remind.py)
+```
+
+The first never found a file. The second found the file, and it even prints which one, but the name isn’t in it. Remember that path in brackets. Two sections from now it solves a bug on its own.
+
+**One form to recognize and not write.** `from remind import *` brings in every public name the module has. The reader can no longer see where any name came from, and a name of yours can be silently replaced by one of theirs. You’ll meet it in old code and quick experiments.
+
+**Where the modules come from.** An import line looks the same whether the module is one of three kinds.
+
+- **The standard library.** A few hundred modules installed with Python itself. `datetime`, `copy`, `math`, `json` and `random` are among them, and nothing needs installing to use them.
+- **Third-party packages.** Code that other people published and that you install. A later section covers these.
+- **Your own files.**
+
+By convention, imports go at the top of the file in those three groups, in that order, with a blank line between groups. When you open a file you’ve never seen, read that block first. It’s a list of everything the file depends on.

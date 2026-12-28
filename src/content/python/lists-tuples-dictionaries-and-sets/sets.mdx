@@ -1,0 +1,169 @@
+`seen` in `events.py` had the simplest job of all. It never needed to say where an ID was or what came with it. It only had to answer “have I handled this ID already?” That’s what a **set** is for.
+
+A set is a collection in which each value appears at most once. You write it with curly brackets and no colons.
+
+```text
+>>> seen = {"e1", "e2"}
+>>> "e1" in seen
+True
+>>> seen.add("e3")
+>>> seen.add("e1")
+>>> len(seen)
+3
+```
+
+Adding `"e1"` a second time did nothing. No error, no second copy. So lines 15 to 17 of `events.py` are the whole deduplication: is the ID in the set? If so, skip. If not, add it.
+
+**An empty set is written `set()`.** Curly brackets with nothing inside already mean an empty dict.
+
+```text
+>>> type({})
+<class 'dict'>
+>>> type(set())
+<class 'set'>
+```
+
+Starting a set with `seen = {}` gives you a dict, and the first `seen.add(...)` fails with `AttributeError: 'dict' object has no attribute 'add'`.
+
+**Turning a list into a set removes the repeats.** That’s the quickest way to count distinct values.
+
+```text
+>>> len(set(["e1", "e2", "e1", "e2", "e1"]))
+2
+```
+
+**A set has no positions.** There’s no first item and no item number 2.
+
+```text
+>>> seen[0]
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+TypeError: 'set' object is not subscriptable
+```
+
+“Not subscriptable” means “you can’t use square brackets on this”.
+
+**A set has no order you can rely on.** Save this as `order.py` and run it a few times.
+
+```python
+services = {"auth", "tasks", "billing"}
+print(services)
+```
+
+```text
+$ python3 order.py
+{'tasks', 'billing', 'auth'}
+$ python3 order.py
+{'billing', 'auth', 'tasks'}
+```
+
+Same file, two runs, two orders. Yours will differ again. Nothing is broken.
+
+A set places each value according to its hash, the number Python works out from the contents. For text, Python deliberately mixes a different random value into that number each time it starts. That’s a security measure. It stops an attacker from choosing inputs that all land in the same place and slow a server down. A side effect is that the same set of strings comes out in a different order on each run.
+
+Whole numbers don’t get that random value, so a set of numbers looks stable.
+
+```text
+>>> {10, 1, 5}
+{1, 10, 5}
+>>> sorted({10, 1, 5})
+[1, 5, 10]
+```
+
+Stable, but not the order you typed and not sorted either. With small numbers a set often happens to print in rising order, and people conclude that sets sort themselves. They don’t.
+
+The rule to take away: **never let a set’s order reach your output.** Don’t print it for people, don’t compare it with expected text in a test, don’t save it to a file. When you need an order, ask for one. `sorted` takes any collection and gives back a list.
+
+This is a real difference from JavaScript. A JavaScript `Set` remembers the order in which values were added. A Python set doesn’t.
+
+**Removing repeats while keeping the first-seen order.** The team wants the list of services in the order each one first appeared. `set(services)` would lose that order. Keep two collections: a list for the order and a set for the question.
+
+```python
+services = [
+    "auth", "tasks", "auth",
+    "billing", "tasks",
+]
+
+seen = set()
+unique = []
+
+for service in services:
+    if service not in seen:
+        seen.add(service)
+        unique.append(service)
+
+print(unique)
+```
+
+```text
+$ python3 unique.py
+['auth', 'tasks', 'billing']
+```
+
+Each container does the one thing it’s good at. This is the same shape as the loop in `events.py`.
+
+You could ask `if service not in unique` and drop the set. For five services that’s fine. The next section shows why it stops being fine when the list is long.
+
+There’s also a one-line pattern you’ll see in other people’s code. It uses the fact that dict keys are unique and keep their order.
+
+```text
+>>> names = ["auth", "tasks", "auth"]
+>>> list(dict.fromkeys(names))
+['auth', 'tasks']
+```
+
+**Comparing two groups.** Three services are supposed to report in. Which ones didn’t? Sets can be subtracted and combined.
+
+```text
+>>> expected = {"auth", "tasks", "billing"}
+>>> reported = {"auth", "tasks", "search"}
+>>> sorted(expected - reported)
+['billing']
+>>> sorted(reported - expected)
+['search']
+>>> sorted(expected & reported)
+['auth', 'tasks']
+>>> sorted(expected | reported)
+['auth', 'billing', 'search', 'tasks']
+```
+
+`-` keeps what’s in the left set and not in the right. `&` keeps what’s in both. `|` keeps what’s in either. Each result is a new set, sorted here so the output is the same on every run.
+
+Two sets are equal when they hold the same values. Order doesn’t matter.
+
+```text
+>>> {"auth", "tasks"} == {"tasks", "auth"}
+True
+```
+
+**What can go in a set?** The same values that can be dict keys, for the same reason. Text, numbers and tuples are fine. A list isn’t.
+
+```text
+>>> {["e1"]}
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+TypeError: unhashable type: 'list'
+>>> {("auth", "timeout"), ("auth", "timeout")}
+{('auth', 'timeout')}
+```
+
+**Removing.** `remove` raises `KeyError` when the value isn’t there. `discard` does nothing in that case.
+
+```text
+>>> seen.remove("e9")
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+KeyError: 'e9'
+>>> seen.discard("e9")
+```
+
+**From JavaScript.**
+
+| JavaScript | Python |
+| --- | --- |
+| `new Set()` | `set()` |
+| `seen.has(id)` | `id in seen` |
+| `seen.size` | `len(seen)` |
+| `seen.delete(id)` | `seen.discard(id)` |
+| Keeps insertion order | No order you can rely on |
+| Two equal arrays are two members | Lists aren’t allowed. Two equal tuples are one member |

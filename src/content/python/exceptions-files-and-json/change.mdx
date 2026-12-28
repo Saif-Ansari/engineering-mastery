@@ -1,0 +1,109 @@
+Go back to the finished `nightly.py` and a good `report.json`. You’ll make four changes. Predict each result before you run it, and undo each change before the next.
+
+**1. Swap two `except` blocks.** Move the `ValueError` block above the `json.JSONDecodeError` block.
+
+```python
+    except ValueError as error:
+        print("Report has the wrong shape:", error)
+        return 1
+    except json.JSONDecodeError as error:
+        print("Report is not valid JSON:", error)
+        return 1
+```
+
+Now cut the end off `report.json` so that it stops in the middle of a word, as on Tuesday. Predict the message.
+
+```text
+$ python3 nightly.py
+Report has the wrong shape: Unterminated string starting at: line 5 column 23 (char 117)
+```
+
+The label is wrong and the detail is right. `JSONDecodeError` is a kind of `ValueError`, so the first block matched and the second can no longer run. Whoever reads this goes to the other team asking about a changed format when the real problem is timing. Python gave no warning. An `except` that can never run is legal.
+
+Put the blocks back, and restore the report.
+
+**2. Catch the broad type instead of the specific one.** Change `except FileNotFoundError:` to `except OSError:`. Then delete `report.json` and create a folder with that name in its place: `mkdir report.json`.
+
+```text
+$ python3 nightly.py
+No report yet: report.json
+```
+
+The message says the report hasn’t arrived. Something called `report.json` is right there in the folder. With the original line, the same situation produces this.
+
+```text
+$ python3 nightly.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/nightly.py", line 77, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/dev/nightly/nightly.py", line 59, in main
+    report = load_report(SOURCE)
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/nightly.py", line 12, in load_report
+    with open(path, encoding="utf-8") as file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IsADirectoryError: [Errno 21] Is a directory: '/home/dev/nightly/report.json'
+```
+
+Longer, and it’s the truth. `OSError` also covers `PermissionError` and a dozen others, and “No report yet” is the right message for only one of them. Name the specific type you have a plan for.
+
+Remove the folder and restore the line and the report.
+
+**3. Write straight to the target.** Replace the body of `save` with the direct version.
+
+```python
+def save(summary, path):
+    with open(path, "w", encoding="utf-8") as file:
+        json.dump(summary, file, indent=2)
+```
+
+Then introduce a bug in `main`: pass `set(over)` where it passes `over`. Put yesterday’s summary in place first, so that you can see what happens to it.
+
+```text
+$ python3 nightly.py
+Traceback (most recent call last):
+  ...
+TypeError: Object of type set is not JSON serializable
+$ cat summary.json
+{
+  "date": "2026-12-28",
+  "over": 
+```
+
+Thursday morning again. The old summary is gone and half of a new one is in its place. Now restore the original `save` and keep the `set(over)` bug.
+
+```text
+$ python3 nightly.py
+Traceback (most recent call last):
+  ...
+TypeError: Object of type set is not JSON serializable
+$ cat summary.json
+{"date": "2026-12-27", "over": ["auth"]}
+$ ls
+nightly.py
+report.json
+summary.json
+```
+
+The same bug and the same traceback. Yesterday’s summary is whole, and there isn’t even a `summary.tmp`, because `json.dumps` failed before any file was opened. The careful `save` didn’t prevent the bug. It decided who is affected: only your job, and not everyone who reads the file.
+
+Fix the bug.
+
+**4. Remove the fixed starting folder.** Change one line near the top.
+
+```python
+SOURCE = Path("report.json")
+```
+
+```text
+$ python3 nightly.py
+Over budget: ['auth', 'search']
+$ cd ..
+$ python3 nightly/nightly.py
+No report yet: report.json
+```
+
+It works from the project folder and fails from anywhere else, with a message that sends people looking for a missing report that’s exactly where it should be. A `Path` made from a bare name is just as relative as the string was. `pathlib` didn’t fix the first script’s problem. Building the path from `Path(__file__).parent` did.
+
+**What the four have in common.** In each one the program still ran, and still printed something that sounded reasonable. Changes 1, 2 and 4 made it say something false. Change 3 made a failure spread. Error handling goes wrong when it catches too much or says the wrong thing. A missing `try` only gives you a traceback. So for any `except` block, ask: which exact errors reach this line, and is this message true for every one of them?

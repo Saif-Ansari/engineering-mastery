@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Three teammates changed `events.py`. None of them saw an error message. For each one, decide two things before you choose it: is the problem about order or about sharing, and which container would you inspect first? This is a simulation. Each result was copied from a real run.
+
+<ScenarioLab title="What went wrong?" prompt="Choose what the teammate saw." options={[
+  {
+    "label": "Every service lists every event",
+    "result": "All the keys shared one list.",
+    "explanation": "To avoid the missing-key check, the teammate created the piles in advance with dict.fromkeys([\"auth\", \"tasks\", \"billing\"], []). The report showed all three services with the same five kinds. fromkeys stores the one list it was given under every key, so each append went onto the same list. The clue is identical values that grow together. Check with groups[\"auth\"] is groups[\"tasks\"]. Give each key its own list by running [] once per key, inside a loop."
+  },
+  {
+    "label": "The services come out in a different order each run",
+    "result": "The report looped over a set.",
+    "explanation": "The last loop had been changed to for service in set(groups). One run listed billing, auth, tasks. The next listed billing, tasks, auth. The counts were right every time, so the data was never the problem. A set of strings has no order you can rely on. Loop over the dict itself to get first-seen order, or over sorted(groups) to get alphabetical order."
+  },
+  {
+    "label": "Yesterday’s snapshot shows today’s events",
+    "result": "The copy was one level deep.",
+    "explanation": "The teammate saved snapshot = groups.copy() and then processed a late batch. A new service didn’t appear in the snapshot, which looked correct. But the piles of the existing services had grown in the snapshot too. copy made a new dict that holds the same lists. Check with snapshot[\"auth\"] is groups[\"auth\"]. Build the snapshot in a loop and copy each list on the way in."
+  }
+]} />
+
+Two of these three are the same kind of mistake: one list reachable by more than one route. Once it was shared between keys. Once it was shared between two dicts. The third is about order. None of the three raised an error, because Python did exactly what the code said. When a report built from collections looks wrong, ask two questions before you suspect the data. Who else can reach this list? And does this output pass through a set?

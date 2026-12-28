@@ -1,0 +1,246 @@
+Try each question before revealing the explanation. The first three are recall. The rest are the kind of question an interviewer or a teammate might ask.
+
+**1. From memory, say what Python does, step by step, when it runs `auth = Service("auth", 240, 18)`.**
+
+<details>
+<summary>Answer</summary>
+
+It makes a new, empty object whose class is `Service`. It calls `Service.__init__` with that object as the first argument, `self`, followed by the three values. `__init__` stores what it needs on the object with assignments such as `self.name = name`, and returns nothing. The call then gives back the object, and the name `auth` is made to refer to it. If `__init__` raises, for a missing argument or a failed check, no object reaches the caller and `auth` is never assigned.
+
+</details>
+
+**2. Which three methods does `@dataclass` write, and what does a plain class do in each case if you write nothing?**
+
+<details>
+<summary>Answer</summary>
+
+`__init__`, which takes one argument for each field, in order, and stores it. A plain class without one takes no arguments. `__repr__`, which shows the class name and every field. A plain class shows its name and an address in memory. `__eq__`, which compares every field of two instances of the same class. A plain class compares identity, so two objects with the same values aren’t equal. `dataclass` learns the fields from the lines in the class body that have a type annotation.
+
+</details>
+
+**3. State the rule for reading an attribute through an object, and the rule for assigning one.**
+
+<details>
+<summary>Answer</summary>
+
+Reading `obj.x` looks on the object first, and if the object has no `x`, on its class. If neither has it, that’s an `AttributeError`. Assigning `obj.x = value` never looks at the class. It creates or replaces `x` on that one object. So a class attribute is visible through every instance, and an assignment through one instance hides it for that instance and leaves the class and every other instance as they were.
+
+</details>
+
+**4. Predict both lines.**
+
+```python
+class Counter:
+    total = 0
+    names = []
+
+    def add(self, name):
+        self.total += 1
+        self.names.append(name)
+
+
+a = Counter()
+b = Counter()
+a.add("x")
+a.add("y")
+b.add("z")
+print(a.total, b.total, Counter.total)
+print(a.names, b.names)
+```
+
+<details>
+<summary>Answer</summary>
+
+```text
+$ python3 quiz.py
+2 1 0
+['x', 'y', 'z'] ['x', 'y', 'z']
+```
+
+The two class attributes are used in different ways. `self.total += 1` reads `total`, which the first time comes from the class, and then **assigns** the result through `self`. That creates a `total` on the object, so each object counts for itself and the class still holds 0. `self.names.append(name)` assigns nothing. It reads `names`, always finds the one list on the class, and changes it in place. So the totals are separate and the names are shared. Both belong in an `__init__`.
+
+</details>
+
+**5. Predict the three lines.**
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Version:
+    major: int
+    minor: int
+
+
+a = Version(1, 2)
+b = Version(1, 2)
+c = a
+c.minor = 3
+print(a == b, a is c, a)
+print(a == (1, 3))
+print(b in [a, c])
+```
+
+<details>
+<summary>Answer</summary>
+
+```text
+$ python3 quiz.py
+False True Version(major=1, minor=3)
+False
+False
+```
+
+`c = a` made a second name for one object, so the change through `c` shows through `a`, and `a is c` is `True`. After the change `a` holds 1 and 3 and `b` still holds 1 and 2, so they’re no longer equal. A dataclass is equal only to another instance of its own class, so the tuple `(1, 3)` doesn’t match even though the values do. And `in` uses `==`: the list holds one object twice, with the values 1 and 3, and `b` equals neither entry.
+
+</details>
+
+**6. A code review shows this class. Name three problems.**
+
+```python
+class Service:
+    def __init__(self, name, requests, failed):
+        name = name
+        self.requests = requests
+        self.failed = failed
+        self.rate = failed / requests
+
+    def add_retries(self, count):
+        self.failed += count
+```
+
+<details>
+<summary>Answer</summary>
+
+`name = name` assigns a local name to itself, so the object has no `name` attribute, and the first line that reads it raises `AttributeError` somewhere else. `self.rate` is worked out once and stored, so after `add_retries` it’s out of date: the count has changed and the rate hasn’t. A value that follows from other attributes should be a method that works it out when asked. And `failed / requests` in `__init__` raises `ZeroDivisionError` for a service with no requests, so a normal service with no requests can’t be made at all. A fourth, smaller point: the class has no `__repr__`, so it prints as an address in any log.
+
+</details>
+
+**7. A colleague says: “The class has type hints, so the request body doesn’t need validating.” What do you say?**
+
+<details>
+<summary>Answer</summary>
+
+Type hints aren’t checked when the program runs. `Service("auth", "240", 18)` builds an object with text in a field marked `int`, and the failure comes later, on whichever line first does arithmetic with it. Hints help with a different problem: an editor or a type checker reads them before the program runs and finds mistakes in the code. Neither can see what a client will send tomorrow. Data from outside has to be checked by code that runs, at the point where it enters: in `__post_init__`, in a `from_dict` function, or by a library such as Pydantic, which does check values against the annotations. The hints and the checks answer two questions, and a service needs both.
+
+</details>
+
+**8. Why does `tags: list[str] = []` fail in a dataclass, what does `field(default_factory=list)` do in its place, and what doesn’t it protect you from?**
+
+<details>
+<summary>Answer</summary>
+
+A default is one value, made once when the class is defined. Every object made without that argument would hold the same list, and an `append` through one would show up in all of them. `dataclass` knows this and raises `ValueError` when the class is defined, for a list, a dict or a set. `default_factory` stores a function in place of a value, and the written `__init__` calls it each time it needs a default, so each object gets a new list. It doesn’t protect against a caller passing one list to two objects, since each stores the list it was given. And the refusal doesn’t extend to every mutable default: an instance of one of your own classes is accepted and shared.
+
+</details>
+
+**9. For each of these, choose a dict, a dataclass or a plain class, and give the reason: feature flags read from a file, as flag name to on or off. One parsed log line, with a time, a level and a message. A pool that lends out database connections and takes them back.**
+
+<details>
+<summary>Answer</summary>
+
+The flags are a dict. The keys are flag names that come from the file, the set of them changes without a code change, and the only operation is looking one up. The log line is a dataclass. It has three fixed fields that the code names, it’s made once from a line of text, and you want it printed in full and compared by value in tests. The pool is a plain class. Its important state, which connections are out and which are free, is internal, changes all the time and must change only through `borrow` and `give_back`. Nobody builds a pool by passing that state in, and two pools are never “equal”. What would change an answer: if the flags were a fixed, known set that the code refers to by name, a dataclass would catch a misspelled flag.
+
+</details>
+
+**10. Predict both lines, and say how to make the first one `True`.**
+
+```python
+import json
+from dataclasses import asdict, dataclass
+
+
+@dataclass
+class Tag:
+    name: str
+
+
+@dataclass
+class Task:
+    title: str
+    tags: list[Tag]
+
+
+task = Task("ship", [Tag("auth")])
+data = json.loads(json.dumps(asdict(task)))
+back = Task(**data)
+print(back == task)
+print(back.tags[0])
+```
+
+<details>
+<summary>Answer</summary>
+
+```text
+$ python3 quiz.py
+False
+{'name': 'auth'}
+```
+
+`asdict` converted both levels on the way out, so the JSON is right. On the way back, `Task(**data)` filled `tags` with what the JSON held, a list of dicts, and nothing turned them into `Tag` objects. The annotation `list[Tag]` is a note, and now it’s a wrong one. A dict never equals a `Tag`, so the two tasks differ. Build from the inside out: `Task(data["title"], [Tag(**item) for item in data["tags"]])`, ideally inside a `task_from_dict` function that also checks the shape. Then `back == task` is `True`.
+
+</details>
+
+**11. What’s the difference between `==` and `is` for objects of your own class? What does defining `__eq__` cost?**
+
+<details>
+<summary>Answer</summary>
+
+`is` asks whether two names refer to one object, and no class can change that. `==` calls `__eq__`. A class that doesn’t define it gets identity, so for a plain class the two give the same answer. A class that defines it, or a dataclass, compares values, and then two separate objects can be equal. Use `==` for “the same values” and `is` for “the same object”, which in everyday code means `is None`. The cost: Python removes the default hash from a class that defines `__eq__`, so its instances can’t be put in a set or used as dict keys, and trying raises `TypeError: unhashable type`. A set relies on equal items having equal hashes, and Python can’t work that out for values that may change. A dataclass declared with `frozen=True` gets both value equality and a hash, because its fields can’t be reassigned.
+
+</details>
+
+**12. A permissions check reads `if user.is_admin:` and lets everyone in. `is_admin` is a method. Explain exactly what happened.**
+
+<details>
+<summary>Answer</summary>
+
+Without parentheses, `user.is_admin` doesn’t call the method. It evaluates to a bound method object: the function together with the object it would be called on. Every object counts as true in a condition unless its class says otherwise, and a method object always does. So the condition is true for every user, and the method’s body never runs. There’s no error, because reading an attribute that exists is always legal. The fix is `user.is_admin()`. A type checker reports a method used as a condition, and so do most editors. Some teams make such a value a `@property`, so that it’s read without parentheses on purpose.
+
+</details>
+
+**13. You know JavaScript. Name three things about Python classes that will surprise you.**
+
+<details>
+<summary>Answer</summary>
+
+Any three of these. There’s no `new`: calling the class makes the instance. `self` must be written as the first parameter of every method and used for every attribute, where `this` is implicit. A value in the class body, such as `tags = []`, is one shared value, where a JavaScript class field gives each instance its own. A default argument such as `tags=[]` is also made once, where JavaScript makes a new one on each call. A class attribute is readable through instances, where a `static` isn’t. Reading a missing attribute raises `AttributeError` where JavaScript gives `undefined`. `==` can be defined by the class, where `===` on objects is always identity. There are no enforced private fields, only the underscore convention. `print` shows nothing useful without `__repr__`. `json.dumps` refuses your objects where `JSON.stringify` writes their properties. And type annotations are kept but never checked, with no compile step to refuse a program that breaks them.
+
+</details>
+
+**14. `auth.failure_rate()` and `Service.failure_rate(auth)` give the same result. What does that tell you about methods? And what does a line such as `check = auth.failure_rate` store?**
+
+<details>
+<summary>Answer</summary>
+
+A method is an ordinary function stored on the class. The dot form is a shorter way to call it: Python looks up `failure_rate`, finds it on the class and passes the object before the dot as the first argument. That’s all `self` is, and it’s why a `def` without `self` fails with “takes 0 positional arguments but 1 was given”. `check = auth.failure_rate` stores a bound method, which is the function paired with `auth`. Calling `check()` later runs `Service.failure_rate(auth)`. The method remembers its object, so it can be passed to other code as a callback without anything like JavaScript’s `bind`.
+
+</details>
+
+**15. A teammate’s API handler does `task = Task(**request_json)`. What can go wrong, and what would you write?**
+
+<details>
+<summary>Answer</summary>
+
+Four things. A client that sends an extra key gets a `TypeError` about an unexpected keyword argument, which usually becomes a 500 response for what was a harmless request. A missing key is also a `TypeError`, with a message about `__init__` that means nothing to the client. A value of the wrong type is accepted silently, and fails later or is stored. And a nested object stays a dict, whatever the annotation says. It also means the client decides which constructor arguments are passed, including ones the API never meant to expose, such as `done`. I’d write a `task_from_dict` function that confirms the body is an object, reads exactly the keys the API accepts, builds nested objects itself, and lets `__post_init__` enforce the rules. Both raise `ValueError`, which the handler turns into a 400 response with the message. In a service with many endpoints I’d use a validation library for the same job.
+
+</details>
+
+**16. Where should a rule such as “priority is 1, 2 or 3” be checked: in the class, or in the function that reads JSON? What about “the key `title` is required”?**
+
+<details>
+<summary>Answer</summary>
+
+The priority rule is about what a valid task is, so it belongs in the class, in `__post_init__`. There it applies however the task is made: from JSON, from a database row, in a test or by a line elsewhere in the program. If it lived only in the JSON reader, every other way of building a task would skip it. “The key `title` is required” is about one outside format, so it belongs in `task_from_dict`. Another source might call the same field `name`, and the class shouldn’t depend on that. The split is: the class knows what a valid object is, and each function that reads outside data knows how one outside format maps onto it.
+
+</details>
+
+**17. A dataclass’s `__post_init__` checks every field. Is an instance guaranteed to be valid for its whole life? If not, what are the options?**
+
+<details>
+<summary>Answer</summary>
+
+No. `__post_init__` runs once, when the object is made. A later `task.priority = 9` is an ordinary assignment and nothing checks it, and so is an `append` of the wrong kind of value to a list field. There are three options, in order of effort. Treat instances as read-only by convention, and make a new one when something changes. Declare the class with `frozen=True`, so that assigning to a field raises, which covers the fields themselves though not a list inside one. Or keep the class mutable and send every change through a method that checks, as `Breaker.record` does, which is the point at which a plain class is usually the better tool.
+
+</details>

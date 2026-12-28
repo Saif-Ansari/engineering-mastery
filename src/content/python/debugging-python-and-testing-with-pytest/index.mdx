@@ -1,0 +1,51 @@
+export const topic = {
+  "subject": "Python Fundamentals",
+  "order": 10,
+  "title": "Debugging Python and Testing with pytest",
+  "summary": "Find out why a program is wrong and keep it fixed: reproduce the problem and shrink it to a minimal reproduction, read a traceback for the cause and not only the crash, look inside with print, repr and the pdb debugger, and state assumptions with assert. Then write pytest tests: how tests are discovered, reading a failure, pytest.raises for failure paths, fixtures with tmp_path and capsys, and parametrized tables. A two-part capstone has you diagnose an inherited module and build a tested multi-file JSON report service against a rubric."
+}
+
+export const outline = [
+  { "id": "idea", "title": "Two mornings: a crash, and a wrong answer" },
+  { "id": "traceback", "title": "Where it crashed, and where it went wrong" },
+  { "id": "reproduce", "title": "Make it happen on demand, then make it small" },
+  { "id": "print", "title": "One guess, one look: print and repr" },
+  { "id": "pdb", "title": "Stop the program and look around" },
+  { "id": "assert", "title": "assert: say what must be true" },
+  { "id": "firsttest", "title": "A test is a function that asserts" },
+  { "id": "failing", "title": "Read a failing test, then fix the bug" },
+  { "id": "discovery", "title": "How pytest finds tests, and how they go missing" },
+  { "id": "raises", "title": "Test the failure paths" },
+  { "id": "fixtures", "title": "Fixtures: what a test needs, by name" },
+  { "id": "parametrize", "title": "One test, a table of cases" },
+  { "id": "design", "title": "What makes a test worth keeping" },
+  { "id": "later", "title": "Optional: tools for later" },
+  { "id": "trace", "title": "Read an unfamiliar test file" },
+  { "id": "change", "title": "Change one thing and predict again" },
+  { "id": "exercise", "title": "Diagnose three test runs that misled" },
+  { "id": "practice", "title": "Three challenges with fewer hints each time" },
+  { "id": "inherit", "title": "Capstone, part 1: find the bug in a module you inherit" },
+  { "id": "build", "title": "Capstone, part 2: build and test a report service" },
+  { "id": "mistakes", "title": "Common mistakes" },
+  { "id": "recap", "title": "Explain it in 1 minute" },
+  { "id": "questions", "title": "Check yourself" }
+]
+
+export const references = [
+  { "title": "Python tutorial — Errors and exceptions", "url": "https://docs.python.org/3/tutorial/errors.html" },
+  { "title": "Python standard library — pdb: the Python debugger and its commands", "url": "https://docs.python.org/3/library/pdb.html#debugger-commands" },
+  { "title": "Python standard library — breakpoint() and PYTHONBREAKPOINT", "url": "https://docs.python.org/3/library/functions.html#breakpoint" },
+  { "title": "What’s New in Python 3.13 — pdb: breakpoint() stops on its own line", "url": "https://docs.python.org/3/whatsnew/3.13.html#pdb" },
+  { "title": "Python language reference — The assert statement", "url": "https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement" },
+  { "title": "Python standard library — logging HOWTO", "url": "https://docs.python.org/3/howto/logging.html" },
+  { "title": "pytest — Get started", "url": "https://docs.pytest.org/en/stable/getting-started.html" },
+  { "title": "pytest — Conventions for Python test discovery", "url": "https://docs.pytest.org/en/stable/explanation/goodpractices.html#conventions-for-python-test-discovery" },
+  { "title": "pytest — Calling pytest through python -m pytest", "url": "https://docs.pytest.org/en/stable/how-to/usage.html#calling-pytest-through-python-m-pytest" },
+  { "title": "pytest — Assertions, assertion rewriting and pytest.raises", "url": "https://docs.pytest.org/en/stable/how-to/assert.html" },
+  { "title": "pytest — How to use fixtures", "url": "https://docs.pytest.org/en/stable/how-to/fixtures.html" },
+  { "title": "pytest — Temporary directories with tmp_path", "url": "https://docs.pytest.org/en/stable/how-to/tmp_path.html" },
+  { "title": "pytest — Capturing printed output with capsys", "url": "https://docs.pytest.org/en/stable/how-to/capture-stdout-stderr.html" },
+  { "title": "pytest — How to parametrize tests", "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html" },
+  { "title": "pytest — Exit codes", "url": "https://docs.pytest.org/en/stable/reference/exit-codes.html" },
+  { "title": "pytest — pytest.approx", "url": "https://docs.pytest.org/en/stable/reference/reference.html#pytest-approx" }
+]

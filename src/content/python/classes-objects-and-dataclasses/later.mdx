@@ -1,0 +1,158 @@
+Nothing in the rest of this chapter depends on this section. The exercises can all be done without it. It’s here so that six things you’ll soon see in other people’s code have a name and a ten-line example. Read it now, or come back when you meet one.
+
+**1. `frozen=True`: a dataclass that can’t be changed.**
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Service:
+    name: str
+    requests: int
+    failed: int
+
+
+auth = Service("auth", 240, 18)
+print({auth, Service("auth", 240, 18)})
+auth.failed = 24
+```
+
+```text
+$ python3 frozen.py
+{Service(name='auth', requests=240, failed=18)}
+Traceback (most recent call last):
+  File "/home/dev/nightly/frozen.py", line 13, in <module>
+    auth.failed = 24
+    ^^^^^^^^^^^
+  File "<string>", line 4, in __setattr__
+dataclasses.FrozenInstanceError: cannot assign to field 'failed'
+```
+
+Assignment to a field raises. The `"<string>"` line is code that `dataclass` wrote, and its line number differs between Python versions. And because the values can’t change, Python lets the object into a set or use it as a dict key: the set above holds one service, since the two were equal. This is the solution promised in the section on equality. A frozen object is also safe to share, since nobody who holds it can change it for anyone else. It’s frozen one level deep, like a tuple: a list inside it can still be appended to.
+
+**2. `slots=True`: no attributes except the fields.**
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class Service:
+    name: str
+    requests: int
+    failed: int
+
+
+auth = Service("auth", 240, 18)
+auth.faild = 24
+```
+
+```text
+$ python3 slots.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/slots.py", line 12, in <module>
+    auth.faild = 24
+    ^^^^^^^^^^
+AttributeError: 'Service' object has no attribute 'faild'
+```
+
+This is the misspelled assignment from the opening, finally refused. With slots, an instance has a fixed place for each field and no dict of attributes, so there’s nowhere to put a new name. The price is that `vars(auth)` stops working, since there’s no dict to show. It needs Python 3.10 or later. Later versions, such as 3.14, make the message longer: they add that there’s no `__dict__` for setting new attributes, and suggest `failed`.
+
+**3. `@property`: a method read like an attribute.**
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Service:
+    name: str
+    requests: int
+    failed: int
+
+    @property
+    def failure_rate(self):
+        if self.requests == 0:
+            return 0.0
+        return self.failed / self.requests
+
+
+auth = Service("auth", 240, 18)
+print(auth.failure_rate)
+```
+
+```text
+$ python3 rate.py
+0.075
+```
+
+No parentheses at the call. The method still runs each time. Use it for a value that’s cheap to work out and feels like a fact about the object. When you read someone’s code and an attribute seems to compute itself, look for `@property` in the class.
+
+**4. `@classmethod`: a second way to build.**
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Service:
+    name: str
+    requests: int
+    failed: int
+
+    @classmethod
+    def from_dict(cls, data):
+        return cls(data["name"], data["requests"], data["failed"])
+
+
+data = {"name": "auth", "requests": 240, "failed": 18}
+print(Service.from_dict(data))
+```
+
+```text
+$ python3 build.py
+Service(name='auth', requests=240, failed=18)
+```
+
+A class method is called on the class, not on an instance, and receives the class as its first argument, named `cls` by convention. `Service.from_dict(data)` is the common spelling of this chapter’s `service_from_dict(data)`. It does the same work, and it’s found by typing `Service.`.
+
+**5. A class that extends another, and your own exception.** Chapter 8 said a type of your own for a bad report would have to wait for this chapter. It’s two lines.
+
+```python
+class ReportError(ValueError):
+    pass
+
+
+def check(report):
+    if "services" not in report:
+        raise ReportError("missing key: services")
+
+
+try:
+    check({})
+except ValueError as error:
+    print(repr(error))
+print(issubclass(ReportError, ValueError))
+```
+
+```text
+$ python3 errors.py
+ReportError('missing key: services')
+True
+```
+
+A class name in parentheses after the new class’s name means “a `ReportError` is a kind of `ValueError`”. The new class gets everything the old one has, which is why there’s nothing in its body but `pass`. This is **inheritance**, and it’s how the exception family tree in chapter 8 was built. An `except ValueError` still catches the new type, and a caller who cares can now write `except ReportError` and catch nothing else.
+
+Exception families are where a beginner needs inheritance. You’ll also use it when a framework asks you to extend one of its classes. For your own records, prefer one class that holds another, as `Report` holds `Service` objects, to one class that extends another. When you read a class that calls `super().__init__(…)`, it’s running its parent’s `__init__` before its own.
+
+**6. Names to recognise.**
+
+- `@dataclass(order=True)` also writes `<` and `>`, comparing fields in order, so that a list of instances can be sorted.
+- `@dataclass(kw_only=True)` makes every field keyword-only, so that `Service("auth", 18, 240)` is refused and the swapped-counts mistake can’t be typed.
+- `NamedTuple` is a tuple whose positions also have names. It can’t be changed, and it unpacks like a tuple.
+- `TypedDict` describes the keys of a dict for a type checker. It’s still a plain dict when the program runs, so it checks nothing there.
+- `Enum` is a class for a fixed set of named values, such as the states `open` and `closed`.
+- `__hash__`, `__lt__` and `__len__` are more of the dunder methods. Each lets your objects take part in one more piece of Python’s own syntax.
+
+How all of these work underneath belongs to the planned Advanced Python and TypeScript subject.

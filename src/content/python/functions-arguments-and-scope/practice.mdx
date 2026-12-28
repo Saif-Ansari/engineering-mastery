@@ -1,0 +1,203 @@
+Three programs, each from an empty file. The first comes with steps. The second gives you only the behaviour. The third gives you only a brief, a short description of the task, as a ticket would.
+
+For each one: decide what each function takes and what it returns before you type anything. Then write it, run it, compare with the expected output and try the self-checks. Open the solution only after your version passes them. Your code doesn’t have to match the solution. It has to produce the same output.
+
+**Challenge 1 · Slow responses.**
+
+Each service reports how long its recent requests took, in milliseconds. The team wants one line per service: the average time and how many requests were slower than a limit.
+
+Create `latency.py`. Start with this list.
+
+```python
+timings = [
+    ("auth", [120, 480, 950, 310]),
+    ("tasks", [90, 110]),
+    ("billing", []),
+]
+```
+
+It should print exactly this.
+
+```text
+$ python3 latency.py
+auth avg 465.0 ms, slow 2 of 4
+tasks avg 100.0 ms, slow 0 of 2
+billing avg 0.0 ms, slow 0 of 0
+```
+
+Steps.
+
+1. Write `average(times)`. It returns the sum of the list divided by its length. For an empty list it returns `0.0`. Put that guard first.
+2. Write `slow_ones(times, limit=400)`. It builds a new list holding the times greater than `limit` and returns it. It must not change `times`.
+3. Write `summary(name, times, limit=400)`. It calls the other two and returns the text of one line. Use `:.1f` for the average. It passes its own `limit` on to `slow_ones`.
+4. None of the three functions prints.
+5. At the bottom of the file, loop over `timings`, unpack each pair and print what `summary` returns.
+
+Self-checks. Add these lines at the bottom and compare.
+
+| Line to add | Expected output |
+| --- | --- |
+| `print(average([]) == 0.0)` | `True` |
+| `print(average([100, 200]) == 150.0)` | `True` |
+| `print(slow_ones([120, 480], limit=100))` | `[120, 480]` |
+| `print(summary("auth", [950, 120], limit=1000))` | `auth avg 535.0 ms, slow 0 of 2` |
+| `print(summary("auth", [950, 120], 100))` | `auth avg 535.0 ms, slow 2 of 2` |
+
+Then make a list, `times = [950, 120]`, pass it to `summary` and print `times` afterwards. It must still be `[950, 120]`, in that order. If a line of your report is followed by `None`, a function is printing where it should return. If the `billing` line is a traceback, look at what `average` does first.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+def average(times):
+    if not times:
+        return 0.0
+    return sum(times) / len(times)
+
+
+def slow_ones(times, limit=400):
+    slow = []
+    for ms in times:
+        if ms > limit:
+            slow.append(ms)
+    return slow
+
+
+def summary(name, times, limit=400):
+    avg = average(times)
+    count = len(slow_ones(times, limit))
+    head = f"{name} avg {avg:.1f} ms"
+    return f"{head}, slow {count} of {len(times)}"
+
+
+for name, times in timings:
+    print(summary(name, times))
+```
+
+The list from the task goes above this. `average` guards against the empty list before it divides, the same zero rule as `error_rate`. `slow_ones` builds its result in a local list, so the caller’s list is never touched. `summary` has a `limit` of its own and hands it on. Without that, a caller could never change the limit through `summary`, and the fourth self-check would report 1 slow request.
+
+</details>
+
+**Challenge 2 · Retry waits.**
+
+When a request to another service fails, a client waits before trying again, and waits longer each time, up to a maximum. Create `retry.py` with two functions.
+
+- `wait_for(attempt, base=1, cap=30)` returns the seconds to wait before a given attempt. Attempt 1 waits `base` seconds. Each later attempt waits twice as long as the one before. The result is never more than `cap`.
+- `schedule(attempts, base=1, cap=30)` returns a list with the wait for attempt 1, attempt 2 and so on, up to `attempts`.
+
+End the file with these five lines.
+
+```python
+print(schedule(5))
+print(schedule(7))
+print(schedule(3, base=5))
+print(schedule(4, cap=3))
+print(schedule(0))
+```
+
+Expected behaviour.
+
+```text
+$ python3 retry.py
+[1, 2, 4, 8, 16]
+[1, 2, 4, 8, 16, 30, 30]
+[5, 10, 20]
+[1, 2, 3, 3]
+[]
+```
+
+Self-checks.
+
+- `wait_for(1)` is 1, `wait_for(6)` is 30, `wait_for(3, base=5)` is 20 and `wait_for(3, cap=3)` is 3.
+- `schedule(2, 5, 8)` gives `[5, 8]`. Say which parameter each of the three values landed in.
+- `schedule(3) == schedule(3)` is `True` and `schedule(3) is schedule(3)` is `False`. If the second is `True`, find the list that’s being shared between calls.
+- Run `a = schedule(2)`, then `a.append(99)`, then `print(schedule(2))`. It must print `[1, 2]`. If it prints three numbers, your list is made in the wrong place.
+- Does `schedule` pass `base` and `cap` on to `wait_for`? Change only the default `cap` in `wait_for` to 5 and run the file. If any line of the output changes, it doesn’t.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+def wait_for(attempt, base=1, cap=30):
+    wait = base * 2 ** (attempt - 1)
+    if wait > cap:
+        return cap
+    return wait
+
+
+def schedule(attempts, base=1, cap=30):
+    waits = []
+    for attempt in range(1, attempts + 1):
+        waits.append(wait_for(attempt, base, cap))
+    return waits
+```
+
+The five `print` lines go below this. `2 ** (attempt - 1)` is 1, 2, 4, 8 for attempts 1 to 4, and a loop that doubles the value would work as well. The maximum is a guard with an early return. `waits = []` is inside the body, so every call builds its own list. `range(1, attempts + 1)` is empty when `attempts` is 0, which gives the empty list without a special case.
+
+</details>
+
+**Challenge 3 · Settings per service.**
+
+Brief: every service starts from the same default settings, and some services override one or two of them. Write `settings.py`. It needs a function `settings_for(changes=None)` that returns the settings for one service: the defaults, with that service’s changes applied on top. Calling it with nothing returns a fresh copy of the defaults. A second function, `describe(name, settings)`, returns the text of one report line. Neither function prints. Neither may alter `DEFAULTS`, `overrides` or any dict it’s given. Start with this data.
+
+```python
+DEFAULTS = {"budget": 0.05, "page": True}
+overrides = {
+    "auth": {"budget": 0.02},
+    "tasks": {"page": False},
+}
+names = ["auth", "tasks", "billing"]
+```
+
+Expected output.
+
+```text
+$ python3 settings.py
+auth budget 0.02 page True
+tasks budget 0.05 page False
+billing budget 0.05 page True
+Defaults: {'budget': 0.05, 'page': True}
+```
+
+The last line prints `DEFAULTS` after the three services have been handled.
+
+Self-checks.
+
+- `billing` has no entry in `overrides`. Say what your code passes to `settings_for` for it, and how it avoids a `KeyError`.
+- If `billing` shows a budget of 0.02, or the last line isn’t the original defaults, one of your functions changed `DEFAULTS` in place. Find the line where a name was given to it without a copy.
+- Run `a = settings_for()`, then `a["budget"] = 1`, then `print(settings_for()["budget"])`. It must print `0.05`.
+- `settings_for() is settings_for()` is `False`, and `settings_for() == DEFAULTS` is `True`.
+- `settings_for({"budget": 0.5, "region": "eu"})` gives `{'budget': 0.5, 'page': True, 'region': 'eu'}`.
+- Why is the default for `changes` written as `None` and not `{}`? Would `{}` cause a visible bug in your version? Say why or why not.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+def settings_for(changes=None):
+    settings = DEFAULTS.copy()
+    if changes is not None:
+        for key, value in changes.items():
+            settings[key] = value
+    return settings
+
+
+def describe(name, settings):
+    budget = settings["budget"]
+    page = settings["page"]
+    return f"{name} budget {budget} page {page}"
+
+
+for name in names:
+    settings = settings_for(overrides.get(name))
+    print(describe(name, settings))
+print("Defaults:", DEFAULTS)
+```
+
+The data from the brief goes above this. `DEFAULTS.copy()` is the line the whole program depends on. With `settings = DEFAULTS` instead, the function would write `auth`’s budget into the shared dict, and the report would show `tasks` and `billing` with a budget of 0.02 and the last line as `{'budget': 0.02, 'page': False}`. A shallow copy is enough here, because the values are numbers and booleans. `overrides.get(name)` returns `None` for `billing`, which is exactly the value the default stands for.
+
+A default of `{}` would cause no bug in this version, because the function only reads `changes`. It would cause one as soon as someone adds a line that writes to it. `None` needs one extra line and is always safe, so use it every time.
+
+</details>
+
+**Then break one on purpose.** In any of the three, change one `return` to a `print`, or move a list from inside a body into a default. Before you run it, say whether you expect a traceback, a `None` in the output or a result that’s only wrong on the second call.

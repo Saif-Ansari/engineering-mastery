@@ -1,0 +1,130 @@
+Look at the first two tests in the file.
+
+```python
+def test_failure_rate():
+    auth = Service("auth", 240, 18)
+    assert auth.failure_rate() == 0.075
+
+
+def test_quiet_service_has_zero_rate():
+    idle = Service("idle", 0, 0)
+    assert idle.failure_rate() == 0.0
+```
+
+They’re the same test with different numbers. Two more cases belong here: a service with no failures and a service where everything failed. Copying the function twice more gives four functions that differ in three values each. A reader has to compare them line by line to see what varies.
+
+**One function, a table of rows.** Replace both tests with this.
+
+```python
+@pytest.mark.parametrize(
+    "requests, failed, expected",
+    [
+        (240, 18, 0.075),
+        (100, 0, 0.0),
+        (100, 100, 1.0),
+        (0, 0, 0.0),
+    ],
+)
+def test_failure_rate(requests, failed, expected):
+    service = Service("x", requests, failed)
+    assert service.failure_rate() == expected
+```
+
+`@pytest.mark.parametrize` takes two things. The first is a string naming the parameters, separated by commas. The second is a list with one tuple for each case. pytest runs the function once for each row, and passes the row’s values in under those names.
+
+Run with `-v` to see them.
+
+```text
+test_health.py::test_failure_rate[240-18-0.075] PASSED                   [  6%]
+test_health.py::test_failure_rate[100-0-0.0] PASSED                      [ 13%]
+test_health.py::test_failure_rate[100-100-1.0] PASSED                    [ 20%]
+test_health.py::test_failure_rate[0-0-0.0] PASSED                        [ 26%]
+```
+
+Four tests, from one function. The part in square brackets is built from the row’s values, and it’s part of the node ID, so you can run a single row by pasting its line after `python -m pytest`, inside quotes.
+
+**Each row passes or fails on its own.** That’s the difference from a loop inside one test. A `for` loop with an `assert` in it stops at the first bad row and tells you nothing about the rest. With `parametrize`, three rows can pass while one fails, and the report names the row.
+
+**The rows are where the thinking goes.** Read the four again. They aren’t four random services. Each is there for a reason.
+
+- `(240, 18, 0.075)` is an ordinary case.
+- `(100, 0, 0.0)` is the lowest rate a service with requests can have.
+- `(100, 100, 1.0)` is the highest.
+- `(0, 0, 0.0)` is the special case the code has an `if` for.
+
+Those are **boundaries**: the smallest input, the largest, the empty one, and the values on each side of every `if` in the code. Bugs appear at boundaries far more often than in the middle. Wednesday’s bug sat at the boundary between one digit and two. When you fill in a table, ask of each `if` and each comparison in the function: which row takes this branch, and which row is exactly at the boundary?
+
+**The same for failure paths.** The two refusal tests from the last section, and two more cases, fit one table. The rows are long, so give the list a name near the top of the file.
+
+```python
+BAD = [
+    ([], "a service must be an object"),
+    ({"name": "a", "requests": 5}, "missing key: failed"),
+    ({"name": "a", "requests": "5", "failed": 1}, "requests must be"),
+    ({"name": "a", "requests": 5, "failed": True}, "failed must be"),
+]
+```
+
+```python
+@pytest.mark.parametrize("data, message", BAD)
+def test_bad_service_is_refused(data, message):
+    with pytest.raises(ValueError, match=message):
+        service_from_dict(data)
+```
+
+Delete `test_missing_key_is_refused` and `test_text_count_is_refused`, which these rows replace.
+
+```text
+test_health.py::test_bad_service_is_refused[data0-a service must be an object] PASSED [ 53%]
+test_health.py::test_bad_service_is_refused[data1-missing key: failed] PASSED [ 60%]
+test_health.py::test_bad_service_is_refused[data2-requests must be] PASSED [ 66%]
+test_health.py::test_bad_service_is_refused[data3-failed must be] PASSED [ 73%]
+```
+
+Four refusals: something that isn’t a dict at all, a missing key, text for a count, and `True` for a count. The last is the case chapter 9 raised: `True` is an `int` as far as `isinstance` is concerned, which is why the check is `type(…) is not int`. If someone “simplifies” that check one day, this row fails.
+
+When a row holds a dict or a list, pytest can’t make a short label from it and writes `data0`, `data1` and so on. The second value in each row is text, so it’s shown as it is.
+
+```text
+(.venv) $ python -m pytest -q
+...............                                                          [100%]
+15 passed in 0.02s
+```
+
+Fifteen. That’s the finished test file for `health.py`. Run `python -m pytest --collect-only -q` and compare the list with the one in the discovery section.
+
+**A caution about decimals.** The `==` in the rate test works because these four divisions happen to give exact results. Chapter 2 showed that floats often don’t.
+
+```python
+import pytest
+
+
+def test_sum_exactly():
+    assert 0.1 + 0.2 == 0.3
+
+
+def test_sum_closely():
+    assert 0.1 + 0.2 == pytest.approx(0.3)
+```
+
+```text
+(.venv) $ python -m pytest -q
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_______________________________ test_sum_exactly _______________________________
+
+    def test_sum_exactly():
+>       assert 0.1 + 0.2 == 0.3
+E       assert (0.1 + 0.2) == 0.3
+
+test_float.py:5: AssertionError
+=========================== short test summary info ============================
+FAILED test_float.py::test_sum_exactly - assert (0.1 + 0.2) == 0.3
+1 failed, 1 passed in 0.01s
+```
+
+The first fails, although the arithmetic is right, because `0.1 + 0.2` is `0.30000000000000004`. **`pytest.approx(0.3)`** compares with a small tolerance and is the usual way to assert on a calculated float. Use it whenever the expected value came out of arithmetic on decimals.
+
+**When not to use a table.** If the rows need different assertions, or one row needs five lines of setup that the others don’t, they’re different tests. Write them as separate functions. A table is right when the only thing that changes is data.
+
+**From JavaScript.** This is `test.each([[240, 18, 0.075], …])("rate of %i/%i", (requests, failed, expected) => { … })`. The idea is the same, and so is the reason: one line per case, each reported separately.

@@ -1,0 +1,118 @@
+Every example so far called the file `"report.json"`. That’s a **relative path**, and the question is: relative to what?
+
+```text
+$ cd ..
+$ python3 nightly/nightly.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/nightly.py", line 5, in <module>
+    file = open("report.json")
+           ^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'report.json'
+```
+
+That’s the first script and nothing about it or the report changed. Only the folder you ran it from did. `cd ..` moved up one level, and the script was started from there by its path.
+
+**A relative path starts from the current folder.** The current folder, also called the working directory, is wherever the terminal was when the program started. It has nothing to do with where the script is saved. Chapter 7 showed that imports are found from the script’s folder. Files opened by name are not. They’re found from your current folder.
+
+This matters most when a person isn’t the one starting the program. A scheduler starts your job from a folder of its own choosing, often your home folder or `/`. The script that worked every time you tried it by hand fails every night.
+
+**Build the path from the script’s own location.** The standard library’s `pathlib` module turns paths into objects that know how to do this.
+
+```python
+from pathlib import Path
+
+HERE = Path(__file__).parent
+SOURCE = HERE / "report.json"
+
+print("current folder:", Path.cwd())
+print("looking for:", SOURCE)
+print("exists:", SOURCE.exists())
+```
+
+```text
+$ python3 where.py
+current folder: /home/dev/nightly
+looking for: /home/dev/nightly/report.json
+exists: True
+$ cd ..
+$ python3 nightly/where.py
+current folder: /home/dev
+looking for: /home/dev/nightly/report.json
+exists: True
+```
+
+The current folder changed between the runs. The path being looked for didn’t.
+
+- `__file__` is the path of the file this line is in. You used it as a diagnostic in chapter 7.
+- `Path(…)` wraps that string in a path object.
+- `.parent` is the folder that contains it.
+- `/` joins a path and a name. It’s the division sign reused to look like the separator in a path, and it produces the right separator on Windows too.
+
+`open` accepts a `Path` wherever it accepts a string, so `open(SOURCE)` works. Naming these paths once, in capitals at the top of the file, means that the question “which file does this program read?” has one answer in one place.
+
+**A path object can answer questions about itself.** None of these touch the disk. They only look at the text of the path.
+
+```text
+>>> from pathlib import Path
+>>> path = Path("/home/dev/nightly/report.json")
+>>> path.name
+'report.json'
+>>> path.suffix
+'.json'
+>>> path.stem
+'report'
+>>> path.parent
+PosixPath('/home/dev/nightly')
+>>> path.parent / "summary.json"
+PosixPath('/home/dev/nightly/summary.json')
+>>> path.with_suffix(".tmp")
+PosixPath('/home/dev/nightly/report.tmp')
+>>> str(path)
+'/home/dev/nightly/report.json'
+```
+
+On Windows the prompt shows `WindowsPath` and backslashes. Your code stays the same. `with_suffix` gives a new path with the ending swapped, which the writing section will use. Paths are immutable, as strings are: every one of these returns a new object.
+
+**Others do look at the disk.** A path can read and write a whole file in one call, and list or create folders.
+
+```python
+from pathlib import Path
+
+HERE = Path(__file__).parent
+text = (HERE / "report.json").read_text(encoding="utf-8")
+print(len(text), "characters")
+
+out = HERE / "out"
+out.mkdir(exist_ok=True)
+copy = out / "copy.json"
+copy.write_text(text, encoding="utf-8")
+
+for path in sorted(HERE.glob("*.json")):
+    print(path.name)
+print(copy.relative_to(HERE))
+```
+
+```text
+$ python3 paths.py
+208 characters
+report.json
+summary.json
+out/copy.json
+```
+
+- `read_text` opens the file, reads all of it, closes it and returns the string. `write_text` is the same for writing, with the meaning of mode `"w"`. The `encoding` argument is explained in the next section.
+- `mkdir(exist_ok=True)` creates the folder and raises no error if it’s already there. Add `parents=True` to create missing folders above it as well.
+- `glob("*.json")` finds the paths in a folder that match a pattern. The order isn’t guaranteed, so sort them when the order matters. It looks in that one folder, which is why the copy inside `out` isn’t listed.
+
+For a small file you read whole, `read_text` is the shortest correct code. For line-by-line work or anything large, use `with open(path)`.
+
+**Ask first, or just try?** This looks careful.
+
+```python
+if SOURCE.exists():
+    text = SOURCE.read_text(encoding="utf-8")
+```
+
+It has a gap. Between the question and the read, the file can be deleted, and it says nothing about a file that exists and can’t be read. You’d need the `try` anyway. So Python programmers usually skip the question: try the operation and handle the specific failure. It’s one step where the check-first version is two, and nothing can happen in between. Keep `exists()` for when the answer itself is what you want, as in a status message.
+
+**From JavaScript.** `Path(__file__).parent / "report.json"` is `path.join(__dirname, "report.json")`, or `new URL("./report.json", import.meta.url)` in a module. The problem is the same in both languages: `fs.readFileSync("report.json")` is also relative to `process.cwd()` and not to the script.

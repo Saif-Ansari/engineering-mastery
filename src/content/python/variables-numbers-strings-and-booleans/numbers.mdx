@@ -1,0 +1,64 @@
+The program divided 18 by 240 and got 0.075. Both inputs were whole numbers. The result wasn’t. Python keeps two kinds of number and it matters which one you have.
+
+For quick experiments there’s a faster tool than editing a file. Type `python3` with no file name. Python shows `>>>` and waits. Type an expression, press Enter and it shows the result. This is the interactive prompt. Type `exit()` to leave. Nothing you type there is saved.
+
+```text
+$ python3
+>>> 18 / 240
+0.075
+>>> 240 / 8
+30.0
+```
+
+Look at the second answer. 240 divides evenly by 8 and Python still wrote `30.0`. The `/` operator always gives a `float`, a number with a decimal point. That’s a rule you can rely on.
+
+When you want a whole-number answer, there are two more operators. Think of sharing 7 tasks between 2 workers.
+
+```text
+>>> 7 // 2
+3
+>>> 7 % 2
+1
+```
+
+`//` says how many each worker gets. `%` says how many are left over. Together they turn seconds into minutes and seconds, or an item number into a page number.
+
+**Predict.** What is `-7 // 2`?
+
+```text
+>>> -7 // 2
+-4
+>>> 2 ** 10
+1024
+>>> 2 ** 100
+1267650600228229401496703205376
+```
+
+`//` rounds down, toward the lower number. For negatives that is away from zero, so the answer is -4. JavaScript’s `Math.trunc(-7 / 2)` gives -3. You’ll rarely divide negatives, but it’s a well-known cause of answers that are wrong by one.
+
+`**` is “to the power of”. And the last line shows that an `int` has no size limit. JavaScript’s numbers lose exactness past about 9 quadrillion. Python’s whole numbers just get longer.
+
+**Floats are approximate.** Predict this one.
+
+```text
+>>> 0.1 + 0.2
+0.30000000000000004
+>>> 0.1 + 0.2 == 0.3
+False
+>>> round(0.1 + 0.2, 2)
+0.3
+```
+
+This isn’t a Python fault. A float stores numbers in binary, and 0.1 has no exact binary form, the same way one third has no exact decimal form. JavaScript gives the identical answer. Two habits follow.
+
+- Don’t test floats with `==`. Round first, or check that the difference is tiny.
+- Don’t keep money in floats. Keep cents as an `int`. 1999 cents is exact. 19.99 isn’t.
+
+**Mixing the two kinds is fine.** `int` with `float` gives `float`. And you can write big literals with underscores so they’re easier to read.
+
+```text
+>>> 3 * 0.5
+1.5
+>>> 1_000_000 * 3
+3000000
+```

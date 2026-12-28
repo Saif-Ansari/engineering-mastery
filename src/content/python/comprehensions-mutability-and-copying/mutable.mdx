@@ -1,0 +1,108 @@
+Every section so far has said that a comprehension builds a **new** list. That’s true, and it’s easy to assume it means more than it does. Predict the three lines this prints.
+
+```python
+rows = [
+    {"id": 7, "title": "Rotate keys", "done": False},
+    {"id": 8, "title": "Fix login", "done": True},
+]
+
+open_rows = [row for row in rows if not row["done"]]
+open_rows[0]["title"] = "ROTATE KEYS"
+
+print(rows[0]["title"])
+print(open_rows is rows)
+print(open_rows[0] is rows[0])
+```
+
+```text
+$ python3 same_rows.py
+ROTATE KEYS
+False
+True
+```
+
+The title inside `rows` changed, though no line assigned to `rows`.
+
+`open_rows is rows` is `False`, so the comprehension did build a new list. But a list doesn’t contain dicts the way a box contains things. Chapter 4 showed that a container holds the same objects other names may already hold. The front of this comprehension is plain `row`. On each pass, `row` is another name for one of the dicts in `rows`, and that same dict is what went into the new list.
+
+```text
+rows               open_rows
+[0] ----+     +---- [0]
+        v     v
+   {"id": 7, "title": ...}
+
+[1] ------> {"id": 8, "title": ...}
+```
+
+There are two lists and still only two dicts. Task 7 can be reached through either list, and a change made through one shows through the other.
+
+**The new list itself is yours.** Anything that changes only the outer list is safe. Changing an item you reached through it is not.
+
+```text
+>>> rows = [{"id": 7}, {"id": 8}]
+>>> picked = [row for row in rows]
+>>> picked.reverse()
+>>> picked.append({"id": 9})
+>>> rows
+[{'id': 7}, {'id': 8}]
+>>> picked[0]["id"] = 80
+>>> rows
+[{'id': 7}, {'id': 80}]
+```
+
+Reversing and appending rearranged `picked` and left `rows` alone. The last change went through `picked[0]` into a dict. After the reverse, that dict is the one `rows` holds at position 1.
+
+**What the new container holds depends on the front.** This is the question to ask of every comprehension that feeds code which changes things.
+
+| At the front | The new list holds | If you change an item |
+| --- | --- | --- |
+| `row` | The same dicts | The source changes too |
+| `row["labels"]` | The same inner lists | The source changes too |
+| `row["title"]` | The same strings | You can’t. Strings don’t change. |
+| `row["title"].upper()` | New strings | Nothing is shared |
+| `{"id": row["id"]}` | New dicts | The source is untouched |
+| `row.copy()` | New dicts, one level deep | See the next section |
+
+A filter makes no difference to any of this. It decides which objects get in, and they’re the same objects.
+
+**Which values can change at all.** Chapter 4 said that numbers and text can’t be changed in place. The usual words are **mutable** for a value that can be changed after it’s made and **immutable** for one that can’t.
+
+| Immutable | Mutable |
+| --- | --- |
+| `int`, `float`, `bool`, `None` | `list` |
+| `str` | `dict` |
+| `tuple` | `set` |
+
+Sharing only matters for the right-hand column. Two names for the same string can never surprise each other. Every “change” to a string builds a new one, which is why `row["title"].upper()` on a line by itself does nothing: the new string was built and dropped.
+
+**Immutable is one level deep.** A tuple can’t have its positions reassigned. It can still hold a list, and that list is as changeable as ever.
+
+```text
+>>> task = (7, ["security"])
+>>> task[1].append("late")
+>>> task
+(7, ['security', 'late'])
+>>> task[1] = []
+Traceback (most recent call last):
+  ...
+TypeError: 'tuple' object does not support item assignment
+>>> seen = {task}
+Traceback (most recent call last):
+  ...
+TypeError: unhashable type: 'list'
+```
+
+Newer versions of Python word the last message more fully: `cannot use 'tuple' as a set element (unhashable type: 'list')`.
+
+The tuple still holds the same two objects it always did. One of them changed its contents. That’s also why this tuple can’t go in a set or be a dict key: chapter 4 said a key must be hashable, and a tuple is hashable only when everything inside it is.
+
+**Capital letters protect nothing.** The opening file calls its data `STORE`. A name in capitals is a message to people: “treat this as fixed”. Python doesn’t enforce it. `STORE.append(...)`, `STORE[0]["title"] = ...` and even `STORE = []` all run without an error. Whether shared data stays intact depends entirely on what the code around it does.
+
+**One question to ask before changing a value.** Did I build this object, or was I handed it?
+
+- If a line of yours built it, with `[]`, `{}`, a literal, or a comprehension whose front builds something new, then it’s yours and you may change it.
+- If it came from a parameter, a global, or out of a container you were given, then someone else can still see it. Either leave it alone or make your own copy first.
+
+That raises the next question, which the opening bug depends on: how much of it does a copy give you?
+
+**From JavaScript.** `rows.filter(row => !row.done)` returns a new array of the same objects in exactly this way. `const` is similar to a capital name: it stops the name being reassigned, which Python’s convention doesn’t, and neither one stops the object being changed.

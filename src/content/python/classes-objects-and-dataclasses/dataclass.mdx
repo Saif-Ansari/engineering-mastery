@@ -1,0 +1,155 @@
+Here is the class from the last three sections, with nothing left out.
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Service:
+    name: str
+    requests: int
+    failed: int
+
+    def failure_rate(self):
+        if self.requests == 0:
+            return 0.0
+        return self.failed / self.requests
+
+
+a = Service("auth", 240, 18)
+b = Service("auth", 240, 18)
+print(a)
+print(a == b, a is b)
+print(a.failure_rate())
+a.failed = 24
+print(a)
+```
+
+```text
+$ python3 service.py
+Service(name='auth', requests=240, failed=18)
+True False
+0.075
+Service(name='auth', requests=240, failed=24)
+```
+
+There’s no `__init__`, no `__repr__` and no `__eq__` in the file, and all three work. Two things are new.
+
+**The three lines under `class`.** Each one names a **field**: a name, a colon and a type. `name: str` reads “a field called `name`, meant to hold text”. This is the list of fields that a plain class never had.
+
+**The line above `class`.** A line that starts with `@`, placed directly above a class or a function, is a **decorator**. It hands the thing below it to the function named after the `@`, and keeps whatever that function gives back. Here the function is `dataclass`, from the standard library’s `dataclasses` module. It reads the list of fields, writes `__init__`, `__repr__` and `__eq__` to match, attaches them to your class and gives the class back.
+
+For this class, what it writes does the same as this.
+
+```python
+    def __init__(self, name, requests, failed):
+        self.name = name
+        self.requests = requests
+        self.failed = failed
+
+    def __repr__(self):
+        return (
+            f"Service(name={self.name!r}, "
+            f"requests={self.requests!r}, failed={self.failed!r})"
+        )
+
+    def __eq__(self, other):
+        if other.__class__ is not self.__class__:
+            return NotImplemented
+        mine = (self.name, self.requests, self.failed)
+        theirs = (other.name, other.requests, other.failed)
+        return mine == theirs
+```
+
+It’s the code you wrote by hand, with two improvements. The printed form names each field. And the equality test asks for exactly the same class, then answers `NotImplemented`, which is how a careful `__eq__` says “I don’t know how to compare with that”. Python turns that into `False`.
+
+**A dataclass is an ordinary class.** The decorator runs once, when the class is defined, and after that nothing about the class is special. Your own methods sit beside the written ones. Attributes are read and assigned as before. `vars(a)` shows the same dict. A dataclass is a class that you typed less of.
+
+The errors are the ones you know, too.
+
+```python
+probe = Service("search", 90)
+```
+
+```text
+$ python3 service.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/service.py", line 16, in <module>
+    probe = Service("search", 90)
+            ^^^^^^^^^^^^^^^^^^^^^
+TypeError: Service.__init__() missing 1 required positional argument: 'failed'
+```
+
+**The order of the fields is the order of the arguments.** `Service("auth", 240, 18)` fills `name`, `requests` and `failed` because that’s the order they’re written in. Move a line and every positional call changes meaning. For anything with more than two or three fields, build with keywords: `Service(name="auth", requests=240, failed=18)`.
+
+**Two ways to get it wrong.**
+
+The decorator is forgotten.
+
+```python
+class Service:
+    name: str
+    requests: int
+    failed: int
+
+
+auth = Service("auth", 240, 18)
+```
+
+```text
+$ python3 plain.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/plain.py", line 7, in <module>
+    auth = Service("auth", 240, 18)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Service() takes no arguments
+```
+
+The same message as the misspelled `__init__`, for the same reason: nothing wrote one. The three lines with colons do nothing at all on their own.
+
+A line has no type.
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Service:
+    name: str
+    budget = 0.05
+
+
+auth = Service("auth")
+print(auth, auth.budget)
+strict = Service("auth", 0.02)
+```
+
+```text
+$ python3 budget.py
+Service(name='auth') 0.05
+Traceback (most recent call last):
+  File "/home/dev/nightly/budget.py", line 12, in <module>
+    strict = Service("auth", 0.02)
+             ^^^^^^^^^^^^^^^^^^^^^
+TypeError: Service.__init__() takes 2 positional arguments but 3 were given
+```
+
+`dataclass` finds fields by looking for the colon. `budget = 0.05` has none, so it’s a plain class attribute from two sections back: shared, absent from the printed form, not an argument, and not part of `==`. That’s the right way to write a shared constant in a dataclass. It’s also what happens by accident when you forget a type.
+
+**Equality has two rules.** Two instances are equal when every field is equal, and only when they’re of the same class.
+
+```python
+auth = Service("auth")
+print(auth == Service("auth"))
+print(auth == {"name": "auth"})
+```
+
+```text
+$ python3 budget.py
+True
+False
+```
+
+A dataclass never equals a dict or a tuple with the same contents. And because it defines `==`, it can’t go in a set, as in the last section.
+
+**From JavaScript.** The nearest thing in TypeScript is a class whose constructor declares its fields, `constructor(public name: string, public requests: number)`, which also saves you the assignments. It stops there: no printed form and no equality. A TypeScript `interface` describes the same fields and doesn’t exist when the program runs. A dataclass is a real class at run time, with a constructor that counts its arguments and a `==` that compares the values.

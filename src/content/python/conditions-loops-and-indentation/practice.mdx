@@ -1,0 +1,196 @@
+Three scripts, each from an empty file. The first comes with steps. The second gives you only the behaviour. The third gives you only a brief, a short description of the task, as a ticket would.
+
+For each one: write it, run it, compare with the expected output, then try the self-checks. Open the solution only after your version passes them. Your code doesn’t have to match the solution. It has to produce the same output.
+
+**Challenge 1 · Latency groups.**
+
+The team sorts response times into three groups. Under 200 ms is fast. From 200 up to but not including 1000 ms is ok. Anything from 1000 ms up is slow.
+
+Create `latency.py`. Start with `durations = [48, 12, 930, 210, 1200]`. It should print exactly this.
+
+```text
+$ python3 latency.py
+48 ms fast
+12 ms fast
+930 ms ok
+210 ms ok
+1200 ms slow
+Fast: 2, ok: 2, slow: 1
+```
+
+Steps.
+
+1. Create three counters before the loop.
+2. Loop over the durations. Inside, use one `if`, `elif`, `else` chain. Each branch sets a label and adds to its counter.
+3. Print the duration and the label once per pass, after the chain.
+4. Print the summary once, after the loop.
+
+Self-checks. Change the first line and run again.
+
+| `durations` | Expected output |
+| --- | --- |
+| `[199, 200, 999, 1000]` | `199 ms fast`, `200 ms ok`, `999 ms ok`, `1000 ms slow`, then `Fast: 1, ok: 2, slow: 1` |
+| `[]` | Only `Fast: 0, ok: 0, slow: 0` |
+
+If the summary prints after every duration, look at its indentation. If 200 comes out as fast, look at `<` and `<=`.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+durations = [48, 12, 930, 210, 1200]
+
+fast = 0
+ok = 0
+slow = 0
+
+for ms in durations:
+    if ms < 200:
+        label = "fast"
+        fast += 1
+    elif ms < 1000:
+        label = "ok"
+        ok += 1
+    else:
+        label = "slow"
+        slow += 1
+    print(f"{ms} ms {label}")
+
+print(f"Fast: {fast}, ok: {ok}, slow: {slow}")
+```
+
+The second question is only `ms < 1000`. It doesn’t need to repeat “200 or more”, because the chain only reaches it when the first answer was no. The per-item `print` is level with the `if`, so it runs for every branch.
+
+</details>
+
+**Challenge 2 · Retry plan.**
+
+Create `retry_plan.py`. It starts with `budget = 60`, the number of seconds a client is prepared to spend waiting in total.
+
+Expected behaviour.
+
+```text
+$ python3 retry_plan.py
+Retry 1: wait 1s (total 1s)
+Retry 2: wait 2s (total 3s)
+Retry 3: wait 4s (total 7s)
+Retry 4: wait 8s (total 15s)
+Retry 5: wait 16s (total 31s)
+Retries that fit: 5
+```
+
+- The first wait is 1 second. Each wait after that is double the one before.
+- No single wait is ever longer than 30 seconds.
+- A retry is planned only if its wait still fits inside the budget. The total may equal the budget. It must not be more than the budget.
+- The last line reports how many retries were planned.
+
+You don’t know the number of passes in advance, so decide which kind of loop fits.
+
+Self-checks.
+
+- With `budget = 61` there’s a sixth line, `Retry 6: wait 30s (total 61s)`, and the last line says 6. The sixth wait is 30, not 32.
+- With `budget = 0` the only output is `Retries that fit: 0`.
+- With `budget = 121` the last retry line is `Retry 8: wait 30s (total 121s)`.
+- Before you run it for the first time, point at the line in your loop that guarantees it will end.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+budget = 60
+
+delay = 1
+total = 0
+retries = 0
+
+while total + delay <= budget:
+    total += delay
+    retries += 1
+    print(f"Retry {retries}: wait {delay}s (total {total}s)")
+    delay = delay * 2
+    if delay > 30:
+        delay = 30
+
+print("Retries that fit:", retries)
+```
+
+The question asks about the next wait before adding it, so the total never goes over the budget. The loop must end because `total` grows by at least 1 on every pass and the budget doesn’t change. The cap is an `if` with no `else`: do this extra thing when needed, otherwise carry on.
+
+</details>
+
+**Challenge 3 · Log scan.**
+
+The brief: “Go through the access log. Ignore blank lines and health checks. Report every server error with its line number. If you reach a line that says SHUTDOWN, say where and stop reading. Finish with the number of real requests, the number of server errors and the share. If there were no real requests, say so.”
+
+Create `scan.py`. Start from this list.
+
+```python
+lines = [
+    "GET /tasks 200 48ms",
+    "GET /health 200 2ms",
+    "",
+    "POST /tasks 500 310ms",
+    "GET /tasks/42 404 15ms",
+    "GET /health 200 1ms",
+    "PUT /tasks/42 503 1200ms",
+    "SHUTDOWN",
+    "GET /tasks 500 9ms",
+]
+```
+
+Expected output.
+
+```text
+$ python3 scan.py
+Line 4: server error 500 on POST /tasks
+Line 7: server error 503 on PUT /tasks/42
+Stopped at line 8
+Requests: 4, server errors: 2 (50.0%)
+```
+
+Line numbers count every line of the list, starting at 1, including the ones you ignore.
+
+Self-checks.
+
+- Delete the `"SHUTDOWN",` line. There’s no `Stopped` line now. A third error appears as `Line 8: server error 500 on GET /tasks` and the last line is `Requests: 5, server errors: 3 (60.0%)`.
+- Replace the list with two health checks and a blank line. The only output is `No real requests`, with no traceback.
+- Why must the blank line and the SHUTDOWN line be dealt with before you split the line into parts? Answer first, then move your split above those checks and run it.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+requests = 0
+server_errors = 0
+
+for number, line in enumerate(lines, start=1):
+    if line == "":
+        continue
+    if line == "SHUTDOWN":
+        print("Stopped at line", number)
+        break
+
+    parts = line.split()
+    method = parts[0]
+    path = parts[1]
+    status = int(parts[2])
+
+    if path == "/health":
+        continue
+
+    requests += 1
+    if status >= 500:
+        server_errors += 1
+        print(f"Line {number}: server error {status} on {method} {path}")
+
+if requests == 0:
+    print("No real requests")
+else:
+    print(f"Requests: {requests}, server errors: {server_errors} ({server_errors / requests:.1%})")
+```
+
+The list from the brief goes above this. The lines that can’t be split are handled first: a blank line has no `parts[0]` and `SHUTDOWN` has no `parts[1]`, so splitting first would raise `IndexError`. `continue` and `break` keep the main work at one level of indentation. If you haven’t used `enumerate`, a counter that starts at 0 and gains 1 at the top of every pass does the same job. It has to go up before the first `continue`, or the ignored lines won’t be counted.
+
+</details>
+
+**Then break one on purpose.** In any of the three, move one line four spaces left or right and run it. Before you look at the output, say whether you expect an error, repeated output or a wrong count.

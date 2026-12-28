@@ -1,0 +1,234 @@
+Three programs, each from an empty file. The first comes with steps. The second gives you only the behaviour. The third gives you only a brief, a short description of the task, as a ticket would.
+
+For each one: decide what each function builds, and whether it changes anything it was given, before you type. If you can’t write a comprehension directly, write the loop first and convert it. Then run it, compare with the expected output and try the self-checks. Open the solution only after your version passes them. Your code doesn’t have to match the solution. It has to produce the same output.
+
+**Challenge 1 · The access log.**
+
+A service keeps a record of each request it handled: which path was asked for, how many milliseconds it took and the status code it answered with. The team wants four facts from it.
+
+Create `access.py`. Start with this list.
+
+```python
+LOG = [
+    {"id": 1, "path": "/tasks",
+     "ms": 120, "status": 200},
+    {"id": 2, "path": "/login",
+     "ms": 950, "status": 500},
+    {"id": 3, "path": "/tasks",
+     "ms": 640, "status": 200},
+    {"id": 4, "path": "/health",
+     "ms": 8, "status": 200},
+    {"id": 5, "path": "/login",
+     "ms": 300, "status": 401},
+]
+```
+
+It should print exactly this.
+
+```text
+$ python3 access.py
+Slow: ['/login 950ms', '/tasks 640ms']
+Paths: ['/health', '/login', '/tasks']
+Failed: {2: 500, 5: 401}
+Total: 2018 ms
+```
+
+Steps.
+
+1. Write `slow(log, limit=500)`. Write it as a loop first: an empty list, a `for`, an `if` on `ms`, and an `append` of a string such as `"/login 950ms"`. Run it. Then convert it to a list comprehension with a filter.
+2. Write `paths(log)`. It returns the distinct paths as a sorted list. Use a set comprehension and pass it to `sorted`.
+3. Write `failed(log)`. It returns a dict from request ID to status, for requests whose status is 400 or more. Use a dict comprehension with a filter. Say why `id` is a safe key and `path` wouldn’t be.
+4. None of the three functions prints, and none changes `log`.
+5. At the bottom, print the four lines. For the total, pass a comprehension with no brackets to `sum`.
+
+Self-checks. Add these lines at the bottom and compare.
+
+| Line to add | Expected output |
+| --- | --- |
+| `print(slow(LOG, limit=100))` | `['/tasks 120ms', '/login 950ms', '/tasks 640ms', '/login 300ms']` |
+| `print(slow(LOG, 1000) == [])` | `True` |
+| `print(slow([]))` | `[]` |
+| `print(paths(LOG + LOG) == paths(LOG))` | `True` |
+| `print(failed(LOG)[5])` | `401` |
+| `print(any(e["status"] >= 500 for e in LOG))` | `True` |
+| `print(len(LOG), LOG[0]["ms"])` | `5 120` |
+
+If `Paths` comes out in a different order on each run, the `sorted` is missing. If `Slow` has five items, your `if` is in front of the `for` where it should be behind it.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+def slow(log, limit=500):
+    return [
+        f"{e['path']} {e['ms']}ms"
+        for e in log
+        if e["ms"] > limit
+    ]
+
+
+def paths(log):
+    return sorted({e["path"] for e in log})
+
+
+def failed(log):
+    return {
+        e["id"]: e["status"]
+        for e in log
+        if e["status"] >= 400
+    }
+
+
+print("Slow:", slow(LOG))
+print("Paths:", paths(LOG))
+print("Failed:", failed(LOG))
+print("Total:", sum(e["ms"] for e in LOG), "ms")
+```
+
+The list from the task goes above this. Each function is one `return` of one comprehension, and each front builds a new string or a new pair, so nothing from `LOG` can be changed through the results. Inside the f-string the keys are written with single quotes, `e['path']`, so they don’t end the double-quoted string early. Python 3.12 and later accept either kind there. `id` is unique per request, so no entry of `failed` can replace another. Keyed by `path`, the two `/login` failures would become one entry and the 500 would be lost.
+
+</details>
+
+**Challenge 2 · Public profiles.**
+
+The team page shows who is on the team and what they do. It must never receive an email address. Create `profiles.py` with two functions.
+
+- `public(user)` returns a new dict with every field of `user` except `email`, and with the roles in alphabetical order.
+- `promote(user, role)` returns a new dict that is `user` with `role` added to the end of the roles. If the user already has that role, the roles are unchanged. Every other field is kept.
+
+Neither function may change the dict it’s given, or anything inside it. Start with this data and end the file with these five lines.
+
+```python
+USERS = [
+    {"name": "ana", "email": "ana@example.com",
+     "roles": ["dev", "admin"]},
+    {"name": "raj", "email": "raj@example.com",
+     "roles": ["dev"]},
+]
+```
+
+```python
+shown = [public(user) for user in USERS]
+print(shown)
+boss = promote(USERS[1], "admin")
+print(boss["roles"], USERS[1]["roles"])
+print(USERS[0]["roles"])
+```
+
+Expected behaviour.
+
+```text
+$ python3 profiles.py
+[{'name': 'ana', 'roles': ['admin', 'dev']}, {'name': 'raj', 'roles': ['dev']}]
+['dev', 'admin'] ['dev']
+['dev', 'admin']
+```
+
+The last line shows that sorting for the page didn’t reorder the stored roles.
+
+Self-checks.
+
+- `"email" in public(USERS[0])` is `False`.
+- Run `shown[0]["roles"].append("x")` and then `print(USERS[0]["roles"])`. It must print `['dev', 'admin']`. If an `x` appears, find the list that both dicts hold.
+- `public(USERS[0])["roles"] is USERS[0]["roles"]` is `False`.
+- `promote(USERS[0], "admin")["roles"]` is `['dev', 'admin']`, with no second `admin`, and it `is` not the stored list. Check the second half even though nothing was added.
+- `promote(USERS[1], "ops")` gives `{'name': 'raj', 'email': 'raj@example.com', 'roles': ['dev', 'ops']}`.
+- `promote(USERS[1], "ops")["email"] is USERS[1]["email"]` is `True`. Say why that sharing is harmless.
+- Add a `"team": "core"` field to one user. Does `public` pass it through without a change to the function? Is that what you’d want if the new field were `"salary"`?
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+def public(user):
+    kept = {
+        key: value
+        for key, value in user.items()
+        if key != "email"
+    }
+    kept["roles"] = sorted(user["roles"])
+    return kept
+
+
+def promote(user, role):
+    roles = list(user["roles"])
+    if role not in roles:
+        roles.append(role)
+    return {**user, "roles": roles}
+```
+
+The data goes above this and the five lines below. In `public` the dict comprehension filters on the key, which makes a shallow copy without `email`. At that moment `kept["roles"]` is still the stored list. The next line replaces it with the new list that `sorted` builds, one step from a dict this function made. `promote` copies the list before deciding anything, so both paths return a list of their own. The email string is shared, and a string can’t be changed, so nobody can alter one user through the other.
+
+The last self-check has no single right answer. Removing one named field lets every new field through. Listing the fields to keep, as `shape` did in this chapter, lets none through until someone adds it on purpose.
+
+</details>
+
+**Challenge 3 · Feature switches.**
+
+Brief: product wants to switch features on for one group of users at a time, and to preview the result before it goes live. Write `features.py`. It needs a function `enable(flags, name, group)` that returns a new table in which feature `name` is on and `group` has been added to the end of its groups. The table it was given must be exactly as it was afterwards, at every level. Features that weren’t touched should not be copied. A second function, `lines(flags)`, returns a list of report lines, one per feature in table order. Neither function prints. Start with this data.
+
+```python
+FLAGS = {
+    "search": {"on": True, "groups": ["staff"]},
+    "export": {"on": False, "groups": []},
+}
+```
+
+The file ends by enabling `export` and then `search` for the group `beta`, each on top of the last result, printing the preview line by line and then the live table’s lines.
+
+Expected output.
+
+```text
+$ python3 features.py
+search: on for staff, beta
+export: on for beta
+Live: ['search: on for staff', 'export: off']
+```
+
+Self-checks. Use `once = enable(FLAGS, "export", "beta")`.
+
+- `once["search"] is FLAGS["search"]` is `True`. The untouched feature is shared.
+- `once["export"] is FLAGS["export"]` is `False`, and so is `once["export"]["groups"] is FLAGS["export"]["groups"]`.
+- After every call you’ve made, `FLAGS` still equals the data in the brief. Compare with `==` against a fresh literal, not against a name that might be an alias.
+- `list(once)` is `['search', 'export']`. Replacing a key keeps its position.
+- `lines({})` is `[]`.
+- Now write `enable_deep`, which does the same job with `copy.deepcopy` followed by two in-place changes. It needs `import copy` on the first line of the file. Which one of the checks above gives a different answer for it? Which version would you choose for a table of five features, and which for fifty thousand that are previewed on every page load?
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+def enable(flags, name, group):
+    groups = [*flags[name]["groups"], group]
+    changed = {"on": True, "groups": groups}
+    return {**flags, name: changed}
+
+
+def describe(name, flag):
+    if not flag["on"]:
+        return f"{name}: off"
+    groups = ", ".join(flag["groups"])
+    return f"{name}: on for {groups}"
+
+
+def lines(flags):
+    return [
+        describe(name, flag)
+        for name, flag in flags.items()
+    ]
+
+
+preview = enable(FLAGS, "export", "beta")
+preview = enable(preview, "search", "beta")
+for line in lines(preview):
+    print(line)
+print("Live:", lines(FLAGS))
+```
+
+The data from the brief goes above this. The path to the change is the table, then one feature, then its groups, so `enable` builds exactly three new containers: a list, a feature dict and an outer dict. `{**flags, name: changed}` uses a name as the key, which works because a key can be any expression. The report line needs a decision with two outcomes and a `join`, so it lives in `describe`, and `lines` stays a comprehension that reads as a sentence.
+
+`enable_deep` gives the same table, and `once["search"] is FLAGS["search"]` becomes `False`, because everything was copied. For five features the difference doesn’t matter and the deep version is harder to get wrong. For fifty thousand on every page load, the targeted version copies one feature and shares the rest.
+
+</details>
+
+**Then break one on purpose.** In any of the three, replace a new list with the one that was passed in: `roles = user["roles"]`, or `groups = flags[name]["groups"]` followed by an `append`. Before you run it, say which self-check will fail, and whether the expected output will still look right.

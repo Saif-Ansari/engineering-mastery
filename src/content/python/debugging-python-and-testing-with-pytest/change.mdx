@@ -1,0 +1,108 @@
+Go back to the finished `health.py` and `test_health.py`, with fifteen tests passing. You’ll make four changes. Predict each result before you run it, and undo each change before the next.
+
+**1. Lose a prefix.** In `test_health.py`, rename `test_worst_of_nothing_is_refused` to `worst_of_nothing_is_refused`.
+
+```text
+(.venv) $ python -m pytest -q
+..............                                                           [100%]
+14 passed in 0.02s
+```
+
+Fourteen passed. No failure, no warning. The function is still in the file and pytest treats it as a helper.
+
+Now, with the rename still in place, delete the two lines in `worst` that refuse an empty list.
+
+```text
+(.venv) $ python -m pytest -q
+..............                                                           [100%]
+14 passed in 0.02s
+```
+
+Still fourteen, all green. The check is gone from the program, and the one test that would have noticed is no longer a test. That’s how a guarantee disappears from a project without anyone deciding to remove it. The only signal was a number that went from fifteen to fourteen.
+
+Put both back.
+
+**2. Bring the bug back.** In `health.py`, replace the two lines of `worst` that use `max` with the three from the start of the chapter: build the list of text lines, sort it in reverse and return the first. Keep the check for an empty list.
+
+**Predict which tests fail.** Four tests reach `worst`, directly or through `main`. Not all of them will notice.
+
+```text
+(.venv) $ python -m pytest -q --tb=line
+....FF.........                                                          [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert '9.0% b' == '10.0% a'
+      
+      - 10.0% a
+      + 9.0% b
+/home/dev/nightly/test_health.py:47: AssertionError: assert '9.0% b' == '10.0% a'
+E   AssertionError: assert '7.5% auth' == '10.0% search'
+      
+      - 10.0% search
+      + 7.5% auth
+/home/dev/nightly/test_health.py:51: AssertionError: assert '7.5% auth' == '10.0% search'
+=========================== short test summary info ============================
+FAILED test_health.py::test_worst_compares_numbers - AssertionError: assert '...
+FAILED test_health.py::test_worst_names_the_highest_rate - AssertionError: as...
+2 failed, 13 passed in 0.02s
+```
+
+Two failed. `--tb=line` gives one line of location for each, which is enough when you already know the bug.
+
+- `test_worst_compares_numbers` is the regression test. It was written for this.
+- `test_worst_names_the_highest_rate` uses the `services` fixture, which happens to include `search` at 10%. It catches the bug by luck.
+- `test_main_prints_the_worst` passes. Its file has one service, and one service is always the worst.
+- `test_worst_of_nothing_is_refused` passes, because the empty check comes first.
+
+Thirteen tests are green with a known bug in the code. That isn’t a flaw in them. Each checks something else. It shows that **what a set of tests can catch depends on its inputs**, and that the one deliberately small test, with 10 against 9, is worth more here than the three that reach `worst` without checking this.
+
+Put the fix back.
+
+**3. Misspell a fixture.** Change `def test_worst_names_the_highest_rate(services):` to end in `(service):`, without the last `s`. Leave the body as it is.
+
+```text
+(.venv) $ python -m pytest -q
+.....E.........                                                          [100%]
+==================================== ERRORS ====================================
+_____________ ERROR at setup of test_worst_names_the_highest_rate ______________
+file /home/dev/nightly/test_health.py, line 50
+  def test_worst_names_the_highest_rate(service):
+E       fixture 'service' not found
+```
+
+The report goes on to list every fixture pytest knows, including your `report` and `services`, and ends `14 passed, 1 error`.
+
+An `E` in the row of dots, and the word **error** in the summary. The test’s body never ran, so it neither passed nor failed. pytest couldn’t prepare what the test asked for. Treat an error as more urgent than a failure: it means the test isn’t checking anything at the moment.
+
+Notice also what didn’t happen. Python didn’t complain that the body uses `services` while the parameter is `service`. That would have been a `NameError` when the body ran, and the body never ran.
+
+Put the `s` back.
+
+**4. Remove a check on incoming data.** In `service_from_dict`, delete the three lines that test whether each count is a whole number.
+
+```text
+(.venv) $ python -m pytest -q --tb=line
+.........FF...F                                                          [100%]
+=================================== FAILURES ===================================
+E   Failed: DID NOT RAISE ValueError
+/home/dev/nightly/test_health.py:61: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+/home/dev/nightly/test_health.py:61: Failed: DID NOT RAISE ValueError
+E   TypeError: unsupported operand type(s) for /: 'str' and 'int'
+/home/dev/nightly/health.py:15: TypeError: unsupported operand type(s) for /: 'str' and 'int'
+=========================== short test summary info ============================
+FAILED test_health.py::test_bad_service_is_refused[data2-requests must be] - ...
+FAILED test_health.py::test_bad_service_is_refused[data3-failed must be] - Fa...
+FAILED test_health.py::test_main_reports_a_bad_count - TypeError: unsupported...
+3 failed, 12 passed in 0.02s
+```
+
+Three failed, and together they show what happened on Tuesday, in order.
+
+- **Two rows of the table** say `DID NOT RAISE`: text for a count, and `True` for a count, are both accepted again.
+- **`test_main_reports_a_bad_count`** fails with `TypeError: unsupported operand type(s) for /: 'str' and 'int'`, at `health.py` line 15. That’s Tuesday’s exact traceback line. The bad value was accepted and reached the division.
+
+This time it took two hundredths of a second, on your machine, before the change was shared. On Tuesday it took a failed nightly job and someone’s morning.
+
+Put the lines back and run the tests a last time. Fifteen passed.
+
+**What the four have in common.** Each was a small edit, the kind people make when they are in a hurry. Two of them broke the program, and the tests said so at once and pointed at the function. One broke a test, and pytest said so. The first removed a test with no message at all, and the only thing that changed was a count. Tests guard the code, and the number of tests guards the tests. When you review a change, yours or someone else’s, look at both.

@@ -1,0 +1,39 @@
+**“I read a comprehension from left to right.”** The front uses a name that the `for` introduces. Start at the `for`, then any `if`, then go back to the front.
+
+**“An `if` in a comprehension always filters.”** After the `for` it filters and the result can be shorter. Before the `for`, with an `else`, it chooses a value and nothing is dropped.
+
+**“The filter can have an `else`.”** That’s a `SyntaxError`. A value for the items that fail belongs in an `if … else` at the front.
+
+**“With two `for`s, the one nearest the front goes with the front.”** They run left to right, in the same order as the nested loops, outer first.
+
+**“A dict comprehension keeps every item.”** A repeated key keeps only its last value, without an error. Compare the lengths, and use the grouping loop when keys repeat.
+
+**“`{}` with a `for` inside is a dict.”** Only with a colon at the front. Without one it’s a set, which drops repeats and doesn’t keep order.
+
+**“Round brackets make a tuple comprehension.”** They make a generator, which has no length or positions and can be used once. Call `tuple(...)` or use square brackets.
+
+**“`all(...)` being `True` means there were items and they all passed.”** `all` of nothing is `True`. Check for the empty case when it matters.
+
+**“A comprehension is a neater way to run a call for each item.”** It builds a container of the results, usually `None`s. For an action, write a `for` loop.
+
+**“Fewer lines is better Python.”** A comprehension you have to decode is worse than the loop. Grouping, running totals, early exits and several steps per item are loops.
+
+**“I can’t debug a comprehension.”** Turn it back into its loop, add a `print` and run it. Convert it back afterwards if it still reads well.
+
+**“It’s a new list, so the source is safe.”** The list is new. With bare `row` at the front, the dicts inside it are the same dicts.
+
+**“I called `.copy()`, so it’s separate.”** One level is separate. A list, dict or set inside the copy is still shared. Check with `is`, level by level.
+
+**“Any line with an `=` is safe on my copy.”** `task["labels"] += [...]` extends the shared list in place and then stores it back. `task["labels"] = task["labels"] + [...]` builds a new one.
+
+**“`list(x)`, `x[:]`, `dict(x)` and `{**x}` copy more deeply than `.copy()`.”** All of them are shallow, and so is `[item for item in x]`.
+
+**“A tuple is immutable, so everything in it is fixed.”** Its positions are fixed. A list inside it can still be changed, and such a tuple can’t be a dict key.
+
+**“A name in capitals is a constant.”** It’s a convention for people. Python lets any code change or reassign it.
+
+**“`deepcopy` everything, to be safe.”** It copies every object whether or not you’ll change it, and it hides the question of who changes what. Read without copying, or copy the path you’ll change.
+
+**“`{**row, ...}` is a tidy way to build a reply.”** It sends every field the row has now and every field added later. List the fields when the result leaves your service.
+
+**“My function returns a new dict, so it has no side effects.”** A new dict that holds the caller’s list still lets the next line change the caller’s data. Check the values you carried across.

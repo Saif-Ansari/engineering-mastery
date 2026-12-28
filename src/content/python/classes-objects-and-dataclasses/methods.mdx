@@ -1,0 +1,172 @@
+The opening script had three separate functions that each took a service as their first argument. Move two of them into the class.
+
+```python
+class Service:
+    def __init__(self, name, requests, failed):
+        self.name = name
+        self.requests = requests
+        self.failed = failed
+
+    def failure_rate(self):
+        if self.requests == 0:
+            return 0.0
+        return self.failed / self.requests
+
+    def over(self, budget=0.05):
+        return self.failure_rate() > budget
+
+
+auth = Service("auth", 240, 18)
+print(auth.failure_rate())
+print(auth.over())
+print(auth.over(budget=0.10))
+```
+
+```text
+$ python3 service.py
+0.075
+True
+False
+```
+
+A function defined inside a class is a **method**. You call it through an object, with a dot, and the object before the dot arrives as `self`. So in `auth.failure_rate()`, `self` is `auth`, and `self.failed` is 18.
+
+It’s the same rule as `__init__`: you write one argument fewer than the method has parameters, because Python supplies the first. `over` has two parameters, `self` and `budget`, and the call `auth.over(budget=0.10)` gives one.
+
+**Nothing is hidden.** A method call is a short way to write an ordinary function call. Add this line to the end of the file.
+
+```python
+print(Service.failure_rate(auth))
+```
+
+```text
+$ python3 service.py
+0.075
+True
+False
+0.075
+```
+
+`auth.failure_rate()` and `Service.failure_rate(auth)` are the same call. You’ll always write the first. The second is here to show that `self` is nothing special: Python finds the function on the class and passes the object in.
+
+**Inside a method, everything goes through `self`.** That includes calling another method, as `over` does with `self.failure_rate()`. Leave the `self.` off and Python looks for a plain name.
+
+```python
+class Service:
+    def __init__(self, name, requests, failed):
+        self.name = name
+        self.requests = requests
+        self.failed = failed
+
+    def failure_rate(self):
+        return failed / requests
+
+
+auth = Service("auth", 240, 18)
+print(auth.failure_rate())
+```
+
+```text
+$ python3 bare.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/bare.py", line 12, in <module>
+    print(auth.failure_rate())
+          ^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/bare.py", line 8, in failure_rate
+    return failed / requests
+           ^^^^^^
+NameError: name 'failed' is not defined. Did you mean: 'self.failed'?
+```
+
+A bare name is looked up by the rule from chapter 5: this function, then the file, then the built-ins. The object isn’t on that list. Python 3.12 and later notice that the object has an attribute of that name and suggest it.
+
+**Two more mistakes to recognise.**
+
+The parentheses are left off the call.
+
+```python
+auth = Service("auth", 240, 18)
+print(auth.over)
+if auth.over:
+    print("paging someone")
+```
+
+```text
+$ python3 service.py
+<bound method Service.over of <__main__.Service object at 0x7f2b8c1d5e50>>
+paging someone
+```
+
+Without parentheses you get the method itself and it never runs. Python calls it a **bound method**: the function together with the object it will receive. The number at the end is where the object sits in memory, and it differs on every run. The second half is the dangerous part. A method is an object, every object counts as true unless it says otherwise, and so `if auth.over:` is true for every service. No error, and the whole team gets paged.
+
+The `self` parameter is left out of the `def` line.
+
+```python
+class Service:
+    def __init__(self, name, requests, failed):
+        self.name = name
+        self.requests = requests
+        self.failed = failed
+
+    def failure_rate():
+        return 0.0
+
+
+auth = Service("auth", 240, 18)
+print(auth.failure_rate())
+```
+
+```text
+$ python3 noself.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/noself.py", line 12, in <module>
+    print(auth.failure_rate())
+          ^^^^^^^^^^^^^^^^^^^
+TypeError: Service.failure_rate() takes 0 positional arguments but 1 was given
+```
+
+One more given than you typed: the missing `self` again.
+
+**A method can change its object.** The second teammate’s correction, written as a method. Add it to the class from the top of this section, with these lines after it.
+
+```python
+    def add_retries(self, retried):
+        self.failed += retried
+
+
+auth = Service("auth", 240, 18)
+auth.add_retries(6)
+print(auth.failed, auth.failure_rate())
+auth.add_retris(6)
+```
+
+```text
+$ python3 service.py
+24 0.1
+Traceback (most recent call last):
+  File "/home/dev/nightly/service.py", line 22, in <module>
+    auth.add_retris(6)
+    ^^^^^^^^^^^^^^^
+AttributeError: 'Service' object has no attribute 'add_retris'. Did you mean: 'add_retries'?
+```
+
+Two things to see. First, the rate followed the count. `failure_rate` isn’t stored anywhere. It’s worked out from the two counts each time it’s asked for, so it can’t go out of date. Store the facts, and compute what follows from them. Second, a misspelled method call is always an error. That’s the first real answer to the silent `faild` from the opening: when a change goes through a method, a typo in the name can’t pass unnoticed.
+
+`add_retries` returns nothing, as `list.append` returns nothing. Python’s convention from chapter 4 applies to your classes too: a method that changes its object returns `None`, and a method that answers a question changes nothing.
+
+**What moving the functions gained.** The code that works on a service now sits beside the fields it needs. An editor lists it when you type `auth.`. And there’s one copy of the zero-requests guard, in the one place every caller goes through.
+
+**From JavaScript.** `this.failureRate()` becomes `self.failure_rate()`, with underscores between the words of a method name. Forgetting `this.` and forgetting `self.` fail the same way, with a name that isn’t defined. One thing is better in Python: a method remembers its object.
+
+```python
+auth = Service("auth", 240, 18)
+check = auth.failure_rate
+print(check())
+```
+
+```text
+$ python3 service.py
+0.075
+```
+
+In JavaScript, `const check = auth.failureRate; check()` loses `this` and fails. In Python the bound method carries `auth` with it, so passing `auth.failure_rate` to another function works with no `bind` and no arrow function.

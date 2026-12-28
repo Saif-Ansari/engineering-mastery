@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Three teammates edited the scripts in this chapter. None of them got an error message on the faulty line. For each one, decide two things before you choose it: is the problem in a question or in the indentation, and which line would you look at first? This is a simulation. Each result was copied from a real run.
+
+<ScenarioLab title="What went wrong?" prompt="Choose what the teammate saw." options={[
+  {
+    "label": "The summary prints eight times",
+    "result": "The summary was indented into the loop.",
+    "explanation": "triage.py printed “8 responses: 1 ok, 0 client, 0 server”, then seven more summaries with the counts slowly rising, then the decision once. The two lines after the loop had been pushed in four spaces, so they became the end of the loop block. Output that repeats once per item, or shows a half-finished count, means a line is one level too deep. Move it back to the left edge."
+  },
+  {
+    "label": "Server errors are always 0",
+    "result": "A broader question came first.",
+    "explanation": "The chain asked status >= 400 before status >= 500. Every 500 and 503 is also 400 or more, so the first block took them and the server block could never run. The output was “8 responses: 4 ok, 4 client, 0 server” and then “Healthy”. The service was failing and nobody was paged. Order a chain from the narrowest question to the widest, and test one value from each group."
+  },
+  {
+    "label": "The script never finishes",
+    "result": "Nothing inside the loop changed the question.",
+    "explanation": "In backoff.py the line attempt += 1 had lost its indentation and sat after the loop. The screen showed “Attempt 1 failed” over and over with the wait doubling each time. The loop’s question depends on attempt, and attempt never changed inside the block. Press Ctrl+C, find the name in the while question and check that a line inside the block updates it."
+  }
+]} />
+
+Two of these three are the same kind of mistake: a line at the wrong depth. Once it made a line run too often. Once it made a line never run. And none of the three raised an error at the mistake itself. Python ran exactly what the file said. When a loop or a choice misbehaves, check the left edge and the order of the questions before you suspect the data.

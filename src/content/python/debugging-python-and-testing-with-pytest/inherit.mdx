@@ -1,0 +1,264 @@
+The capstone has two parts. In this one you’re given code you didn’t write and a report that it’s wrong, and you find and fix the fault with the method from this chapter. In the next you build something of your own. Together they draw on all ten chapters.
+
+Give this part about an hour. Work in a new folder called `billing`, with pytest installed.
+
+**The situation.** You’ve joined a team that sends each customer account a monthly statement. The teammate who wrote the module has moved to another project. This is `statements.py`.
+
+```python
+"""Build one statement per account from payment events."""
+
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Statement:
+    account: str
+    cents: int = 0
+    refunds: int = 0
+    seen: list = field(default_factory=list)
+
+
+def apply(statement, event):
+    if event["id"] in statement.seen:
+        return
+    statement.seen.append(event["id"])
+    if event["kind"] == "refund":
+        statement.cents -= event["cents"]
+        statement.refunds += 1
+    else:
+        statement.cents += event["cents"]
+
+
+def build(events, statements={}):
+    for event in events:
+        account = event["account"]
+        if account not in statements:
+            statements[account] = Statement(account)
+        apply(statements[account], event)
+    return statements
+
+
+def render(statements):
+    lines = []
+    for account in sorted(statements):
+        s = statements[account]
+        lines.append(f"{account} {s.cents / 100:.2f} refunds={s.refunds}")
+    return lines
+```
+
+The job that uses it is `monthly.py`. In production the events come from files. Here they’re written into the script so that you can run it.
+
+```python
+from statements import build, render
+
+MARCH = [
+    {"id": "e1", "account": "acme", "kind": "payment", "cents": 5000},
+    {"id": "e2", "account": "acme", "kind": "refund", "cents": 1200},
+    {"id": "e2", "account": "acme", "kind": "refund", "cents": 1200},
+    {"id": "e3", "account": "birch", "kind": "payment", "cents": 900},
+]
+APRIL = [
+    {"id": "e4", "account": "acme", "kind": "payment", "cents": 2500},
+]
+
+print("March:", render(build(MARCH)))
+print("April:", render(build(APRIL)))
+```
+
+**The report, from the finance team.**
+
+> April’s statements are wrong. `acme` paid 25.00 in April and its statement says 63.00, with a refund it didn’t have. `birch` had no activity in April and got a statement anyway. March was correct. One of us ran April on its own to check, and that came out right.
+
+**What to deliver.**
+
+1. A one-paragraph description of the cause: which line, and why it produces these exact numbers.
+2. `test_statements.py`, containing a test that fails because of this fault and for no other reason.
+3. The smallest fix to `statements.py` that makes the test pass.
+4. At least three more tests that record behavior the module already gets right, so that your fix, and the next person’s, can’t break it unnoticed.
+
+**Work in this order.** Each step is a section of this chapter.
+
+1. **Read first.** For an unfamiliar module, answer four questions in writing before you run anything. What does each object hold? Which functions change something, and which only answer? What’s made once and shared: file-level values, class attributes, defaults? What does the rest of the program call?
+2. **Reproduce.** Run `monthly.py`. Write the sentence: expected what, got what.
+3. **Use the report.** It contains three clues beyond the wrong numbers. List them. What’s different between the run that was wrong and the run that was right?
+4. **Make it small.** Reduce it to the fewest calls and the fewest events that still show a wrong result. Real account names and amounts aren’t needed.
+5. **Guess, then look.** One checkable sentence. Then a `print`, a `breakpoint()` or a line at the prompt.
+6. **Write the failing test** from your small reproduction, and see it fail.
+7. **Fix the cause**, run the test, run `monthly.py`.
+8. **Add the other tests.**
+
+Try all of it before you open anything below. Each hint tells you a little more than the one before.
+
+<details>
+<summary>Hint 1 · What the report is telling you</summary>
+
+Three clues. March was right, and March ran **first**. April was wrong when it ran **after** March, and right when it ran **alone**. And the wrong numbers aren’t random: 63.00 is March’s 38.00 plus April’s 25.00, and `birch`’s 9.00 is its March total.
+
+So nothing is being calculated wrongly. Something from the first call is still there in the second. Go back to your answer to the third reading question: what in this module is made once?
+
+</details>
+
+<details>
+<summary>Hint 2 · An experiment that seems to clear the code, and why it doesn’t</summary>
+
+A natural first try is to call `build` twice with the same events, in `twice.py`.
+
+```python
+from statements import build, render
+
+EVENTS = [
+    {"id": "e1", "account": "acme", "kind": "payment", "cents": 5000},
+]
+
+print(render(build(EVENTS)))
+print(render(build(EVENTS)))
+```
+
+```text
+$ python3 twice.py
+['acme 50.00 refunds=0']
+['acme 50.00 refunds=0']
+```
+
+Both lines are the same and both are right. It’s tempting to conclude that calling `build` twice is fine. It isn’t, and this experiment can’t show it, because `apply` skips any event whose `id` it has already seen. The second call re-sent `e1`, and `e1` was ignored. The check for repeated events is hiding the fault.
+
+An experiment that shows no problem hasn’t proved that the code is correct. Ask whether it could have come out any other way. Then change it so that it could: use **different** events in the second call, for a different account.
+
+</details>
+
+<details>
+<summary>Hint 3 · The smallest reproduction</summary>
+
+Two calls, one event each, two accounts. This is `small.py`.
+
+```python
+from statements import build
+
+first = build([{"id": "e1", "account": "a", "kind": "payment", "cents": 1}])
+second = build([{"id": "e2", "account": "b", "kind": "payment", "cents": 1}])
+print(sorted(second))
+print(first is second)
+print(build.__defaults__)
+```
+
+```text
+$ python3 small.py
+['a', 'b']
+True
+({'a': Statement(account='a', cents=1, refunds=0, seen=['e1']), 'b': Statement(account='b', cents=1, refunds=0, seen=['e2'])},)
+```
+
+The second call was given one event for `b`, and its result has `a` in it. The second line says the two calls returned the very same dict. The third shows where that dict is stored: in the function’s own stored defaults. Chapter 5 had a name for this.
+
+</details>
+
+<details>
+<summary>The diagnosis, the test and the fix</summary>
+
+**The cause.** Line 25 is `def build(events, statements={}):`. A default value is worked out once, when the `def` statement runs, and every call that doesn’t pass `statements` receives that same dict. `build` adds statements to it and returns it. The first call of a run starts with an empty dict and is right. Every later call starts with everything the earlier calls left. April’s `acme` statement was March’s `Statement` object, holding 38.00 and one refund, with 25.00 added to it: 63.00. `birch` was still in the dict from March. Running April alone means a new process, a new `def` and an empty dict, which is why it couldn’t be reproduced that way.
+
+It’s chapter 5’s shared mutable default, and chapter 9 showed it again in class bodies. Nothing in a single-run test would ever find it. It needs two calls in one process.
+
+**The test, failing.**
+
+```python
+from statements import build, render
+
+
+def event(id, account, cents, kind="payment"):
+    return {"id": id, "account": account, "kind": kind, "cents": cents}
+
+
+def test_each_build_starts_empty():
+    build([event("e1", "a", 1)])
+    second = build([event("e2", "b", 1)])
+    assert sorted(second) == ["b"]
+```
+
+```text
+(.venv) $ python -m pytest -q
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________________ test_each_build_starts_empty _________________________
+
+    def test_each_build_starts_empty():
+        build([event("e1", "a", 1)])
+        second = build([event("e2", "b", 1)])
+>       assert sorted(second) == ["b"]
+E       AssertionError: assert ['a', 'b'] == ['b']
+E         
+E         At index 0 diff: 'a' != 'b'
+E         Left contains one more item: 'b'
+E         Use -v to get more diff
+
+test_statements.py:11: AssertionError
+=========================== short test summary info ============================
+FAILED test_statements.py::test_each_build_starts_empty - AssertionError: ass...
+1 failed in 0.01s
+```
+
+The helper `event` isn’t collected, because its name doesn’t start with `test`. It keeps each test to the values that matter.
+
+**The fix.** The pattern from chapter 5: `None` as the default, and a new dict made inside the call.
+
+```python
+def build(events, statements=None):
+    if statements is None:
+        statements = {}
+    for event in events:
+        account = event["account"]
+        if account not in statements:
+            statements[account] = Statement(account)
+        apply(statements[account], event)
+    return statements
+```
+
+Removing the parameter would also pass the test. It’s kept because a caller may be passing a dict in on purpose, to build one set of statements from several batches, and a fix shouldn’t take away something that works. That decision gets a test of its own.
+
+**The other tests.**
+
+```python
+def test_a_refund_is_subtracted_and_counted():
+    events = [event("e1", "a", 5000), event("e2", "a", 1200, "refund")]
+    assert render(build(events)) == ["a 38.00 refunds=1"]
+
+
+def test_a_repeated_event_counts_once():
+    events = [event("e1", "a", 5000), event("e1", "a", 5000)]
+    assert render(build(events)) == ["a 50.00 refunds=0"]
+
+
+def test_build_can_continue_given_statements():
+    march = build([event("e1", "a", 100)])
+    both = build([event("e2", "a", 50)], march)
+    assert both is march
+    assert render(both) == ["a 1.50 refunds=0"]
+```
+
+```text
+(.venv) $ python -m pytest -q
+....                                                                     [100%]
+4 passed in 0.01s
+(.venv) $ python monthly.py
+March: ['acme 38.00 refunds=1', 'birch 9.00 refunds=0']
+April: ['acme 25.00 refunds=0']
+```
+
+The refund test and the repeated-event test describe what the module already did. They’d have passed before the fix. They’re there because the fix touched `build`, and the next change will too. The last test protects the reason the parameter exists.
+
+**What you were practicing.** Reading for what’s shared before reading for logic. Treating the report as evidence, especially the part about a run that worked. Distrusting an experiment that shows no problem. And leaving behind a test that needs two calls, because the fault needed two calls.
+
+</details>
+
+**Check your own work against this list.**
+
+| You should be able to say yes | Why it matters |
+| --- | --- |
+| My description names one line and explains 63.00 and `birch` | A cause explains every symptom. A guess explains one |
+| My test fails on the original module | Otherwise it isn’t testing this fault |
+| My test fails with an assertion about accounts or totals, and not with a crash | It fails for the reason I intended |
+| My test calls `build` twice with different events | One call can’t show a fault that only appears across two calls |
+| My fix changes `build` and nothing else | The smallest fix is the easiest to review and to trust |
+| A caller that passes its own dict still works, and a test says so | I didn’t remove a feature to fix a bug |
+| I have tests for refunds and repeated events | The fix can’t have broken what worked |
+| `python monthly.py` now prints `acme 25.00 refunds=0` alone for April | The original report is answered |

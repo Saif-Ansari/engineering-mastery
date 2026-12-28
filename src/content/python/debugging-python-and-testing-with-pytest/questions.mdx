@@ -1,0 +1,288 @@
+Try each question before revealing the explanation. The first three are recall. The rest are the kind of question an interviewer or a teammate might ask.
+
+**1. From memory, give the six steps for dealing with a bug, in order.**
+
+<details>
+<summary>Answer</summary>
+
+Reproduce it: get one command that shows the problem every time, and write down “expected this, got that”. Make it small: cut the input and the code until nothing more can go. Read the evidence and make one guess that names a place and a value. Look, with a print or the debugger, and compare what’s there with what you expected. Fix the cause, which is where the wrong value was made and often isn’t where the program crashed. Keep the check: turn the small reproduction into a test that fails without the fix.
+
+</details>
+
+**2. How does pytest decide what a test is, and how does it decide that one passed?**
+
+<details>
+<summary>Answer</summary>
+
+By name. From the folder it’s run in, it imports files named `test_*.py` or `*_test.py` and collects functions whose names start with `test`, and methods named that way in classes whose names start with `Test`. It calls each one. A test that returns without raising anything has passed. A test that raises has failed, and `assert` raises `AssertionError` when its condition is false. So an empty test passes, a test whose assertion is never reached passes, and a function with a misspelled prefix isn’t a test at all.
+
+</details>
+
+**3. What is a fixture, how does a test get one, and what does `yield` do in it?**
+
+<details>
+<summary>Answer</summary>
+
+A fixture is a function marked with `@pytest.fixture` that makes something a test needs. A test gets it by having a parameter with the fixture’s name. pytest sees the name, calls the fixture and passes in the result. By default it’s called again for every test that asks, so each test gets a new value. With `yield` in place of `return`, the code above the `yield` runs before the test, the yielded value goes to the test, and the code below runs after it, even if the test failed. A fixture can ask for other fixtures in the same way, and `tmp_path` and `capsys` are fixtures that come with pytest.
+
+</details>
+
+**4. Predict the last line of the report.**
+
+```python
+def test_rate():
+    assert 18 / 240 == 0.075
+
+
+def check_zero():
+    assert 0 / 0 == 0
+
+
+def test_rate():
+    assert 9 / 90 == 0.1
+
+
+def test_total():
+    assert 0.1 + 0.2 == 0.3
+```
+
+<details>
+<summary>Answer</summary>
+
+```text
+(.venv) $ python -m pytest -q --tb=line test_quiz.py
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+E   assert (0.1 + 0.2) == 0.3
+/home/dev/nightly/test_quiz.py:14: assert (0.1 + 0.2) == 0.3
+=========================== short test summary info ============================
+FAILED test_quiz.py::test_total - assert (0.1 + 0.2) == 0.3
+1 failed, 1 passed in 0.00s
+```
+
+Two tests ran, and the file has four functions. `check_zero` doesn’t start with `test`, so it was never called and its division by zero never happened. The second `test_rate` replaced the first when the file was imported, so one of them ran: 9 divided by 90 is exactly `0.1` and it passed. `test_total` failed because `0.1 + 0.2` is `0.30000000000000004`. It needs `pytest.approx(0.3)`. The count is the clue for the first two problems: four functions were written and two were collected.
+
+</details>
+
+**5. Predict which of these pass.**
+
+```python
+import pytest
+
+
+def parse(text):
+    return int(text)
+
+
+def test_a():
+    with pytest.raises(ValueError):
+        parse("x")
+        assert False
+
+
+def test_b():
+    with pytest.raises(ValueError):
+        parse(None)
+
+
+def test_c():
+    with pytest.raises(ValueError):
+        parse("7")
+```
+
+<details>
+<summary>Answer</summary>
+
+```text
+(.venv) $ python -m pytest -q --tb=line test_parse.py
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+E   TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+/home/dev/nightly/test_parse.py:5: TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+E   Failed: DID NOT RAISE ValueError
+/home/dev/nightly/test_parse.py:20: Failed: DID NOT RAISE ValueError
+=========================== short test summary info ============================
+FAILED test_parse.py::test_b - TypeError: int() argument must be a string, a ...
+FAILED test_parse.py::test_c - Failed: DID NOT RAISE ValueError
+2 failed, 1 passed in 0.00s
+```
+
+Only `test_a` passes, and it’s the one that shouldn’t be trusted. `parse("x")` raises `ValueError` on the first line of the block, so the `assert False` under it never runs. `test_b` fails because `int(None)` raises `TypeError`. `pytest.raises` catches only the type it was given, or a subclass of it, and anything else passes through as a failure. `test_c` fails with `DID NOT RAISE`, because `"7"` is a valid number and the block finished without raising.
+
+</details>
+
+**6. A traceback is fifteen `File` lines long and the last eight are inside an installed library. Where do you look, and what are you looking for?**
+
+<details>
+<summary>Answer</summary>
+
+First the last line, for the type and the message, read exactly. Then the lowest frame that’s in my own code. Everything below it is the library doing what my line asked with what my line gave it, so the question is what I passed in. I’d check that value’s `repr` and `type` at that line. I’d only suspect the library after I’d confirmed that my input is what its documentation asks for. If the value at my lowest frame is already wrong, I’d keep going up, asking at each frame whether that function made the value or was handed it. The cause may be a function that returned long ago and isn’t in the traceback at all, such as the one that loaded the data.
+
+</details>
+
+**7. A report that has been right for months is wrong today. Nobody changed the code. What do you ask first?**
+
+<details>
+<summary>Answer</summary>
+
+What’s different about today’s input. Code that nobody changed gives a new result only when something it reads has changed: the data, the date, a dependency’s version, a setting, the machine. In this chapter the code sorted formatted percentages as text, which matched numeric order for as long as every rate had one digit before the point. The first 10% exposed it. So I’d get today’s input and a day that worked, confirm that each reproduces its result, and then cut today’s input down by halves until the smallest piece that still goes wrong is in front of me. I’d also expect to find that the bug had always been there.
+
+</details>
+
+**8. A teammate says a test fails for them and passes for you. How do you narrow it down?**
+
+<details>
+<summary>Answer</summary>
+
+Compare what differs between the two runs before reading the test. The first line of pytest’s report gives the Python and pytest versions, so I’d compare those, and the installed packages with `python -m pip freeze`. Then the command: did one of us run the single test and the other the whole folder? A test that depends on what another test left behind behaves differently alone. Then the folder it was run from, and whether it was `pytest` or `python -m pytest`, which changes what can be imported. Then the outside world: a file that exists on one machine, an environment variable, the time zone, the order in which a set was iterated. Whichever it turns out to be, the fix is usually to make the test stop depending on it.
+
+</details>
+
+**9. When do you use `print`, when the debugger, and when logging?**
+
+<details>
+<summary>Answer</summary>
+
+`print` when I know which value I want and a run takes a second. I’d print `repr` or use `f"{name=}"`, so that text and numbers can be told apart. The debugger, through `breakpoint()`, when I don’t yet know what to look at, when I want to watch a value before and after one line, or when reaching the moment is slow and I want to ask several questions once I’m there. Both are temporary and come out before the code is shared. A `breakpoint()` left in a job makes it wait forever. Logging is for information that should stay: what an unattended job did, at a level that can be turned up when there’s a problem. It’s a record for the next failure. Print and the debugger are for the bug I’m looking at now.
+
+</details>
+
+**10. When is `assert` the right tool in program code, and when is it wrong?**
+
+<details>
+<summary>Answer</summary>
+
+It’s right for stating something that can only be false if the code has a bug, such as “this list is sorted by now”. It documents the assumption and stops the program at the point where the assumption breaks. It’s wrong for checking anything from outside: a file, a request, user input. Those failures are expected, they need a specific exception type and a message for the caller, and code elsewhere may be catching `ValueError` to respond to them. Also, running Python with `-O` removes every `assert`, so a validation written as an assertion can vanish in production. And `assert (condition, "message")`, with parentheses, is always true. In test files none of this applies. There `assert` is the normal way to state a result, and pytest rewrites it to show the values.
+
+</details>
+
+**11. A test passes when it’s run alone and fails in the full run. What are the likely causes, and how do you find the one responsible?**
+
+<details>
+<summary>Answer</summary>
+
+Something is shared between tests and an earlier one changed it. The usual causes are a list or dict at the top of the test file, a module-level value in the program such as a cache or a mutable default, a file that an earlier test wrote, or an environment variable that was set and not restored. To find it, I’d read the failure for a value this test never created, which points at whoever did. If that isn’t enough, I’d run the failing test together with the first half of the others, then the second half, and keep halving until one other test is left. The fix is to stop sharing: build the value in a fixture, use `tmp_path` for files and `monkeypatch` for settings. The opposite case, passing in the full run and failing alone, has the same cause seen from the other side.
+
+```python
+import pytest
+
+seen = []
+
+
+@pytest.fixture
+def item():
+    seen.append("up")
+    yield len(seen)
+    seen.append("down")
+
+
+def test_one(item):
+    assert item == 1
+
+
+def test_two(item):
+    assert item == 3
+
+
+def test_three():
+    assert seen == ["up", "down", "up", "down"]
+```
+
+```text
+(.venv) $ python -m pytest -q test_order.py
+...                                                                      [100%]
+3 passed in 0.00s
+(.venv) $ python -m pytest -q --tb=line test_order.py::test_two
+F                                                                        [100%]
+=================================== FAILURES ===================================
+E   assert 1 == 3
+/home/dev/nightly/test_order.py:18: assert 1 == 3
+=========================== short test summary info ============================
+FAILED test_order.py::test_two - assert 1 == 3
+1 failed in 0.00s
+```
+
+`test_two` expects 3, which is the length of `seen` only when `test_one` has run before it.
+
+</details>
+
+**12. Why does this course say `python -m pytest` and not `pytest`?**
+
+<details>
+<summary>Answer</summary>
+
+Two reasons. `python -m pytest` runs the pytest that’s installed for the Python I’m using, which is the same argument as for `python -m pip`. A bare `pytest` is whatever the shell finds first, and it may belong to another environment. And `python -m` puts the current folder at the front of the import search list. With tests in a `tests` folder and the code beside it, `from health import …` then works when I run from the project’s top folder. The bare command adds the test file’s folder instead, and the import fails with `ModuleNotFoundError`. Projects often configure `pythonpath` so that both work.
+
+</details>
+
+**13. A teammate says: “We have two hundred tests and they’re all green, so this release is safe.” What do you say?**
+
+<details>
+<summary>Answer</summary>
+
+That it tells us two hundred specific things are still true, and I’d want to know which. Passing tests cover the inputs someone thought of. I’d ask a few questions. Did the count go up with this change, or could tests have stopped being collected? Do the tests for the changed code fail when that code is broken on purpose? Do they cover the refusals and the boundaries, or the same easy case many times? Is anything skipped? And is there a test at the edge, running the program as a user would, or only tests of small functions that could each be right while the pieces are joined wrongly? Green is necessary. It’s evidence, and how strong depends on what the tests check.
+
+</details>
+
+**14. Describe three tests that pass and prove nothing.**
+
+<details>
+<summary>Answer</summary>
+
+One that compares the code with itself, or works out the expected value with the same formula as the code, so that a wrong formula agrees with itself. One whose assertion never runs: it’s indented under the raising line in a `pytest.raises` block, or it’s inside an `if` that’s false, or the test function isn’t collected because of its name. One that asserts something too weak to be wrong, such as that the result is a string, or is not `None`, or a tuple in parentheses that’s always true. They have the same fix, which is to see the test fail. If I can’t make it fail by breaking the code, it isn’t testing the code.
+
+</details>
+
+**15. How do you test a function that reads a file and prints its result?**
+
+<details>
+<summary>Answer</summary>
+
+First I’d see whether it should be one function. Usually it’s three jobs: read the file into values, work something out from values, print. The middle one holds the logic, and it can be tested with plain values and `==`, with no file and no output. That’s most of the tests. For the outer layer I’d write a few: ask for `tmp_path`, write a small file there, call the function with that path, and read what it printed with `capsys.readouterr().out`. I’d test the failure paths the same way, with a missing file and a bad one, and check the exit status it returns. The function should take the path as a parameter, so that the test doesn’t have to patch a constant. If the code reads the clock or an environment variable, the same idea applies: pass it in, or use `monkeypatch`.
+
+</details>
+
+**16. In a pytest report, what’s the difference between a failure and an error? And why do the exit statuses matter?**
+
+<details>
+<summary>Answer</summary>
+
+A failure means a test ran and raised: an assertion was false, or the code under test threw something unexpected. An error means the test couldn’t be run properly. A fixture it asked for doesn’t exist or raised, or the test file couldn’t be imported, in which case none of its tests ran. Deal with an error first, because while it lasts those tests check nothing. The exit status is how other programs read the result: 0 when tests were collected and all passed, 1 when some failed, 2 when the run was interrupted, as by a collection error, and 5 when no tests were found at all. A system that checks changes before they’re merged looks only at that number. The 5 is there so that a misnamed tests folder can’t be mistaken for “nothing failed”.
+
+</details>
+
+**17. You’ve fixed a bug. What goes in the change you send for review, besides the fix?**
+
+<details>
+<summary>Answer</summary>
+
+A test that fails without the fix and passes with it, built from the smallest reproduction I found. A sentence or two on the cause, saying why the old code gave those exact wrong results, so that the reviewer can judge whether the fix addresses the cause or only the symptom. If the fix changed a function’s behavior at the edges, tests for the behavior that was already right, so that the fix can’t have broken it. And nothing else: no tidying of nearby code in the same change, and no leftover `print` or `breakpoint()`. I’d also ask whether the same mistake could exist elsewhere, such as another place that sorts formatted text or another mutable default, and say whether I looked.
+
+</details>
+
+**18. Several tests need the same list of objects. You could use a constant at the top of the file, a helper function or a fixture. How do you choose?**
+
+<details>
+<summary>Answer</summary>
+
+A constant is made once and shared, so it’s safe only for values that can’t be changed, such as a string, a number or a tuple of those. For a list or a dict it causes a hidden problem: the first test that appends to it changes what every later test sees, and the failure shows up in a test that did nothing wrong. A helper function that builds and returns a new list is safe and explicit, and it’s the right choice when tests need variations, because it can take arguments. A fixture gives the same freshness and adds three things: the test declares what it needs in its signature, cleanup can follow a `yield`, and it can build on `tmp_path` and other fixtures. I’d use a constant for plain data rows, a helper for “make me one of these with this field changed”, and a fixture for setup that involves files, cleanup or other fixtures.
+
+</details>
+
+**19. You’re asked to change a long function that has no tests and that you didn’t write. What do you do before you change it?**
+
+<details>
+<summary>Answer</summary>
+
+Read it for what it holds and what it shares before I read its logic: its inputs, what it returns, what it changes outside itself, and anything made once, such as defaults and module-level values. Then run it on a few real inputs and write tests that record what it does **now**, including the odd cases, without judging whether that’s right. Those tests protect me: if my change alters something I didn’t mean to touch, one of them fails. If a recorded behavior looks like a bug, I’d note it and ask, and not fix it without telling anyone in the same change, because something may depend on it. Only then would I make the change, with a new test for the new behavior. If the function is too complicated to test from outside, the first step is the smallest split that lets a piece of it be called on its own.
+
+</details>
+
+**20. Coming from Jest or Vitest, what will surprise you in pytest?**
+
+<details>
+<summary>Answer</summary>
+
+Tests are found by name alone, so a function without the `test` prefix, or a second function with the same name, is not run, and nothing tells you. JavaScript runners register a test when `test(…)` is called, so this problem can’t happen there. There’s no `expect`. A plain `assert` is the check, and writing it with parentheses around the condition and message makes it always true. Setup doesn’t run automatically as `beforeEach` does. A test gets a fixture by naming it as a parameter, which looks like an argument nobody passes. Checking for an exception uses a `with pytest.raises(…)` block where JavaScript wraps the call in an arrow function, and lines after the call inside that block don’t run. And floats need `pytest.approx` where I’d have used `toBeCloseTo`. On the other side, parametrized tables, temporary folders and captured output are built in.
+
+</details>

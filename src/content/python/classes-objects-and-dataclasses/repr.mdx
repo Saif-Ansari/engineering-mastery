@@ -1,0 +1,55 @@
+Print a service, and a list of services.
+
+```python
+class Service:
+    def __init__(self, name, requests, failed):
+        self.name = name
+        self.requests = requests
+        self.failed = failed
+
+
+auth = Service("auth", 240, 18)
+print(auth)
+print([auth])
+```
+
+```text
+$ python3 show.py
+<__main__.Service object at 0x7f2b8c1d5e50>
+[<__main__.Service object at 0x7f2b8c1d5e50>]
+```
+
+That’s the class and the place in memory where the object sits. The number differs on every run. A dict printed its contents. Your class doesn’t, because Python can’t know which of an object’s values are worth showing. It’s the worst possible line to find in a log at night: something was a `Service`, and you can’t tell which.
+
+You say what to show with a method named `__repr__`. Add it to the class.
+
+```python
+    def __repr__(self):
+        counts = f"{self.requests}, {self.failed}"
+        return f"Service({self.name!r}, {counts})"
+
+
+auth = Service("auth", 240, 18)
+print(auth)
+print([auth])
+print(f"checked {auth}")
+```
+
+```text
+$ python3 show.py
+Service('auth', 240, 18)
+[Service('auth', 240, 18)]
+checked Service('auth', 240, 18)
+```
+
+`__repr__` takes the object and returns a string. Python calls it whenever it needs to show the object: in `print`, inside a list or a dict, in an f-string, at the `>>>` prompt and in the messages of many errors. `!r` is from chapter 2, and puts quotes around the name.
+
+**The convention.** Make the string look like the code that would build the object, as Python’s own types do: a list prints as `['auth']`, which is the code for that list. Then a line copied from a log can be pasted into the prompt.
+
+`__repr__` must return a string. Return a number and `repr(auth)` fails with `TypeError: __repr__ returned non-string (type int)`. And it should never raise or change anything, because it runs at the moments when you’re already looking for a problem.
+
+**A second method, `__str__`.** A class can also define `__str__`, for text meant for a user and not for a programmer. `print` and f-strings use it when it exists, and containers still use `__repr__`. Write `__repr__` first. Most classes never need the other.
+
+**The pattern behind both.** `__init__` and `__repr__` are two of a group. Python calls a method with a fixed dunder name at a fixed moment: when an object is made, when it’s shown and, in the next section, when it’s compared. You’ve relied on this all along. `len(rows)` works by calling a method named `__len__` that lists have.
+
+**From JavaScript.** `console.log` of a plain object shows its properties without being asked, and in a template string an object turns into the useless `[object Object]` unless the class defines `toString()`. Python is strict in both places: nothing useful is shown until you write `__repr__`, and then every place that shows the object uses it.

@@ -1,0 +1,169 @@
+The budget of 5% is written inside the function. Most services use it, but `auth` is more important and gets 2%. The team wants the budget to be adjustable without every call having to mention it.
+
+A parameter can have a **default value**: the value it takes when the call doesn’t supply one.
+
+```python
+def label(rate, budget=0.05):
+    return "OVER" if rate > budget else "ok"
+
+
+print(label(0.03))
+print(label(0.03, 0.01))
+print(label(0.03, budget=0.01))
+```
+
+```text
+$ python3 budget.py
+ok
+OVER
+OVER
+```
+
+The first call gives one argument, so `budget` is 0.05. The other two supply a budget, once by position and once by name. A parameter with a default is optional. One without is required.
+
+Required parameters come first in the definition. Python refuses the other order, because it couldn’t tell which value a lone argument was meant for.
+
+```python
+def label(budget=0.05, rate):
+    return "OVER" if rate > budget else "ok"
+```
+
+```text
+$ python3 order.py
+  File "/home/dev/tasks/order.py", line 1
+    def label(budget=0.05, rate):
+                           ^^^^
+SyntaxError: parameter without a default follows parameter with a default
+```
+
+**When is a default worked out?** Predict this one. The default is taken from a name, and the name changes before the call.
+
+```python
+budget = 0.05
+
+
+def label(rate, limit=budget):
+    return "OVER" if rate > limit else "ok"
+
+
+budget = 0.10
+print(label(0.075))
+```
+
+```text
+$ python3 when.py
+OVER
+```
+
+A rate of 7.5% is under the new budget of 10%, and the function still said `OVER`. The default was worked out once, at the moment Python ran the `def` line. `budget` was 0.05 then, so 0.05 is what the function stored. Changing the name afterwards changes nothing inside the function.
+
+Remember this sentence: **a default is worked out once, when the function is defined, not each time it’s called.** For a number it rarely causes a problem. For a list it causes a well-known bug.
+
+**The list that remembers.** This function adds a service to a list of alerts. If the caller has no list yet, it starts a new one. That’s the intention, at least. Predict all three lines.
+
+```python
+def add_alert(name, alerts=[]):
+    alerts.append(name)
+    return alerts
+
+
+morning = add_alert("auth")
+evening = add_alert("billing")
+print(morning)
+print(evening)
+print(morning is evening)
+```
+
+```text
+$ python3 alerts.py
+['auth', 'billing']
+['auth', 'billing']
+True
+```
+
+The morning list contains the evening’s alert. The two calls were supposed to get a fresh list each, and they got the same one.
+
+The `[]` in the definition ran once, when the `def` line ran. That built one list, and the function keeps it as the default. Every call that leaves out `alerts` gets that same list. `append` changes it in place, as chapter 4 showed, so each call sees what the earlier calls left behind. `morning` and `evening` are two names for one list, and `is` confirms it.
+
+You can look at the stored default directly.
+
+```text
+>>> def add_alert(name, alerts=[]):
+...     alerts.append(name)
+...     return alerts
+...
+>>> add_alert.__defaults__
+([],)
+>>> add_alert("auth")
+['auth']
+>>> add_alert.__defaults__
+(['auth'],)
+```
+
+`__defaults__` is where the function keeps its default values. After one call, the stored “empty” list isn’t empty any more.
+
+This bug is hard to spot because the first call always works correctly. In a test that calls the function once, everything passes. In a service that runs for weeks, the list grows with every call, and one request’s data appears in another’s.
+
+**The fix.** Use `None` as the default and build the list inside the body, where the code runs on every call.
+
+```python
+def add_alert(name, alerts=None):
+    if alerts is None:
+        alerts = []
+    alerts.append(name)
+    return alerts
+
+
+morning = add_alert("auth")
+evening = add_alert("billing")
+print(morning)
+print(evening)
+
+existing = ["tasks"]
+add_alert("auth", existing)
+print(existing)
+```
+
+```text
+$ python3 alerts.py
+['auth']
+['billing']
+['tasks', 'auth']
+```
+
+Each call without a list now gets its own. A caller who does pass a list still has it extended, which is what the last three lines show. `None` here means “the caller didn’t give me one”. You’ll see this pattern in almost every Python codebase.
+
+**Why `is None` and not `if not alerts`?** A teammate shortens the check. Predict the output.
+
+```python
+def add_alert(name, alerts=None):
+    if not alerts:
+        alerts = []
+    alerts.append(name)
+    return alerts
+
+
+mine = []
+add_alert("auth", mine)
+print(mine)
+```
+
+```text
+$ python3 alerts.py
+[]
+```
+
+The caller passed a real list that happened to be empty. An empty list counts as false, so the function threw it away and appended to a private one. The caller’s list never got the alert. `is None` asks the question you mean: was anything passed at all?
+
+**Which defaults are safe?** Any value that can’t be changed in place: numbers, text, `True`, `False`, `None` and tuples. The ones to avoid are the mutable containers from chapter 4: `[]`, `{}` and `set()`. For those, default to `None` and build inside.
+
+**From JavaScript.**
+
+| JavaScript | Python |
+| --- | --- |
+| `function label(rate, budget = 0.05)` | `def label(rate, budget=0.05):` |
+| A default is worked out on every call that needs it | A default is worked out once, when `def` runs |
+| `function add(name, alerts = [])` gives a fresh array each call | `def add(name, alerts=[])` shares one list between all calls |
+| Passing `undefined` triggers the default | Only leaving the argument out triggers it. Passing `None` passes `None` |
+
+The third row is the JavaScript habit you most need to change in this chapter.

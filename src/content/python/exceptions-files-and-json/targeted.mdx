@@ -1,0 +1,126 @@
+It’s tempting to write an `except` that takes anything. One line, and the program can never crash. Here is the result. `report.json` exists and is fine.
+
+```python
+try:
+    file = open("report.json")
+    text = file.raed()
+    file.close()
+except Exception:
+    print("No report yet")
+```
+
+```text
+$ python3 read.py
+No report yet
+```
+
+The report is there, and the program says it isn’t. Look at line 3: `raed` is a typo for `read`. That line raised an `AttributeError`. `except Exception` takes almost every error there is, so it took this one too and printed a message written for a different problem. Nothing on screen points at the typo. Someone will spend the morning asking the other team why their exporter didn’t run.
+
+Name the error you planned for, and the same file tells the truth.
+
+```python
+try:
+    file = open("report.json")
+    text = file.raed()
+    file.close()
+except FileNotFoundError:
+    print("No report yet")
+```
+
+```text
+$ python3 read.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/read.py", line 3, in <module>
+    text = file.raed()
+           ^^^^^^^^^
+AttributeError: '_io.TextIOWrapper' object has no attribute 'raed'
+```
+
+A crash with a file name and a line number is a five-minute fix. A wrong message that looks like a handled case can cost days. **Catch the errors you can name and have a plan for. Let everything else stop the program.**
+
+**Errors come in families.** `except Exception` caught an `AttributeError` because exception types are arranged like a family tree, and an `except` line catches the type it names and everything beneath it. Here is the part of the tree this chapter uses.
+
+```text
+Exception
+├── ArithmeticError
+│   └── ZeroDivisionError
+├── AttributeError
+├── LookupError
+│   ├── IndexError
+│   └── KeyError
+├── NameError
+├── OSError
+│   ├── FileExistsError
+│   ├── FileNotFoundError
+│   ├── IsADirectoryError
+│   └── PermissionError
+├── TypeError
+└── ValueError
+    ├── json.JSONDecodeError
+    └── UnicodeDecodeError
+```
+
+`OSError` is the family for anything the operating system refused: no such file, no permission, a full disk. `ValueError` means the type was right and the content wasn’t. Two branches matter later in this chapter: text that isn’t JSON raises a kind of `ValueError`, and so do bytes that aren’t valid text.
+
+You can ask Python about any pair. `issubclass(a, b)` is true when `a` sits under `b` in the tree.
+
+```text
+>>> import json
+>>> issubclass(FileNotFoundError, OSError)
+True
+>>> issubclass(json.JSONDecodeError, ValueError)
+True
+>>> issubclass(UnicodeDecodeError, ValueError)
+True
+>>> issubclass(KeyError, LookupError)
+True
+>>> issubclass(ZeroDivisionError, ValueError)
+False
+>>> issubclass(KeyboardInterrupt, Exception)
+False
+```
+
+The last line is why a bare `except:` with no type at all is worse than `except Exception`. A few exceptions sit outside `Exception` on purpose. `KeyboardInterrupt` is raised when you press Ctrl+C, and `SystemExit` is how a program asks to end. A bare `except:` catches those as well, and you get a program that can’t be stopped from the keyboard. Chapter 9 shows how these families are built, and how to add a type of your own.
+
+**Several plans for several errors.** A `try` can have more than one `except`. Python checks them from the top and runs the first one that matches, exactly like an `elif` chain. So a broader type placed first takes everything.
+
+```python
+try:
+    open("missing.txt")
+except OSError:
+    print("some file problem")
+except FileNotFoundError:
+    print("no such file")
+```
+
+```text
+$ python3 order.py
+some file problem
+```
+
+The second block can never run, because every `FileNotFoundError` is an `OSError` and the first line already matched. Python doesn’t warn you. **Put the most specific type first.**
+
+**One plan for two errors.** Put the types in brackets.
+
+```python
+row = {"name": "auth", "requests": 0}
+try:
+    print(row["failed"] / row["requests"])
+except (KeyError, ZeroDivisionError) as error:
+    print("no rate:", repr(error))
+    print(error)
+```
+
+```text
+$ python3 rate.py
+no rate: KeyError('failed')
+'failed'
+```
+
+Keep the brackets. With `as` they’re required on every version, and without them Python before 3.14 reports `SyntaxError: multiple exception types must be parenthesized`. Note the last line of output as well. Printing a `KeyError` shows only the key, which is useless in a log on its own. `repr(error)` gives the type and the message together. It’s the function behind the `!r` you used in f-strings in chapter 2.
+
+**How wide should the `try` be?** As narrow as the plan. Every line inside the `try` is a line whose errors the `except` may claim. If only `open` can raise the error you’re planning for, a `try` that also wraps thirty lines of arithmetic will sooner or later give some error the wrong message.
+
+**Is `except Exception` ever right?** In one place: the outermost loop of a program that must keep serving, such as a worker that takes jobs from a queue. There it catches whatever a single job raised, records the full traceback, and moves on to the next job. It records the error and never hides it. Inside ordinary functions, it’s the bug you just watched.
+
+**From JavaScript.** You don’t get this choice in JavaScript, where `catch` is always a catch-all and a `TypeError` from a typo goes to the same block as a failed request. If you’ve ever lost an hour because a `catch` hid the real error, Python’s typed `except` is the fix, as long as you use it.

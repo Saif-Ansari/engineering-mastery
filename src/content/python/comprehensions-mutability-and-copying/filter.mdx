@@ -1,0 +1,136 @@
+The sidebar should list only the tasks that are still open. In loop form that’s one more line, an `if` around the `append`. Keep `rows` at the top of `shape.py` and replace the rest.
+
+```python
+open_titles = []
+for row in rows:
+    if not row["done"]:
+        open_titles.append(row["title"])
+
+print(open_titles)
+```
+
+```text
+$ python3 shape.py
+['Rotate keys', 'Add index']
+```
+
+The comprehension keeps the `if` line too. It goes after the `for`, in the same order as in the loop. Replace the loop.
+
+```python
+open_titles = [row["title"] for row in rows if not row["done"]]
+
+print(open_titles)
+```
+
+```text
+$ python3 shape.py
+['Rotate keys', 'Add index']
+```
+
+```text
+for row in rows:                        <- kept
+    if not row["done"]:                 <- kept
+        open_titles.append(row["title"])
+
+[row["title"]  for row in rows  if not row["done"]]
+ what goes in     the loop        which ones
+```
+
+Read it in the order Python runs it: the `for`, then the `if`, then the front. “For each row in rows, if it isn’t done, take its title.” An item that fails the test is skipped. Nothing is put in its place, so the result can be shorter than the source, and it can be empty.
+
+A line that long is easier to read with one part per line. Inside brackets Python lets you break a line wherever you like, and this three-line layout is the one most teams use.
+
+```python
+open_titles = [
+    row["title"]
+    for row in rows
+    if not row["done"]
+]
+```
+
+It’s the same comprehension. Take the three lines from top to bottom as what, from where and which.
+
+**A different job: a value for every item.** Now the page wants a word for each task, `open` or `done`. Nothing is skipped. Chapter 5 used the one-line choice `"OVER" if rate > 0.05 else "ok"`. That choice is an ordinary expression, so it can sit at the front. Replace the lines below `rows` once more.
+
+```python
+states = ["done" if row["done"] else "open" for row in rows]
+
+print(states)
+```
+
+```text
+$ python3 shape.py
+['open', 'done', 'open']
+```
+
+Three rows in, three words out.
+
+**So `if` can appear in two places, and the place tells you the job.**
+
+| Where the `if` is | Has an `else`? | What it does | Length of the result |
+| --- | --- | --- | --- |
+| After the `for` | Never | Decides whether the item gets in | Same or shorter |
+| Before the `for` | Always | Decides which value goes in | Always the same |
+
+When you read an unfamiliar comprehension, find the `for` first. An `if` to its right is a filter. An `if … else` to its left is a choice of value.
+
+Both can appear together. Add a `days_left` field for the next example: the page wants `late` or `ok` for each open task.
+
+```python
+rows = [
+    {"id": 7, "done": False, "days_left": -2},
+    {"id": 8, "done": True, "days_left": 1},
+    {"id": 9, "done": False, "days_left": 5},
+]
+
+flags = [
+    "late" if row["days_left"] < 0 else "ok"
+    for row in rows
+    if not row["done"]
+]
+
+print(flags)
+```
+
+```text
+$ python3 flags.py
+['late', 'ok']
+```
+
+The last line of the comprehension dropped task 8. The first line then chose a word for each of the two that were left.
+
+**Mixing the two up is a syntax error, and the messages are worth knowing.** Someone wants 0 for the tasks that aren’t done and puts the `else` on the filter.
+
+```python
+rows = [{"id": 7, "done": False}]
+ids = [row["id"] for row in rows if row["done"] else 0]
+```
+
+```text
+$ python3 mixed.py
+  File "/home/dev/tasks/mixed.py", line 2
+    ids = [row["id"] for row in rows if row["done"] else 0]
+                                                    ^^^^
+SyntaxError: invalid syntax
+```
+
+A filter has no `else`. The fix is to move the whole choice to the front: `[row["id"] if row["done"] else 0 for row in rows]`.
+
+The opposite mistake is a choice at the front with its `else` left off.
+
+```python
+rows = [{"id": 7, "done": False}]
+ids = [row["id"] if row["done"] for row in rows]
+```
+
+```text
+$ python3 mixed.py
+  File "/home/dev/tasks/mixed.py", line 2
+    ids = [row["id"] if row["done"] for row in rows]
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: expected 'else' after 'if' expression
+```
+
+Here Python says exactly what’s missing. If you meant a filter, move the `if` behind the `for`.
+
+**From JavaScript.** A filter and a new value together are `rows.filter(row => !row.done).map(row => row.title)`: two calls, read left to right, with a temporary list in between. The comprehension does both in one pass and is written in the other order, value first and filter last. If you find yourself reading one backwards, that’s why.

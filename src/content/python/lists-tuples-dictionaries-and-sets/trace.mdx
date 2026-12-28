@@ -1,0 +1,183 @@
+import { PythonSteps } from "../../../activities/PythonSteps"
+
+Here’s a script from a teammate. Each service reports whether it’s `up` or `down`. The script works out the latest state of each service, counts how often a service changed state and lists the ones that are down now. Every piece is from this chapter.
+
+```python
+events = [
+    ("auth", "down"),
+    ("tasks", "down"),
+    ("auth", "up"),
+    ("auth", "down"),
+    ("tasks", "down"),
+]
+
+last = {}
+flips = {}
+
+for name, state in events:
+    old = last.get(name, state)
+    if old != state:
+        n = flips.get(name, 0)
+        flips[name] = n + 1
+    last[name] = state
+
+down = []
+for name in last:
+    if last[name] == "down":
+        down.append(name)
+
+print(last)
+print(flips)
+print("Down:", down)
+```
+
+Read code that uses collections with four questions.
+
+- **What kind is each container, and what does it hold?** `events` is a list of pairs. `last` and `flips` start as empty dicts. `down` starts as an empty list. Then work out the keys and values: `last` maps a service to its latest state, `flips` maps a service to a count.
+- **Which lines read a key that might be missing?** Lines 13 and 15 both use `.get` with a fallback, so neither can raise `KeyError`. Line 21 uses square brackets, and it’s safe because `name` comes from looping over `last` itself.
+- **Which lines change a container?** Lines 16, 17 and 22. Everything else only reads.
+- **Does any output depend on order?** `last` and `down` are a dict and a list, so their order is defined. There’s no set here.
+
+Line 13 is the unusual one. `last.get(name, state)` asks for the service’s previous state. If the service hasn’t been seen, the fallback is the state that just arrived. Think about what that does to the comparison on the next line.
+
+**Predict the output.** Write down all three lines. Then answer two more questions. Is `tasks` in `flips`? Which service comes first in `last`, and why?
+
+Step through to check. This is a simulation of a real run. The page isn’t executing Python.
+
+<PythonSteps lines={[
+  'events = [',
+  '    ("auth", "down"),',
+  '    ("tasks", "down"),',
+  '    ("auth", "up"),',
+  '    ("auth", "down"),',
+  '    ("tasks", "down"),',
+  ']',
+  '',
+  'last = {}',
+  'flips = {}',
+  '',
+  'for name, state in events:',
+  '    old = last.get(name, state)',
+  '    if old != state:',
+  '        n = flips.get(name, 0)',
+  '        flips[name] = n + 1',
+  '    last[name] = state',
+  '',
+  'down = []',
+  'for name in last:',
+  '    if last[name] == "down":',
+  '        down.append(name)',
+  '',
+  'print(last)',
+  'print(flips)',
+  'print("Down:", down)',
+]} steps={[
+  { line: -1, why: "Predict all three lines of output, then follow the steps." },
+  { line: 6, values: "events has five pairs", why: "A list of five tuples in arrival order. Each tuple is a service and the state it reported." },
+  { line: 9, values: "last {} · flips {}", why: "Two empty dicts. Nothing is known about any service yet." },
+  { line: 11, values: "name 'auth' · state 'down' · last {} · flips {}", why: "The loop takes the first tuple and unpacks it into two names." },
+  { line: 12, values: "old 'down' · last {} · flips {}", why: "last has no key 'auth', so get returns the fallback. The fallback is state itself, 'down'." },
+  { line: 13, values: "old 'down' · state 'down'", why: "Is 'down' different from 'down'? No. The first report from a service compares the state with itself, so it never counts as a flip. The two indented lines are skipped." },
+  { line: 16, values: "last {'auth': 'down'} · flips {}", why: "Assigning to a missing key creates it. Back to the top of the loop." },
+  { line: 12, values: "name 'tasks' · state 'down' · old 'down'", why: "Second tuple. 'tasks' is new as well, so old is the fallback again and the comparison will say no." },
+  { line: 16, values: "last {'auth': 'down', 'tasks': 'down'} · flips {}", why: "A second key, added after the first. The dict remembers that order." },
+  { line: 12, values: "name 'auth' · state 'up' · old 'down'", why: "Third tuple. This time 'auth' is in last, so get returns the stored value 'down' and ignores the fallback." },
+  { line: 13, values: "old 'down' · state 'up'", why: "Is 'down' different from 'up'? Yes. Python enters the block." },
+  { line: 15, values: "n 0 · flips {'auth': 1}", why: "flips has no 'auth' yet, so n is the fallback 0. Then 0 + 1 is stored under 'auth'." },
+  { line: 16, values: "last {'auth': 'up', 'tasks': 'down'} · flips {'auth': 1}", why: "The key exists, so its value is replaced. 'auth' keeps its first place in the dict." },
+  { line: 12, values: "name 'auth' · state 'down' · old 'up'", why: "Fourth tuple. The stored state is 'up' and the new one is 'down'. They differ." },
+  { line: 15, values: "n 1 · flips {'auth': 2}", why: "This time get finds the stored count 1. The count becomes 2." },
+  { line: 16, values: "last {'auth': 'down', 'tasks': 'down'} · flips {'auth': 2}", why: "'auth' is down again." },
+  { line: 12, values: "name 'tasks' · state 'down' · old 'down'", why: "Fifth tuple. 'tasks' was down and reports down again. No difference, so no flip. A repeated report isn't a change." },
+  { line: 16, values: "last {'auth': 'down', 'tasks': 'down'} · flips {'auth': 2}", why: "The same value is stored again. No tuples are left, so the loop ends." },
+  { line: 18, values: "down []", why: "An empty list, ready to collect names." },
+  { line: 21, values: "name 'auth' · down ['auth']", why: "Looping over a dict gives its keys in insertion order. 'auth' comes first and its state is 'down'." },
+  { line: 21, values: "name 'tasks' · down ['auth', 'tasks']", why: "'tasks' is down too. The loop ends." },
+  { line: 23, values: "down ['auth', 'tasks']", output: "{'auth': 'down', 'tasks': 'down'}", why: "Printing a dict shows its pairs in insertion order." },
+  { line: 24, values: "down ['auth', 'tasks']", output: "{'auth': 'down', 'tasks': 'down'}\n{'auth': 2}", why: "'tasks' never changed state, so it has no key in flips at all. Missing is different from 0." },
+  { line: 25, values: "down ['auth', 'tasks']", output: "{'auth': 'down', 'tasks': 'down'}\n{'auth': 2}\nDown: ['auth', 'tasks']", why: "The list prints in the order its items were appended. The program ends." },
+]} />
+
+**What would change it?** Work each one out before you open the answer.
+
+<details>
+<summary>Line 13 says last.get(name) with no fallback</summary>
+
+For a service seen for the first time, `get` now returns `None`. `None != "down"` is true, so every first report is counted as a flip.
+
+```text
+$ python3 flips.py
+{'auth': 'down', 'tasks': 'down'}
+{'auth': 3, 'tasks': 1}
+Down: ['auth', 'tasks']
+```
+
+No error, and two wrong numbers. The fallback on line 13 held a decision: a first report is not a change.
+
+</details>
+
+<details>
+<summary>Line 13 says last[name]</summary>
+
+Square brackets on a missing key raise an error, and on the first pass every key is missing.
+
+```text
+$ python3 flips.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/flips.py", line 13, in <module>
+    old = last[name]
+          ~~~~^^^^^^
+KeyError: 'auth'
+```
+
+The message names the key. The line under the code marks which lookup failed.
+
+</details>
+
+<details>
+<summary>events is an empty list</summary>
+
+Both loops run zero times. The second loop goes over `last`, which is still empty.
+
+```text
+$ python3 flips.py
+{}
+{}
+Down: []
+```
+
+Three empty containers and no crash. Nothing after the loops divides by a count or reads a key that the loops were supposed to create.
+
+</details>
+
+<details>
+<summary>The last event is ("search", "up") instead</summary>
+
+`search` is new, so it’s added to `last` after the other two. It isn’t a flip and it isn’t down.
+
+```text
+$ python3 flips.py
+{'auth': 'down', 'tasks': 'down', 'search': 'up'}
+{'auth': 2}
+Down: ['auth', 'tasks']
+```
+
+`auth` is still first in `last`, although it was updated three times. Updating a key never moves it.
+
+</details>
+
+<details>
+<summary>down is a set, filled with down.add(name)</summary>
+
+The first two lines are unchanged. The third is now a set of strings, so its order can differ from run to run.
+
+```text
+$ python3 flips.py
+{'auth': 'down', 'tasks': 'down'}
+{'auth': 2}
+Down: {'tasks', 'auth'}
+```
+
+You might get this, or `{'auth', 'tasks'}`. A test that compares this output with fixed text would pass on some runs and fail on others. Print `sorted(down)` and the line is always `Down: ['auth', 'tasks']`.
+
+</details>

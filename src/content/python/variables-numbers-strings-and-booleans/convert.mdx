@@ -1,0 +1,85 @@
+So far the numbers were typed into the file. Real ones come from outside: a log line, a setting, a form field, a file. Everything from outside arrives as text, even when it looks like a number.
+
+Here are this hour’s two counts as they might arrive.
+
+```python
+failed = "18"
+total = "240"
+
+print(failed + total)
+print(int(failed) + int(total))
+```
+
+**Predict both lines.** The quotes matter.
+
+```text
+$ python3 combine.py
+18240
+258
+```
+
+`+` between two strings joins them. So `"18" + "240"` is the text `18240`. No error, no warning, just a wrong report. `int(...)` reads the text and gives back a real number, and then `+` adds.
+
+| You have | You want | Write | Result |
+| --- | --- | --- | --- |
+| `"18"` | whole number | `int("18")` | `18` |
+| `"7.5"` | decimal number | `float("7.5")` | `7.5` |
+| `18` | text | `str(18)` | `"18"` |
+| `7.9` | whole number | `int(7.9)` | `7` |
+
+`int` on a float cuts off the decimal part. It doesn’t round.
+
+**Python won’t guess for you.** Mix text and a number with `+` and it refuses.
+
+```python
+failed = 18
+
+print("Checking...")
+print("Failed: " + failed)
+```
+
+```text
+$ python3 label.py
+Checking...
+Traceback (most recent call last):
+  File "/home/dev/tasks/label.py", line 4, in <module>
+    print("Failed: " + failed)
+          ~~~~~~~~~~~^~~~~~~~
+TypeError: can only concatenate str (not "int") to str
+```
+
+Read it from the bottom, as before. `TypeError` means an operation got a kind of value it can’t work with. The detail says `+` had a `str` on the left and an `int` on the right. “Concatenate” means join end to end. The marks point at the `+`.
+
+JavaScript would have turned 18 into text and carried on. Python makes you say which you meant. Either convert, or better, use an f-string, which converts for you.
+
+```python
+print("Failed: " + str(failed))
+print(f"Failed: {failed}")
+```
+
+**The text has to be a clean number.** A duration arrives with its unit attached.
+
+```python
+raw = "48ms"
+
+duration = int(raw)
+print(duration * 2)
+```
+
+```text
+$ python3 duration.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/duration.py", line 3, in <module>
+    duration = int(raw)
+               ^^^^^^^^
+ValueError: invalid literal for int() with base 10: '48ms'
+```
+
+`ValueError` means the kind was right, text, but its content was unusable. The message quotes the exact text it couldn’t convert. That quoted value is the most useful part: look for a unit, a comma, a decimal point or nothing at all between the quotes.
+
+`int` accepts spaces around the digits, so `int(" 42 ")` works. It rejects `"7.5"`, `"48ms"` and `""`. JavaScript’s `parseInt("48ms")` returns 48. Python treats half a number as a mistake.
+
+So these two errors ask different questions.
+
+- `TypeError`: which two kinds met? Convert one of them.
+- `ValueError`: what was the text? Clean it before converting, or reject the input.

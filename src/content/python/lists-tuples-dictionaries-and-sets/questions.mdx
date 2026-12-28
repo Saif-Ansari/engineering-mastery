@@ -1,0 +1,146 @@
+Try each question before revealing the explanation. The first three are recall. The rest are the kind of question an interviewer or a teammate might ask.
+
+**1. From memory, how do you write an empty list, tuple, dict and set? Which of the four can change after it’s made?**
+
+<details>
+<summary>Answer</summary>
+
+`[]`, `()`, `{}` and `set()`. Curly brackets with nothing in them make a dict, so the set needs its name. Lists, dicts and sets can change. A tuple can’t.
+
+</details>
+
+**2. `owners` is a dict with no key `"billing"`. What do `owners["billing"]`, `owners.get("billing")`, `owners.get("billing", "nobody")` and `"billing" in owners` each do?**
+
+<details>
+<summary>Answer</summary>
+
+The first raises `KeyError: 'billing'`. The second returns `None`. The third returns `'nobody'`. The fourth is `False`. None of the four adds the key. Only an assignment such as `owners["billing"] = ...` creates it.
+
+</details>
+
+**3. Which of the four containers keep an order you can rely on, and what is that order?**
+
+<details>
+<summary>Answer</summary>
+
+A list and a tuple keep the positions you gave them. A dict keeps the order in which keys were first added, guaranteed since Python 3.7, and updating a value doesn’t move its key. A set has no order you can rely on. For strings it can differ between two runs of the same file.
+
+</details>
+
+**4. Predict the output, then explain it.**
+
+```python
+a = [1, 2]
+b = a
+b += [3]
+a = a + [4]
+print(a, b)
+```
+
+<details>
+<summary>Answer</summary>
+
+It prints `[1, 2, 3, 4] [1, 2, 3]`. After line 2 there’s one list with two names. `+=` on a list extends it in place, so both names see `[1, 2, 3]`. Line 4 builds a new list from `a + [4]` and moves the name `a` onto it. `b` still names the original list, which nobody changed after line 3.
+
+</details>
+
+**5. A colleague removes repeats with `unique = list(set(services))`. The report is right, but the services come out in a different order on each run. Why, and what do you write instead?**
+
+<details>
+<summary>Answer</summary>
+
+A set has no defined order, and for strings Python mixes a random value into the hashes at start-up, so the order changes between runs. Converting back to a list keeps whatever order that run happened to have. To keep the first-seen order, loop over the list with a set of values already seen and append each new value to a result list. `list(dict.fromkeys(services))` does the same in one line, because dict keys are unique and ordered. If alphabetical order is acceptable, `sorted(set(services))` is enough.
+
+</details>
+
+**6. Why can a tuple be a dict key when a list can’t?**
+
+<details>
+<summary>Answer</summary>
+
+A dict finds a key through its hash, a number worked out from the key’s contents. If a key could change after it was stored, its hash would change and the dict could no longer find the pair. So Python only accepts values that can’t change. A list can, and `{["a"]: 1}` raises `TypeError: unhashable type: 'list'`. A tuple can’t, as long as everything inside it is immutable too. A tuple that contains a list is rejected with the same error.
+
+</details>
+
+**7. Predict the output.**
+
+```python
+grid = [["auth"], ["tasks"]]
+rows = grid.copy()
+
+rows.append(["billing"])
+rows[0].append("down")
+
+print(grid)
+```
+
+<details>
+<summary>Answer</summary>
+
+It prints `[['auth', 'down'], ['tasks']]`. `copy` made a new outer list, so appending `["billing"]` to `rows` didn’t affect `grid`. But both outer lists hold the same inner lists. `rows[0]` and `grid[0]` are one list, and appending to it shows through both. That’s a shallow copy.
+
+</details>
+
+**8. You come from JavaScript. Name four things about collections that work differently in Python.**
+
+<details>
+<summary>Answer</summary>
+
+Any four of these. Reading a missing dict key raises `KeyError` where JavaScript gives `undefined`. An index past the end raises `IndexError`. A negative index counts from the end. `==` on two lists or dicts compares their contents. Empty collections count as false in a condition. A set doesn’t remember insertion order. Dict keys aren’t turned into text, so `1` and `"1"` are different keys. There’s no dot access on a dict. Tuples are a real immutable type. `sort` returns `None`, and it sorts numbers as numbers. Unpacking fails when the counts don’t match.
+
+</details>
+
+**9. A test compares a script’s printed output with a saved text file. It passes on your machine most of the time and sometimes fails in the build pipeline. Nothing in the code is random. What do you look for?**
+
+<details>
+<summary>Answer</summary>
+
+A set whose order reaches the output: a set being printed, joined into text, looped over to produce lines or converted to a list. String hashes differ from one run to the next, so the order does too. The fix is to give the output a defined order with `sorted`, or to build it from a list or a dict. Comparing two sets with `==` is safe, because equality ignores order.
+
+</details>
+
+**10. Which container would you choose for each, and why? (a) The user IDs that have already been sent a reminder. (b) The last ten response times. (c) The owner team for each service. (d) A latitude and longitude.**
+
+<details>
+<summary>Answer</summary>
+
+(a) A set. The only question is “already sent?”, each ID matters once and there may be many. (b) A list. Order matters, repeats are meaningful and it changes as new times arrive. (c) A dict from service name to team. The lookup is by name. (d) A tuple. Two fixed positions with fixed meanings that don’t change, and it can serve as a dict key if you need to count per location.
+
+</details>
+
+**11. Predict the output. Then say how you’d write it correctly.**
+
+```python
+codes = [500, 503, 200, 502]
+
+for code in codes:
+    if code >= 500:
+        codes.remove(code)
+
+print(codes)
+```
+
+<details>
+<summary>Answer</summary>
+
+It prints `[503, 200]`. Removing 500 slides everything left, so 503 lands at position 0 and the loop, moving on to position 1, never looks at it. At position 2 it finds 502 and removes it, and then the list is too short for another pass. A server error survived and nothing was raised. Build a new list instead: start with `kept = []`, loop over `codes` and append each code that’s below 500.
+
+</details>
+
+**12. A nightly job has run for months. Tonight it stops with `KeyError: 'region'` on one event. A teammate proposes replacing every `event["..."]` with `event.get("...")`. What do you say?**
+
+<details>
+<summary>Answer</summary>
+
+First find out what the missing key means. If a region is truly optional, `event.get("region", "unknown")` at that one place is right, and the fallback should be a value the rest of the code can handle. If every event is supposed to have a region, the data is broken and the error is correct and useful. Replacing every lookup with `.get` would turn that into `None` values that go into counts, reports or a database and are much harder to trace. Decide key by key. Required keys keep square brackets. Optional keys get `.get` with a named fallback.
+
+</details>
+
+**13. Two keys of a dict always show the same list, and it grows whenever either is appended to. Give two ways this could have happened and one way to confirm it.**
+
+<details>
+<summary>Answer</summary>
+
+The dict may have been built with `dict.fromkeys(names, [])`, which stores one list under every key. Or the same list was assigned twice, as in `empty = []` followed by `groups["auth"] = empty` and `groups["tasks"] = empty`. A shallow copy of another dict would share lists in the same way. Confirm with `groups["auth"] is groups["tasks"]`. If that’s `True`, there’s one list. Fix it at the point of creation by running `[]` separately for each key.
+
+</details>

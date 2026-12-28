@@ -1,0 +1,86 @@
+You now have three ways to hold a few related values. Here is the same service in each.
+
+```python
+as_dict = {"name": "auth", "requests": 240, "failed": 18}
+as_dataclass = Service("auth", 240, 18)
+as_class = Breaker(3)
+```
+
+None of them is the modern one or the proper one. Each fits a different job, and the nightly job uses all three. Three questions sort most cases, asked in this order.
+
+**1. Do the keys come from the data, or from your design?**
+
+Count the requests for each service and you get `{"auth": 240, "tasks": 1200}`. The keys are service names. You can’t list them when you write the code, there may be three or three hundred, and a new one tomorrow is normal. That’s a **dict**, and no class could replace it.
+
+Compare `{"name": "auth", "requests": 240, "failed": 18}`. Those keys are the same in every record and your code spells them out. They’re the program’s design, written as strings.
+
+A dict is also right for data you haven’t checked yet. What `json.load` returns stays a dict until the function that receives it has checked it.
+
+**2. Is it mostly values with fixed fields?**
+
+Then a **dataclass**. A `Service` is three values and two small calculations. Its fields are what other code sees: you pass them all in, you read them all out, two services with the same fields are the same service, and printing one should show them. Those are exactly the things `dataclass` writes.
+
+This is the usual answer for a record, and most classes in everyday backend code are of this kind: a row, a message, a setting, a result.
+
+**3. Does it guard state that changes by rules?**
+
+Then a plain **class**. A `Breaker` isn’t described by its fields. Its count is internal, starts at zero whatever the caller says, and should move only through `record`. Make it a dataclass and see what callers could then do.
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Breaker:
+    limit: int
+    failures: int = 0
+
+
+odd = Breaker(3, failures=99)
+print(odd)
+print(Breaker(3) == Breaker(3))
+```
+
+```text
+$ python3 breaker.py
+Breaker(limit=3, failures=99)
+True
+```
+
+Both lines are things nobody asked for. A caller can start the count anywhere. And two separate breakers, guarding two different services, compare as equal because their numbers happen to match. A dataclass makes every field an argument and part of `==`. When that’s wrong for the object, write `__init__` yourself.
+
+**The three side by side.**
+
+| | Dict | Dataclass | Plain class |
+| --- | --- | --- | --- |
+| Where the fields are listed | Nowhere | At the top of the class | In `__init__`, by convention |
+| A missing field | Found when something reads it | Refused when the object is made | Refused when the object is made |
+| A misspelled read | `KeyError` | `AttributeError` | `AttributeError` |
+| A misspelled assignment | Silent | Silent, unless `slots` is on | Silent |
+| `==` compares | Keys and values | Every field | Identity, until you write `__eq__` |
+| `print` shows | Everything | Every field | An address, until you write `__repr__` |
+| To JSON | `json.dumps` directly | `asdict`, or your `to_dict` | `vars`, or your `to_dict` |
+| Types checked when it runs | No | No | No |
+
+Read the last row twice. None of the three checks a type for you.
+
+**The same decision for five things in the nightly job.**
+
+| The value | Choice | Why |
+| --- | --- | --- |
+| What `json.load` just returned | Dict | Unchecked, and its shape isn’t yours to decide |
+| One service’s name and counts | Dataclass | Fixed fields, values, compared and printed |
+| Requests added up for each service name | Dict | The keys are data |
+| A breaker for each service | Class | Changing state behind methods |
+| A date and a list of names returned from one function, used once | Tuple | Two values, unpacked on the next line, as in chapter 4 |
+
+**What would change the answer.**
+
+- **Size and lifetime.** In a twenty-line script that you run once, a dict for a record is fine, and a class would be more to read than the problem. The opening script went wrong when a second and a third person started building and passing the dicts. If a record crosses more than a couple of functions, or a file boundary, give it a class.
+- **Change after creation.** If nothing should change once it’s made, a dataclass with the `frozen` switch from the next section says so and enforces it.
+- **How much comes from outside.** With one small file, hand-written `from_dict` functions are enough. When every request to a service carries a body to check, teams use a library that checks from the annotations. That’s still the dataclass idea, with the checking written by someone else.
+- **Whether a fixed dict would do.** A lookup table such as `{"ok": 200, "missing": 404}` has keys you typed, and it’s still a dict, because you use it by looking things up, not by passing it around as one record.
+
+**Don’t wrap everything.** A class with one field, or one that’s made on one line and taken apart on the next, adds a name to learn and nothing else. A class is worth adding when it holds together values that belong together.
+
+**From JavaScript.** An object literal does both of the jobs that Python splits: `{name: "auth"}` as a record, and `{auth: 240}` as a lookup, for which JavaScript also has `Map`. TypeScript’s `interface` gives a record a fixed shape for the compiler only. In Python the record with a fixed shape is a dataclass, which exists when the program runs, and the lookup is a dict.

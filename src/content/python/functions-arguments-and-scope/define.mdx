@@ -1,0 +1,168 @@
+Here’s what the new `health.py` printed.
+
+```text
+$ python3 health.py
+auth 7.5% OVER
+tasks 3.0% ok
+billing 0.0% ok
+```
+
+Billing shows 0.0% and nothing crashed. A fourth service would add one line, and it would get the zero rule automatically, because the rule lives in the one place every service passes through.
+
+Now the parts. Look at the first function again.
+
+```python
+def error_rate(failures, requests):
+    if requests == 0:
+        return 0.0
+    return failures / requests
+```
+
+- `def` starts a **function definition**. After it comes the name you’re giving the function.
+- The names in brackets are its **parameters**: `failures` and `requests`. They’re placeholders for values that will arrive later.
+- The line ends with a colon, and the indented block under it is the **body**. Indentation marks the body in the same way it marks the block of an `if` or a `for`.
+- `return` says which value the function hands back.
+
+Using a function is called **calling** it. You write its name, then brackets with one value for each parameter: `error_rate(18, 240)`. The values you hand in are called **arguments**. The parameter is the name in the definition. The argument is the value in the call.
+
+**A definition doesn’t run the body.** Predict the order of the four lines this prints.
+
+```python
+print("start")
+
+
+def error_rate(failures, requests):
+    print("working it out")
+    return failures / requests
+
+
+print("defined")
+rate = error_rate(18, 240)
+print(rate)
+```
+
+```text
+$ python3 order.py
+start
+defined
+working it out
+0.075
+```
+
+Python still reads the file from top to bottom. When it reaches `def`, it does one small thing: it stores the body without running it, and makes the name `error_rate` refer to it. Then it moves on to the line after the body. That’s why `defined` appears before `working it out`.
+
+The body runs later, at the call on line 10. Python pauses that line, gives `failures` the value 18 and `requests` the value 240, runs the body and comes back to line 10 with the returned value. If the file never called the function, `working it out` would never print.
+
+The two blank lines around a function are a convention, not a rule. Most Python code follows it.
+
+**Define before you call.** Because `def` is a line that has to run, the name doesn’t exist above it.
+
+```python
+rate = error_rate(18, 240)
+
+
+def error_rate(failures, requests):
+    return failures / requests
+```
+
+```text
+$ python3 early.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/early.py", line 1, in <module>
+    rate = error_rate(18, 240)
+           ^^^^^^^^^^
+NameError: name 'error_rate' is not defined
+```
+
+It’s the same `NameError` as chapter 1. A function name is an ordinary name, and line 1 ran before anything gave it a value.
+
+Now predict this one. `report` uses `error_rate`, and `error_rate` is defined below it.
+
+```python
+def report(name, failures, requests):
+    rate = error_rate(failures, requests)
+    return f"{name} {rate:.1%}"
+
+
+def error_rate(failures, requests):
+    return failures / requests
+
+
+print(report("auth", 18, 240))
+```
+
+```text
+$ python3 later.py
+auth 7.5%
+```
+
+It works. Python doesn’t look up the names inside a body until the body runs. By the time line 10 calls `report`, both definitions have already run and both names exist. So the rule isn’t “define a function above the functions that use it”. The rule is “every definition must have run before the first call happens”. Putting the calls at the bottom of the file makes that true every time.
+
+**A function is a value with a name.** Try this at the interactive prompt from chapter 2. A `def` takes several lines there. The prompt changes to `...` while you’re inside the body, and an empty line ends the definition.
+
+```text
+>>> def error_rate(failures, requests):
+...     return failures / requests
+...
+>>> error_rate(18, 240)
+0.075
+>>> error_rate
+<function error_rate at 0x7f1c2a3d4e00>
+>>> check = error_rate
+>>> check(1, 4)
+0.25
+>>> check is error_rate
+True
+```
+
+The brackets are what make the call. Without them, `error_rate` is just the function itself, and the prompt shows a description of it. The number after `at` will be different on your machine. `check = error_rate` gives the same function a second name, exactly as `=` did with lists in chapter 4.
+
+Forgetting the brackets is a common mistake, and it raises no error. A line that says only `error_rate` in a file does nothing. And `if error_rate:` is always true, because a function counts as true.
+
+Since a function is a value, you can hand it to another function. `sorted` accepts one through `key=` and calls it once for each item to decide the order.
+
+```python
+services = [
+    ("auth", 18, 240),
+    ("tasks", 12, 400),
+    ("billing", 3, 20),
+]
+
+
+def rate_of(service):
+    name, failures, requests = service
+    return failures / requests
+
+
+ranked = sorted(services, key=rate_of)
+for name, failures, requests in ranked:
+    print(name)
+```
+
+```text
+$ python3 ranked.py
+tasks
+auth
+billing
+```
+
+Line 13 says `key=rate_of`, with no brackets. You’re handing over the function, not calling it. `sorted` does the calling. The services come out from the lowest rate to the highest: 3%, 7.5% and 15%.
+
+In other people’s code you’ll see a short form for small functions like this: `key=lambda s: s[1] / s[2]`. A `lambda` is a function with no name whose body is a single expression. The result of that expression is returned. Use `def` when you write your own. A name is easier to read and shows up in tracebacks.
+
+**Small rules.**
+
+- A function with no parameters still needs brackets, in the definition and in the call: `def main():` and `main()`.
+- The body can’t be empty. Write `pass` in a function you haven’t filled in yet, as in chapter 3.
+- Names use lower case with underscores, and usually start with a verb or say what comes back: `parse_line`, `error_rate`.
+
+**From JavaScript.**
+
+| JavaScript | Python |
+| --- | --- |
+| `function errorRate(f, r) { ... }` | `def error_rate(f, r):` and an indented body |
+| A `function` declaration can be called above the line where it’s written | A `def` must have run before the call |
+| `const f = (s) => s[1] / s[2]` | `lambda s: s[1] / s[2]`, one expression only |
+| `camelCase` names | `snake_case` names |
+
+The second row is the one that surprises people. JavaScript moves function declarations to the top before it runs anything. Python has no such step.

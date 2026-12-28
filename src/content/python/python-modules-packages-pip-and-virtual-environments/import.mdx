@@ -1,0 +1,68 @@
+A file of Python code is called a **module**. Its name is the file name without `.py`, so `remind.py` is the module `remind`. That’s the whole definition. You’ve been writing modules since chapter 1.
+
+When Python reaches `import remind`, it does three things.
+
+1. **Find** a file for that name. Here it finds `remind.py` in the same folder. A later section covers where else it looks.
+2. **Run** that file from the first line to the last, exactly as `python3 remind.py` would.
+3. **Give you a name.** Python collects every name the file created at its top level into one object, a module object, and binds the name `remind` to it in your file.
+
+Step 2 explains the surprise. The `def` lines ran, which created the functions. The assignments ran, which created `TODAY` and `TASKS`. The `for` loop at the bottom is also just lines in the file, so it ran too, and it printed. Python has no separate “load the definitions” mode. Importing a file means running it.
+
+**It runs once.** Add a second import and look at what you got.
+
+```python
+import remind
+import remind
+
+print(type(remind))
+print(remind.TODAY)
+```
+
+```text
+$ python3 twice.py
+Rotate keys: 2d overdue
+Renew cert: due in 2d
+Add index: due in 18d
+<class 'module'>
+2026-12-28
+```
+
+The report appears once. The first `import` ran the file and stored the finished module. The second found it already stored and only bound the name again. However many files in a program import `remind`, its code runs one time and they all share one module object.
+
+**Everything at the top level comes along.** You reach a module’s names with a dot, the way you reach a method: `remind.days_left`, `remind.TODAY`. This line, added to `twice.py`, lists what `remind` holds, leaving out the names Python adds itself.
+
+```python
+print([n for n in dir(remind) if not n.startswith("__")])
+```
+
+```text
+['TASKS', 'TODAY', 'date', 'days', 'days_left', 'label', 'task']
+```
+
+The two functions and the two constants are there. So is `date`, because `remind.py` imported it and an imported name is a name like any other. So are `days` and `task`, the names the loop left behind. There’s no list of exports and nothing is private. If a line at the top level of the file gave something a name, another file can reach it.
+
+**If you know JavaScript:** an ES module also runs once and is shared after that. The differences are in the details. JavaScript shares only what the file marks with `export`, and Python shares every top-level name. JavaScript imports from a path such as `"./remind.js"`, and Python imports a bare name with no folder and no extension. Python programmers mark a name as “internal, don’t rely on it” with a leading underscore, such as `_parse`. That’s a convention. Nothing enforces it.
+
+**Asking for a name that isn’t there.**
+
+```python
+import remind
+
+print(remind.days_between("2026-12-31"))
+```
+
+```text
+$ python3 err.py
+Rotate keys: 2d overdue
+Renew cert: due in 2d
+Add index: due in 18d
+Traceback (most recent call last):
+  File "/home/dev/team-tools/err.py", line 3, in <module>
+    print(remind.days_between("2026-12-31"))
+          ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'remind' has no attribute 'days_between'
+```
+
+The report printed first, so the import itself succeeded and the module was found. The failure is on the dot, two lines later. Read the message as “the file `remind.py` has no top-level name `days_between`”.
+
+**The folder that appeared.** After the first import, a folder called `__pycache__` appears next to your files. Before running a module, Python translates it into a compact internal form, and it saves that translation there so the next start is faster. It rebuilds the saved copy whenever you edit the source file. You can delete the folder at any time, and you should never edit it or share it with your code.

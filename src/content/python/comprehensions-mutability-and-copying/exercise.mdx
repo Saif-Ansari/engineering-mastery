@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Three teammates changed the task service. None of them saw an error message. For each one, decide two things before you choose it: is the problem about what a comprehension built, or about who shares an object? And which single line would you look at first? This is a simulation. Each result was copied from a real run.
+
+<ScenarioLab title="What went wrong?" prompt="Choose what the teammate saw." options={[
+  {
+    "label": "Stored titles turned to capitals",
+    "result": "The new list held the same dicts.",
+    "explanation": "The teammate wrote open_rows = [row for row in rows if not row['done']] for a dashboard, then looped over open_rows setting row['title'] = row['title'].upper(). The dashboard was right. Afterwards the store held ROTATE KEYS, Fix login and ADD INDEX, and every other page showed capitals. open_rows is STORE was False, which made them think it was safe. open_rows[0] is STORE[0] was True. The front of the comprehension is bare row, so the new list holds the stored dicts themselves, and a filter only chooses which ones. Look at the front first. Build the dashboard’s own dicts there, for example {'id': row['id'], 'title': row['title'].upper()}, and nothing is shared."
+  },
+  {
+    "label": "A draft edit reached the live settings",
+    "result": "The copy went one level down.",
+    "explanation": "The teammate wrote draft = config.copy(), then draft['auth']['rpm'] = 120 and draft['billing'] = {'rpm': 10}. The live config had no billing entry, so the copy seemed to work. But the live auth limit was now 120. draft is config was False and draft['auth'] is config['auth'] was True. Adding a key is one step from the copy and stayed in the draft. Changing rpm is two steps, through an inner dict that both tables hold. Count the square brackets on the left of the = sign. Build the draft as {**config, 'auth': {**config['auth'], 'rpm': 120}}, or use copy.deepcopy if the edits could be at any depth."
+  },
+  {
+    "label": "Three tasks in, two tasks out",
+    "result": "A repeated key kept only the last value.",
+    "explanation": "The teammate built by_owner = {row['owner']: row['title'] for row in rows} to show each person’s work. Three rows went in. The dict came out as {'ana': 'Add index', 'raj': 'Fix login'}, and Rotate keys was missing. ana owns two tasks, and a dict holds one value per key, so the second assignment replaced the first without an error. The clue is len(rows) against len(by_owner): 3 and 2. Ask whether the key is unique before building a dict with a comprehension. Here it isn’t, so this is the grouping pattern, a loop that appends each title to that owner’s list."
+  }
+]} />
+
+All three ran to the end. In the first, a new list was mistaken for new contents. In the second, a copy was trusted one level deeper than it went. In the third, a comprehension was used for a job where passes depend on each other. When a program that builds and copies data gives a wrong result without an error, ask three questions. What does the front of each comprehension produce, a new object or an old one? How many steps from a name I built is the thing this line changes? And could two items produce the same key?

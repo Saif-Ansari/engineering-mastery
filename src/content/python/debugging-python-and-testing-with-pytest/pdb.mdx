@@ -1,0 +1,110 @@
+A **debugger** runs your program, stops it at a line you choose and waits. While it waits, every name that exists at that line is there to be inspected. Python’s is called **pdb**, it’s part of the standard library, and one built-in function starts it.
+
+Put `breakpoint()` on the line where you want to stop. Here it goes just before the sort.
+
+```python
+def worst(services):
+    lines = [f"{s.failure_rate():.1%} {s.name}" for s in services]
+    breakpoint()
+    lines.sort(reverse=True)
+    return lines[0]
+```
+
+Run the reproduction as usual. This time it stops and shows a `(Pdb)` prompt. What follows is a whole session: each line after `(Pdb)` was typed, and the lines under it are pdb’s answers.
+
+```text
+$ python3 repro.py
+> /home/dev/nightly/health.py(34)worst()
+-> lines.sort(reverse=True)
+(Pdb) p lines
+['10.0% a', '9.0% b']
+(Pdb) n
+> /home/dev/nightly/health.py(35)worst()
+-> return lines[0]
+(Pdb) p lines
+['9.0% b', '10.0% a']
+(Pdb) p lines[0] > lines[1]
+True
+(Pdb) p type(lines[0])
+<class 'str'>
+(Pdb) w
+  /home/dev/nightly/repro.py(7)<module>()
+-> print(worst(services))
+> /home/dev/nightly/health.py(35)worst()
+-> return lines[0]
+(Pdb) c
+9.0% b
+```
+
+Read it in order.
+
+- **The first two lines say where you are.** `health.py(34)worst()` is the file, the line number and the function. The line after `->` is the one Python will run **next**. It hasn’t run yet.
+- **`p lines`** prints a value. The list is built and not yet sorted: `'10.0% a'` is first.
+- **`n`**, for next, runs one line and stops again. The arrow moves to line 35.
+- **`p lines`** again. The sort has run, and the order has flipped. You’ve seen the value just before and just after one line, which is the most reliable way to prove that a line is the cause.
+- **`p`** takes any expression. `lines[0] > lines[1]` is `True`, and `type(lines[0])` is `str`. That’s the whole explanation, without leaving the program.
+- **`w`**, for where, shows the calls that are waiting, outermost first. It’s a traceback for a program that hasn’t crashed.
+- **`c`**, for continue, lets the program run on. It prints its wrong answer and ends.
+
+**Eight commands cover most sessions.**
+
+| Command | What it does |
+| --- | --- |
+| `p expr` | Print the value of any expression |
+| `n` | Run the next line, then stop. A call on that line runs in full |
+| `s` | Step **into** the call on the next line, and stop at its first line |
+| `c` | Continue until the next `breakpoint()` or the end |
+| `l` | List the source around the current line |
+| `w` | Show where you are: the waiting calls |
+| `u` and `d` | Move up to the caller, and down again, to inspect its names |
+| `q` | Quit. The program ends at once |
+
+Two things often surprise people.
+
+**A variable called `n`, `c`, `s` or `l`.** Typing `n` runs the command. It doesn’t show your variable. Write `p n`.
+
+**Quitting looks like a crash.** On Python 3.12, `q` ends the program with a short traceback whose last line is `bdb.BdbQuit`. That’s the debugger leaving. It isn’t a new bug.
+
+**On Python 3.13 and later the session starts one line earlier.** pdb stops on the `breakpoint()` line itself, and the first two lines read `health.py(33)worst()` and `-> breakpoint()`. Type `n` once to reach the sort, and then everything is as shown here. Python 3.14 also asks you to confirm before `q` ends the program.
+
+**After a crash, with no edit at all.** Start the program under pdb, type `c`, and when an exception goes unhandled pdb stops at the line that raised it, with every value still in place. This is Tuesday’s file.
+
+```text
+$ python3 -m pdb health.py tue.json
+```
+
+pdb stops before the first line of the program. Type `c`. It prints the traceback you’ve already seen, and then this.
+
+```text
+Uncaught exception. Entering post mortem debugging
+Running 'cont' or 'step' will restart the program
+> /home/dev/nightly/health.py(15)failure_rate()
+-> return self.failed / self.requests
+(Pdb) p self
+Service(name='search', requests=90, failed='9')
+(Pdb) u
+> /home/dev/nightly/health.py(32)worst()
+-> lines = [f"{s.failure_rate():.1%} {s.name}" for s in services]
+(Pdb) u
+> /home/dev/nightly/health.py(40)main()
+-> print("Worst:", worst(services))
+(Pdb) p len(services)
+6
+```
+
+`p self` answers in one line what the traceback section worked out by reasoning: the service is `search`, and its `failed` is the text `'9'`. `u` moves up to the caller, where that function’s names can be read. This is called **post-mortem** debugging.
+
+**`breakpoint()` must never reach a server.** A job that hits one stops and waits for a keyboard that isn’t there. Remove the line when you’re done, and search for it before you share the code. If you need a run to ignore breakpoints, set an environment variable.
+
+```text
+$ PYTHONBREAKPOINT=0 python3 repro.py
+9.0% b
+```
+
+**Print or debugger?** Print when you know which value you want and a run is quick. Print also works where there’s no keyboard: on a server, in a scheduled job, in a log. Use the debugger when you don’t yet know what to look at, when you want to watch a value change line by line, or when getting to the interesting moment takes a long time and you don’t want to do it twice. Many people use both in one session.
+
+**Your editor has the same thing with buttons.** Clicking beside a line number in VS Code or PyCharm sets a breakpoint, and the panel that appears has Continue, Step Over and Step Into. Those are `c`, `n` and `s`. Learn the idea here and the buttons explain themselves.
+
+**From JavaScript.** `breakpoint()` is the `debugger;` statement, and pdb is the Sources panel of your browser’s developer tools without the panel. `n` is Step over, `s` is Step into, `c` is Resume, and `w` is the call stack.
+
+Take the `breakpoint()` line out of `worst` before you go on.

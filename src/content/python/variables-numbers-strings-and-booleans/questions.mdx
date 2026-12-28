@@ -1,0 +1,82 @@
+Try each question before revealing the explanation. The first three are recall. The rest are the kind of question an interviewer or a teammate might ask.
+
+**1. From memory, what do `7 / 2`, `7 // 2`, `7 % 2` and `-7 // 2` give?**
+
+<details>
+<summary>Answer</summary>
+
+`3.5`, `3`, `1` and `-4`. `/` always gives a float. `//` rounds down to the lower whole number, which for a negative result is away from zero. `%` is the remainder.
+
+</details>
+
+**2. `path = "/tasks/42"`. What are `path[-1]`, `path[1:6]` and `path.split("/")`?**
+
+<details>
+<summary>Answer</summary>
+
+`'2'`, `'tasks'` and `['', 'tasks', '42']`. A negative position counts from the end. A slice stops before its second number. The split starts with an empty string because nothing comes before the first slash.
+
+</details>
+
+**3. Which of these count as false: `0`, `""`, `"0"`, `None`, `"False"`?**
+
+<details>
+<summary>Answer</summary>
+
+`0`, `""` and `None`. The other two are non-empty strings, so they count as true whatever they say.
+
+</details>
+
+**4. A report shows a total of `18240` when the real total is 258. No error appeared. What happened and where would you fix it?**
+
+<details>
+<summary>Answer</summary>
+
+The two counts were strings, and `+` joined them. Fix it where the values enter the program by converting each with `int`, so everything after that point works with numbers. To confirm the diagnosis, print `type(...)` of each value or show them with `!r` and look for quotes.
+
+</details>
+
+**5. Why does `0.1 + 0.2 == 0.3` give `False`, and what do you do about it for prices?**
+
+<details>
+<summary>Answer</summary>
+
+Floats are stored in binary and most decimal fractions have no exact binary form, so the sum is `0.30000000000000004`. It’s the same in JavaScript. For prices, store whole cents as an `int` and format when displaying. Python also has a `decimal` module for exact decimal arithmetic. For other float comparisons, round first or accept a small difference.
+
+</details>
+
+**6. A setting called `timeout` may be missing, in which case you want 30. A colleague wrote `timeout = timeout or 30`. When is that wrong?**
+
+<details>
+<summary>Answer</summary>
+
+When someone sets the timeout to 0 on purpose. Zero counts as false, so `or` replaces it with 30. If zero is a legitimate value, test for absence exactly: `if timeout is None: timeout = 30`.
+
+</details>
+
+**7. You come from JavaScript. What should you expect from `"5" + 5`, `"5" * 2` and `"5" == 5` in Python?**
+
+<details>
+<summary>Answer</summary>
+
+`"5" + 5` raises `TypeError`, because Python doesn’t convert either side. `"5" * 2` is `"55"`: multiplying a string by a whole number repeats it. `"5" == 5` is `False`, with no error, because values of different kinds aren’t equal. There’s no `===` because `==` already refuses to convert.
+
+</details>
+
+**8. Someone writes `name.strip()` on its own line and the extra spaces are still there afterwards. Why?**
+
+<details>
+<summary>Answer</summary>
+
+Strings can’t be changed in place. `strip` returns a new string and the line threw it away. The fix is `name = name.strip()`. The same applies to `upper`, `lower`, `replace` and every other string method.
+
+</details>
+
+**9. `int(raw)` raised `ValueError: invalid literal for int() with base 10: ''`. What does that tell you, and what’s the next step?**
+
+<details>
+<summary>Answer</summary>
+
+The quotes at the end are empty, so `raw` was an empty string. The value was missing, not malformed. Go back to where `raw` came from and find out why nothing arrived. The program then needs a rule for missing input: a default, or a clear rejection. The traceback line shows where it failed. The cause is earlier, where the value came from.
+
+</details>

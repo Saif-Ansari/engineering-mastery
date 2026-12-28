@@ -1,0 +1,69 @@
+A targeted copy works when you know the path to the change. Sometimes you don’t. An operator wants to try out a batch of edits on the whole store, at any depth, and throw the result away afterwards. Or the data arrived from another team’s code, and you can’t say how deeply it’s nested.
+
+Chapter 4 named the tool for this and left it for later. It lives in a module called `copy` in Python’s standard library, and one line at the top of the file makes it available. Chapter 7 is about `import`. For now, treat the line as “I’m going to use the `copy` tools”.
+
+```python
+import copy
+
+STORE = [
+    {"id": 7, "labels": ["security"]},
+    {"id": 9, "labels": ["db"]},
+]
+
+draft = copy.deepcopy(STORE)
+draft[0]["labels"].append("late")
+draft[1]["id"] = 90
+
+print(STORE)
+print(draft[0] is STORE[0])
+print(draft[0]["labels"] is STORE[0]["labels"])
+```
+
+```text
+$ python3 deep.py
+[{'id': 7, 'labels': ['security']}, {'id': 9, 'labels': ['db']}]
+False
+False
+```
+
+`copy.deepcopy` builds a new outer list, then a new dict for each row, then a new list for each `labels`, and keeps going down until it reaches values that can’t change. Nothing mutable in `draft` is shared with `STORE`, at any level. A copy like that is a **deep copy**.
+
+The same module has `copy.copy(x)`, a shallow copy that works on any kind of container. For a list or dict it does what `.copy()` does.
+
+**What a deep copy costs.** It visits every object in the structure, whether or not you’ll change it. This is one measurement, on one machine with Python 3.12, of 10,000 rows shaped like the task rows in this chapter. Your numbers will differ. Look at the ratio.
+
+| Way of copying 10,000 rows | Time for one copy |
+| --- | --- |
+| `[row.copy() for row in rows]` | about 0.5 ms |
+| `[{**row, "labels": list(row["labels"])} for row in rows]` | about 1.4 ms |
+| `copy.deepcopy(rows)` | about 22 ms |
+
+The deep copy took about fifteen times as long as the targeted one and gave the same protection for this data. For a draft that an operator makes once, that doesn’t matter. On every request of a busy service it’s real work done for no benefit.
+
+**Choosing how much to copy.** Ask what you’re about to do with the data.
+
+| What you’ll do | What to copy |
+| --- | --- |
+| Only read it | Nothing |
+| Add, remove or reorder items at the top level | A shallow copy |
+| Change one known field further down | A targeted copy: new containers along that path |
+| Change things at several levels, or at a depth you don’t know | `copy.deepcopy` |
+| Build a different shape to send or store | Build it new, and copy any list, dict or set you carry across |
+
+The first row matters most. Most code only reads what it’s given. A function that builds its result from new objects and leaves its arguments alone needs no copies at all.
+
+**When a deep copy is the right choice.**
+
+- A draft, an experiment or an undo snapshot of nested data that will be edited freely.
+- A fixed example in a test that several checks each want to change. Each takes its own deep copy.
+- Nested data from code you don’t control, which you’re about to hand to other code you don’t control.
+
+**When it’s the wrong choice.**
+
+- As a habit, “to be safe”, on a path that runs for every request.
+- To avoid working out who changes what. The copy hides the question. It doesn’t answer it, and the next person to remove the copy for speed brings the bug back.
+- On a structure that holds things which shouldn’t be duplicated, such as an open file or a network connection. Those are in later chapters. A deep copy either fails on them or makes a second one you didn’t want.
+
+**One you’ll see in other people’s code.** `json.loads(json.dumps(data))` turns the data into text and back, which also produces a structure that shares nothing with the original. It works only for data that JSON can represent exactly. Tuples come back as lists, dict keys that were numbers come back as strings, and a set stops it with a `TypeError`. Chapter 8 covers JSON. When you see this line used as a copy, know what it’s for and prefer `copy.deepcopy`.
+
+**From JavaScript.** `structuredClone(value)` is the deep copy, and the spread forms are shallow, the same difference as `copy.deepcopy` and `.copy()`. The `JSON.parse(JSON.stringify(value))` habit is the same technique as the line above, with the same kind of losses.

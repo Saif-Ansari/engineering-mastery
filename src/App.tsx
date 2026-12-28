@@ -79,22 +79,53 @@ function SubjectList({ items = curriculum }: { items?: typeof curriculum }) {
           <em>
             {published
               ? `${s.items.length} of ${s.total} topics published`
-              : "Planned"}
+              : `Planned · ${s.total} topics`}
           </em>
         </span>
       </>
     );
-    return published ? (
-      <Link className="row" key={s.id} to={s.path}>
+    return (
+      <Link
+        className={published ? "row" : "row planned"}
+        key={s.id}
+        to={s.path}
+      >
         {content}
         <ChevronRight />
       </Link>
-    ) : (
-      <div className="row planned" key={s.id}>
-        {content}
-      </div>
     );
   });
+}
+
+function Subject({ subject: s }: { subject: (typeof curriculum)[number] }) {
+  return (
+    <>
+      <Link className="back" to="/library">
+        <ArrowLeft /> Library
+      </Link>
+      <h1>{s.name}</h1>
+      <h2 className="sectionTitle">Topics</h2>
+      {s.items.length < s.total && (
+        <p className="coverage">
+          {s.items.length} of {s.total} topics published.
+        </p>
+      )}
+      {s.outline.map((title, index) => {
+        const topic = s.items.find((t) => t.order === index + 1);
+        return topic ? (
+          <TopicList key={title} items={[topic]} />
+        ) : (
+          <div className="row planned" key={title}>
+            <span className="badge">{String(index + 1).padStart(2, "0")}</span>
+            <span>
+              {title}
+              <em>Planned</em>
+            </span>
+          </div>
+        );
+      })}
+    </>
+  );
 }
 
 function TopicList({ items }: { items: typeof topics }) {
@@ -117,7 +148,13 @@ function Library() {
   const [query, setQuery] = useState("");
   const search = query.trim().toLowerCase();
   const matchingSubjects = curriculum.filter((s) =>
-    s.name.toLowerCase().includes(search),
+    [
+      s.name,
+      ...s.outline.filter((_, i) => !s.items.some((t) => t.order === i + 1)),
+    ]
+      .join(" ")
+      .toLowerCase()
+      .includes(search),
   );
   const results = topics.filter((t) =>
     [t.title, t.subject, t.summary].join(" ").toLowerCase().includes(search),
@@ -215,20 +252,11 @@ export function App() {
           <Route path="/library" element={<Library />} />
           <Route path="/blogs" element={<Blogs />} />
           <Route path="/progress" element={<Progress />} />
-          {subjects.map((s) => (
+          {curriculum.map((s) => (
             <Route
               key={s.path}
               path={s.path}
-              element={
-                <>
-                  <Link className="back" to="/library">
-                    <ArrowLeft /> Library
-                  </Link>
-                  <h1>{s.name}</h1>
-                  <h2 className="sectionTitle">Topics</h2>
-                  <TopicList items={s.items} />
-                </>
-              }
+              element={<Subject subject={s} />}
             />
           ))}
           {topics.map((t) => (

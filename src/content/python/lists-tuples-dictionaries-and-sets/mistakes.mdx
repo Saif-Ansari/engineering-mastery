@@ -1,0 +1,35 @@
+**“`b = a` makes a copy.”** It makes a second name for the same list, dict or set. A change through one name shows through the other. Ask for a copy with `a.copy()`.
+
+**“`.copy()` copies everything.”** It copies one level. A copied dict of lists has its own keys and shares every list. Copy the inner containers as well when they’ll be changed.
+
+**“`[[]] * 3` gives three empty lists.”** It gives three positions holding one list. `dict.fromkeys(names, [])` does the same with keys. Run `[]` once per pile, inside a loop.
+
+**“A missing key gives `None`, like `undefined`.”** Square brackets on a missing key raise `KeyError`. Use `in` to ask first, or `.get` with a fallback when the key is optional.
+
+**“`.get` is always the safer choice.”** It’s the choice that hides errors. It turns a typo in a key, or data that’s really broken, into a `None` that fails somewhere else. Use square brackets when the key must exist.
+
+**“`counts[kind] += 1` works on a new key.”** `+=` reads the old value first. Start it off with `counts.get(kind, 0) + 1`.
+
+**“`in` on a dict searches the values.”** It checks keys only. Ask `in d.values()` when you really mean the values.
+
+**“`{}` is an empty set.”** It’s an empty dict. An empty set is `set()`.
+
+**“A set keeps the order I added things in, like JavaScript.”** A Python set has no order you can rely on, and for strings it changes from run to run. Loop over a list or a dict for order, or use `sorted`.
+
+**“Sets come out sorted. I saw it with numbers.”** Small whole numbers often happen to print in rising order. `{10, 1, 5}` prints as `{1, 10, 5}`. Never rely on it.
+
+**“`list(set(items))` removes repeats and nothing else.”** It also throws away the order. Keep a list for the order and a set for “seen before?”.
+
+**“`kinds = kinds.append(x)` and `codes = codes.sort()`.”** Both methods change the list in place and return `None`. The assignment replaces your list with `None`. Call them on their own line, or use `sorted` for a new list.
+
+**“I’ll remove items as I loop.”** Removing from a list during a loop over it makes the loop skip items without any error. A dict raises `RuntimeError`. Build a new collection.
+
+**“A tuple with one item is `("auth")`.”** That’s a string in brackets. The comma makes the tuple: `("auth",)`.
+
+**“A list can be a dict key.”** Keys and set members must be values that can’t change. Use a tuple.
+
+**“`==` and `is` are the same.”** `==` compares contents. `is` asks whether it’s one object. Two separate lists with equal contents are `==` and not `is`.
+
+**“A list is fine for checking membership.”** For a few items, yes. A list is searched item by item, so every check gets slower as it grows. Use a set, or a dict when a value goes with each key.
+
+**“Two things with the same contents must be duplicates.”** Two errors from the same service can be two real failures. Decide what identifies an event before you put anything in a set.

@@ -1,0 +1,376 @@
+Three programs, each from an empty file. The first comes with steps. The second gives you only what it must do. The third gives you only a brief, a short description of the task, as a ticket would.
+
+For each one: before you type, list what can go wrong with the input, and decide for each case whether the program should skip, fall back or stop. Then write it, run it, compare with the expected output and try the self-checks. Open the solution only after your version passes them. Your code doesn’t have to match the solution. It has to produce the same output.
+
+**Challenge 1 · A reader that keeps working after bad lines.**
+
+A probe writes one response time per line, in milliseconds, to `latency.txt`. Some lines are not numbers. Create a folder for this challenge, and in it save this as `latency.txt`, with a blank fourth line.
+
+```text
+120
+95
+timeout
+
+210
+```
+
+Write `latency.py` so that it works exactly like this.
+
+```text
+$ python3 latency.py
+3 readings, 2 skipped
+average 141.7 ms
+```
+
+Steps.
+
+1. Build the path to `latency.txt` from the script’s own folder, and keep it in a capital-letter name at the top.
+2. Write `read_values(path)`. It opens the file with `with` and an encoding, loops over the lines, and tries `int(line)` on each. A line that works is appended to a list. A line that raises `ValueError` adds one to a counter. It returns the list and the counter.
+3. `read_values` has no `except` for a missing file. Decide why not before you go on.
+4. Write `main()`. It calls `read_values` inside a `try`. If the file is missing it prints `No file: latency.txt` and returns. Otherwise it prints the two counts, and prints the average only when there’s at least one reading.
+5. Call `main()` under the guard from chapter 7.
+
+Self-checks.
+
+| Change | Expected output |
+| --- | --- |
+| Rename `latency.txt` to something else | `No file: latency.txt`, and no traceback |
+| The file holds only `a` and `b`, one per line | `0 readings, 2 skipped`, and no `ZeroDivisionError` |
+| The file is empty | `0 readings, 0 skipped` |
+| The file holds ` 300 `, `1e3` and `12.5`, one per line | `1 readings, 2 skipped` and `average 300.0 ms` |
+| Run it from the folder above, as `python3 yourfolder/latency.py` | the same output as from inside the folder |
+| `python3 -c "import latency"` from inside the folder | nothing at all |
+
+Spend a minute on the fourth row. `int` accepts spaces around the digits, which is why you didn’t need `strip()`, and rejects `1e3` and `12.5`. Say what would change if you used `float` in its place, and whether a line that says `nan` would count as a reading.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+from pathlib import Path
+
+SOURCE = Path(__file__).parent / "latency.txt"
+
+
+def read_values(path):
+    values = []
+    skipped = 0
+    with open(path, encoding="utf-8") as file:
+        for line in file:
+            try:
+                values.append(int(line))
+            except ValueError:
+                skipped += 1
+    return values, skipped
+
+
+def main():
+    try:
+        values, skipped = read_values(SOURCE)
+    except FileNotFoundError:
+        print("No file:", SOURCE.name)
+        return
+    print(len(values), "readings,", skipped, "skipped")
+    if values:
+        print(f"average {sum(values) / len(values):.1f} ms")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Two `try` statements at two levels, each with a different plan. The one inside the loop is per line: skip and count. The one in `main` is per file: say so and stop. `read_values` doesn’t catch the missing file because it can’t know what its caller wants to do about it. With `float`, the last three lines of the fourth self-check would all be readings, and `float("nan")` is accepted too, which would turn the average into `nan`. Choosing the conversion is choosing what counts as valid.
+
+</details>
+
+**Challenge 2 · Settings with fallbacks.**
+
+A service reads optional overrides from `settings.json`, merges them over its built-in values and writes the result to `effective.json` for other tools to read. Write `settings.py`.
+
+- The built-in values are `{"retries": 3, "timeout": 2.5, "region": "eu"}`.
+- If `settings.json` is missing, that’s normal: say so and use the built-in values.
+- If it isn’t valid JSON, say which line, and stop with exit status 1.
+- If it’s valid JSON and unusable, say why and stop with exit status 1. Unusable means: the top level isn’t an object, or it has a key that isn’t one of the three, or `retries` isn’t a whole number.
+- On success, write `effective.json` with two-space indentation and the keys in alphabetical order, in a way that can’t leave a half-written file, and print one line.
+- On any failure, `effective.json` is left exactly as it was.
+
+Expected, with `{"retries": 5, "region": "us"}` in `settings.json`:
+
+```text
+$ python3 settings.py
+retries 5
+$ echo $?
+0
+$ cat effective.json
+{
+  "region": "us",
+  "retries": 5,
+  "timeout": 2.5
+}
+```
+
+With no `settings.json`:
+
+```text
+$ python3 settings.py
+No settings.json, using defaults
+retries 3
+$ echo $?
+0
+```
+
+With a comma missing at the end of the second line of a four-line file:
+
+```text
+$ python3 settings.py
+settings.json line 3: Expecting ',' delimiter
+$ echo $?
+1
+```
+
+Self-checks. Put each text in `settings.json`, run, and check the output and the exit status.
+
+| `settings.json` holds | Expected output | Status |
+| --- | --- | --- |
+| `[5]` | `Bad settings: settings.json must hold an object` | 1 |
+| `{"retry": 5}` | `Bad settings: unknown setting: retry` | 1 |
+| `{"retries": "5"}` | `Bad settings: retries must be a whole number` | 1 |
+| `{"retries": true}` | `Bad settings: retries must be a whole number` | 1 |
+| nothing at all, an empty file | `settings.json line 1: Expecting value` | 1 |
+
+Then three more.
+
+- Before a failing run, put the single word `old` in `effective.json`. After the run it still says `old`, and the folder holds no `.tmp` file.
+- Swap the order of your `except` blocks, repeat the missing-comma run and see which message you get. Put them back.
+- Say why the missing file is handled in a different function from the other two failures.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).parent
+SOURCE = HERE / "settings.json"
+TARGET = HERE / "effective.json"
+DEFAULTS = {"retries": 3, "timeout": 2.5, "region": "eu"}
+
+
+def read_overrides(path):
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        print("No settings.json, using defaults")
+        return {}
+    return json.loads(text)
+
+
+def check(overrides):
+    if not isinstance(overrides, dict):
+        raise ValueError("settings.json must hold an object")
+    for key in overrides:
+        if key not in DEFAULTS:
+            raise ValueError(f"unknown setting: {key}")
+    if type(overrides.get("retries", 0)) is not int:
+        raise ValueError("retries must be a whole number")
+
+
+def save(settings, path):
+    text = json.dumps(settings, indent=2, sort_keys=True) + "\n"
+    temp = path.with_suffix(".tmp")
+    temp.write_text(text, encoding="utf-8")
+    temp.replace(path)
+
+
+def main():
+    try:
+        overrides = read_overrides(SOURCE)
+        check(overrides)
+    except json.JSONDecodeError as error:
+        print(f"settings.json line {error.lineno}: {error.msg}")
+        return 1
+    except ValueError as error:
+        print("Bad settings:", error)
+        return 1
+    settings = {**DEFAULTS, **overrides}
+    save(settings, TARGET)
+    print("retries", settings["retries"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+The missing file is handled inside `read_overrides` because here the low-level function can make the decision: for this file, absent means “no overrides”, and an empty dict is a complete and correct answer. That’s a fallback, not a hidden failure. Bad JSON and a bad shape have no sensible fallback, so they pass up to `main`, which stops. `{**DEFAULTS, **overrides}` is the merge from chapter 6, with later keys winning. The check for `retries` uses `.get("retries", 0)` so that leaving the key out is allowed. Rejecting an unknown key is the opposite choice from the nightly job, and it’s right here: a misspelled setting that’s silently ignored can easily waste an afternoon.
+
+</details>
+
+**Challenge 3 · Merge an inbox of reports.**
+
+The brief: several regions now send a report each night, in the format from the start of this chapter. They arrive as `.json` files in a folder named `inbox` beside the script. Write `merge.py`, which adds up `requests` and `failed` per service across every usable report and writes the totals to `out/totals.json`. One bad file must not stop the others from being counted, and must not contribute part of its numbers. Each skipped file gets one line saying why. If no file was usable, write nothing and exit with status 1.
+
+Create `inbox` with these four files.
+
+`a.json`
+
+```json
+{
+  "date": "2026-12-27",
+  "services": [
+    {"name": "auth", "requests": 200, "failed": 10},
+    {"name": "tasks", "requests": 1000, "failed": 5}
+  ]
+}
+```
+
+`b.json`, which stops in the middle of line 4
+
+```text
+{
+  "date": "2026-12-28",
+  "services": [
+    {"name": "auth", "requ
+```
+
+`c.json`, where the second service has text for a count
+
+```json
+{
+  "date": "2026-12-28",
+  "services": [
+    {"name": "auth", "requests": 50, "failed": 1},
+    {"name": "tasks", "requests": "900", "failed": 2}
+  ]
+}
+```
+
+`d.json`
+
+```json
+{
+  "date": "2026-12-29",
+  "services": [
+    {"name": "auth", "requests": 240, "failed": 18},
+    {"name": "search", "requests": 90, "failed": 9}
+  ]
+}
+```
+
+Expected output.
+
+```text
+$ python3 merge.py
+skipped b.json: not JSON, line 4
+skipped c.json: requests must be a whole number
+merged 2 of 4 files
+$ echo $?
+0
+$ cat out/totals.json
+{
+  "auth": {
+    "failed": 28,
+    "requests": 440
+  },
+  "search": {
+    "failed": 9,
+    "requests": 90
+  },
+  "tasks": {
+    "failed": 5,
+    "requests": 1000
+  }
+}
+```
+
+Self-checks.
+
+- The `auth` total is 440 requests, not 490. The first service in `c.json` is valid and must still not be counted, because the file as a whole was rejected. If you got 490, you added each service as you checked it. Check the whole file, then add.
+- Files are handled in name order, so the two `skipped` lines always appear in that order.
+- `out` doesn’t exist before the first run. Your program creates it. `ls out` shows `totals.json` and nothing else.
+- Run it from the folder above. The output is the same and `out` appears beside the script, not in the folder you ran it from.
+- Empty `inbox` except for `b.json` and delete `out`. The program prints the `skipped` line and `merged 0 of 1 files`, exits with status 1, and doesn’t create `out`.
+- Delete `inbox` altogether. Decide what your program should say, and make sure it’s a sentence and not a traceback you didn’t intend.
+- Find every `except` in your program. For each, name one error it must not catch, and confirm that it doesn’t.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).parent
+INBOX = HERE / "inbox"
+TARGET = HERE / "out" / "totals.json"
+
+
+def read_services(path):
+    with open(path, encoding="utf-8") as file:
+        report = json.load(file)
+    if not isinstance(report, dict):
+        raise ValueError("top level must be an object")
+    services = report.get("services")
+    if not isinstance(services, list):
+        raise ValueError("services must be a list")
+    for service in services:
+        if not isinstance(service, dict):
+            raise ValueError("a service must be an object")
+        if not isinstance(service.get("name"), str):
+            raise ValueError("a service needs a name")
+        for key in ("requests", "failed"):
+            if type(service.get(key)) is not int:
+                raise ValueError(f"{key} must be a whole number")
+    return services
+
+
+def add(totals, services):
+    for service in services:
+        entry = totals.setdefault(
+            service["name"], {"requests": 0, "failed": 0}
+        )
+        entry["requests"] += service["requests"]
+        entry["failed"] += service["failed"]
+
+
+def save(data, path):
+    text = json.dumps(data, indent=2, sort_keys=True) + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(".tmp")
+    temp.write_text(text, encoding="utf-8")
+    temp.replace(path)
+
+
+def main():
+    paths = sorted(INBOX.glob("*.json"))
+    totals = {}
+    merged = 0
+    for path in paths:
+        try:
+            services = read_services(path)
+        except json.JSONDecodeError as error:
+            where = f"line {error.lineno}"
+            print(f"skipped {path.name}: not JSON, {where}")
+            continue
+        except ValueError as error:
+            print(f"skipped {path.name}: {error}")
+            continue
+        add(totals, services)
+        merged += 1
+    print(f"merged {merged} of {len(paths)} files")
+    if not merged:
+        return 1
+    save(totals, TARGET)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+The `try` is inside the loop, so a bad file loses only that file. `read_services` checks everything and returns only if the whole report is good, and `add` runs after it, outside the `try`. That order is what keeps a half-good file from leaving half its numbers in the totals. `setdefault` is the grouping pattern from chapter 4. With no `inbox` folder, `glob` finds nothing, so this version prints `merged 0 of 0 files` and exits with 1. A clearer message for that case would be a reasonable improvement. Neither `except` catches `PermissionError`, `KeyError` or `TypeError`, so an unreadable file or a bug in `add` still stops the run with a traceback.
+
+</details>

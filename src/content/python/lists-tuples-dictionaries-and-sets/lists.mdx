@@ -1,0 +1,147 @@
+Here is what `events.py` prints.
+
+```text
+$ python3 events.py
+7 received
+5 unique
+auth 2 ['timeout', 'restart']
+tasks 2 ['error', 'error']
+billing 1 ['timeout']
+```
+
+Two repeats were dropped. `tasks` kept both of its errors, because they had different IDs. Each pile lists its kinds in the order they arrived. That pile is a **list**, and you’ve been using lists since chapter 1. Now look at what one can do.
+
+A list is a row of values in a fixed order. You write it with square brackets. Try these at the prompt.
+
+```text
+>>> kinds = ["timeout", "error", "restart"]
+>>> kinds[0]
+'timeout'
+>>> kinds[-1]
+'restart'
+>>> kinds[0:2]
+['timeout', 'error']
+>>> len(kinds)
+3
+>>> "error" in kinds
+True
+>>> "deploy" not in kinds
+True
+```
+
+Positions and slices work exactly as they did for text in chapter 2. Counting starts at 0, `-1` is the last item, and a slice leaves out its stop. `in` asks “is this value somewhere in the list?” and answers `True` or `False`.
+
+**Asking for a position that doesn’t exist is an error.**
+
+```text
+>>> kinds[3]
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+IndexError: list index out of range
+>>> kinds[1:99]
+['error', 'restart']
+```
+
+Three items sit at positions 0, 1 and 2, so position 3 raises `IndexError`. JavaScript would have handed you `undefined` and carried on. A slice doesn’t raise an error: it gives back whatever exists in that range.
+
+**A list can change.** This is the big difference from text. A string can never be altered. A list can grow, shrink and have items replaced, and it’s still the same list.
+
+```text
+>>> kinds.append("error")
+>>> kinds
+['timeout', 'error', 'restart', 'error']
+>>> kinds[0] = "slow"
+>>> kinds.insert(0, "deploy")
+>>> kinds
+['deploy', 'slow', 'error', 'restart', 'error']
+>>> kinds.pop()
+'error'
+>>> kinds.remove("error")
+>>> kinds
+['deploy', 'slow', 'restart']
+```
+
+`append` adds one item at the end. `insert` puts one in at a position. `pop` takes the last item off and hands it to you. `remove` deletes the first item equal to the value you give. Duplicates are allowed: for a moment the list held `"error"` twice.
+
+A value that can be changed after it’s made is called **mutable**. Lists are mutable. Strings and numbers aren’t.
+
+**A common mistake: these methods change the list and give back nothing.** Predict what this prints.
+
+```python
+kinds = ["timeout", "error"]
+kinds = kinds.append("restart")
+print(kinds)
+kinds.append("deploy")
+```
+
+```text
+$ python3 append_none.py
+None
+Traceback (most recent call last):
+  File "/home/dev/tasks/append_none.py", line 4, in <module>
+    kinds.append("deploy")
+    ^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'append'
+```
+
+`append` did its work on the list and returned `None`. Line 2 then made `kinds` a name for that `None`, and the list was lost. The error only shows up two lines later. In JavaScript, `push` returns the new length, so the same mistake gives you a number. In Python, write `kinds.append("restart")` on its own line and don’t assign the result.
+
+When you see `'NoneType' object has no attribute`, look upwards for an assignment from a method that changes things in place.
+
+**Sorting comes in both styles.**
+
+```text
+>>> codes = [503, 200, 404]
+>>> sorted(codes)
+[200, 404, 503]
+>>> codes
+[503, 200, 404]
+>>> codes.sort()
+>>> codes
+[200, 404, 503]
+>>> sorted(codes, reverse=True)
+[503, 404, 200]
+```
+
+`sorted(codes)` builds a new sorted list and leaves the original alone. `codes.sort()` rearranges the list itself and returns `None`, like `append`. Use `sorted` when someone else may still need the original order.
+
+Numbers are sorted as numbers. JavaScript’s `[10, 9, 1].sort()` gives `[1, 10, 9]` because it compares them as text. Python gives `[1, 9, 10]`. Python also refuses to guess when the list mixes kinds.
+
+```text
+>>> sorted([503, "200"])
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+TypeError: '<' not supported between instances of 'str' and 'int'
+```
+
+**The empty list.** `[]` is a valid list with nothing in it. Looping over it runs zero passes. Asking it for an item fails.
+
+```text
+>>> kinds = []
+>>> len(kinds)
+0
+>>> kinds.pop()
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+IndexError: pop from empty list
+>>> kinds[-1]
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+IndexError: list index out of range
+```
+
+Before you take “the last one” or “the first one”, ask whether there is one. `if kinds:` is the usual guard, since an empty list counts as no.
+
+**From JavaScript.**
+
+| JavaScript | Python |
+| --- | --- |
+| `kinds.push(x)` | `kinds.append(x)` |
+| `kinds.length` | `len(kinds)` |
+| `kinds.includes(x)` | `x in kinds` |
+| `kinds.at(-1)` | `kinds[-1]` |
+| `kinds[99]` gives `undefined` | `kinds[99]` raises `IndexError` |
+| `kinds.indexOf(x)` gives `-1` when missing | `kinds.index(x)` raises `ValueError` when missing |
+| `[1, 2] === [1, 2]` is `false` | `[1, 2] == [1, 2]` is `True` |
+
+The last row is worth a second look. In Python, `==` on two lists compares their contents, item by item and in order. Two separate lists with the same items are equal.

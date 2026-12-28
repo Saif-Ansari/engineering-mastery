@@ -1,0 +1,64 @@
+Try each question before revealing the explanation. The first three are recall. The rest are the kind of question an interviewer or a teammate might ask.
+
+**1. From memory, what command runs `check_responses.py`, and what are its two lines of output?**
+
+<details>
+<summary>Answer</summary>
+
+`python3 check_responses.py`, run from the folder that holds the file. It prints `Checked 5 responses` and then `Server errors: 2`. On Windows the command is usually `python` or `py`.
+
+</details>
+
+**2. In what order do you read a traceback?**
+
+<details>
+<summary>Answer</summary>
+
+Bottom first. The last line gives the error type and message. The `File` line above it gives the file and line number, followed by the line of code. Output printed above the traceback came from lines that ran before the failure.
+
+</details>
+
+**3. Line 9 has a misspelled name and line 4 is missing its colon. What does the run print?**
+
+<details>
+<summary>Answer</summary>
+
+Only the syntax error for line 4. Python checks the whole file before running any of it, so it never reaches line 9. After you fix the colon, the next run prints the first line and then fails with `NameError`.
+
+</details>
+
+**4. A script printed “Checked 5 responses” and then a traceback. A teammate says the script didn’t run. What would you tell them?**
+
+<details>
+<summary>Answer</summary>
+
+It ran up to the failing line. Whatever the earlier lines did has already happened. In this file that’s only a print. In a script that writes files or sends requests, the work may be half done, so check what was completed before running it again.
+
+</details>
+
+**5. What is the difference between a syntax error and an exception?**
+
+<details>
+<summary>Answer</summary>
+
+A syntax error means the file doesn’t follow Python’s grammar. Python finds it before running anything, so there’s no output. An exception is raised while the program runs, when a particular line can’t be carried out. Lines before it have already run.
+
+</details>
+
+**6. You move `print("Server errors:", failed)` up so it sits directly under `failed = failed + 1`, indented level with the `if`. What changes?**
+
+<details>
+<summary>Answer</summary>
+
+The line is now inside the loop, so it runs once for each of the five codes. You’d see five lines showing the count so far: 0, 0, 1, 1 and 2, followed by `Checked 5 responses`. The file is still valid Python. Indentation changed the behavior, with no error to warn you.
+
+</details>
+
+**7. A deploy step runs a Python file and the file raises an exception. How can the step tell that it failed?**
+
+<details>
+<summary>Answer</summary>
+
+Every command reports an exit status when it ends. Python exits with 0 after a normal run and with a non-zero status when an uncaught exception stops it. Tools that run commands check that status. The traceback itself is written for the person reading the log.
+
+</details>

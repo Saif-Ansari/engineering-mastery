@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Three teammates changed or ran the nightly job, and each got a result that pointed away from the real cause. For each one, decide before you choose it: what did the program say, and what exact error was really raised? And which single line would you look at first? This is a simulation. Each result was copied from a real run.
+
+<ScenarioLab title="What went wrong?" prompt="Choose what the teammate saw." options={[
+  {
+    "label": "It says No report yet, and the report is there",
+    "result": "A broad except put the wrong label on a typo.",
+    "explanation": "A teammate tidied main. They merged the three except blocks into one, except Exception, which prints No report yet and returns 1. In the same change they renamed a constant in one place and not the other, so the call now reads load_report(REPORT). Every night since, the job has printed No report yet: report.json, and ls shows report.json in the folder. The real error is NameError: name 'REPORT' is not defined, raised before any file is opened. except Exception took it and printed a message written for a different problem. The clue is a message that contradicts what you can see on disk. Look at the except line first. To find out what’s really raised, change the block for a moment to print(repr(error)), or remove it and read the traceback. Then give each expected error its own except again, and let a NameError crash."
+  },
+  {
+    "label": "Not valid JSON, and the file looks fine",
+    "result": "The file was written with str, not json.dump.",
+    "explanation": "The other team rewrote their exporter. The job now prints Report is not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1). The teammate opens report.json and sees a date, a list of services and the right numbers. Use the position in the message: line 1, column 2, the second character of the file. It’s a single quote. The whole file is {'date': '2026-12-28', 'services': [{'name': 'auth', 'requests': 240, 'failed': 18}]}. That’s how Python prints a dict, and it isn’t JSON. The new exporter does file.write(str(report)). The job is right to refuse it. The fix belongs in the exporter: json.dump(report, file). Don’t repair it on your side by swapping the quotes, which breaks the first time a value contains an apostrophe."
+  },
+  {
+    "label": "Works by hand, fails every night",
+    "result": "The path was relative to the folder the job started in.",
+    "explanation": "The job prints No report yet: report.json every night under the scheduler. Each morning a teammate runs python3 nightly.py from the project folder and it works, with the same report. The script and the file are the same in both runs. The folder the program was started from isn’t. Someone had simplified the top of the file to SOURCE = Path('report.json'). The scheduler starts the job from another folder, so that relative path points at a place with no report in it. The clue is works by hand, fails when something else runs it. Print Path.cwd() and SOURCE.resolve() at the top of main to see both. The fix is SOURCE = Path(__file__).parent / 'report.json'."
+  }
+]} />
+
+The three have the same pattern. The program printed a clear, specific message, and the message was about the wrong thing or told only part of the story. When a handled error doesn’t match what you can see, stop trusting the message and find the exact facts: the exact exception, with `repr(error)` or the full traceback, the exact position, from the line and column, and the exact path, with `Path.cwd()` and `resolve()`. Then ask whether the `except` that produced the message was meant for that error at all.

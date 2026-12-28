@@ -1,0 +1,103 @@
+The reminder script keeps growing. The date arithmetic is useful to other scripts. The report has its own data and formatting. One file is turning into several, and several loose files next to `standup.py`, `where.py` and whatever comes next is hard to manage. The pieces that belong together need a folder and a shared name.
+
+A folder of modules that you import by name is called a **package**. Make one called `reminders` and split the script into it.
+
+```text
+team-tools/
+    reminders/
+        __init__.py
+        dates.py
+        report.py
+    standup.py
+```
+
+`team-tools` is the **project folder**. It’s the folder your terminal is in when you run things. `reminders` is the package inside it.
+
+`reminders/dates.py` holds the two functions that only know about dates.
+
+```python
+from datetime import date
+
+
+def days_left(due, today):
+    return (date.fromisoformat(due) - today).days
+
+
+def label(days):
+    if days < 0:
+        return f"{-days}d overdue"
+    if days == 0:
+        return "due today"
+    return f"due in {days}d"
+```
+
+`reminders/report.py` holds the tasks and builds the report.
+
+```python
+from datetime import date
+
+from .dates import days_left, label
+
+TODAY = date(2026, 12, 28)
+TASKS = [
+    {"title": "Rotate keys", "due": "2026-12-26"},
+    {"title": "Renew cert", "due": "2026-12-30"},
+    {"title": "Add index", "due": "2027-01-15"},
+]
+
+
+def lines(tasks, today):
+    return [
+        f"{t['title']}: {label(days_left(t['due'], today))}"
+        for t in tasks
+    ]
+
+
+def main():
+    for line in lines(TASKS, TODAY):
+        print(line)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+`reminders/__init__.py` is an empty file. Create it and leave it empty.
+
+**Modules in a package have dotted names.** The file `reminders/dates.py` is the module `reminders.dates`. The dot stands where the folder separator would be, and there’s still no `.py`. From outside the package, you import it by that full name. Here is the new `standup.py`.
+
+```python
+from datetime import date
+
+from reminders.dates import days_left, label
+
+left = days_left("2026-12-31", date(2026, 12, 28))
+print("Release:", label(left))
+```
+
+```text
+$ python3 standup.py
+Release: due in 3d
+```
+
+It works because of the search from two sections ago. `standup.py` is in the project folder, so that folder is first on the list. Python finds a folder named `reminders` there, then `dates.py` inside it.
+
+**Inside the package, a leading dot means “this package”.** Line 3 of `report.py` says `from .dates import days_left, label`. Read `.dates` as “the module `dates` that sits next to me”. This is a **relative import**. Two dots would mean the package one level up. The full form, `from reminders.dates import days_left, label`, is an **absolute import** and does the same job here. Relative imports keep working if the package is ever renamed, and they make it obvious which imports are your own code.
+
+**What `__init__.py` is for.** It’s the code of the package itself. Python runs it once, the first time anything from the package is imported, before the module that was asked for. Most are empty, and its presence is what marks the folder as a package on purpose.
+
+Python 3 will import from a folder that has no `__init__.py`. That often surprises people who were told the file is required. Such a folder is treated as a looser kind of package, a namespace package, which exists so that one package name can be spread over several folders. You don’t want that by accident. Tools that look for your code, including the test runner in chapter 10, behave more predictably when the file is there. Add it to every package folder.
+
+**Importing a package doesn’t import what’s in it.**
+
+```text
+>>> import reminders
+>>> reminders.dates
+Traceback (most recent call last):
+  ...
+AttributeError: module 'reminders' has no attribute 'dates'
+```
+
+`import reminders` ran only the empty `__init__.py`. Each module in the folder is loaded when something asks for it by name, with `import reminders.dates` or `from reminders import dates`.
+
+**If you know JavaScript:** `.dates` does the job of `"./dates.js"`, and `__init__.py` is roughly the folder’s `index.js`. The difference is that a Python relative import is counted in packages, and it only works when Python knows which package the file belongs to. The next section shows what happens when it doesn’t.

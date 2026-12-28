@@ -1,0 +1,129 @@
+Another team’s exporter puts a file called `report.json` into a folder every night. It says how many requests each service handled and how many failed.
+
+```json
+{
+  "date": "2026-12-28",
+  "services": [
+    {"name": "auth", "requests": 240, "failed": 18},
+    {"name": "tasks", "requests": 1200, "failed": 12},
+    {"name": "search", "requests": 90, "failed": 9}
+  ]
+}
+```
+
+Your job runs a little later. It reads that file, finds the services whose failure rate is above the 5% budget from chapter 2, and writes `summary.json` for the team dashboard. Here is the whole script, `nightly.py`.
+
+```python
+import json
+
+BUDGET = 0.05
+
+file = open("report.json")
+report = json.load(file)
+file.close()
+
+over = []
+for service in report["services"]:
+    rate = service["failed"] / service["requests"]
+    if rate > BUDGET:
+        over.append(service["name"])
+
+summary = {"date": report["date"], "over": over}
+file = open("summary.json", "w")
+json.dump(summary, file)
+file.close()
+print("Over budget:", over)
+```
+
+```text
+$ python3 nightly.py
+Over budget: ['auth', 'search']
+$ cat summary.json
+{"date": "2026-12-28", "over": ["auth", "search"]}
+```
+
+`cat` prints what a file holds. On Windows the command is `type`.
+
+The loop in the middle is chapters 3 and 4. Six lines are new: the three that read the report and the three that write the summary. Accept them without an explanation for a few minutes. `open` gives you a file, `json.load` turns the JSON text in it into Python lists and dicts, and `json.dump` turns Python values back into JSON text.
+
+The script ran every night for a month. Then it had a bad week.
+
+**Monday: the report never arrived.** The exporter didn’t run.
+
+**Predict before you go on.** `report.json` isn’t there. Which lines of the script run? And what does the dashboard, which reads `summary.json`, show on Monday morning?
+
+```text
+$ python3 nightly.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/nightly.py", line 5, in <module>
+    file = open("report.json")
+           ^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'report.json'
+$ cat summary.json
+{"date": "2026-12-27", "over": ["auth"]}
+```
+
+Four lines ran, and the fifth stopped the program. Nothing after it happened, so `summary.json` is still Sunday’s. The dashboard showed yesterday’s answer and nobody noticed for a day.
+
+**Tuesday: the report was half written.** Your job started while the exporter was still writing. The file ended in the middle of a word.
+
+```text
+$ python3 nightly.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/nightly.py", line 6, in <module>
+    report = json.load(file)
+             ^^^^^^^^^^^^^^^
+  ...
+json.decoder.JSONDecodeError: Unterminated string starting at: line 5 column 23 (char 117)
+```
+
+The `...` stands for a dozen lines from inside Python’s own `json` files, left out here. The first `File` line and the last line are the ones you need.
+
+**Wednesday: the report changed its format.** The other team renamed `services` to `checks`. The file was perfect JSON.
+
+```text
+$ python3 nightly.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/nightly.py", line 10, in <module>
+    for service in report["services"]:
+                   ~~~~~~^^^^^^^^^^^^
+KeyError: 'services'
+```
+
+**Thursday: your own change broke the dashboard.** You added the day the check ran to the summary, with `from datetime import date` at the top.
+
+```python
+summary = {
+    "date": report["date"],
+    "over": over,
+    "checked": date.today(),
+}
+```
+
+```text
+$ python3 nightly.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/nightly.py", line 22, in <module>
+    json.dump(summary, file)
+  ...
+TypeError: Object of type date is not JSON serializable
+$ cat summary.json
+{"date": "2026-12-28", "over": ["auth", "search"], "checked": 
+```
+
+Look at the second half. The summary stops in the middle. The script had already emptied the old file and written part of the new one when the error arrived. The dashboard tried to read that and failed too. This was the worst morning of the four, because your failure became someone else’s.
+
+**Four different problems.** A file that isn’t there. Text that isn’t JSON. JSON that isn’t what you expected. A write that stopped halfway. Three of them weren’t your fault, and all of them are normal. Anything a program reads from outside itself can be missing, broken or different, on any night.
+
+**What this chapter gives you.** The same job, written so that each of those mornings ends with one clear line and a result the dashboard can trust.
+
+```text
+$ python3 nightly.py
+No report yet: report.json
+$ python3 nightly.py
+Report is not valid JSON: Unterminated string starting at: line 5 column 23 (char 117)
+$ python3 nightly.py
+Report has the wrong shape: missing key: services
+```
+
+To get there you need three things. First, what really happens when a line fails, and how to handle exactly the failures you expected while every other error still stops the program with a traceback. Second, how files work: opening, closing, paths, and what turns bytes on a disk into text. Third, JSON: the four functions with nearly the same name, and what a successful read does and doesn’t tell you.

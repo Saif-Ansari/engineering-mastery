@@ -1,0 +1,125 @@
+Before a late batch of events is added, the team wants to keep a snapshot of the grouping as it was. `.copy()` should do it. Predict what the last line prints.
+
+```python
+groups = {
+    "auth": ["timeout"],
+    "tasks": ["error"],
+}
+snapshot = groups.copy()
+
+groups["billing"] = ["timeout"]
+groups["auth"].append("restart")
+
+print(snapshot)
+```
+
+```text
+$ python3 snapshot.py
+{'auth': ['timeout', 'restart'], 'tasks': ['error']}
+```
+
+Half of the copy worked. `billing` isn’t in the snapshot, so the snapshot really is a separate dict. But `restart` is in it, so the list under `auth` isn’t separate at all.
+
+`.copy()` makes a new container and fills it with the same values the old one held. It doesn’t copy those values. Here the values are lists, so both dicts now point at the same two lists.
+
+```text
+groups             snapshot
+"auth"  --+    +-- "auth"
+          v    v
+        ["timeout"]
+
+"tasks" --+    +-- "tasks"
+          v    v
+         ["error"]
+```
+
+Two dicts, each with its own keys. Two lists, each reached from both dicts. You can check it with `is`.
+
+```python
+print(snapshot is groups)
+print(snapshot["auth"] is groups["auth"])
+```
+
+```text
+$ python3 snapshot.py
+False
+True
+```
+
+A copy that goes one level down and no further is called a **shallow copy**. `.copy()`, `list(...)`, `dict(...)` and the slice `[:]` are all shallow.
+
+So the two changes on lines 7 and 8 were different in kind.
+
+- Line 7 added a key to the outer dict `groups`. The snapshot is a different outer dict, so it didn’t notice.
+- Line 8 reached through `groups` to an inner list and changed that list. The snapshot holds the same inner list.
+
+A shallow copy is enough when the values inside are immutable: a dict of counts, a list of strings. It isn’t enough when the values are themselves lists, dicts or sets and someone will change them.
+
+**Copying the inner level too.** Build the new dict yourself and copy each list on the way in.
+
+```python
+groups = {
+    "auth": ["timeout"],
+    "tasks": ["error"],
+}
+
+snapshot = {}
+for service, kinds in groups.items():
+    snapshot[service] = kinds.copy()
+
+groups["billing"] = ["timeout"]
+groups["auth"].append("restart")
+
+print(snapshot)
+```
+
+```text
+$ python3 snapshot.py
+{'auth': ['timeout'], 'tasks': ['error']}
+```
+
+Now each key in the snapshot has its own list. This goes exactly two levels down, which is all this data has. The standard library has a tool, `copy.deepcopy`, that follows every level however deep the nesting goes. It needs an `import`, and chapter 6 comes back to copying.
+
+Often the better answer is to avoid needing a copy. Code that builds new lists and dicts for its results, and leaves the ones it was given alone, has no sharing to worry about.
+
+**The same problem when building.** You want three empty piles, one per service. Predict the output.
+
+```python
+rows = [[]] * 3
+rows[0].append("auth")
+print(rows)
+```
+
+```text
+$ python3 rows.py
+[['auth'], ['auth'], ['auth']]
+```
+
+`* 3` repeats what’s in the outer list three times. What’s in it is one inner list, so you get three positions that all hold that same list. Appending through any of them shows up in all three.
+
+Make three separate lists by running `[]` three times.
+
+```python
+rows = []
+for i in range(3):
+    rows.append([])
+
+rows[0].append("auth")
+print(rows)
+```
+
+```text
+$ python3 rows.py
+[['auth'], [], []]
+```
+
+Every time Python runs `[]`, it builds a fresh empty list. In the first version `[]` ran once. In the second it ran on each of three passes. The same reasoning explains the grouping pattern: `groups[service] = []` runs once per new service, so every service gets its own pile.
+
+`[0] * 3` is safe, by the way. It gives three positions holding the same number, and a number can’t be changed in place.
+
+**How to find sharing when a value changes for no visible reason.** A value changed and you can’t find the line that changed it.
+
+1. Ask which lists or dicts are reachable by more than one route: two names, two keys, a name and a key.
+2. Check a suspect pair with `is`.
+3. Look for the in-place operations from the table in the last section, especially `append`, `sort` and `+=`.
+4. Decide who owns the object. Everyone else gets a copy, or agrees not to change it.

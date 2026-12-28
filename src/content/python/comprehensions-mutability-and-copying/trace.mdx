@@ -1,0 +1,181 @@
+import { PythonSteps } from "../../../activities/PythonSteps"
+
+Here’s a helper from a teammate. It’s meant to build new rows for a reply, with shifted IDs and a `new` tag, and then report on the old ones. It’s twenty-two lines and it uses a list comprehension with a call at the front, one with a filter, a dict comprehension and a copy.
+
+```python
+rows = [
+    {"id": 1, "tags": ["db"]},
+    {"id": 2, "tags": []},
+]
+
+
+def mark(row):
+    out = row.copy()
+    out["id"] = row["id"] + 10
+    out["tags"].append("new")
+    return out
+
+
+new = [mark(r) for r in rows]
+late = [r for r in new
+        if r["id"] > 11]
+size = {r["id"]: len(r["tags"])
+        for r in rows}
+print(size)
+print(new[0]["id"], len(late))
+print(late[0] is new[1])
+print(new[1]["tags"])
+```
+
+Read code that builds and copies with four questions.
+
+- **What does each pair of brackets build?** Line 14 builds a list with one item per row. Lines 15 and 16 build a list that may be shorter. Lines 17 and 18 have a colon at the front, so they build a dict.
+- **What does each front produce: a new object or the same one?** Line 14’s front is a call, so it depends on what `mark` returns. Line 15’s front is bare `r`.
+- **How deep does each copy go?** Line 8 is `row.copy()`, one level. Each row has a list inside it.
+- **Which lines change something, and how many steps from a name the code built?** Line 9 assigns to a key of `out`. Line 10 reads a value out of `out` and appends to it.
+
+**Predict the output.** Write down all four lines. Then answer two more questions. Line 18 loops over `rows`, not `new`. Are the IDs in `rows` still 1 and 2? Are the tag lists in `rows` still the lengths they started with?
+
+Step through to check. This is a simulation of a real run. The page isn’t executing Python. A comprehension is shown one pass at a time, and while `mark` is running the values panel shows its locals first.
+
+<PythonSteps lines={[
+  'rows = [',
+  '    {"id": 1, "tags": ["db"]},',
+  '    {"id": 2, "tags": []},',
+  ']',
+  '',
+  '',
+  'def mark(row):',
+  '    out = row.copy()',
+  '    out["id"] = row["id"] + 10',
+  '    out["tags"].append("new")',
+  '    return out',
+  '',
+  '',
+  'new = [mark(r) for r in rows]',
+  'late = [r for r in new',
+  '        if r["id"] > 11]',
+  'size = {r["id"]: len(r["tags"])',
+  '        for r in rows}',
+  'print(size)',
+  'print(new[0]["id"], len(late))',
+  'print(late[0] is new[1])',
+  'print(new[1]["tags"])',
+]} steps={[
+  { line: -1, why: "Predict all four lines of output, then follow the steps." },
+  { line: 0, values: "rows [{'id': 1, 'tags': ['db']}, {'id': 2, 'tags': []}]", why: "A list of two dicts. Each dict holds a number and a list, so the data is three levels deep." },
+  { line: 6, values: "mark is a function", why: "def stores the body without running it. Python jumps to line 14." },
+  { line: 13, values: "r is rows[0]", why: "The comprehension starts its first pass. r is another name for the first dict in rows. The front is a call, so this line pauses and mark runs." },
+  { line: 7, values: "In mark: row {'id': 1, 'tags': ['db']} · out {'id': 1, 'tags': ['db']}", why: "out is a new dict with the same two values. The number can't change. The list is one list, reachable from row and from out." },
+  { line: 8, values: "In mark: row id 1 · out id 11", why: "Assigning to a key of out. One step from a dict that mark built, so row is untouched and its id is still 1." },
+  { line: 9, values: "In mark: row tags ['db', 'new'] · out tags ['db', 'new']", why: "Two steps. out['tags'] reads the shared list out, and append changes it in place. The row in rows has gained a tag." },
+  { line: 10, values: "In mark: out {'id': 11, 'tags': ['db', 'new']}", why: "return hands out back to line 14, where it becomes the first item of the list being built." },
+  { line: 13, values: "r is rows[1] · rows[0] {'id': 1, 'tags': ['db', 'new']}", why: "Second pass. r now names the second dict, and mark is called again with fresh locals." },
+  { line: 7, values: "In mark: row {'id': 2, 'tags': []} · out {'id': 2, 'tags': []}", why: "Another new dict. Its tags value is the same empty list that row holds." },
+  { line: 8, values: "In mark: row id 2 · out id 12", why: "Only the copy gets the new id." },
+  { line: 9, values: "In mark: row tags ['new'] · out tags ['new']", why: "The shared list is no longer empty, in both dicts." },
+  { line: 10, values: "In mark: out {'id': 12, 'tags': ['new']}", why: "The second item goes back to line 14. There are no rows left." },
+  { line: 13, values: "new [{'id': 11, 'tags': ['db', 'new']}, {'id': 12, 'tags': ['new']}] · rows [{'id': 1, 'tags': ['db', 'new']}, {'id': 2, 'tags': ['new']}]", why: "The comprehension is finished and new gets the list. The name r is gone. rows kept its ids and gained two tags that nobody assigned to it." },
+  { line: 15, values: "r is new[0] · r['id'] 11", why: "A second comprehension, first pass. 11 > 11 is False, so this item is skipped and nothing takes its place." },
+  { line: 15, values: "r is new[1] · r['id'] 12", why: "12 > 11 is True. The front is bare r, so the very dict that new[1] names goes into the list." },
+  { line: 14, values: "late [{'id': 12, 'tags': ['new']}]", why: "late is a new list with one item. That item isn't a copy. It's the same dict as new[1]." },
+  { line: 16, values: "r is rows[0] · size so far {1: 2}", why: "The dict comprehension loops over rows, the originals. The key is the old id, 1. The value is the length of a tag list that mark added to, 2." },
+  { line: 16, values: "r is rows[1] · size so far {1: 2, 2: 1}", why: "Key 2. Its list started empty and now holds one tag." },
+  { line: 16, values: "size {1: 2, 2: 1}", why: "There are no rows left. The dict is complete and gets its name." },
+  { line: 18, values: "size {1: 2, 2: 1}", output: "{1: 2, 2: 1}", why: "The keys show that the ids in rows are unchanged. The values show that the tag lists changed." },
+  { line: 19, values: "new[0]['id'] 11 · len(late) 1", output: "{1: 2, 2: 1}\n11 1", why: "The copies carry the shifted ids, and one of them passed the filter." },
+  { line: 20, values: "late[0] and new[1] are one dict", output: "{1: 2, 2: 1}\n11 1\nTrue", why: "A filter never copies. It decides which of the same objects get in." },
+  { line: 21, values: "new[1]['tags'] ['new'] · rows[1]['tags'] ['new']", output: "{1: 2, 2: 1}\n11 1\nTrue\n['new']", why: "The reply has its tag, as intended. So does the original row, which wasn't intended. The program ends." },
+]} />
+
+**What would change it?** Work each one out before you open the answer.
+
+<details>
+<summary>Line 8 says out = row</summary>
+
+No copy at all. `out` is the row, so line 9 changes the ID in `rows` as well, and `new` is a list of the same two dicts.
+
+```text
+$ python3 builder.py
+{11: 2, 12: 1}
+11 1
+True
+['new']
+```
+
+Only the keys of `size` changed. Compare this with the original output to see exactly what `row.copy()` was protecting: the top-level values, and nothing below them.
+
+</details>
+
+<details>
+<summary>Line 10 says out["tags"] = out["tags"] + ["new"]</summary>
+
+`+` builds a new list, and the assignment stores it under a key of `out`. That’s one step from a dict `mark` built. The rows keep their own lists.
+
+```text
+$ python3 builder.py
+{1: 1, 2: 0}
+11 1
+True
+['new']
+```
+
+This is the targeted copy. One changed line and `mark` no longer touches what it was given.
+
+</details>
+
+<details>
+<summary>Line 16 says if r["id"] > 12]</summary>
+
+Neither ID passes, so `late` is an empty list. A filter that matches nothing isn’t an error. Indexing an empty list is.
+
+```text
+$ python3 builder.py
+{1: 2, 2: 1}
+11 0
+Traceback (most recent call last):
+  File "/home/dev/tasks/builder.py", line 21, in <module>
+    print(late[0] is new[1])
+          ~~~~^^^
+IndexError: list index out of range
+```
+
+Whenever a comprehension has a filter, the code after it has to handle an empty result.
+
+</details>
+
+<details>
+<summary>Line 18 says for r in new}</summary>
+
+Now the dict is built from the copies, so the keys are the shifted IDs. The lengths are the same, because the copies and the originals share their tag lists.
+
+```text
+$ python3 builder.py
+{11: 2, 12: 1}
+11 1
+True
+['new']
+```
+
+The output is the same as the first variation, for a different reason. There, `rows` and `new` held the same dicts. Here they hold different dicts with the same lists inside.
+
+</details>
+
+<details>
+<summary>Line 14 uses round brackets: new = (mark(r) for r in rows)</summary>
+
+Round brackets make a generator, which produces its items only when something asks. Line 14 no longer calls `mark` at all. The calls happen during lines 15 and 16, when `late` loops over `new`. That still happens before `size` is built, so the first line of output is unchanged. Then line 20 tries to index the generator.
+
+```text
+$ python3 builder.py
+{1: 2, 2: 1}
+Traceback (most recent call last):
+  File "/home/dev/tasks/builder.py", line 20, in <module>
+    print(new[0]["id"], len(late))
+          ~~~^^^
+TypeError: 'generator' object is not subscriptable
+```
+
+If you want to keep the items and index them, use square brackets.
+
+</details>

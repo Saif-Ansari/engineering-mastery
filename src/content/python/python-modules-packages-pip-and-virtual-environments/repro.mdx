@@ -1,0 +1,105 @@
+The project works on your machine. A teammate downloads the code, which doesn’t include `.venv`, and gets `No module named 'dateutil'`. They need to know what to install. So will the server that runs the report, and so will you on a new laptop. The project needs to carry that knowledge itself.
+
+**Write the dependencies down.** The convention is a text file in the project folder called `requirements.txt`, with one package per line.
+
+```text
+python-dateutil==4.0.0
+```
+
+The `==` **pins** the version: exactly this one. With only the name, each person gets whatever is newest on the day they install, and the same code can behave differently on two machines. A pin makes the file say what you actually tested.
+
+**Install from the file.** `-r` tells pip to read requirements from a file.
+
+```text
+(.venv) $ python -m pip install -r requirements.txt
+Requirement already satisfied: python-dateutil==4.0.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.txt (line 1)) (4.0.0)
+Requirement already satisfied: tzdata in ./.venv/lib/python3.12/site-packages (from python-dateutil==4.0.0->-r requirements.txt (line 1)) (2026.6)
+```
+
+“Requirement already satisfied” means pip looked in this environment and found the package there, so it did nothing. The path in the message is the `site-packages` it checked. If that path isn’t in your project’s `.venv`, you’re installing for the wrong Python.
+
+**Prove the list is complete.** The only real test is to start from nothing. Delete the environment and rebuild it from the file.
+
+```text
+$ rm -rf .venv
+$ python3 -m venv .venv
+$ source .venv/bin/activate
+(.venv) $ python -m pip install -r requirements.txt
+Collecting python-dateutil==4.0.0 (from -r requirements.txt (line 1))
+  Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil==4.0.0->-r requirements.txt (line 1))
+  Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, python-dateutil
+Successfully installed python-dateutil-4.0.0 tzdata-2026.6
+(.venv) $ python -m reminders
+Rotate keys: 2d overdue
+Renew cert: due in 2d
+Add index: due in 18d
+```
+
+If the program runs after that, a teammate can run it too. If it fails with `ModuleNotFoundError`, you installed something by hand at some point and never wrote it down. Deleting an environment feels risky the first time. It’s meant to be deleted and rebuilt, and rebuilding it often is how you keep the list correct.
+
+**What exactly is installed.** `pip freeze` prints every package in the environment in the same format, with its exact version.
+
+```text
+(.venv) $ python -m pip freeze
+python-dateutil==4.0.0
+tzdata==2026.6
+```
+
+It lists two packages, and your file lists one. Both are reasonable things to record, and they answer different questions.
+
+| | You write it by hand | `pip freeze > requirements.txt` |
+| --- | --- | --- |
+| Lists | the packages your code imports | everything installed, including what those packages need |
+| Good for | reading, and seeing what the project really depends on | getting the identical set of versions everywhere |
+| Watch for | versions of the indirect packages can differ between installs | it records whatever is in the environment, including things you only tried once |
+
+For a small project, a hand-written file with pinned versions is enough. For a service that runs in production, teams want every version fixed, including the indirect ones. A complete file of that kind is called a **lock file**. You’ll meet tools that produce one, such as `uv`, Poetry and `pip-tools`, and a newer file called `pyproject.toml` that many projects use to declare dependencies. They’re all built on the two ideas here: one environment per project, and a written list it can be rebuilt from.
+
+**Changing a dependency.** Edit the line in `requirements.txt`, run `python -m pip install -r requirements.txt` again, and run the program. A version change is a code change. Make it on purpose and test it.
+
+**Tell version control what to leave out.** Two kinds of files in the project are produced by tools and shouldn’t be shared. If you use Git, list them in a `.gitignore` file in the project folder.
+
+```text
+.venv/
+__pycache__/
+```
+
+The environment made for this page holds about 1,700 files and 20 MB for one small dependency. The file that replaces it is one line.
+
+**The finished project.**
+
+```text
+team-tools/
+    .gitignore
+    .venv/
+    reminders/
+        __init__.py
+        __main__.py
+        dates.py
+        report.py
+    requirements.txt
+    standup.py
+```
+
+A teammate needs four commands, which belong in the project’s README.
+
+```text
+$ python3 -m venv .venv
+$ source .venv/bin/activate
+(.venv) $ python -m pip install -r requirements.txt
+(.venv) $ python -m reminders
+```
+
+**If you know JavaScript:**
+
+| JavaScript | Python | What differs |
+| --- | --- | --- |
+| `node_modules/` | `.venv/` | You create `.venv` yourself, and it also decides which `python` runs |
+| `package.json` dependencies | `requirements.txt`, or `pyproject.toml` | `pip install name` doesn’t add a line to the file. You edit it |
+| `package-lock.json` | a full `pip freeze`, or a tool’s lock file | pip alone doesn’t write one |
+| `npm install` | `python -m pip install -r requirements.txt` | Works on the active environment, not the current folder |
+| `npm run report` | `python -m reminders` | The package says how it runs, in `__main__.py` |

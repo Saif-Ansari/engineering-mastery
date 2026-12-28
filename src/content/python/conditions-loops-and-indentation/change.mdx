@@ -1,0 +1,70 @@
+Go back to `triage.py` from the start of the chapter. You’ll make three changes. Predict each result before you run it.
+
+**1. A looser rule.** On line 20, change `0.05` to `0.25`.
+
+Two of the eight responses are server errors. That’s exactly 0.25. Does the page go out?
+
+```text
+$ python3 triage.py
+8 responses: 4 ok, 2 client, 2 server
+Healthy
+```
+
+The question is `>`, “more than”. Exactly on the limit isn’t more than the limit, so the second block is skipped and `else` wins. With `>=` this hour would have paged. Chapter 2 said to test the value that is exactly on the boundary. Now that value decides which block runs.
+
+Put `0.05` back.
+
+**2. An hour with no requests.** Change line 1 to `statuses = []`.
+
+Predict three things. How many times does the loop block run? What does the summary line say? Which of the three final blocks runs?
+
+```text
+$ python3 triage.py
+0 responses: 0 ok, 0 client, 0 server
+No traffic. Nothing to judge.
+```
+
+The loop block ran zero times, so the three counters kept their starting values. Then `total == 0` was yes and the chain stopped there.
+
+That order matters. Swap the first two questions so the file ends like this, and keep the empty list.
+
+```python
+if server_errors / total > 0.05:
+    print("Page the on-call engineer")
+elif total == 0:
+    print("No traffic. Nothing to judge.")
+else:
+    print("Healthy")
+```
+
+```text
+$ python3 triage.py
+0 responses: 0 ok, 0 client, 0 server
+Traceback (most recent call last):
+  File "/home/dev/tasks/triage.py", line 18, in <module>
+    if server_errors / total > 0.05:
+       ~~~~~~~~~~~~~~^~~~~~~
+ZeroDivisionError: division by zero
+```
+
+Python has to work out the first question before it can move to the second, and working it out divides by zero. In the original order, the zero check ran first and the chain stopped before the division was ever attempted. A check that protects later code has to come before that code. This kind of early check is often called a **guard**.
+
+Put the two questions back in their original order and restore the eight codes.
+
+**3. One word.** On line 10, change `elif` to `if`.
+
+The file still looks reasonable. Predict the summary line. Then add up the three counts.
+
+```text
+$ python3 triage.py
+8 responses: 4 ok, 4 client, 2 server
+Page the on-call engineer
+```
+
+Four plus four plus two is ten, from eight responses. With `elif`, a 500 was taken by the first block and the chain stopped. With a fresh `if`, line 10 starts a new question, and 500 is also 400 or more. So each server error is counted twice.
+
+There’s a second effect. The `else` on line 12 now belongs to the second `if` only. It still happens to give the right `ok` count here.
+
+No error appeared and the final decision didn’t change, so nobody would notice from the last line. The check that catches it is a simple one: the groups should add up to the total. Change line 10 back to `elif`.
+
+**Explain it in your own words.** Without looking back, say what happens to the code 404 from the moment the loop hands it over until the next code is taken. Then say why the zero check must be the first question in the final chain. Say it aloud or write it in the note below.

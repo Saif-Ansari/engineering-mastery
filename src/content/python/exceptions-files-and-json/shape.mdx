@@ -1,0 +1,113 @@
+`json.load` succeeded. What do you know?
+
+You know the file held valid JSON. That’s all. You don’t know that it’s an object, that it has the keys you need, or that the values under those keys are of the types your code assumes. Wednesday’s report was valid JSON with a renamed key.
+
+Here is the first script from this chapter run against five reports. Every one of them is valid JSON.
+
+| The report | What the first script did |
+| --- | --- |
+| The top level is a list, not an object | `TypeError: list indices must be integers or slices, not str` |
+| `services` was renamed `checks` | `KeyError: 'services'` |
+| A count arrived as text: `"requests": "240"` | `TypeError: unsupported operand type(s) for /: 'int' and 'str'` |
+| A count is missing: `"failed": null` | `TypeError: unsupported operand type(s) for /: 'NoneType' and 'int'` |
+| The list is empty: `"services": []` | printed `Over budget: []` and wrote a summary |
+
+The first four are confusing. Each traceback points at a line of your arithmetic or your loop, and the real problem is in a file from another team. The person on call reads `list indices must be integers` and starts looking for a bug in the script.
+
+The fifth is worse.
+
+```text
+$ python3 nightly.py
+Over budget: []
+$ cat summary.json
+{"date": "2026-12-28", "over": []}
+```
+
+The exporter failed that night and sent no services at all. Your job reported that nothing is over budget, which the dashboard shows as a healthy system. No check ran. Here’s one more of the same kind: `"failed": true` in place of a number.
+
+```text
+$ python3 nightly.py
+Over budget: ['search']
+```
+
+No error, and `auth` is missing from the list. Python’s `True` counts as 1 in arithmetic, so the rate came out as 1 in 240.
+
+**Check the shape once, where the data enters.** Right after loading, and before any other code touches the data, confirm that it has the form the rest of the program assumes. If it doesn’t, raise one error that says what’s wrong using the words of the file. After that check, the rest of the program can use `report["services"]` freely.
+
+The tool is `isinstance(value, type)`, which asks whether a value is of a given type.
+
+```python
+print(isinstance({"a": 1}, dict))
+print(isinstance([1, 2], dict))
+print(isinstance("240", int))
+print(isinstance(True, int))
+print(type(True) is int)
+print(type(240) is int)
+print(True / 240)
+```
+
+```text
+$ python3 kinds.py
+True
+False
+False
+True
+False
+True
+0.004166666666666667
+```
+
+The fourth line is the surprise behind the `"failed": true` report. In Python’s family tree of types, `bool` sits under `int`, so `isinstance(True, int)` is true, exactly as an `except OSError` catches a `FileNotFoundError`. When a field must be a real number and a boolean would be a mistake, compare the exact type with `type(value) is int`.
+
+Here are the two checking functions for the report.
+
+```python
+def check_service(service, where):
+    if not isinstance(service, dict):
+        raise ValueError(f"{where} must be an object")
+    if not isinstance(service.get("name"), str):
+        raise ValueError(f"{where}.name must be text")
+    for key in ("requests", "failed"):
+        if type(service.get(key)) is not int:
+            field = f"{where}.{key}"
+            raise ValueError(f"{field} must be a whole number")
+
+
+def check_shape(report):
+    if not isinstance(report, dict):
+        raise ValueError("top level must be an object")
+    for key in ("date", "services"):
+        if key not in report:
+            raise ValueError(f"missing key: {key}")
+    if not isinstance(report["date"], str):
+        raise ValueError("date must be text")
+    services = report["services"]
+    if not isinstance(services, list) or not services:
+        raise ValueError("services must be a non-empty list")
+    for i, service in enumerate(services):
+        check_service(service, f"services[{i}]")
+```
+
+Read `check_shape` from the top. Each check makes the next one safe. Only once `report` is known to be a dict is it safe to ask `key not in report`. Only once `services` is known to be a list is it worth looping. In `check_service`, `service.get(key)` returns `None` for a missing key, and `None` fails the type test, so a missing count and a wrong count get the same message without a `KeyError` in between. The `where` argument makes the message say which item, as `services[0]`.
+
+Neither function returns anything. They finish without output or they raise. Run against six reports, with a few lines that load each file, call `check_shape` inside a `try` and print the result:
+
+```text
+$ python3 check.py
+good: ok
+list: top level must be an object
+renamed: missing key: services
+text: services[0].requests must be a whole number
+empty: services must be a non-empty list
+bool: services[0].failed must be a whole number
+```
+
+Every one of the confusing reports now gets a sentence that someone can forward to the other team unchanged. And the two that passed silently are stopped.
+
+**Why `ValueError`?** The data arrived with the right outer type and the wrong content, which is what that type is for. It also lets the caller handle “the report is unusable” with one `except`. You could add a type of your own for it once you’ve read chapter 9.
+
+**How much to check.** Check what your code uses, and nothing else. This script reads `date`, and each service’s `name`, `requests` and `failed`. An extra key it never reads is harmless, and rejecting it would break your job the day the other team adds a field. Be strict about what you depend on and relaxed about the rest.
+
+**Where this goes next.** Checks written by hand are fine for one small file. As the data grows, teams describe the expected shape once and let a library do the checking and write the messages. The FastAPI topic in Backend Engineering uses Pydantic for exactly this, on every incoming request. It’s the same idea as `check_shape`: nothing from outside is trusted until it has been checked where it enters.
+
+**From JavaScript.** `JSON.parse` gives you the same false sense of safety, and TypeScript adds to it: `as Report` after a parse tells the compiler what you hope is there and checks nothing when the code runs. The JavaScript version of this section is a schema library such as Zod. The type tests have equivalents: `isinstance(x, dict)` does the work of `typeof x === "object" && x !== null && !Array.isArray(x)`, and `isinstance(x, list)` is `Array.isArray(x)`.

@@ -1,0 +1,120 @@
+Try each question before revealing the explanation. The first three are recall. The rest are the kind of question an interviewer or a teammate might ask.
+
+**1. From memory, what do `list(range(4))`, `list(range(2, 5))` and `list(range(10, 0, -5))` give?**
+
+<details>
+<summary>Answer</summary>
+
+`[0, 1, 2, 3]`, `[2, 3, 4]` and `[10, 5]`. One number counts up from 0. The stop is always left out, so the last one stops before reaching 0.
+
+</details>
+
+**2. What’s the difference between `break`, `continue` and `pass`?**
+
+<details>
+<summary>Answer</summary>
+
+`break` leaves the innermost loop immediately. `continue` skips the rest of the current pass and starts the next one. `pass` does nothing at all. It exists because a block can’t be empty.
+
+</details>
+
+**3. In an `if`, `elif`, `elif`, `else` chain, how many blocks run?**
+
+<details>
+<summary>Answer</summary>
+
+Exactly one: the first whose question is true, or the `else` if none is. Without an `else`, it can be none.
+
+</details>
+
+**4. A script prints its summary line once for every item instead of once at the end. No error appears. What do you check?**
+
+<details>
+<summary>Answer</summary>
+
+The indentation of the summary line. It’s level with the body of the loop, so it’s part of the block. Moving it back to the same depth as the `for` line makes it run once, after the loop. The half-finished counts in the repeated output are the clue.
+
+</details>
+
+**5. Predict the output, then explain it.**
+
+```python
+status = 503
+
+if status >= 400:
+    kind = "client"
+elif status >= 500:
+    kind = "server"
+
+print(kind)
+```
+
+<details>
+<summary>Answer</summary>
+
+It prints `client`. 503 is 400 or more, so the first block runs and the chain stops. The `elif` can never be reached by any number, because everything that’s 500 or more is also 400 or more. Ask the narrower question first. There’s a second problem: for a status of 200 neither block runs, `kind` is never created and the `print` raises `NameError`.
+
+</details>
+
+**6. A colleague writes `if method == "POST" or "PUT":` and finds the block runs for GET requests too. Why?**
+
+<details>
+<summary>Answer</summary>
+
+`or` joins two complete things: the comparison `method == "POST"` and the string `"PUT"` on its own. A non-empty string counts as true, so the whole question is always true. The fix is `method == "POST" or method == "PUT"`, or `method in ["POST", "PUT"]`. JavaScript’s `||` behaves the same way.
+
+</details>
+
+**7. You come from JavaScript. Name three things about loops and conditions that work differently in Python.**
+
+<details>
+<summary>Answer</summary>
+
+Any three of these. Blocks are marked by a colon and indentation, so changing a line’s depth changes the program. `for x in items` gives the items, like `for...of`, and there’s no three-part `for`, so counting uses `range`. `else if` is spelled `elif`. Names assigned inside an `if` or a loop, including the loop name, are still visible after it. There’s no `do...while`, so people write `while True:` with a `break`. A loop can have an `else` that runs when no `break` happened. An empty list counts as false in a condition.
+
+</details>
+
+**8. When would you choose `while` over `for`?**
+
+<details>
+<summary>Answer</summary>
+
+When the number of passes isn’t known in advance and depends on something that changes as the loop runs: retry until success or a limit, wait until a total passes a budget, read until a stop marker. If you’re going through a known collection or counting a known number of times, `for` is safer, because it handles the start, the stop and the step for you and can’t run forever.
+
+</details>
+
+**9. What does this print when `statuses` is an empty list?**
+
+```python
+for status in statuses:
+    if status >= 500:
+        print("Found one")
+        break
+else:
+    print("None found")
+```
+
+<details>
+<summary>Answer</summary>
+
+`None found`. The block runs zero times, so no `break` happens, and the loop’s `else` runs whenever the loop ends without `break`. That’s the right answer for a search: nothing in an empty list is a server error.
+
+</details>
+
+**10. A retry loop is supposed to make at most three attempts and makes four. How do you find the bug without guessing?**
+
+<details>
+<summary>Answer</summary>
+
+Find the three parts: the starting value, the question and the change. Then check the first and last values by hand. Starting at 0 with `attempt <= 3` gives passes for 0, 1, 2 and 3, which is four. The fix is `attempt < 3`, or start at 1 and keep `<= 3`. Printing the counter at the top of the block for one run confirms it. If the loop only counts, `for attempt in range(3):` removes the question altogether.
+
+</details>
+
+**11. A report works every day and crashes with `ZeroDivisionError` on a night with no requests. The division sits after a loop that counts requests. What happened and what’s the fix?**
+
+<details>
+<summary>Answer</summary>
+
+The list was empty. The loop ran zero times without an error, the count stayed 0 and the line after the loop divided by it. Add a guard before the division: `if total == 0:` with its own message, and do the division in the `else`. The guard has to come first in the chain. If the division is part of an earlier question, Python evaluates it before it ever reaches the zero check.
+
+</details>

@@ -1,0 +1,41 @@
+**“My function printed the answer, so it returned it.”** `print` shows text to a person. Only `return` hands a value to the caller. A function with no `return` gives back `None`.
+
+**“It showed the value at the prompt, so it works.”** The prompt shows returned values and printed text in the same way. Assign the result to a name and look at the name.
+
+**“`None` appeared in my output from nowhere.”** Somewhere a `print` is showing the result of a function that printed for itself and returned nothing. Look for `print(f(...))`.
+
+**“Every path returns.”** Check the path where no `if` matches, and the path where a loop runs zero times. Reaching the end of the body returns `None`.
+
+**“A `return` in a loop gives one result per item.”** `return` ends the function on its first pass. Collect results in a list and return it after the loop.
+
+**“`error_rate` and `error_rate()` are the same.”** Without brackets it’s the function itself, which is never called and always counts as true.
+
+**“I can call a function above its `def`, like in JavaScript.”** A `def` is a line that has to run. Put the calls at the bottom of the file.
+
+**“A missing argument will just be empty.”** Python raises `TypeError` for a missing, extra or misnamed argument. Nothing is filled in silently.
+
+**“The order of arguments is obvious.”** Two numbers in the wrong order raise nothing and give a wrong result. Pass by name when arguments could be swapped.
+
+**“`def add(item, items=[])` starts with an empty list each call.”** The default is built once, when `def` runs, and every call shares it. Default to `None` and build the list inside the body.
+
+**“`if not items:` is the same as `if items is None:`.”** An empty list the caller passed on purpose is also falsy and would be replaced. Use `is None`.
+
+**“A default follows the variable I took it from.”** `limit=budget` copies the value once, at definition. Later changes to `budget` don’t reach it. A name used in the body is looked up on every call.
+
+**“Assigning to a global inside a function changes it.”** It creates a local with the same name and the global stays as it was. Return the new value and assign it in the caller.
+
+**“`UnboundLocalError` is wrong. The variable has a value on line 1.”** An assignment anywhere in the function makes that name local for the whole body. The read came before the local had a value.
+
+**“I’ll use `global` to share state between functions.”** It works and it hides what each function depends on. Pass values in and return values out. Keep globals for constants that never change.
+
+**“A function gets a copy of my list.”** It gets the same list under a second name. `append`, `sort`, `+=` and item assignment inside the function change the caller’s list.
+
+**“`items = []` inside the function empties the caller’s list.”** That rebinds the local name only. `items.clear()` empties the list the caller has.
+
+**“I’ll sort it inside the function. Nobody will notice.”** `rates.sort()` reorders the caller’s list. Use `sorted(rates)` unless changing the argument is the function’s stated job.
+
+**“`sum`, `list` and `id` are fine variable names.”** They hide the built-ins for the rest of that scope, and the next call fails with `'int' object is not callable`.
+
+**“A variable made inside an `if` or `for` stays inside it.”** Only functions make a new scope in this chapter. Names from a block last until the function ends, and don’t exist at all if the block never ran.
+
+**“One long function is simpler than five short ones.”** It’s shorter. It can only be checked by running everything. Small functions with values in and values out can each be asked one question.

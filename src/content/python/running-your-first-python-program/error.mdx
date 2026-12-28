@@ -1,0 +1,28 @@
+Open the file and make one typing mistake. In the last line, change `failed` to `faild`. Save it.
+
+**Predict first.** Will you see no output, one line or two?
+
+```text
+$ python3 check_responses.py
+Checked 5 responses
+Traceback (most recent call last):
+  File "/home/dev/tasks/check_responses.py", line 9, in <module>
+    print("Server errors:", faild)
+                            ^^^^^
+NameError: name 'faild' is not defined. Did you mean: 'failed'?
+```
+
+One line printed. Then Python stopped and explained why. That block is called a **traceback**. It looks confusing the first time. Read it from the bottom.
+
+1. **The last line says what went wrong.** `NameError` is the kind of problem. The text after it gives the detail: nothing called `faild` exists.
+2. **The `File` line says where.** It names the file and line 9. `<module>` means the top level of the file, outside any function. Your folder path will differ from this one.
+3. **The line under it quotes your code.** The `^` marks point at the part Python couldn’t carry out.
+4. **Anything above the traceback already happened.** `Checked 5 responses` appeared because line 8 ran before line 9 failed.
+
+That fourth point matters in backend work. A script that stops halfway may have already done half its job.
+
+Now fix it. Change `faild` back to `failed`, save and run again. You should get both lines back. Always run again after a fix. The second run is the proof.
+
+These examples ran on Python 3.12. Older versions show the same error type and line number with fewer markers and no suggestion. Treat “Did you mean” as a hint. Python doesn’t always offer one.
+
+An error that appears while the program is running is called an **exception**. `NameError` is one of many. You’ll handle them deliberately in a later chapter.

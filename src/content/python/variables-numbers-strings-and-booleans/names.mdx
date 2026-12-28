@@ -1,0 +1,53 @@
+Run the file and compare.
+
+```text
+$ python3 report.py
+task-api: 18 of 240 requests failed
+Error rate: 7.5%
+Healthy: False
+```
+
+Eighteen out of 240 is 0.075. The `:.1%` turned that into `7.5%`. And 7.5% is over the 5% budget, so the answer to “healthy?” is no, which Python writes as `False`.
+
+Now look at how the facts were stored.
+
+```python
+total = 240
+```
+
+Read `=` as “is the name for”. Python creates the value 240, then makes `total` a name for it. From then on, wherever you write `total`, Python uses 240. A name that refers to a value is called a **variable**.
+
+There is no `let` or `const`. A name comes into existence the first time you assign to it. That’s the whole declaration.
+
+**A name can be pointed at something else later.** Predict what this prints.
+
+```python
+retries = 3
+print(retries, type(retries))
+
+retries = "three"
+print(retries, type(retries))
+```
+
+```text
+$ python3 rebind.py
+3 <class 'int'>
+three <class 'str'>
+```
+
+`type` tells you what kind of value a name currently refers to. The first value was a whole number. The second was text. Python accepted both, because the kind belongs to the value. The name is only a label and can refer to any kind of value.
+
+That freedom has a cost you met in chapter 1. Nothing checks your names or kinds before the run. If line 40 expects a number and line 12 quietly put text under that name, you find out when line 40 runs.
+
+**Four kinds of value cover this chapter.**
+
+| Kind | Python calls it | Example | Used for |
+| --- | --- | --- | --- |
+| Whole number | `int` | `240` | Counts, ids, status codes |
+| Decimal number | `float` | `0.05` | Rates, seconds, averages |
+| Text | `str` | `"task-api"` | Names, paths, messages |
+| Yes or no | `bool` | `False` | Decisions |
+
+**Naming.** Python code uses lowercase words joined by underscores, such as `error_rate`. That style is called snake case. JavaScript would write `errorRate`. Python allows that too, but nobody writes it, and matching the convention makes other people’s code easier to read. A name in capitals, such as `MAX_RETRIES`, tells the reader “don’t change this”. Python won’t stop you. It’s an agreement between people.
+
+**Reading a name that doesn’t exist is an error.** JavaScript might hand you `undefined`. Python raises the `NameError` you saw in chapter 1. That’s helpful: a typo stops the program at that line with a clear error.

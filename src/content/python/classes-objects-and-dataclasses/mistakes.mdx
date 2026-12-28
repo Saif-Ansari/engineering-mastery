@@ -1,0 +1,51 @@
+**“A class makes a new object when I write `class`.”** `class` makes the class. An object is made each time the class is called, as `Service("auth", 240, 18)`.
+
+**“`__init__` creates the object.”** Python creates it, empty, and passes it to `__init__` as `self` to be filled in.
+
+**“`self` is a keyword.”** It’s an ordinary parameter name that everyone agrees on. Python passes the object as the first argument whatever the parameter is called.
+
+**“The error says 4 arguments were given and I gave 3, so Python miscounted.”** The object is the extra one. A count that’s one too high means a `def` line is missing `self`.
+
+**“Inside a method I can use `failed` directly.”** A bare name is a local or a file-level name. An attribute is always reached through `self.`.
+
+**“`requests = requests` in `__init__` stores the value.”** It assigns a local name to itself. Only `self.requests = requests` puts it on the object.
+
+**“`auth.over` and `auth.over()` are close enough.”** The first is the method itself, which counts as true in an `if`. Only the second runs it.
+
+**“A class stops me misspelling an attribute.”** It stops you reading one that doesn’t exist. Assigning to a misspelled name creates it with no error.
+
+**“A leading underscore makes an attribute private.”** It’s a request to other programmers. Python enforces nothing.
+
+**“`tags = []` in the class body gives each object a list.”** It makes one list for the class, shared by every object that doesn’t have its own. Make it in `__init__`.
+
+**“`auth.budget = 0.02` changes the budget for the class.”** Assignment through an object creates an attribute on that object. To change the shared value, assign to `Service.budget`.
+
+**“Two objects with the same values are equal.”** Only if the class defines `__eq__`, or is a dataclass. Otherwise `==` means the same object.
+
+**“`is` is a stricter `==`.”** They ask different questions. `==` asks about values, `is` asks whether two names refer to one object.
+
+**“`b = a` gives me a copy to change freely.”** It gives a second name for one object. A change through either name is seen through both.
+
+**“A dataclass is a different kind of thing from a class.”** It’s a class. The decorator writes `__init__`, `__repr__` and `__eq__` once and then does nothing more.
+
+**“I listed the fields, so I have a dataclass.”** Without `@dataclass` above the class, the lines with colons do nothing, and the class takes no arguments.
+
+**“`budget = 0.05` in a dataclass is a field with a default.”** Without a type it’s a class attribute: not an argument, not printed and not compared.
+
+**“`requests: int` makes sure it’s a number.”** An annotation is a note. Python stores it and never checks a value against it.
+
+**“My dataclass validates its data.”** Only if you wrote the checks, in `__post_init__`. And they run when the object is made, not when a field is assigned later.
+
+**“`default_factory=list()`.”** That calls `list` once and passes the result. Pass the function: `default_factory=list`.
+
+**“`default_factory` means my objects never share a list.”** It gives each object a new list when none is passed. Two objects given the same list still share it.
+
+**“`json.dumps` can write my object.”** It writes dicts, lists, text, numbers, `True`, `False` and `None`. Convert first, with `asdict` or a `to_dict` method.
+
+**“`asdict` gives me JSON.”** It gives a dict. A date or a set inside it is passed through unchanged, and `json.dumps` will still refuse it.
+
+**“`Service(**data)` is a safe way to load JSON.”** It fails on an extra key, accepts a wrong type and leaves nested dicts as dicts. Write a function that picks the keys and builds the object.
+
+**“The field says `list[Service]`, so the list holds services.”** It holds whatever was put in it. After `Report(**data)` that’s dicts.
+
+**“Classes are the professional way, so everything should be one.”** A dict is right when the keys are data. A class is for values that belong together under names you chose.

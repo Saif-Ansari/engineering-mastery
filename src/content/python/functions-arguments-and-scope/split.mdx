@@ -1,0 +1,157 @@
+The real feed doesn’t arrive as tidy numbers. Each service sends one line of text: its name, its failures and its requests. Here’s the report as a first working script, written the way chapters 2 to 4 would write it.
+
+```python
+lines = [
+    "auth 18 240",
+    "tasks 12 400",
+    "billing 0 0",
+]
+
+for line in lines:
+    parts = line.split()
+    name = parts[0]
+    failures = int(parts[1])
+    requests = int(parts[2])
+    if requests == 0:
+        rate = 0.0
+    else:
+        rate = failures / requests
+    label = "OVER" if rate > 0.05 else "ok"
+    print(f"{name} {rate:.1%} {label}")
+```
+
+```text
+$ python3 health.py
+auth 7.5% OVER
+tasks 3.0% ok
+billing 0.0% ok
+```
+
+It works, and for seventeen lines it’s fine. Now three requests arrive in one week. The zero rule should say “no data” instead of 0.0%. `auth` needs a tighter budget. And someone wants proof that a rate of exactly 5% counts as ok.
+
+Try answering the third one with this script. The only way is to edit the data, run the whole file and read the screen. Parsing, arithmetic, the decision and the printing are one block, so none of them can be tried alone.
+
+**Find the jobs.** Read the loop body again and name what each group of lines does.
+
+| Lines | Job | Goes in | Comes out |
+| --- | --- | --- | --- |
+| 8 to 11 | Turn one line of text into three values | a string | a name and two numbers |
+| 12 to 15 | Work out the error rate | two numbers | a number |
+| 16 | Decide the label | a rate and a budget | a string |
+| 17 | Build the text of the report line | a name, a rate and a label | a string |
+
+Each of the first three rows becomes a function. The fourth becomes a function that calls the other three. What goes in becomes its parameters. What comes out becomes its `return`. Save this as the new `health.py`.
+
+```python
+def parse_line(line):
+    name, failures, requests = line.split()
+    return name, int(failures), int(requests)
+
+
+def error_rate(failures, requests):
+    if requests == 0:
+        return 0.0
+    return failures / requests
+
+
+def label_for(rate, budget=0.05):
+    return "OVER" if rate > budget else "ok"
+
+
+def report_line(line, budget=0.05):
+    name, failures, requests = parse_line(line)
+    rate = error_rate(failures, requests)
+    label = label_for(rate, budget)
+    return f"{name} {rate:.1%} {label}"
+
+
+def main():
+    lines = [
+        "auth 18 240",
+        "tasks 12 400",
+        "billing 0 0",
+    ]
+    for line in lines:
+        print(report_line(line))
+
+
+main()
+```
+
+The output is identical. The file is longer than the script, and the extra lines are worth it for what changed.
+
+- **Each function has one job and a name that says it.** `report_line` reads like a summary of the old loop body: parse, work out the rate, pick the label, build the text.
+- **Values go in through parameters and come out through `return`.** No function reads or changes a global. You can see everything a function depends on in its first line.
+- **Only `main` prints.** The four functions above it just compute. All contact with the outside world is in one place.
+- **The file’s top level is definitions and one call.** `main` is a convention, not a keyword. It gives the program’s starting point a name and keeps its working names local. In other people’s files the last line is usually written `if __name__ == "__main__":` with `main()` indented under it. Chapter 7 explains that line. Until then, a plain `main()` does the same job.
+
+**Now each piece can be asked a question.** Replace the last line, `main()`, with a function of checks. Each line calls one function with a known input and compares the result with the answer you expect.
+
+```python
+def check():
+    parsed = parse_line("auth 18 240")
+    print(parsed == ("auth", 18, 240))
+    print(error_rate(18, 240) == 0.075)
+    print(error_rate(0, 0) == 0.0)
+    print(label_for(0.05) == "ok")
+    print(label_for(0.03, budget=0.01) == "OVER")
+    line = report_line("tasks 12 400")
+    print(line == "tasks 3.0% ok")
+
+
+check()
+```
+
+```text
+$ python3 health.py
+True
+True
+True
+True
+True
+True
+```
+
+Six questions and six answers of `True`. The fourth one is the proof that was asked for: a rate of exactly 5% is ok. No data had to be edited to find out.
+
+Now suppose someone breaks the zero rule while changing it, and `error_rate` returns 1.0 for zero requests.
+
+```text
+$ python3 health.py
+True
+True
+False
+True
+True
+True
+```
+
+The third check says `False`, and the third check is about `error_rate(0, 0)`. You know which function to open before you’ve read any code. With the one-block script, the same mistake would have shown up as `billing 100.0% OVER` somewhere in a report, on the next night that billing had no requests.
+
+A check on a function that prints would have nothing to compare. This is the practical reason for the rule in the return section.
+
+Chapter 10 turns checks like these into tests that run themselves and report only the failures. The functions don’t change. Code that’s written as small functions with values in and values out is already testable.
+
+One caution about the second check. Comparing floats with `==` worked here because both sides were worked out the same way. Chapter 2 showed that `0.1 + 0.2 == 0.3` is `False`. When a check on a float fails by a tiny amount, compare rounded values.
+
+**Say what a function is for.** A string on the first line of the body is its **docstring**. Python stores it, editors show it when you hover over a call, and `help(error_rate)` prints it.
+
+```python
+def error_rate(failures, requests):
+    """Return failures as a share of requests.
+
+    Zero requests gives 0.0.
+    """
+    if requests == 0:
+        return 0.0
+    return failures / requests
+```
+
+Triple quotes let a string run over several lines. A good docstring says what goes in, what comes out and what happens in the unusual case. It doesn’t repeat the code.
+
+**When to split, and when to stop.**
+
+- If you’d describe a function with “and”, as in “parses the line and decides the label”, it has two jobs.
+- If you’ve pasted the same lines a second time, the third time should be a call.
+- If you can’t check a rule without running the whole program, give that rule its own function.
+- A function that’s one obvious line and used once may not need to exist. Split to make code easier to read and check, not just to have more functions.

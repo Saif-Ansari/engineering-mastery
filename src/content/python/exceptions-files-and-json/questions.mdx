@@ -1,0 +1,241 @@
+Try each question before revealing the explanation. The first three are recall. The rest are the kind of question an interviewer or a teammate might ask.
+
+**1. From memory, name the four blocks of a full `try` statement in order, and say exactly when each one runs.**
+
+<details>
+<summary>Answer</summary>
+
+`try`, `except`, `else`, `finally`. The `try` block always starts. An `except` block runs if a line in the `try` block, or anything it called, raised an error of the type that `except` names, or of a type beneath it in the family. `else` runs only if the `try` block reached its end without raising. `finally` runs in every case: after success, after a handled error, while an unhandled error is on its way out, and before a `return`, `break` or `continue` takes effect.
+
+</details>
+
+**2. What’s the difference between `json.load`, `json.loads`, `json.dump` and `json.dumps`? What does each one take and return?**
+
+<details>
+<summary>Answer</summary>
+
+The `s` stands for string. `json.loads(text)` takes a string of JSON and returns Python values. `json.load(file)` takes an open file and does the same with its contents. `json.dumps(value)` takes Python values and returns a string of JSON. `json.dump(value, file)` writes that JSON into an open file and returns nothing. None of them opens a file for you, so `json.load("report.json")` fails with `'str' object has no attribute 'read'`.
+
+</details>
+
+**3. What do the modes `"r"`, `"w"`, `"a"` and `"x"` do, and which one can destroy data before you’ve written anything?**
+
+<details>
+<summary>Answer</summary>
+
+`"r"` opens for reading and raises `FileNotFoundError` if the file is missing. It’s the default. `"w"` opens for writing, creates the file if needed, and empties an existing file the moment it opens. `"a"` keeps what’s there and writes at the end. `"x"` creates a new file and raises `FileExistsError` if one already exists. `"w"` is the destructive one: a program that opens with `"w"` and then fails leaves an empty or partial file.
+
+</details>
+
+**4. Predict the output, including what stops the program.**
+
+```python
+def read(values, i):
+    try:
+        print("A")
+        return values[i]
+    except IndexError:
+        print("B")
+        return None
+    else:
+        print("C")
+    finally:
+        print("D")
+
+
+print(read([10, 20], 1))
+print(read([10, 20], 5))
+print(read({}, 1))
+```
+
+<details>
+<summary>Answer</summary>
+
+```text
+$ python3 quiz.py
+A
+D
+20
+A
+B
+D
+None
+A
+D
+Traceback (most recent call last):
+  File "/home/dev/nightly/quiz.py", line 16, in <module>
+    print(read({}, 1))
+          ^^^^^^^^^^^
+  File "/home/dev/nightly/quiz.py", line 4, in read
+    return values[i]
+           ~~~~~~^^^
+KeyError: 1
+```
+
+`C` never prints. The `else` block runs only when the `try` block reaches its end, and here the `try` block always leaves through `return` or an error. In the first call, `finally` prints `D` after the return value is ready and before the caller receives it. In the second, the list has no position 5: `IndexError`, handled, then `D`. In the third, a dict with a missing key raises `KeyError`. That’s a sibling of `IndexError` under `LookupError`, not a child of it, so the `except` doesn’t match. `D` still prints as the error passes, and the program ends.
+
+</details>
+
+**5. Predict the output. Then say which of the four inputs the author forgot about.**
+
+```python
+import json
+
+for text in ['{"n": 1}', "[1, 2", '{"m": 1}', '"3"']:
+    try:
+        value = json.loads(text)
+        print(value["n"])
+    except json.JSONDecodeError:
+        print("not JSON")
+    except KeyError:
+        print("no n")
+```
+
+<details>
+<summary>Answer</summary>
+
+```text
+$ python3 quiz.py
+1
+not JSON
+no n
+Traceback (most recent call last):
+  File "/home/dev/nightly/quiz.py", line 6, in <module>
+    print(value["n"])
+          ~~~~~^^^^^
+TypeError: string indices must be integers, not 'str'
+```
+
+The fourth text is valid JSON: a string, `"3"`. `json.loads` returns the Python string `'3'`, and indexing a string with `"n"` is a `TypeError`, which neither `except` names. The author handled “not JSON” and “an object without the key” and forgot “valid JSON that isn’t an object”. The fix isn’t a third `except`. It’s a check after loading: `isinstance(value, dict)`.
+
+</details>
+
+**6. A code review shows this. What’s wrong with it, and when is catching `Exception` acceptable?**
+
+```python
+try:
+    report = load_report(SOURCE)
+    check_shape(report)
+    save(build_summary(report), TARGET)
+except Exception:
+    pass
+```
+
+<details>
+<summary>Answer</summary>
+
+Every failure, expected or not, ends the same way: silently, with nothing written and an exit status of 0. A missing file, a format change, a typo in `build_summary` and a full disk can’t be told apart, and the job looks healthy. The `try` is also far too wide, since it covers four different operations. The repair is to name the errors there’s a plan for, give each a message and a non-zero exit, and let everything else raise. Catching `Exception` is reasonable in one spot: the outermost loop of a long-running worker or server, where one failed job or request mustn’t stop the whole process. Even there the handler records the full traceback and reports the failure. It never uses `pass`.
+
+</details>
+
+**7. What exactly does `with open(path) as file:` guarantee? Name two things people assume it does that it doesn’t.**
+
+<details>
+<summary>Answer</summary>
+
+It guarantees that the file is closed when the block is left, whether by reaching the end, by `return` or by an exception. For a file being written, closing is also what delivers buffered text to disk. It doesn’t catch exceptions: an error inside the block still leaves it and continues outward. It doesn’t undo anything: a file opened with `"w"` was emptied on opening, and if the block fails halfway the file stays half written. It also doesn’t make a scope, so the name `file` still exists afterwards, and it refers to a closed file.
+
+</details>
+
+**8. A colleague’s helper catches every error and returns `None`, “so that callers don’t have to deal with exceptions”. What do you say?**
+
+<details>
+<summary>Answer</summary>
+
+Callers now have to deal with `None`, and nothing forces them to. The one that forgets fails later with `'NoneType' object is not subscriptable`, on a different line, with the original reason thrown away. Or it doesn’t fail and computes with the wrong value. An exception that nobody handles stops the program at the cause, and forgetting to handle it is safe. So the helper should let errors it can’t decide about pass through, or raise a clearer one with `raise … from error`. Returning a fallback is fine when the function really can decide and the fallback is a complete answer, such as an empty dict for an optional settings file.
+
+</details>
+
+**9. `json.load` returned without an error. List what you now know about the data, and what you don’t.**
+
+<details>
+<summary>Answer</summary>
+
+You know the bytes were valid text in the encoding you named, and that the text followed JSON’s grammar. You don’t know whether the top level is an object, a list or a bare number. You don’t know which keys exist, what types their values have, whether a list is empty, or whether a number is plausible. Code that goes straight to `data["services"]` is relying on all of that. The fix is to check the shape once, immediately after loading, and raise one clear error, so that the rest of the program can rely on what it was given.
+
+</details>
+
+**10. Predict the output. Why isn’t the result equal to what went in?**
+
+```python
+import json
+
+before = {"ids": (1, 2), 404: "missing", "seen": None}
+after = json.loads(json.dumps(before))
+print(after)
+print(before == after)
+```
+
+<details>
+<summary>Answer</summary>
+
+```text
+$ python3 quiz.py
+{'ids': [1, 2], '404': 'missing', 'seen': None}
+False
+```
+
+JSON has no tuple, so the tuple was written as an array and came back as a list. JSON keys are always strings, so the key `404` came back as `"404"`. `None` was kept, as `null`. Code that later does `after[404]` gets a `KeyError`. This matters whenever data passes through JSON on its way somewhere: a cache, a queue, an API. Convert keys back deliberately after loading, or use string keys from the start.
+
+</details>
+
+**11. Why pass `encoding="utf-8"` to `open`? What does Python do if you leave it out?**
+
+<details>
+<summary>Answer</summary>
+
+A file holds bytes, and an encoding is the table that maps them to characters. If the reader uses a different table from the writer, you get a `UnicodeDecodeError`, or worse, wrong characters with no error. Up to Python 3.14, leaving the argument out means “whatever this machine’s locale says”: UTF-8 on most Linux and macOS systems, and often a regional encoding on Windows. So the same code can work on one machine and fail on another. From Python 3.15 the default is UTF-8 everywhere. Writing the argument makes the code mean the same thing on every version and machine. For JSON it’s always the right value, because the JSON standard requires UTF-8 for data exchanged between systems.
+
+</details>
+
+**12. How do you write a file so that another program reading it never sees half of it? Why does it work, and what can still go wrong?**
+
+<details>
+<summary>Answer</summary>
+
+Build the complete contents in memory first, for JSON with `dumps`, so that conversion errors happen before any file is touched. Write them to a temporary file in the same folder as the target. Then rename the temporary file over the target with `Path.replace` or `os.replace`. The rename is a single step for the operating system, so a reader finds either the whole old file or the whole new one. It works only when both names are on the same filesystem, which is why the temporary file sits beside the target. What’s left: a crash can leave a leftover temporary file behind, and two writers using the same temporary name can interfere with each other. On Windows the replace can fail if another program holds the target open.
+
+</details>
+
+**13. This looks careful. What’s wrong with it, and what would you write?**
+
+```python
+if SOURCE.exists():
+    text = SOURCE.read_text(encoding="utf-8")
+else:
+    print("No report yet")
+```
+
+<details>
+<summary>Answer</summary>
+
+There are two steps, and the files can change between them: the file can be deleted or replaced after `exists()` returned true, and the read then raises anyway. `exists()` also says nothing about whether the file can be read, so a `PermissionError` is still possible. And `text` is undefined on the `else` path, so later code fails with `NameError`. Python’s usual style is to attempt the operation and handle the specific failure: put the read in a `try`, catch `FileNotFoundError`, and decide there what happens next. It’s one operation, so there’s no gap.
+
+</details>
+
+**14. You know JavaScript. Name three things in this chapter that will surprise you in Python.**
+
+<details>
+<summary>Answer</summary>
+
+Any three of these. Python raises where JavaScript returns a quiet value: a missing dict key is a `KeyError` and not `undefined`, dividing by zero is an error and not `Infinity`, and `int("12 requests")` fails where `parseInt` returns 12. `except` names a type and catches only that family, where `catch` takes everything, so you must drop the habit of catching everything. `try` has an `else` block, which has no equivalent. `json.dumps` puts spaces after colons and commas and refuses a date, where `JSON.stringify` writes compact text and converts a `Date`. `json.load` and `json.loads` are two functions, one for files and one for strings. Reading a file gives text by default and you ask for bytes, the reverse of Node’s `readFileSync`. Bad JSON raises a kind of `ValueError`, not a `SyntaxError`. And `with` has no common equivalent: it’s how Python closes what you open.
+
+</details>
+
+**15. A traceback has two parts, joined by a sentence. What’s the difference between “The above exception was the direct cause of the following exception” and “During handling of the above exception, another exception occurred”?**
+
+<details>
+<summary>Answer</summary>
+
+Both show two exceptions, and in both the last one is what ended the program. “Direct cause” appears when the code wrote `raise NewError(…) from error` on purpose: a low-level error was translated into one that makes sense to the caller, with the original attached. “During handling” appears when a second error was raised inside an `except` block without `from`. Sometimes that’s a deliberate `raise` where the author forgot `from`. Often it’s a bug in the handler itself, such as a misspelled name in the message. In that case the first traceback is the original problem and the second is the bug to fix first, since it’s hiding how the first would have been handled.
+
+</details>
+
+**16. A nightly job catches a missing input file, prints a friendly message and ends. Monitoring shows it green every night for a week, and the data it produces is a week old. What went wrong in the design, and what would you change?**
+
+<details>
+<summary>Answer</summary>
+
+The job treated “I couldn’t do my work” as success. It handled the exception, and it ended with exit status 0, so the scheduler had nothing to report, and the old output file stayed in place looking current. Three changes. Return a non-zero status from every path where the work wasn’t done, with `sys.exit(main())`, so that the scheduler marks the run as failed. Make the output carry its own date, so that any reader can tell how old it is. And decide whether a missing input is normal or not: if it’s expected sometimes, alert only after it’s been missing for longer than a set time. Handling an error means choosing the right outcome, and making the failure invisible is rarely the right one.
+
+</details>

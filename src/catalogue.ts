@@ -56,6 +56,7 @@ export const curriculum = roadmap.map(
       id,
       name,
       items,
+      outline,
       badge,
       total: outline.length,
       path: "/library/" + id,

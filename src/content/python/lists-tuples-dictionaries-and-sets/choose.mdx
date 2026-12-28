@@ -1,0 +1,77 @@
+Four containers, and most tasks could be forced into any of them. Choosing well makes the code shorter and makes its intent obvious to the next reader. Ask what question the code will put to the collection most often.
+
+| The code mostly asks | Use | Written |
+| --- | --- | --- |
+| “What came next? What’s at position 2?” | list | `[a, b]` |
+| “Which fields make up this one thing?” | tuple | `(a, b)` |
+| “What belongs to this name or ID?” | dict | `{k: v}` |
+| “Have I seen this? Which are missing?” | set | `{a, b}` |
+
+And the properties side by side.
+
+| | list | tuple | dict | set |
+| --- | --- | --- | --- | --- |
+| Keeps order | yes | yes | insertion order | no |
+| Allows repeats | yes | yes | values yes, keys no | no |
+| Can change | yes | no | yes | yes |
+| Reach an item by | position | position | key | you can’t |
+| Empty one | `[]` | `()` | `{}` | `set()` |
+
+**Read `events.py` again with this table.**
+
+- `events` is a **list**. Arrival order matters and repeats have to be kept as they came. Throwing them away is the script’s decision, not the container’s.
+- Each event is a **tuple**. Three fixed fields that shouldn’t change after arrival.
+- `seen` is a **set**. The only question is “is this ID in there?”
+- `groups` is a **dict** from a service name to a **list**. The lookup is by name. Each pile keeps its order and its repeats, because two errors are two errors.
+
+Change the question and the container changes. If the team only wanted to know which kinds of problem each service had, each pile would be a set. If they wanted the number of events per service, each value would be a count.
+
+**Why not a list for `seen`?** It would work. `event_id in seen` gives the same answer for a list and a set. The difference is how Python finds the answer.
+
+With a list, Python compares your value with the first item, then the second, and so on until it finds a match or reaches the end. With a set or a dict, it works out the hash and goes almost directly to the right place, however large the collection is.
+
+For seven events you can’t measure the difference. For a real feed you can. On the laptop used to check this chapter, 1,000 lookups for IDs near the end of a 100,000-item list took about 0.7 seconds. The same lookups in a set took about a tenth of a millisecond. This is one measurement on one machine, but the size of the difference is what matters: the list gets slower as it grows and the set doesn’t.
+
+So when a collection exists mainly to be asked `in`, and it may grow, make it a set, or a dict if you also need a value.
+
+**Containers inside containers.** Real data is nested. `groups` is a dict of lists. A JSON response is usually a dict holding lists of dicts. Read such an expression from left to right, one bracket at a time.
+
+```text
+>>> events = [{"id": "e1", "service": "auth"}]
+>>> events[0]
+{'id': 'e1', 'service': 'auth'}
+>>> events[0]["service"]
+'auth'
+```
+
+`events` is a list. `[0]` picks its first item, which is a dict. `["service"]` looks up a key in that dict. When a long chain fails, split it into steps and print each one. The error tells you which bracket failed: `IndexError` for a position in a list or tuple, `KeyError` for a key in a dict.
+
+**Converting.** Each container’s name also turns another collection into that kind.
+
+```text
+>>> tuple(["auth", 2])
+('auth', 2)
+>>> dict([("auth", 2), ("tasks", 3)])
+{'auth': 2, 'tasks': 3}
+```
+
+`list(...)`, `tuple(...)` and `set(...)` take any collection. `dict(...)` takes pairs. `sorted(...)` takes any collection and always returns a list.
+
+**Empty means no.** Every empty container counts as false in a condition, and a container with anything in it counts as true.
+
+```text
+>>> len([]), len(()), len({}), len(set())
+(0, 0, 0, 0)
+>>> bool([]), bool({}), bool(set()), bool([0])
+(False, False, False, True)
+```
+
+`[0]` holds one item, so it’s true, even though that item is zero. In JavaScript an empty array and an empty object are both truthy, so `if (items)` doesn’t test for emptiness there. In Python `if items:` does.
+
+**Signs that you picked the wrong one.**
+
+- You write `record[4]` and have to look up what position 4 means. Use a dict with named keys.
+- You loop over a list to find the item with a certain ID. Use a dict keyed by that ID.
+- You keep checking `if x not in items` before every `append`. You want a set, or a set next to the list.
+- You sort a set before every use, or its order keeps surprising you. You want a list.
+- You keep two lists that must always match, one of names and one of values. Use a dict, or a list of tuples.

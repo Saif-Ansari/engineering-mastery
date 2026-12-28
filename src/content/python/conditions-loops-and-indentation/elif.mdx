@@ -1,0 +1,140 @@
+`if` and `else` handle a yes-or-no choice. Sorting status codes needs more than two answers. That’s the job of `elif`.
+
+```python
+status = 404
+
+if status >= 500:
+    label = "server error"
+elif status >= 400:
+    label = "client error"
+elif status >= 300:
+    label = "redirect"
+else:
+    label = "ok"
+
+print(status, label)
+```
+
+```text
+$ python3 label.py
+404 client error
+```
+
+Python asks the questions from top to bottom and stops at the first yes. It runs that one block and skips the rest of the chain, even if a later question would also be answered yes. `else` catches whatever is left.
+
+Follow 404 through. Is it 500 or more? No. Is it 400 or more? Yes. `label` becomes `"client error"` and Python jumps past the remaining `elif` and the `else`. The question `status >= 300` is never asked, even though the answer would have been yes.
+
+**Test the edges.** A chain of ranges goes wrong at the numbers where one range meets the next. Change line 1 and run each of these.
+
+| `status` | Output |
+| --- | --- |
+| `399` | `399 redirect` |
+| `400` | `400 client error` |
+| `499` | `499 client error` |
+| `500` | `500 server error` |
+
+400 lands in the client group because the question is `>=`, “400 or more”. With `>` it would have continued down the chain to `redirect`.
+
+**Order matters.** A teammate lists the questions in rising order because it looks tidier. Predict the output for 503.
+
+```python
+status = 503
+
+if status >= 300:
+    label = "redirect"
+elif status >= 400:
+    label = "client error"
+elif status >= 500:
+    label = "server error"
+else:
+    label = "ok"
+
+print(status, label)
+```
+
+```text
+$ python3 label.py
+503 redirect
+```
+
+503 is 300 or more, so the first question says yes and the chain stops. The second and third blocks can never run for any number. Put the narrowest question first, or write each range in full, such as `300 <= status < 400`.
+
+**`elif` or a second `if`?** They aren’t the same. Each `if` starts a new, separate question.
+
+```python
+status = 503
+
+if status >= 400:
+    print("client error")
+if status >= 500:
+    print("server error")
+```
+
+```text
+$ python3 two_ifs.py
+client error
+server error
+```
+
+Both blocks ran. Use `elif` when exactly one answer should win. Use separate `if`s when the questions are independent.
+
+**Combining questions.** A request is worth retrying when the server was overloaded (429) or failed (500 and up), and only if there are attempts left.
+
+```python
+status = 429
+attempts = 2
+
+if status == 429 or status >= 500:
+    if attempts < 3:
+        print("Retry")
+    else:
+        print("Give up")
+else:
+    print("No retry needed")
+```
+
+```text
+$ python3 should_retry.py
+Retry
+```
+
+An `if` can sit inside another block. It’s pushed in four more spaces, eight in total. Two levels are easy to read. At three or four, give part of the question a name so the chain needs fewer levels. This version behaves the same.
+
+```python
+retryable = status == 429 or status >= 500
+
+if retryable and attempts < 3:
+    print("Retry")
+elif retryable:
+    print("Give up")
+else:
+    print("No retry needed")
+```
+
+**A common mistake with `or`.** This reads well in English and is wrong in Python.
+
+```text
+>>> status = 200
+>>> status == 500 or 503
+503
+>>> status == 500 or status == 503
+False
+>>> status in [500, 502, 503]
+False
+```
+
+In the first line, `or` joins two separate things: the comparison `status == 500`, and the bare number 503. The comparison is `False`, so `or` hands back 503, and a non-zero number counts as yes. `if status == 500 or 503:` is therefore true for every status. JavaScript’s `||` has the same problem. Repeat the name on both sides, or ask whether the value is `in` a list of options.
+
+**Two things you’ll meet in other people’s code.**
+
+A choice written on one line, for picking between two values:
+
+```text
+>>> ms = 930
+>>> "slow" if ms > 500 else "fast"
+'slow'
+```
+
+Read it as “slow if the time is over 500, otherwise fast”. JavaScript writes the same thing as `ms > 500 ? "slow" : "fast"`. Notice that Python puts the question in the middle.
+
+And `match`, which newer code uses where JavaScript would use `switch`. An `if` chain does the same job and is what you’ll see most, so this subject uses it.

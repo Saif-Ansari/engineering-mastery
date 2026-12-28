@@ -1,0 +1,240 @@
+Three scripts, each from an empty file. The first comes with steps. The second gives you only the behaviour. The third gives you only a brief, a short description of the task, as a ticket would.
+
+For each one: decide which containers you need before you type anything. Then write it, run it, compare with the expected output and try the self-checks. Open the solution only after your version passes them. Your code doesn’t have to match the solution. It has to produce the same output.
+
+**Challenge 1 · Tally.**
+
+The repeats have already been removed from this feed. The team wants to know how often each kind of problem occurred, which services were involved and which kind was most common.
+
+Create `tally.py`. Start with this list.
+
+```python
+events = [
+    ("auth", "timeout"),
+    ("tasks", "error"),
+    ("auth", "timeout"),
+    ("billing", "error"),
+    ("auth", "restart"),
+    ("tasks", "error"),
+]
+```
+
+It should print exactly this.
+
+```text
+$ python3 tally.py
+timeout 2
+error 3
+restart 1
+Services: ['auth', 'tasks', 'billing']
+Most common: error
+```
+
+Steps.
+
+1. Before the loop, create an empty dict for the counts, an empty set for services already seen and an empty list for services in first-seen order.
+2. Loop over the events and unpack each pair into two names.
+3. Inside the loop, add 1 to the count for the kind. Use `.get` with a fallback of 0.
+4. Still inside the loop, if the service isn’t in the set, add it to the set and append it to the list.
+5. After the loop, print each kind with its count, then the list of services.
+6. Find the most common kind with the “best so far” pattern from chapter 3: loop over the counts and keep the kind with the highest count seen up to now.
+
+Self-checks. Change the list and run again.
+
+| Change | Expected output |
+| --- | --- |
+| `events = []` | `Services: []`, then `No events` |
+| The last event is `("tasks", "timeout")` | `timeout 3`, `error 2`, `restart 1`, the same services line, then `Most common: timeout` |
+
+For the empty list, decide where the `No events` message comes from. If you get a traceback instead, look at what your code does after the loop when the dict is empty. Run the original twice as well. If the services line changes between runs, you’re printing the set.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+counts = {}
+seen = set()
+services = []
+
+for service, kind in events:
+    counts[kind] = counts.get(kind, 0) + 1
+    if service not in seen:
+        seen.add(service)
+        services.append(service)
+
+for kind, count in counts.items():
+    print(kind, count)
+print("Services:", services)
+
+if counts:
+    top = ""
+    best = 0
+    for kind, count in counts.items():
+        if count > best:
+            top = kind
+            best = count
+    print("Most common:", top)
+else:
+    print("No events")
+```
+
+The list from the task goes above this. The dict gives the counts and, because it keeps insertion order, prints the kinds as they first appeared. The set answers “seen before?” and the list keeps the order. `if counts:` is the guard for the empty case, since an empty dict counts as no. With `>`, a tie goes to the kind that appeared first. With `>=` it would go to the last.
+
+</details>
+
+**Challenge 2 · Missing heartbeats.**
+
+Every service is supposed to send a short “I’m alive” message, a heartbeat, every minute. Create `heartbeats.py`. It starts with these two lists.
+
+```python
+expected = [
+    "auth", "tasks",
+    "billing", "search",
+]
+beats = [
+    "tasks", "auth", "tasks",
+    "cron", "auth", "tasks",
+]
+```
+
+Expected behaviour.
+
+```text
+$ python3 heartbeats.py
+Missing: ['billing', 'search']
+Unknown: ['cron']
+auth 2
+tasks 3
+```
+
+- `Missing` lists the expected services that sent no heartbeat, in alphabetical order.
+- `Unknown` lists the names that sent a heartbeat and aren’t expected, in alphabetical order.
+- Then one line for each expected service that did report, with its number of heartbeats. These lines follow the order of `expected`, not the order of arrival.
+- The output is identical on every run.
+
+Self-checks.
+
+- With `beats = []` the output is `Missing: ['auth', 'billing', 'search', 'tasks']`, then `Unknown: []`, and no count lines.
+- With `expected` holding only `"tasks"` and `"auth"`, in that order, the output is `Missing: []`, `Unknown: ['cron']`, `tasks 3` and then `auth 2`.
+- Run the original five times. If any line ever changes, find the set whose order is reaching `print`.
+- Does your script ever read a count for a service that sent nothing? Say how it avoids a `KeyError`.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+counts = {}
+for name in beats:
+    counts[name] = counts.get(name, 0) + 1
+
+known = set(expected)
+reported = set(beats)
+
+print("Missing:", sorted(known - reported))
+print("Unknown:", sorted(reported - known))
+for name in expected:
+    if name in counts:
+        print(name, counts[name])
+```
+
+The two lists from the task go above this. Two sets answer “which are in one group and not the other?” in one line each, and `sorted` gives the result a fixed order. The final loop goes over the list `expected`, because a list has the order the task asked for. `if name in counts` protects the lookup on the next line.
+
+</details>
+
+**Challenge 3 · Incident digest.**
+
+The brief: “The feed now sends each event as a dictionary. Some events have no region. Drop events whose ID we’ve already handled. Group the rest by service, in the order each service first appears, and list each service’s kinds without repeats, in the order they first occurred. Count events per region and count the ones without a region as unknown. Then one late event comes in. Keep a snapshot of the grouping from before it, add it, and show the `auth` pile before and after.”
+
+Create `digest.py`. Start from this.
+
+```python
+events = [
+    {"id": "e1", "service": "auth",
+     "kind": "timeout", "region": "eu"},
+    {"id": "e2", "service": "tasks",
+     "kind": "error"},
+    {"id": "e1", "service": "auth",
+     "kind": "timeout", "region": "eu"},
+    {"id": "e3", "service": "auth",
+     "kind": "timeout", "region": "us"},
+    {"id": "e4", "service": "billing",
+     "kind": "error", "region": "eu"},
+    {"id": "e5", "service": "auth",
+     "kind": "restart"},
+    {"id": "e2", "service": "tasks",
+     "kind": "error"},
+]
+late = {"id": "e6", "service": "auth",
+        "kind": "error"}
+```
+
+Expected output.
+
+```text
+$ python3 digest.py
+5 unique of 7
+auth ['timeout', 'restart']
+tasks ['error']
+billing ['error']
+Regions: {'eu': 2, 'unknown': 2, 'us': 1}
+Before: ['timeout', 'restart']
+After: ['timeout', 'restart', 'error']
+```
+
+The late event is added to the grouping only. It doesn’t change the first five lines.
+
+Self-checks.
+
+- With `events = []` the output is `0 unique of 0`, `Regions: {}`, `Before: []` and `After: ['error']`, with no traceback.
+- Change the late event’s service to `"search"`. `Before` and `After` both show `['timeout', 'restart']`, because `auth` didn’t change.
+- If your `Before` line shows `error`, your snapshot shares its lists with the grouping. Find the line that made the snapshot.
+- `e1` and `e3` are both `auth` timeouts with different IDs. Why does `auth` show `timeout` once, while the unique count still treats them as two events?
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+seen = set()
+groups = {}
+regions = {}
+
+for event in events:
+    if event["id"] in seen:
+        continue
+    seen.add(event["id"])
+
+    service = event["service"]
+    if service not in groups:
+        groups[service] = []
+    if event["kind"] not in groups[service]:
+        groups[service].append(event["kind"])
+
+    region = event.get("region", "unknown")
+    old = regions.get(region, 0)
+    regions[region] = old + 1
+
+print(len(seen), "unique of", len(events))
+for service, kinds in groups.items():
+    print(service, kinds)
+print("Regions:", regions)
+
+snapshot = {}
+for service, kinds in groups.items():
+    snapshot[service] = kinds.copy()
+
+service = late["service"]
+if service not in groups:
+    groups[service] = []
+groups[service].append(late["kind"])
+
+print("Before:", snapshot.get("auth", []))
+print("After:", groups["auth"])
+```
+
+The data from the brief goes above this. Three different treatments of a possibly missing key appear here. `event["id"]` uses square brackets, because an event without an ID is a broken event and should raise an error. `event.get("region", "unknown")` uses a fallback, because the brief says a missing region is normal. `snapshot.get("auth", [])` covers the run in which `auth` never appeared.
+
+Each pile stays a list, since the brief asks for first-seen order, and the `not in` check keeps repeats out. Scanning a list is acceptable here because a service has only a few kinds. `seen` is a set because the number of IDs has no such limit. The snapshot copies each inner list. `groups.copy()` alone would make `Before` and `After` print the same thing.
+
+</details>
+
+**Then break one on purpose.** In any of the three, swap one container for another: make a set a list, or a list a set. Before you run it, say whether you expect an error, a changed order or no visible difference at all.

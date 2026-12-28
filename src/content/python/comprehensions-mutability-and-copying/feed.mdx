@@ -1,0 +1,79 @@
+The page header says “2 open · 13 days of work left”. The service needs a couple of numbers, not a list. Here’s a line from a teammate’s file.
+
+```python
+rows = [
+    {"id": 7, "done": False, "days": 5},
+    {"id": 8, "done": True, "days": 2},
+    {"id": 9, "done": False, "days": 8},
+]
+
+total = sum(row["days"] for row in rows if not row["done"])
+print(total)
+```
+
+```text
+$ python3 header.py
+13
+```
+
+Inside the call to `sum` is something that reads exactly like a comprehension, with no square or curly brackets around it. Read it the way you’ve been reading: “for each row in rows, if it isn’t done, take its days.” Then `sum` adds those up.
+
+You could have written `sum([row["days"] for row in rows if not row["done"]])`, with the square brackets. That builds a whole list, hands it to `sum` and throws it away. Without the brackets, Python hands `sum` the values one at a time and never builds the list. The bracketless form is called a **generator expression**.
+
+For this chapter that’s all you need: **when a function will use the items immediately, the brackets can be left off.** You’ll see it with a few built-in functions that each turn many values into one. Replace the last two lines of `header.py` with these.
+
+```python
+print(sum(1 for row in rows if not row["done"]))
+print(max(row["days"] for row in rows))
+print(any(row["days"] > 7 for row in rows))
+print(all(row["done"] for row in rows))
+print(", ".join(str(row["id"]) for row in rows))
+print(sorted(row["days"] for row in rows))
+```
+
+```text
+$ python3 header.py
+2
+8
+True
+False
+7, 8, 9
+[2, 5, 8]
+```
+
+- `sum(1 for …)` counts the items that pass the filter, by adding a 1 for each.
+- `max(…)` and `min(…)` give the largest and smallest.
+- **`any(…)`** is `True` if at least one item is true. **`all(…)`** is `True` only if every item is. They answer “is any task longer than a week?” and “is everything done?” without a counter or a flag.
+- `", ".join(…)` builds one string. `join` wants strings, which is why the front says `str(row["id"])`.
+- `sorted(…)` does build a list, as it always does.
+
+`any` and `all` stop early. `any` stops at the first true item and `all` at the first false one, the way `break` would in a loop.
+
+**Two edge cases to remember.** Try them on an empty list.
+
+```text
+>>> any(n > 5 for n in [])
+False
+>>> all(n > 5 for n in [])
+True
+>>> sum(n for n in [])
+0
+```
+
+`all` of nothing is `True`. “Every task is done” is true of an empty task list, because no task makes the claim false. If an empty list should count as a failure in your program, check for it separately. `max` and `min` of nothing raise `ValueError`, so guard them as you guarded division in chapter 5.
+
+**On its own, it isn’t a tuple.** Round brackets around a comprehension don’t build a tuple. They build the generator itself, which is a thing that will produce the items when asked.
+
+```text
+>>> halves = (n / 2 for n in [10, 20])
+>>> halves
+<generator object <genexpr> at 0x7f2c1a3e5d80>
+>>> tuple(n / 2 for n in [10, 20])
+(5.0, 10.0)
+```
+
+The address after `at` is different on every run. If you want a tuple, call `tuple(...)`. If you printed something and saw `<generator object …>`, you left off the square brackets or the function that was meant to consume it.
+
+A generator can also be used only once and has no length or positions, so `halves[0]` and `len(halves)` both raise `TypeError`. Advanced Python has a full topic on generators. Until then, use the bracketless form only as the single argument of a call, as on this page, and use square brackets whenever you want to keep the result.
+
+**From JavaScript.** These replace a group of array methods: `any` is `rows.some(…)`, `all` is `rows.every(…)`, and `sum(…)` is the `reduce` you’d write for a total. One difference in habit: `[].every(…)` is also `true`, so the empty case behaves the same in both languages.

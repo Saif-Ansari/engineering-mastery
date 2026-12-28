@@ -1,0 +1,154 @@
+Three scripts, each from an empty file. The first comes with steps. The second gives you only the behaviour. The third gives you only a brief, a short description of the task, as a ticket would.
+
+For each one: write it, run it, compare with the expected output, then try the self-checks. Open the solution only after your version passes them. Your code doesn’t have to match the solution. It has to produce the same output.
+
+**Challenge 1 · Uptime.**
+
+A service reports its uptime as a number of seconds. People want days, hours, minutes and seconds.
+
+Create `uptime.py`. Start with `seconds = 93784`. It should print exactly this.
+
+```text
+$ python3 uptime.py
+1d 2h 3m 4s
+```
+
+Steps.
+
+1. A day has 86400 seconds. Use `//` to get whole days and `%` to get what’s left.
+2. Do the same with what’s left for hours (3600) and minutes (60).
+3. Build the line with one f-string.
+
+Self-checks. Change the first line and run again.
+
+| `seconds` | Expected output |
+| --- | --- |
+| `59` | `0d 0h 0m 59s` |
+| `86400` | `1d 0h 0m 0s` |
+
+If you see `1.0d` or a long decimal, you used `/` somewhere.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+seconds = 93784
+
+days = seconds // 86400
+rest = seconds % 86400
+hours = rest // 3600
+rest = rest % 3600
+minutes = rest // 60
+secs = rest % 60
+
+print(f"{days}d {hours}h {minutes}m {secs}s")
+```
+
+`rest` is given a new value twice. That’s fine. Each time it means “seconds not yet accounted for”.
+
+</details>
+
+**Challenge 2 · Request line.**
+
+Create `request_line.py`. It starts with one messy log line.
+
+```python
+line = "  post /tasks/42 201 1337ms  "
+```
+
+Expected behaviour.
+
+```text
+$ python3 request_line.py
+Method: POST
+Path: /tasks/42
+Status: 201
+Seconds: 1.34
+Slow: True
+```
+
+- The method is shown in capitals whatever case it arrived in.
+- The status must be a number inside your program, even though it prints the same either way.
+- The duration is shown in seconds with two digits after the point.
+- A request is slow when it takes more than one second.
+
+Self-checks.
+
+- Change `1337ms` to `1000ms`. The last two lines should read `Seconds: 1.00` and `Slow: False`. Exactly one second isn’t more than one second.
+- Add `print(type(status))` for a moment. It should say `<class 'int'>`.
+- Remove the spaces at both ends of the line. The output shouldn’t change.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+line = "  post /tasks/42 201 1337ms  "
+
+parts = line.split()
+method = parts[0].upper()
+path = parts[1]
+status = int(parts[2])
+seconds = int(parts[3].replace("ms", "")) / 1000
+slow = seconds > 1
+
+print(f"Method: {method}")
+print(f"Path: {path}")
+print(f"Status: {status}")
+print(f"Seconds: {seconds:.2f}")
+print(f"Slow: {slow}")
+```
+
+`split()` with no separator ignores spaces at the ends, so a separate `strip()` isn’t needed here. The division by 1000 uses `/` on purpose: you want the decimal part.
+
+</details>
+
+**Challenge 3 · Storage quota.**
+
+The brief: “Each account has a storage limit. Given how much is used and the limit, both in MB and both arriving as text, report the share used, what remains and whether to warn the owner. Warn at 70% or more.”
+
+Create `quota.py`. Start from these two lines and don’t remove the quotes.
+
+```python
+used_text = "  750 "
+limit_text = "1024"
+```
+
+Expected output.
+
+```text
+$ python3 quota.py
+Used: 73.2% of 1,024 MB
+Remaining: 274 MB
+Warning: True
+```
+
+Self-checks.
+
+- With `"  700 "` the output is `Used: 68.4% of 1,024 MB`, `Remaining: 324 MB` and `Warning: False`.
+- Work out by hand which whole number of MB is the first to trigger the warning. Test that number and the one below it.
+- Set the limit to `"0"`. Before you run it, name the error type and the line it will point at. This chapter hasn’t given you a way to handle it. Being able to predict it is the goal.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+used_text = "  750 "
+limit_text = "1024"
+
+used = int(used_text)
+limit = int(limit_text)
+
+share = used / limit
+remaining = limit - used
+warning = share >= 0.7
+
+print(f"Used: {share:.1%} of {limit:,} MB")
+print(f"Remaining: {remaining} MB")
+print(f"Warning: {warning}")
+```
+
+The two conversions sit at the top, so every later line works with numbers. The first value to trigger the warning is 717 MB, because 716 / 1024 is just under 0.7. A limit of `"0"` raises `ZeroDivisionError` on the line that divides.
+
+</details>
+
+**Then break one on purpose.** In any of the three, remove an `int(...)` and run it. Before you read the traceback, say whether you expect an error or a quiet wrong answer.

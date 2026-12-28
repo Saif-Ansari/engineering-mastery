@@ -1,0 +1,24 @@
+A file full of text does nothing until a program reads it and carries out the instructions. For Python files, that program is also called `python`. You hand it a file name and it runs the file. If you’ve used `node server.js`, this works the same way.
+
+Save the nine lines as `check_responses.py`. Open a terminal in the folder that holds the file and type the command after the `$`. The `$` stands for your prompt. Don’t type it.
+
+```text
+$ python3 check_responses.py
+Checked 5 responses
+Server errors: 2
+```
+
+Compare that with your prediction. Two things often surprise people. `print` put a space between `Checked`, `5` and `responses` without being asked. And `404` wasn’t counted, because the check only accepts 500 and above.
+
+That’s the whole loop of working with Python: edit the file, save it, run the command, read the output. There is no build step and no project file to create first.
+
+**If the command isn’t found.** Ask which Python you have.
+
+```text
+$ python3 --version
+Python 3.12.3
+```
+
+Your number will differ. Any Python 3 is fine for this chapter. On Windows the command is usually `python` or `py` instead of `python3`. If no command works, install Python 3 from [python.org/downloads](https://www.python.org/downloads/) and come back. You don’t need an editor plugin, a package or a virtual environment yet.
+
+The program that reads and runs your file is called the **interpreter**. From now on, “Python did this” means the interpreter did it while running your file.

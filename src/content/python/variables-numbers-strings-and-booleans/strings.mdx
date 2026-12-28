@@ -1,0 +1,85 @@
+Most of what a backend handles is text: paths, names, headers, log lines. Python calls text a **string**, written `str`. You make one with quotes. Single and double quotes mean the same thing. Pick double and use single only when the text itself contains a double quote.
+
+A string is a row of characters, and each has a position. Counting starts at 0, as in JavaScript.
+
+```text
+>>> path = "/tasks/42"
+>>> len(path)
+9
+>>> path[0]
+'/'
+>>> path[-1]
+'2'
+>>> path[1:6]
+'tasks'
+```
+
+Three things to notice. Length is `len(path)`. There’s no `.length`. A negative position counts from the end, so `-1` is the last character. And `[1:6]` takes a **slice**: start at position 1, stop before position 6. The stop is left out. That feels odd at first, but it means `6 - 1` is the number of characters you get.
+
+The prompt showed `'/'` with quotes. That’s how it tells you the value is a string. `print` shows the text without them.
+
+**Strings come with tools.** You call them with a dot after the value.
+
+```text
+>>> path.startswith("/tasks")
+True
+>>> "42" in path
+True
+>>> path.split("/")
+['', 'tasks', '42']
+>>> "  GET \n".strip()
+'GET'
+>>> path.upper()
+'/TASKS/42'
+>>> path
+'/tasks/42'
+```
+
+`in` asks whether one piece of text appears inside another. `split` cuts the text at each separator and gives back the pieces as a list. The first piece is empty because nothing comes before the first slash. `strip` removes spaces and line endings from both ends. `\n` is how you write a line ending inside quotes.
+
+Now look at the last two lines. `path.upper()` produced capitals, yet `path` is unchanged.
+
+**A string can’t be changed in place.** Every tool gives you a new string and leaves the old one alone. If you want to keep the result, give it a name: `path = path.upper()`. Trying to change one character is an error.
+
+```text
+>>> path[0] = "#"
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+TypeError: 'str' object does not support item assignment
+```
+
+**Building text.** The `f` in front of a quote makes a formatted string, usually called an **f-string**. Anything in braces is worked out and put into the text. It does the job of a JavaScript template literal, with braces and no dollar sign.
+
+After a colon you can say how to show the value.
+
+```python
+service = "task-api"
+seconds = 0.04817
+count = 1234567
+
+print(f"{service} answered in {seconds:.3f} s")
+print(f"{count:,} requests so far")
+print(f"{0.075:.1%} failed")
+print(f"service is {service!r}")
+```
+
+**Predict the four lines**, then check.
+
+```text
+$ python3 formats.py
+task-api answered in 0.048 s
+1,234,567 requests so far
+7.5% failed
+service is 'task-api'
+```
+
+| Written | Meaning |
+| --- | --- |
+| `:.3f` | Three digits after the point |
+| `:,` | Commas between thousands |
+| `:.1%` | Multiply by 100, one digit after the point, add `%` |
+| `!r` | Show it the way the prompt would, quotes included |
+
+`!r` helps when you debug. If a name holds `"GET "` with an extra space, plain printing hides it and `!r` shows it.
+
+Formatting changes what is displayed. The value under `seconds` is still 0.04817.

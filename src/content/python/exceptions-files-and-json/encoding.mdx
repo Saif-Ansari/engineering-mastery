@@ -1,0 +1,74 @@
+A disk doesn’t store letters. It stores bytes, which are numbers from 0 to 255. Turning text into bytes and back needs an agreed table, called an **encoding**. When the writer and the reader of a file use the same table, you never think about it. When they don’t, you get one of two failures, and it’s worth seeing both once.
+
+```python
+from pathlib import Path
+
+path = Path("city.txt")
+path.write_text("café", encoding="utf-8")
+
+print(len("café"))
+print(path.read_bytes())
+print(path.read_text(encoding="utf-8"))
+print(path.read_text(encoding="cp1252"))
+```
+
+```text
+$ python3 city.py
+4
+b'caf\xc3\xa9'
+café
+cafÃ©
+```
+
+The word has four characters. `read_bytes` shows what’s really in the file: `c`, `a` and `f` take one byte each, and `é` takes two, written here as `\xc3\xa9`. In **UTF-8**, the plain English letters, digits and punctuation take one byte, and everything else takes two to four. UTF-8 can represent every character in every writing system, and it’s the encoding of nearly everything you’ll exchange with other programs.
+
+Read the same bytes with the UTF-8 table and you get `café` back. Read them with `cp1252`, an older table still found on Windows in which every byte is one character, and you get `cafÃ©`. **No error was raised.** Two bytes became two wrong characters. You’ve seen this damage on web pages and in spreadsheets. It’s the dangerous failure, because the program carries on and may save the damaged text.
+
+The other direction raises an error.
+
+```python
+from pathlib import Path
+
+path = Path("city.txt")
+path.write_text("café", encoding="cp1252")
+
+print(path.read_bytes())
+print(path.read_text(encoding="utf-8"))
+```
+
+```text
+$ python3 city.py
+b'caf\xe9'
+Traceback (most recent call last):
+  File "/home/dev/nightly/city.py", line 7, in <module>
+    print(path.read_text(encoding="utf-8"))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ...
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 in position 3: unexpected end of data
+```
+
+In `cp1252`, `é` is the single byte `\xe9`. In UTF-8 that byte starts a character made of several bytes, and here nothing follows it. UTF-8 has rules about which bytes may follow which, and this file breaks them. When you meet `UnicodeDecodeError`, don’t look for a bug in your logic. The file was written with a different encoding from the one you’re reading with.
+
+**So say which one, every time.** The rule for this chapter and for your working life:
+
+```python
+with open(path, encoding="utf-8") as file:
+    text = file.read()
+```
+
+Pass `encoding="utf-8"` whenever you open a file as text, for reading and for writing, and to `read_text` and `write_text`.
+
+**What happens if you leave it out?** That depends on the version of Python, which is the reason not to leave it out.
+
+- Up to Python 3.14, `open` without an encoding uses whatever the operating system is set to. On most Linux and macOS machines that’s UTF-8. On many Windows machines it’s `cp1252` or another regional table. The same script reads the same file differently on two machines, and a common report is “it works on my laptop and breaks on the Windows build server”.
+- From Python 3.15, UTF-8 is the default everywhere, a change described in PEP 686.
+
+Written out, the argument means the same thing on every version and every machine, and it tells the next reader that you thought about it.
+
+**`UnicodeDecodeError` is a `ValueError`.** You saw it in the family tree. An `except ValueError` around a read will catch it, which is right if your plan is “this file is unusable” and misleading if your message says something narrower.
+
+**Bytes mode.** Add `b` to the mode, as in `"rb"` or `"wb"`, and Python does no decoding at all. `read` returns a `bytes` object, shown with a `b` before the quotes. Use it for images, archives and anything that isn’t text. Text files, including JSON, are opened in text mode with an encoding.
+
+**JSON files are UTF-8.** The JSON standard requires UTF-8 for JSON exchanged between systems. So `encoding="utf-8"` is always the right argument for a `.json` file.
+
+**From JavaScript.** In Node, `fs.readFileSync(path)` with no encoding gives you a `Buffer` of bytes, and you write `"utf8"` to get a string. Python’s default is the reverse: you get text unless you ask for bytes. Strings also count differently. `"café".length` and `len("café")` are both 4, but some less common characters count as 2 in JavaScript and 1 in Python, because Python counts whole characters and JavaScript counts 16-bit units.

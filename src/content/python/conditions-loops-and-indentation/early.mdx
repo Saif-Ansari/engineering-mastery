@@ -1,0 +1,118 @@
+So far a loop always ran to its natural end. Two words change that. `break` leaves the loop now. `continue` skips the rest of this pass and goes on to the next one. They mean the same as in JavaScript.
+
+**Stop at the first match.** You want to know whether anything failed, and the first failure is enough.
+
+```python
+statuses = [200, 200, 503, 200, 500]
+
+for status in statuses:
+    if status >= 500:
+        print("First server error:", status)
+        break
+    print("Fine:", status)
+
+print("Done")
+```
+
+**Predict the output.** Does the final 500 get looked at?
+
+```text
+$ python3 first_error.py
+Fine: 200
+Fine: 200
+First server error: 503
+Done
+```
+
+At 503 the `break` ran. Python left the loop at once and went to the first line after it. The last two codes were never examined, and `Fine:` wasn’t printed for 503 because that line comes after the `break`.
+
+**Skip the ones that don’t count.** Load balancers call `/health` every few seconds to see whether the service is alive. There are so many of those requests that they would hide the real numbers.
+
+```python
+paths = ["/tasks", "/health", "/tasks/42", "/health", "/login"]
+
+counted = 0
+for path in paths:
+    if path == "/health":
+        continue
+    counted += 1
+    print("Counting", path)
+
+print("Real requests:", counted)
+```
+
+```text
+$ python3 real_requests.py
+Counting /tasks
+Counting /tasks/42
+Counting /login
+Real requests: 3
+```
+
+`continue` jumps back to the top of the loop and takes the next item. The loop itself keeps going. Putting the “not interested” checks first, each ending in `continue`, keeps the main work at one level of indentation. You could write the same thing with `if path != "/health":` and push the two lines in further.
+
+**Run until told to stop.** Sometimes the natural place to decide is in the middle of the block, after you’ve fetched the next thing. Then people write a loop that would run forever and leave it with `break`.
+
+```python
+jobs = ["resize", "email", "stop", "report"]
+position = 0
+
+while True:
+    job = jobs[position]
+    if job == "stop":
+        break
+    print("Running", job)
+    position += 1
+
+print("Worker stopped")
+```
+
+```text
+$ python3 worker.py
+Running resize
+Running email
+Worker stopped
+```
+
+`while True:` isn’t a mistake when the block contains a `break` that will be reached. This is also what Python uses in place of `do ... while`: the block runs at least once and decides for itself when to leave. Check the exit, though. Take `"stop"` out of the list and this loop reads past the end of the list.
+
+```text
+$ python3 worker.py
+Running resize
+Running email
+Running report
+Traceback (most recent call last):
+  File "/home/dev/tasks/worker.py", line 5, in <module>
+    job = jobs[position]
+          ~~~~^^^^^^^^^^
+IndexError: list index out of range
+```
+
+**`break` leaves one loop only.** If a loop sits inside another loop, `break` ends the inner one and the outer loop carries on with its next item.
+
+**A loop can have an `else`.** You’ll meet this in other people’s code and it surprises nearly everyone.
+
+```python
+statuses = [200, 201, 204]
+
+for status in statuses:
+    if status >= 500:
+        print("Found a server error:", status)
+        break
+else:
+    print("No server errors")
+```
+
+```text
+$ python3 any_errors.py
+No server errors
+```
+
+The `else` lines up with the `for`, so it belongs to the loop and not to the `if`. Its block runs when the loop finished without reaching `break`. Read it as “if we never broke out”. Change 204 to 503 and it’s skipped.
+
+```text
+$ python3 any_errors.py
+Found a server error: 503
+```
+
+JavaScript has nothing like it. It fits one job well: search for something, and do this if it wasn’t found. You don’t have to write it yourself. You do need to recognise it, and to notice which line it’s aligned with.

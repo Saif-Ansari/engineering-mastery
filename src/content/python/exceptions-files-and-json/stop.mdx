@@ -1,0 +1,73 @@
+You’ve read tracebacks since chapter 1. Before you handle an error, watch closely what one does. Here are two small functions and three calls.
+
+```python
+def rate(failed, requests):
+    print("working out the rate")
+    return failed / requests
+
+
+def line(name, failed, requests):
+    share = rate(failed, requests)
+    print("rate done")
+    return f"{name}: {share:.1%}"
+
+
+print(line("auth", 18, 240))
+print(line("search", 0, 0))
+print("report finished")
+```
+
+**Predict the output.** The second call divides by zero. Which of the `print` lines still run, and in what order?
+
+```text
+$ python3 stop.py
+working out the rate
+rate done
+auth: 7.5%
+working out the rate
+Traceback (most recent call last):
+  File "/home/dev/nightly/stop.py", line 13, in <module>
+    print(line("search", 0, 0))
+          ^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/stop.py", line 7, in line
+    share = rate(failed, requests)
+            ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/stop.py", line 3, in rate
+    return failed / requests
+           ~~~~~~~^~~~~~~~~~
+ZeroDivisionError: division by zero
+```
+
+The first call works. In the second, `working out the rate` prints, and then three things don’t happen: `rate done` never prints, the `search` line never prints, and `report finished` never prints. Follow it one step at a time.
+
+1. Line 3 can’t produce a value. Python creates an object that describes the problem. Its type is `ZeroDivisionError` and its message is `division by zero`. This object is the **exception**, and creating it this way is called **raising** it.
+2. `rate` stops at once. It doesn’t return a value. It has no result at all.
+3. Python goes back to the caller, `line`, at line 7, and asks one question: is anything here prepared to handle a `ZeroDivisionError`? Nothing is. So `line` stops too, in the middle of line 7. The assignment to `share` never happens.
+4. The same question is asked at line 13, at the top level of the file. Nothing there either.
+5. There’s nowhere left to go. Python prints the traceback and ends the program.
+
+So an exception is a third way out of a function. A function can reach its end, it can `return`, or it can be stopped by an exception, and then every caller is stopped as well, one after another, until something handles it. That outward journey is called **propagation**.
+
+**The traceback is the record of that journey.** Chapter 5 taught you to read it from the bottom: the last line is what went wrong, and the `File` lines above it are the calls that were waiting, outermost first. Now you know why they’re listed. Each one is a place where Python asked “does anyone here handle this?” and got no answer.
+
+The listings in this chapter come from Python 3.12. Newer versions draw the marks under a traceback line a little differently. The file, the line number, the type and the message are the same.
+
+**The program also reports that it failed.** Every command leaves behind a number, its **exit status**, and `echo $?` shows the status of the command that just ended.
+
+```text
+$ python3 stop.py
+...
+ZeroDivisionError: division by zero
+$ echo $?
+1
+$ python3 nightly.py
+Over budget: ['auth', 'search']
+$ echo $?
+0
+```
+
+Zero means success. Anything else means failure. You never see this number unless you ask, but the tools that run programs for you do: a scheduler, a deploy step, a container. A Python program that ends on an unhandled exception exits with 1. That’s how Monday’s failed job could have been noticed. On Windows PowerShell the command is `echo $LASTEXITCODE`.
+
+**An unhandled exception is not the worst outcome.** It stopped the work at the faulty line, said exactly where and why, and told the scheduler. The worst outcome is a program that carries on with wrong data and reports success. Keep that in mind for the next sections, because handling an error badly is how you get there.
+
+**From JavaScript.** This is `throw`, and each caller stops in turn in the same way. An uncaught error in Node also prints a stack and exits with 1. Two differences matter. Python’s traceback is printed with the failing line last, where Node prints it first. And Python raises in places where JavaScript keeps going: `18 / 0` is `Infinity` in JavaScript, a missing key is `undefined`, and `parseInt("12 requests")` is `12`. In Python all three stop the program, so you’ll meet exceptions more often and earlier, closer to the real cause.

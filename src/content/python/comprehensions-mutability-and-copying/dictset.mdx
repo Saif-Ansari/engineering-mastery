@@ -1,0 +1,128 @@
+The page sends back “task 9 was clicked”. The service has to find row 9, and scanning the whole list for every click is the slow lookup chapter 4 warned about. It would rather build a dict once, with the ID as the key. Here is the loop.
+
+```python
+rows = [
+    {"id": 7, "title": "Rotate keys",
+     "owner": "ana", "done": False},
+    {"id": 8, "title": "Fix login",
+     "owner": "raj", "done": True},
+    {"id": 9, "title": "Add index",
+     "owner": "ana", "done": False},
+]
+
+title_of = {}
+for row in rows:
+    title_of[row["id"]] = row["title"]
+
+print(title_of)
+print(title_of[9])
+```
+
+```text
+$ python3 index.py
+{7: 'Rotate keys', 8: 'Fix login', 9: 'Add index'}
+Add index
+```
+
+The same three pieces are there: an empty container, a `for`, and one line that puts something in. Only the kind of container changed, so only the brackets change. Keep `rows` and replace the loop.
+
+```python
+title_of = {row["id"]: row["title"] for row in rows}
+
+print(title_of)
+print(title_of[9])
+```
+
+```text
+$ python3 index.py
+{7: 'Rotate keys', 8: 'Fix login', 9: 'Add index'}
+Add index
+```
+
+Curly brackets, and a `key: value` pair at the front where the list version had a single expression. That’s a **dict comprehension**. Read it from the `for` as before: “for each row in rows, map its ID to its title.”
+
+A filter goes in the same place as in a list comprehension. Replace the lines below `rows` with this.
+
+```python
+open_title = {
+    row["id"]: row["title"]
+    for row in rows
+    if not row["done"]
+}
+print(open_title)
+```
+
+```text
+$ python3 index.py
+{7: 'Rotate keys', 9: 'Add index'}
+```
+
+**Reshaping a dict you already have.** The source is very often another dict’s `.items()`, with the pair unpacked into two names as in chapter 4. Three shapes cover most of what you’ll read.
+
+```python
+ms = {"auth": 480, "tasks": 95, "billing": 1250}
+
+seconds = {name: t / 1000 for name, t in ms.items()}
+slow = {name: t for name, t in ms.items() if t > 400}
+by_time = {t: name for name, t in ms.items()}
+
+print(seconds)
+print(slow)
+print(by_time)
+```
+
+```text
+$ python3 reshape.py
+{'auth': 0.48, 'tasks': 0.095, 'billing': 1.25}
+{'auth': 480, 'billing': 1250}
+{480: 'auth', 95: 'tasks', 1250: 'billing'}
+```
+
+The first changes every value and keeps the keys. The second keeps some pairs. The third swaps keys and values, which turns “name to time” into “time to name”.
+
+**A repeated key keeps only the last value.** Predict this one. The team wants to see each owner’s task. Back in `index.py`, put this below `rows`.
+
+```python
+task_of = {row["owner"]: row["title"] for row in rows}
+print(task_of)
+print(len(rows), len(task_of))
+```
+
+```text
+$ python3 index.py
+{'ana': 'Add index', 'raj': 'Fix login'}
+3 2
+```
+
+Three rows went in and two entries came out. A dict holds one value per key. `ana` owns two tasks, so the second assignment to `task_of["ana"]` replaced the first, exactly as it would in the loop. No error is raised. `Rotate keys` is simply gone.
+
+The same thing happens when you swap keys and values and two keys shared a value. Before you build a dict with a comprehension, ask whether the key is unique. An ID is. An owner, a status or a date usually isn’t. When one key should collect several values, you want the grouping pattern from chapter 4, and that’s a loop. A later section comes back to it.
+
+**A set comprehension is the same with no colon.** Who owns anything at all? Replace the lines below `rows` again.
+
+```python
+owners = {row["owner"] for row in rows}
+print(sorted(owners))
+print(len(owners))
+```
+
+```text
+$ python3 index.py
+['ana', 'raj']
+2
+```
+
+Curly brackets and a single expression at the front build a set, so each repeated value is stored only once. Chapter 4 showed that a set of strings prints in an order that changes between runs. That’s why this prints `sorted(owners)`, which gives a list in a fixed order.
+
+**Telling the three apart when you read.**
+
+| You see | It builds |
+| --- | --- |
+| `[x for …]` | A list. Keeps order and repeats. |
+| `{k: v for …}` | A dict. A repeated key keeps its last value. |
+| `{x for …}` | A set. Repeats are stored once and order isn’t kept. |
+| `{}` | An empty dict, as in chapter 4. An empty set is `set()`. |
+
+The brackets and the colon tell you the type before you’ve read a single name. That’s the first thing to look at in a comprehension you didn’t write.
+
+**From JavaScript.** There’s no direct equivalent. The nearest spellings are `Object.fromEntries(rows.map(row => [row.id, row.title]))` and `new Set(rows.map(row => row.owner))`. Both build a list of every item first and convert it afterwards. Python builds the dict or the set directly.

@@ -1,0 +1,198 @@
+Try each question before revealing the explanation. The first three are recall. The rest are the kind of question an interviewer or a teammate might ask.
+
+**1. From memory, in what order do you read `[shape(row) for row in rows if row["done"]]`, and which three lines of a loop does it replace?**
+
+<details>
+<summary>Answer</summary>
+
+Read the `for` first, then the `if`, then the front: for each row in rows, if it’s done, take `shape(row)`. It replaces an empty list, a `for` line with an `if` under it, and an `append` whose argument is the front. The brackets stand for the empty list and the `append`.
+
+</details>
+
+**2. An `if` can appear in two places in a comprehension. Where, what does each do, and which one can change the length of the result?**
+
+<details>
+<summary>Answer</summary>
+
+After the `for`, with no `else`, it’s a filter. Items that fail are left out, so the result can be shorter. Before the `for`, always with an `else`, it’s a conditional expression that chooses which value goes in. Every item produces a value, so the length never changes.
+
+</details>
+
+**3. What does `row.copy()` copy? Name three other spellings that copy a dict or a list to the same depth.**
+
+<details>
+<summary>Answer</summary>
+
+It builds a new dict holding the same values as the old one. The values themselves aren’t copied, so a list inside is shared by both. That’s a shallow copy. `dict(row)`, `{**row}`, `list(rows)`, `rows[:]`, `rows.copy()`, `copy.copy(x)` and a comprehension with the bare loop name at the front all go exactly one level.
+
+</details>
+
+**4. Predict the four lines, then explain them.**
+
+```python
+codes = [200, 404, 500, 503]
+a = [n for n in codes if n >= 500]
+b = ["bad" if n >= 500 else "ok" for n in codes]
+c = {n // 100 for n in codes}
+d = {n // 100: n for n in codes}
+print(a)
+print(b)
+print(sorted(c))
+print(d)
+```
+
+<details>
+<summary>Answer</summary>
+
+```text
+[500, 503]
+['ok', 'ok', 'bad', 'bad']
+[2, 4, 5]
+{2: 200, 4: 404, 5: 503}
+```
+
+`a` filters, so two of four items remain. `b` chooses, so all four produce a word. `c` is a set of the hundreds digit, where 500 and 503 both give 5 and are stored once. `d` uses the same expression as a key. 500 put `5: 500` in first, and 503 replaced it, so one code was lost without an error.
+
+</details>
+
+**5. Predict the output, then explain it.**
+
+```python
+pairs = [(a, b) for a in [1, 2] for b in "xy"]
+print(pairs)
+```
+
+<details>
+<summary>Answer</summary>
+
+`[(1, 'x'), (1, 'y'), (2, 'x'), (2, 'y')]`. The `for`s run left to right as nested loops, with the first one outermost. For `a` equal to 1 the inner loop runs through both letters before `a` moves on. If you expected `(1, 'x'), (2, 'x'), …`, you made the right-hand `for` the outer one.
+
+</details>
+
+**6. Predict the output, then explain it.**
+
+```python
+grid = [[0] * 2] * 2
+safe = [[0] * 2 for _ in range(2)]
+grid[0][0] = 1
+safe[0][0] = 1
+print(grid, safe)
+```
+
+<details>
+<summary>Answer</summary>
+
+`[[1, 0], [1, 0]] [[1, 0], [0, 0]]`. In `grid` the inner list was built once and `* 2` put that one list in both positions, so a change through either shows in both. In `safe` the front of the comprehension, `[0] * 2`, runs once per pass and builds a separate row each time. The inner `[0] * 2` is harmless in both, because it repeats a number.
+
+</details>
+
+**7. Predict what `a` is at the end, then explain it.**
+
+```python
+a = {"tags": ["x"], "n": 1}
+b = a.copy()
+b["n"] += 1
+b["tags"] += ["y"]
+print(a)
+```
+
+<details>
+<summary>Answer</summary>
+
+`{'tags': ['x', 'y'], 'n': 1}`. The two `+=` lines look alike and do different things. A number can’t be changed in place, so `b["n"] += 1` works out 2 and stores it under `b`’s key. `a` keeps 1. A list can, so `b["tags"] += ["y"]` extends the one list both dicts hold, and then stores that same list back in `b`. The copy was shallow, and `+=` on a list is an in-place change.
+
+</details>
+
+**8. An interviewer asks: “What’s the difference between a shallow copy and a deep copy, and when would you use each?”**
+
+<details>
+<summary>Answer</summary>
+
+A shallow copy builds one new container and fills it with the same objects the original holds. A deep copy rebuilds the whole structure, so no mutable object is shared at any level. A shallow copy is cheap and correct when the contents are immutable, or when I’ll only add, remove or reorder at the top level. When I need to change one nested field I build new containers along just that path and share the rest. I use `copy.deepcopy` when edits could land at any depth or I don’t control the shape, such as a draft or a test fixture, and I avoid it in code that runs for every request because it copies everything whether or not it will change. I’d add that the best case is needing neither, because the code only reads its input and builds its result new.
+
+</details>
+
+**9. A reviewer sees this and asks for a change. What’s wrong, and what do you write?**
+
+```python
+[labels.append(tag) for tag in new_tags]
+```
+
+<details>
+<summary>Answer</summary>
+
+It uses a comprehension for an action. It does append every tag, and it also builds a list of `None`s, one per tag, that’s thrown away. A reader sees brackets and looks for the result. Write the loop, `for tag in new_tags:` with `labels.append(tag)` under it, or say what’s meant in one call: `labels.extend(new_tags)`. If `labels` belongs to someone else, build a new list instead: `labels = [*labels, *new_tags]`.
+
+</details>
+
+**10. “Comprehensions are faster than loops, so we should always use them.” How do you respond?**
+
+<details>
+<summary>Answer</summary>
+
+They’re usually a little faster, because each item is added by a built-in instruction, where the loop has to look up `append` and call it on every pass. In one measurement on one machine with Python 3.12, building a list of a million squares took about 35 ms with a loop and `append` and about 32 ms with a comprehension. That’s under ten per cent, and it’s rarely the slow part of a service. The reason to choose a comprehension is that it states “build a new list from this one” in a form the reader recognises at once. When it stops being readable, the small speed gain isn’t worth it. And a comprehension that rescans the whole list for every item is far slower than a loop that makes one pass.
+
+</details>
+
+**11. Predict the three lines, then explain them.**
+
+```python
+import copy
+
+shared = ["ops"]
+rows = [
+    {"id": 1, "labels": shared},
+    {"id": 2, "labels": shared},
+]
+deep = copy.deepcopy(rows)
+mine = [
+    {**row, "labels": list(row["labels"])}
+    for row in rows
+]
+print(deep[0]["labels"] is rows[0]["labels"])
+print(deep[0]["labels"] is deep[1]["labels"])
+print(mine[0]["labels"] is mine[1]["labels"])
+```
+
+<details>
+<summary>Answer</summary>
+
+`False`, `True`, `False`. The deep copy shares nothing with the original. But inside the original both rows held one list, and `deepcopy` keeps that arrangement: it copies each object once and reuses the copy, so the two new rows share one new list. The comprehension calls `list(...)` on every pass and gives each row a list of its own. Neither is wrong. It matters when the sharing in the source was itself the bug, because a deep copy keeps that sharing too.
+
+</details>
+
+**12. A health page shows “all services up” while the list of services failed to load and is empty. The check is `all(s["up"] for s in services)`. Explain the result and fix it.**
+
+<details>
+<summary>Answer</summary>
+
+`all` of an empty sequence is `True`, because no item makes the claim false. The check answered “is any service down?” with no, which is correct, and the page read that as “everything is up”. Decide what an empty list means for this page and say it in code: `bool(services) and all(s["up"] for s in services)`, or return a third state such as `"unknown"` when the list is empty. The same care applies to `max` and `min`, which raise `ValueError` on nothing.
+
+</details>
+
+**13. A function receives the stored rows and must return the open ones sorted by ID, without side effects. A teammate wants to start it with `rows = copy.deepcopy(rows)`. What do you say?**
+
+<details>
+<summary>Answer</summary>
+
+No copy is needed, because nothing is changed. `[row for row in rows if not row["done"]]` builds a new list, and `sorted(...)` with a key function builds another. The stored list keeps its order and the dicts are only read. The deep copy would rebuild every row on every call to guard against a change that isn’t there. What the result does share is the dicts themselves, so the caller mustn’t change them. If the caller will, then the place for a copy is where the change happens, and it should cover just the field that changes. I’d ask what the caller does with the result before adding any copy.
+
+</details>
+
+**14. You see `total = (row["ms"] for row in rows)` and, later, `print(total)` shows `<generator object …>` instead of a number. What happened, and what are two fixes?**
+
+<details>
+<summary>Answer</summary>
+
+Round brackets around a comprehension build a generator, an object that will produce the values when something asks for them. Nothing asked, so nothing was added up. Either hand it to the function that was meant to consume it, `total = sum(row["ms"] for row in rows)`, or use square brackets to build a list if the values themselves are wanted. A generator is also empty after one use, so a second `sum` over the same one gives 0.
+
+</details>
+
+**15. You know JavaScript. Name three things in this chapter that will surprise you in Python.**
+
+<details>
+<summary>Answer</summary>
+
+Any three of these. A comprehension is written value first and filter last, the reverse of `.filter(...).map(...)`, and there’s no `.map` method on a list. Braces around a comprehension build a dict or a set depending on a colon, and `{}` is an empty dict, never an empty set. Round brackets around one build a generator, not a tuple or an array. `+=` on a list changes it in place, where JavaScript’s `+=` on an array doesn’t extend it, so `task["labels"] += [...]` on a shallow copy reaches the original. `all([])` is `True`, like `[].every(...)`, but it’s easier to forget when the list sits inside a comprehension. And the habits that stay the same are the ones to rely on: `{**row}` is `{ ...row }`, it’s just as shallow, and `copy.deepcopy` does the job of `structuredClone`.
+
+</details>

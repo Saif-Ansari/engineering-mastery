@@ -1,0 +1,50 @@
+Your phone buzzes. “auth: timeout.” A few seconds later it buzzes again with exactly the same alert. Did the login service fail twice, or did one failure get reported twice?
+
+It matters. Two failures might be the start of an outage. One failure reported twice is not new information.
+
+The task service team runs into this every day. Their services send **events**, short notes such as “auth had a timeout”, to a shared feed. The feed follows a cautious rule: it would rather deliver an event twice than lose it. So when a delivery isn’t confirmed in time, the feed sends the event again. Every event carries an ID, and a repeat carries the same ID as the original.
+
+The team wants a script that reads the feed, throws away the repeats and shows what really happened to each service.
+
+So far your programs kept one value under one name, plus a list you only looped over. This job needs more. It has to remember which IDs it has already seen. It has to keep a separate pile of events for each service. And each event is itself three facts that belong together. Python has four built-in containers for jobs like these, and this script uses all four.
+
+Save it as `events.py`.
+
+```python
+events = [
+    ("e1", "auth", "timeout"),
+    ("e2", "tasks", "error"),
+    ("e1", "auth", "timeout"),
+    ("e3", "tasks", "error"),
+    ("e4", "billing", "timeout"),
+    ("e2", "tasks", "error"),
+    ("e5", "auth", "restart"),
+]
+
+seen = set()
+groups = {}
+
+for event_id, service, kind in events:
+    if event_id in seen:
+        continue
+    seen.add(event_id)
+    if service not in groups:
+        groups[service] = []
+    groups[service].append(kind)
+
+print(len(events), "received")
+print(len(seen), "unique")
+for service, kinds in groups.items():
+    print(service, len(kinds), kinds)
+```
+
+Don’t worry about the new brackets yet. Read it as a story first.
+
+- Lines 1 to 9 are the feed: seven events in the order they arrived. Each one is an ID, a service and a kind of problem.
+- Line 11 starts an empty collection of IDs already handled. Line 12 starts an empty collection of piles, one pile per service.
+- The loop takes one event at a time and gives its three parts three names. If the ID was handled before, `continue` skips it, as in chapter 3. Otherwise the ID is remembered. A service met for the first time gets an empty pile. Then the kind goes on that service’s pile.
+- The last four lines report the counts, then each service with its pile.
+
+Look closely at lines 3 and 5. They say the same thing, `tasks` and `error`, but their IDs differ. Those are two real failures. Lines 2 and 4 share the ID `e1`. That’s one failure, delivered twice.
+
+**Predict before you go on.** Write down every line this prints. Which services appear, in which order, and what’s on each pile?

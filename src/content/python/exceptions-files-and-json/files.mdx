@@ -1,0 +1,201 @@
+The first script used three lines to read a file. Look at them one step at a time. The examples here use a small text file, `events.log`, with one request per line.
+
+```text
+200 /tasks
+500 /tasks
+200 /login
+```
+
+```python
+file = open("events.log")
+text = file.read()
+file.close()
+print(len(text))
+print(text)
+print(repr(text))
+```
+
+```text
+$ python3 read.py
+33
+200 /tasks
+500 /tasks
+200 /login
+
+'200 /tasks\n500 /tasks\n200 /login\n'
+```
+
+**`open` doesn’t read anything.** It asks the operating system for access to the file and returns a **file object**, a handle you read through. `file.read()` is the call that brings the contents into memory, as one string. `file.close()` hands the access back.
+
+The last line of output shows what the text really is: 33 characters, and each line ends with `\n`, the newline character. That’s why printing it leaves a blank line at the end.
+
+**Closing matters, and it’s easy to miss.** The operating system allows a program only a limited number of open files. A long-running service that opens files and doesn’t close them eventually can’t open anything. And if a line between `open` and `close` raises, the `close` is skipped. The last section solved that with `try` and `finally`. This is the shorter spelling.
+
+```python
+with open("events.log") as file:
+    text = file.read()
+print(file.closed)
+print(text.count("\n"), "lines")
+```
+
+```text
+$ python3 read.py
+True
+3 lines
+```
+
+Read `with open(…) as file:` as “open it, call it `file` for the indented block, and close it when the block ends”. The block can end in any way: by reaching its last line, by a `return`, or by an exception. The file is closed in every case.
+
+```python
+try:
+    with open("events.log") as file:
+        number = int(file.readline())
+except ValueError:
+    print("first line is not a number")
+print(file.closed)
+```
+
+```text
+$ python3 read.py
+first line is not a number
+True
+```
+
+`readline` reads one line, here `200 /tasks`, which `int` rejects. The error left the `with` block, the file was closed on the way out, and the error kept going until the `except` outside took it. **`with` doesn’t catch anything.** It guarantees the cleanup and lets the exception continue. It’s `try` and `finally` written for you.
+
+An object that can be used after `with` is called a **context manager**. Files are the first you’ve met. Later you’ll use the same statement for database connections, locks and temporary folders: anything with a “give it back afterwards” step. Whenever you open a file, use `with`.
+
+**The name still exists after the block. The open file doesn’t.** A `with` block makes no new scope, as chapter 5 said of every block, so `file` still exists afterwards. It refers to a closed file.
+
+```python
+with open("events.log") as file:
+    first = file.readline()
+print(first.strip())
+print(file.read())
+```
+
+```text
+$ python3 read.py
+200 /tasks
+Traceback (most recent call last):
+  File "/home/dev/nightly/read.py", line 4, in <module>
+    print(file.read())
+          ^^^^^^^^^^^
+ValueError: I/O operation on closed file.
+```
+
+Do the reading inside the block. Work with what you read after it.
+
+**Line by line.** A file object can be looped over, and each pass gives the next line with its `\n` still attached.
+
+```python
+errors = 0
+with open("events.log") as file:
+    for line in file:
+        status, path = line.split()
+        if status.startswith("5"):
+            errors += 1
+            print("server error on", path)
+print(errors)
+```
+
+```text
+$ python3 errors.py
+server error on /tasks
+1
+```
+
+`split()` with no argument throws the newline away with the other whitespace. When you want the whole line as one string, `line.strip()` removes it. The loop holds one line in memory at a time, so it works the same on a file of three lines and a file of three million. `read()` loads everything at once, which is fine for a small report and not for a day of logs.
+
+**Writing.** The second argument to `open` is the **mode**. Without one you get `"r"`, read.
+
+```python
+with open("notes.txt", "w") as file:
+    file.write("checked auth\n")
+    file.write("checked tasks\n")
+```
+
+```text
+$ python3 notes.py
+$ cat notes.txt
+checked auth
+checked tasks
+$ python3 notes.py
+$ cat notes.txt
+checked auth
+checked tasks
+```
+
+`write` takes a string and adds nothing to it, so you supply each `\n` yourself. Running the script twice still leaves two lines, because of what `"w"` means.
+
+| Mode | Meaning | If the file exists | If it doesn’t |
+| --- | --- | --- | --- |
+| `"r"` | read (the default) | opens it | `FileNotFoundError` |
+| `"w"` | write | **empties it at once** | creates it |
+| `"a"` | append | keeps it and writes at the end | creates it |
+| `"x"` | create | `FileExistsError` | creates it |
+
+Change `"w"` to `"a"` and the second run would leave four lines. Change it to `"x"` and the second run fails with `FileExistsError: [Errno 17] File exists: 'notes.txt'`, which is what you want when overwriting would be a mistake.
+
+**`"w"` empties the file when it opens, before you’ve written anything.** Here `notes.txt` holds the two lines from above, and the script fails before its first `write`.
+
+```python
+with open("notes.txt", "w") as file:
+    total = 18 / 0
+    file.write(f"total {total}\n")
+```
+
+```text
+$ python3 notes.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/notes.py", line 2, in <module>
+    total = 18 / 0
+            ~~~^~~
+ZeroDivisionError: division by zero
+$ wc -c notes.txt
+0 notes.txt
+```
+
+`wc -c` counts the bytes in a file. Zero. The old notes were gone the moment line 1 ran, and nothing replaced them. `with` closed the file properly, and closing an empty file leaves an empty file. This is Thursday’s broken dashboard in three lines. The last teaching section fixes it.
+
+**Written isn’t on disk until the file is closed.** For speed, Python collects what you write in memory and passes it on in larger pieces. That holding area is called a **buffer**.
+
+```python
+file = open("out.txt", "w")
+file.write("done\n")
+
+with open("out.txt") as check:
+    print("before close:", repr(check.read()))
+
+file.close()
+
+with open("out.txt") as check:
+    print("after close:", repr(check.read()))
+```
+
+```text
+$ python3 buffer.py
+before close: ''
+after close: 'done\n'
+```
+
+`write` returned, and the file on disk was still empty. A program that’s killed before `close` can lose its last writes. It’s one more reason for `with`: the close always happens, and the close is what delivers the text.
+
+**Two files at once.** One `with` can open several, separated by commas.
+
+```python
+with open("events.log") as src, open("errors.log", "w") as out:
+    for line in src:
+        if line.startswith("5"):
+            out.write(line)
+```
+
+```text
+$ python3 only_errors.py
+$ cat errors.log
+500 /tasks
+```
+
+Each `line` already ends in `\n`, so it’s written as it is.
+
+**From JavaScript.** Node’s `fs.readFileSync(path, "utf8")` and `fs.writeFileSync(path, text)` open, do the work and close in one call, so you may never have held a file handle. Python has one-call versions too, in the next section. You’ll still read `with open(…)` in nearly every Python codebase, and you need it whenever a file is too large to load whole. `writeFileSync` behaves like mode `"w"`, and `appendFileSync` like `"a"`.

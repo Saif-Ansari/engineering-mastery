@@ -1,0 +1,73 @@
+Now Wednesday. There’s no traceback, so there’s no line to start from. Start by getting the problem under control.
+
+**Step 1 · Reproduce it.** Before you read any code, get one command that shows the wrong answer every time.
+
+```text
+$ python3 health.py wed.json
+Checked 6 services
+Worst: 9.5% billing
+```
+
+That’s it, and it matters more than it looks. You now have three things: an exact command, an exact input file, and a sentence that says what’s wrong with the output. “Expected `10.0% search`, got `9.5% billing`.” Until you can write that sentence, you can’t tell when you’ve fixed it.
+
+If a problem shows up only sometimes, the first job is to find what differs between the good runs and the bad ones: the input, the time, the machine, the order in which things happened. A bug you can’t make happen is a bug you can’t know you’ve fixed.
+
+**Step 2 · Make it small.** Six services and a 45-line program are more than this bug needs. Everything you can remove while the problem remains is something that can’t be the cause.
+
+**Halve the input.** Put the first three entries of `wed.json` in `half1.json` and the last three in `half2.json`, each as a complete JSON list, and run both.
+
+```text
+$ python3 health.py half1.json
+Checked 3 services
+Worst: 7.5% auth
+```
+
+```text
+$ python3 health.py half2.json
+Checked 3 services
+Worst: 9.5% billing
+```
+
+The second half is right: of `billing`, `email` and `files`, `billing` is the worst. The first half is wrong: `search` is at 10% and the job says `auth` at 7.5%. So the bug doesn’t need `billing` at all, and you can ignore half of the data.
+
+Halve again. `auth` and `search` on their own, in `two.json`.
+
+```text
+$ python3 health.py two.json
+Checked 2 services
+Worst: 7.5% auth
+```
+
+Still wrong, with two services. You can’t go lower, because one service on its own is always the worst.
+
+**Then cut the code.** Is the file involved at all? Is JSON? Build the two services directly and call the one function that picks the winner. To see whether the names or the exact counts matter, change those too. This is `repro.py`.
+
+```python
+from health import Service, worst
+
+services = [
+    Service("a", 100, 10),
+    Service("b", 100, 9),
+]
+print(worst(services))
+```
+
+```text
+$ python3 repro.py
+9.0% b
+```
+
+10 of 100 against 9 of 100, and the function says the 9% service is worse. This file is a **minimal reproduction**: the least code and data that still shows the problem.
+
+Look at what it has ruled out. The bug isn’t in `load`, in `service_from_dict`, in the JSON or in `main`. None of them runs here. It isn’t about a particular service name. It’s inside `worst`, or inside something `worst` calls, and it has to do with the numbers 10 and 9. Three minutes ago the bug could have been anywhere in the program.
+
+**Why bother, when the function is three lines long?** Here you might have spotted the bug by reading. In real code the function is sixty lines, the input is a 4 MB file, and the run takes a minute. The method is the same and the saving is much larger. A small reproduction also does four other jobs.
+
+- It makes each experiment take a second.
+- It’s something you can send to a teammate, who can run it without your data.
+- Writing it often shows you the bug before you’ve finished.
+- It’s nearly a test already. You’ll turn this one into a test later in the chapter.
+
+**A way to halve anything.** Halving works on more than input files. If a program worked last week and doesn’t now, test the version from the middle of the week. If a long function gives a wrong result, check a value halfway down. Each check removes half of what’s left, so even a thousand possible places take about ten checks.
+
+**What the reproduction can’t tell you.** It shows that the bug exists and where it is. It doesn’t say why Monday was right and Wednesday was wrong. That’s the next step: look at the values inside `worst`.

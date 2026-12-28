@@ -1,0 +1,46 @@
+Go back to `report.py`. You’ll make three changes. Predict each result before you run it.
+
+**1. A better hour.** Change `failed` to `12`.
+
+Twelve out of 240 is exactly 5%. The budget is 5%. Is the service healthy? Look at the comparison on line 7 before you answer.
+
+```text
+$ python3 report.py
+task-api: 12 of 240 requests failed
+Error rate: 5.0%
+Healthy: True
+```
+
+The comparison is `<=`, “at most”. Exactly on the budget still passes. If the rule were “under 5%”, you’d write `<` and this hour would fail. Boundaries are where yes-or-no logic goes wrong, so always test the value that is exactly on the boundary.
+
+**2. A different display.** Set `failed` back to `18`. On line 10, change `:.1%` to `:.2%`.
+
+```text
+$ python3 report.py
+task-api: 18 of 240 requests failed
+Error rate: 7.50%
+Healthy: False
+```
+
+Only the display changed. `error_rate` is still 0.075 and the decision on line 7 never saw the format.
+
+**3. An hour with no requests.** Put `:.1%` back. Now set `total` to `0`. The service was switched off and handled nothing.
+
+Predict more carefully this time. Which line runs into trouble? How many of the three `print` lines run?
+
+```text
+$ python3 report.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/report.py", line 6, in <module>
+    error_rate = failed / total
+                 ~~~~~~~^~~~~~~
+ZeroDivisionError: division by zero
+```
+
+Nothing printed. Line 6 comes before every `print`, and dividing by zero stops the program there. JavaScript would have carried on with `Infinity` or `NaN` and printed a nonsense report. Python stops.
+
+The program now has a question it can’t answer: what is the error rate of zero requests? That’s a decision for a person. The next chapter gives you `if`, the tool for writing that decision down.
+
+**Explain it in your own words.** Without looking back, say what each of lines 6 and 7 produces and what kind of value it is. Then say why change 2 could not have altered the last line of output. Say it aloud or write it in the note below.
+
+Then set `total` back to `240`.

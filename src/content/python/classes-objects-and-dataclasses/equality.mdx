@@ -1,0 +1,123 @@
+Two services with exactly the same values. Predict the three lines.
+
+```python
+class Service:
+    def __init__(self, name, requests, failed):
+        self.name = name
+        self.requests = requests
+        self.failed = failed
+
+
+a = Service("auth", 240, 18)
+b = Service("auth", 240, 18)
+c = a
+print(a == b)
+print(a == c)
+print(a is c)
+```
+
+```text
+$ python3 same.py
+False
+True
+True
+```
+
+The first line is the surprise. In chapter 4, two lists with the same items were equal, and `is` told you whether they were one list. Here `a` and `b` hold the same three values and `==` says no.
+
+Chapter 4 gave the two questions their names. **Equality** asks whether two objects hold the same values, and it’s spelled `==`. **Identity** asks whether two names refer to one object, and it’s spelled `is`. A list knows what equal means for lists. Your class hasn’t said what equal means for services, and until it does, Python falls back to the only test it can be sure of: `==` gives the same answer as `is`.
+
+**What that breaks.** Anything that compares, and none of it raises an error.
+
+```python
+seen = [Service("auth", 240, 18)]
+again = Service("auth", 240, 18)
+print(again in seen)
+print(seen.count(again))
+```
+
+```text
+$ python3 same.py
+False
+0
+```
+
+`in` and `count` use `==`. A check for duplicates finds none. A test that builds the expected service and compares it with the real result fails, and both print the same.
+
+**Say what equal means.** The method is `__eq__`. Python calls it for `==`, with the object on the left as `self` and the one on the right as `other`.
+
+```python
+class Service:
+    def __init__(self, name, requests, failed):
+        self.name = name
+        self.requests = requests
+        self.failed = failed
+
+    def __eq__(self, other):
+        if not isinstance(other, Service):
+            return False
+        mine = (self.name, self.requests, self.failed)
+        theirs = (other.name, other.requests, other.failed)
+        return mine == theirs
+
+
+a = Service("auth", 240, 18)
+b = Service("auth", 240, 18)
+print(a == b, a is b)
+print(a == "auth", a != b)
+```
+
+```text
+$ python3 equal.py
+True False
+False False
+```
+
+The first check matters. `other` can be anything at all, and a string has no `requests`, so the method answers `False` for anything that isn’t a `Service` before it touches an attribute. Then it compares two tuples, which compares the fields in order. `!=` needs no method of its own. Python uses the opposite of `__eq__`.
+
+Now `a` and `b` are equal and still two objects.
+
+**Why identity still matters.** Equal objects are independent. Two names for one object are not.
+
+```python
+a = Service("auth", 240, 18)
+b = Service("auth", 240, 18)
+c = a
+c.failed = 0
+print(a.failed, b.failed)
+print(a == b)
+```
+
+```text
+$ python3 equal.py
+0 18
+False
+```
+
+Changing the object through `c` changed what `a` sees, because there’s one object with two names. `b` kept its value, and so `a` and `b` stopped being equal. Everything chapters 4 to 6 said about lists holds for your objects: assignment doesn’t copy, an argument is the caller’s object under a new name, and a method that changes `self` changes it for everyone who holds it.
+
+**Which to write.** Use `==` when you mean “the same values”. Use `is` when you mean “this very object”, which in everyday code is almost only `is None`.
+
+**What `__eq__` costs.** Try to put the service in a set.
+
+```python
+a = Service("auth", 240, 18)
+print({a})
+```
+
+```text
+$ python3 equal.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/equal.py", line 16, in <module>
+    print({a})
+          ^^^
+TypeError: unhashable type: 'Service'
+```
+
+Later versions, such as 3.14, word the last line as `cannot use 'Service' as a set element (unhashable type: 'Service')`.
+
+Chapter 4 said that set items and dict keys must be values that can’t change in place. A set finds an item by a number worked out from its value, and two equal items must get the same number. Once you define your own `==`, Python can’t know what that number should be, so it removes the default, and the object can no longer go in a set or be a dict key. A list of services is still fine. The optional section shows the usual solution.
+
+**Count the repeated code.** `__init__`, `__repr__` and `__eq__` come to about fifteen lines, and every one of them names the same three fields. Add a fourth field and you must remember four places. Forget the one in `__eq__` and two services that differ only in the new field compare as equal, with no error. This is the kind of code a program should write for you. In Python one does.
+
+**From JavaScript.** `===` on two objects asks about identity, and so does `==`. There’s no method a class can write to change that, so JavaScript code compares objects field by field, or with a helper such as `isEqual` from a library. Python lets the class decide once what `==` means. That’s why a Python test can say `result == expected` for whole objects.

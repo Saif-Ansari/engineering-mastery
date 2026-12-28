@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Three teammates changed the scripts in this chapter and each got a different surprise. For each one, decide two things before you choose it: what kind of value was each name holding, and which line do you fix? This is a simulation. Each result was copied from a real run.
+
+<ScenarioLab title="What went wrong?" prompt="Choose what the teammate saw." options={[
+  {
+    "label": "No error, total is 18240",
+    "result": "Both counts were still text.",
+    "explanation": "Text plus text joins. Nothing failed, so there’s no traceback to read, and the wrong number could pass through many more lines before anyone notices. Convert with int at the point where the values arrive. To check what a name holds, print it with type, or use !r in an f-string and look for quotes."
+  },
+  {
+    "label": "TypeError on a + line",
+    "result": "Text met a number at the plus sign.",
+    "explanation": "The last line names both kinds: can only concatenate str (not \"int\") to str. Python won’t pick one for you. If you’re building a message, switch to an f-string. If you meant to add, convert the text with int."
+  },
+  {
+    "label": "ValueError from int",
+    "result": "The text wasn’t a clean whole number.",
+    "explanation": "The message quotes the text it was given, such as '48ms', '7.5' or ''. Read what is between the quotes. Remove a unit before converting, use float for a decimal, and treat an empty value as missing input."
+  }
+]} />
+
+The result with no error is the dangerous one. An error stops the program at the faulty line. A wrong kind of value that happens to work keeps going. That’s why you convert outside values once, as early as you can, and work with real numbers from there on.

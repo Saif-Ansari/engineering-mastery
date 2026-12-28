@@ -1,0 +1,380 @@
+Three programs, each from an empty file. The first comes with steps. The second gives you only what it must do. The third gives you only a brief, a short description of the task, as a ticket would.
+
+For each one: before you type, decide what one instance holds, what sits on the class, and which methods change the object. Then write it, run it, compare with the expected output and try the self-checks. Open the solution only after your version passes them. Your code doesn’t have to match the solution. It has to produce the same output.
+
+**Challenge 1 · A quota that says no.**
+
+A service allows each client a fixed number of requests in a time window. Write `quota.py` with a plain class, `Quota`, and these lines at the bottom of the file.
+
+```python
+web = Quota(3)
+batch = Quota(10)
+for n in range(4):
+    print(web.allow())
+print(batch.allow(cost=8), batch.allow(cost=5), batch.allow(2))
+print(web, batch)
+print(web.left(), batch.left())
+web.reset()
+print(web.left())
+```
+
+It must work exactly like this.
+
+```text
+$ python3 quota.py
+True
+True
+True
+False
+True False True
+Quota(used=3, limit=3) Quota(used=10, limit=10)
+0 0
+3
+```
+
+Steps.
+
+1. Write `__init__`. It takes the limit, stores it, and starts a count of what’s been used at 0. The count isn’t an argument.
+2. Write `allow(self, cost=1)`. If the cost fits in what’s left, it adds the cost to the count and returns `True`. If it doesn’t fit, it returns `False` and changes nothing.
+3. Write `left(self)`, which returns how much remains and changes nothing.
+4. Write `reset(self)`, which sets the count back to 0 and returns nothing.
+5. Write `__repr__` so that an instance prints as shown.
+
+Self-checks.
+
+| Try | Expected |
+| --- | --- |
+| `Quota()` | `TypeError: Quota.__init__() missing 1 required positional argument: 'limit'` |
+| `print(vars(Quota(3)))` | A dict with exactly two keys |
+| `print(Quota(0).allow())` | `False` |
+| `q = Quota(5)`, then `q.allow(9)`, then `print(q.left())` | `5`. A refused request uses nothing |
+| `print(web.allow)` | A line starting `<bound method Quota.allow of Quota(used=` |
+| `print(Quota(3) == Quota(3))` | `False` |
+| `other = web`, then `other.allow()`, then `print(web.left())` | One less than before. `other` is the same object |
+
+The fifth row shows your `__repr__` at work inside Python’s own message. For the sixth, say why it’s `False`, and whether two quotas with the same numbers ought to be equal. The answer you got can be the right design.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+class Quota:
+    def __init__(self, limit):
+        self.limit = limit
+        self.used = 0
+
+    def allow(self, cost=1):
+        if self.used + cost > self.limit:
+            return False
+        self.used += cost
+        return True
+
+    def left(self):
+        return self.limit - self.used
+
+    def reset(self):
+        self.used = 0
+
+    def __repr__(self):
+        return f"Quota(used={self.used}, limit={self.limit})"
+
+
+web = Quota(3)
+batch = Quota(10)
+for n in range(4):
+    print(web.allow())
+print(batch.allow(cost=8), batch.allow(cost=5), batch.allow(2))
+print(web, batch)
+print(web.left(), batch.left())
+web.reset()
+print(web.left())
+```
+
+`allow` checks before it changes anything, so a refused request leaves the object as it was. `left` is worked out from the two stored values and isn’t stored itself, so it can’t disagree with them. `Quota(3) == Quota(3)` is `False` because the class defines no `__eq__`, and that suits this object: two quotas are two separate counters for two clients, even at a moment when their numbers match. That’s the reason for a plain class here and not a dataclass.
+
+</details>
+
+**Challenge 2 · A task record that checks itself.**
+
+A task tracker receives tasks as JSON text. Write `tasks.py`, which turns each text into a `Task` or refuses it with a reason, and then prints each accepted task as a line of JSON.
+
+- A task has a `title`, a `priority` that is 2 unless given, a `done` flag that is `False` unless given, and a list of `tags` that is empty unless given.
+- Printing a task and comparing two tasks must work without your writing a method for either.
+- No two tasks may ever share a list of tags.
+- A task whose title isn’t text, or is empty, can’t be made. A task whose priority isn’t the whole number 1, 2 or 3 can’t be made. This must hold however the task is built, including directly in code.
+- In the JSON, only `title` is required. A key your program doesn’t know is ignored.
+
+Put these texts in the file.
+
+```python
+TEXTS = [
+    '{"title": "rotate keys"}',
+    '{"title": "fix login", "priority": 1, "tags": ["auth"]}',
+    '{"title": "tidy", "priority": 5}',
+    '{"priority": 1}',
+    '{"title": "ship", "priority": true}',
+    '{"title": "ship", "team": "core"}',
+    '{"title": ""}',
+    '["ship", 1]',
+]
+```
+
+Expected output.
+
+```text
+$ python3 tasks.py
+Task(title='rotate keys', priority=2, done=False, tags=[])
+Task(title='fix login', priority=1, done=False, tags=['auth'])
+refused: priority must be 1, 2 or 3
+refused: missing key: title
+refused: priority must be 1, 2 or 3
+Task(title='ship', priority=2, done=False, tags=[])
+refused: title must be text and not empty
+refused: a task must be an object
+{"title": "rotate keys", "priority": 2, "done": false, "tags": []}
+{"title": "fix login", "priority": 1, "done": false, "tags": ["auth"]}
+{"title": "ship", "priority": 2, "done": false, "tags": []}
+```
+
+Self-checks. Add each at the bottom of your file, run it, then remove it.
+
+| Try | Expected |
+| --- | --- |
+| `a = Task("a")`, `b = Task("b")`, `a.tags.append("x")`, `print(b.tags)` | `[]` |
+| `print(Task("a") == Task("a"), Task("a") is Task("a"))` | `True False` |
+| `Task("a", priority="1")` | `ValueError: priority must be 1, 2 or 3`, with no JSON involved |
+| `Task(7)` | `ValueError: title must be text and not empty` |
+| For each accepted task `t`: `print(task_from_dict(asdict(t)) == t)` | `True` each time |
+| Change the default for `tags` to `[]` and run | `ValueError: mutable default <class 'list'> for field tags is not allowed: use default_factory`, before any task is made |
+| Remove the annotation from `done`, leaving `done = False`, and run | `done` is no longer a field. It’s missing from `print(Task("a"))`, and a line that passes `done=` fails with `TypeError: Task.__init__() got an unexpected keyword argument 'done'` |
+
+Then say which of your checks live in the class and which in the function that reads a dict, and why each is where it is.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+import json
+from dataclasses import asdict, dataclass, field
+
+
+@dataclass
+class Task:
+    title: str
+    priority: int = 2
+    done: bool = False
+    tags: list[str] = field(default_factory=list)
+
+    def __post_init__(self):
+        if not isinstance(self.title, str) or not self.title:
+            raise ValueError("title must be text and not empty")
+        if type(self.priority) is not int:
+            raise ValueError("priority must be 1, 2 or 3")
+        if self.priority not in (1, 2, 3):
+            raise ValueError("priority must be 1, 2 or 3")
+
+
+def task_from_dict(data):
+    if not isinstance(data, dict):
+        raise ValueError("a task must be an object")
+    if "title" not in data:
+        raise ValueError("missing key: title")
+    return Task(
+        title=data["title"],
+        priority=data.get("priority", 2),
+        done=data.get("done", False),
+        tags=list(data.get("tags", [])),
+    )
+
+
+TEXTS = [
+    '{"title": "rotate keys"}',
+    '{"title": "fix login", "priority": 1, "tags": ["auth"]}',
+    '{"title": "tidy", "priority": 5}',
+    '{"priority": 1}',
+    '{"title": "ship", "priority": true}',
+    '{"title": "ship", "team": "core"}',
+    '{"title": ""}',
+    '["ship", 1]',
+]
+
+tasks = []
+for text in TEXTS:
+    try:
+        task = task_from_dict(json.loads(text))
+    except ValueError as error:
+        print("refused:", error)
+        continue
+    print(task)
+    tasks.append(task)
+for task in tasks:
+    print(json.dumps(asdict(task)))
+```
+
+The class holds the rules that make a task valid, in `__post_init__`, so they apply to a task built from JSON and to one built in a test alike. The function holds what’s particular to the outside format: that the value must be an object, that `title` is the only required key, and that unknown keys are ignored because it never looks at them. `type(…) is not int` refuses `true`, which would otherwise pass the second test, because `True in (1, 2, 3)` is true. `list(data.get("tags", []))` copies the list on the way in, so the task doesn’t share a list with the loaded data. `data.get("priority", 2)` repeats the default from the class. To state each default once, build a dict of only the keys that are present and call `Task(**present)`.
+
+</details>
+
+**Challenge 3 · Breakers that remember.**
+
+The brief: the on-call tool runs once a minute. Each run reads the latest results from `events.json`, updates a circuit breaker for each service and prints which breakers are open. Between runs the breakers must be saved in `state.json`. Write `breakers.py`. A breaker opens after three failures in a row, and one success closes it. A service seen for the first time gets a new breaker. A first run, with no `state.json`, is normal. A `state.json` that can’t be trusted must stop the run with one line and exit status 1, and must be left as it was.
+
+Create a folder with these two files.
+
+`state.json`
+
+```json
+{
+  "auth": {"limit": 3, "failures": 2},
+  "tasks": {"limit": 3, "failures": 0}
+}
+```
+
+`events.json`
+
+```json
+[
+  {"service": "auth", "ok": false},
+  {"service": "search", "ok": false},
+  {"service": "tasks", "ok": true},
+  {"service": "search", "ok": false},
+  {"service": "tasks", "ok": false}
+]
+```
+
+Expected output, for two runs one after the other.
+
+```text
+$ python3 breakers.py
+auth open (3)
+search closed (2)
+tasks closed (1)
+$ cat state.json
+{
+  "auth": {
+    "failures": 3,
+    "limit": 3
+  },
+  "search": {
+    "failures": 2,
+    "limit": 3
+  },
+  "tasks": {
+    "failures": 1,
+    "limit": 3
+  }
+}
+$ python3 breakers.py
+auth open (4)
+search open (4)
+tasks closed (1)
+```
+
+Self-checks.
+
+- Delete `state.json` and run. The output is `auth closed (1)`, `search closed (2)`, `tasks closed (1)`, and a new `state.json` appears.
+- Put `{"auth": {"limit": "3", "failures": 2}}` in `state.json` and run. The output is `Bad state: auth: limit must be a whole number`, `echo $?` prints 1, and the file still holds the text you put there.
+- Put `{"auth": {"limit": 3}}` in `state.json`. The output is `Bad state: auth: missing key: failures`.
+- Put `[1, 2]` in `state.json`. The output is `Bad state: top level must be an object`.
+- Run it from the folder above. The output is the same, and `state.json` is updated beside the script.
+- Outside the class, your program never assigns to a breaker’s count. Search your file for `.failures =` and `.failures +=` to confirm it.
+- List every dict in your program. For each, say whether its keys come from the data or from your design. At least one of each kind belongs there.
+- Is `Breaker` a dataclass in your version? Say what a caller could do with it if it were, and whether that matters here.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).parent
+STATE = HERE / "state.json"
+EVENTS = HERE / "events.json"
+
+
+class Breaker:
+    def __init__(self, limit=3, failures=0):
+        if type(limit) is not int:
+            raise ValueError("limit must be a whole number")
+        if type(failures) is not int:
+            raise ValueError("failures must be a whole number")
+        self.limit = limit
+        self.failures = failures
+
+    def record(self, ok):
+        if ok:
+            self.failures = 0
+        else:
+            self.failures += 1
+
+    def is_open(self):
+        return self.failures >= self.limit
+
+    def to_dict(self):
+        return {"limit": self.limit, "failures": self.failures}
+
+
+def breaker_from_dict(data):
+    if not isinstance(data, dict):
+        raise ValueError("must be an object")
+    for key in ("limit", "failures"):
+        if key not in data:
+            raise ValueError(f"missing key: {key}")
+    return Breaker(data["limit"], data["failures"])
+
+
+def load_state(path):
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return {}
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        raise ValueError("top level must be an object")
+    breakers = {}
+    for name, item in data.items():
+        try:
+            breakers[name] = breaker_from_dict(item)
+        except ValueError as error:
+            raise ValueError(f"{name}: {error}") from error
+    return breakers
+
+
+def save_state(breakers, path):
+    data = {name: b.to_dict() for name, b in breakers.items()}
+    text = json.dumps(data, indent=2, sort_keys=True) + "\n"
+    temp = path.with_suffix(".tmp")
+    temp.write_text(text, encoding="utf-8")
+    temp.replace(path)
+
+
+def main():
+    try:
+        breakers = load_state(STATE)
+    except ValueError as error:
+        print("Bad state:", error)
+        return 1
+    with open(EVENTS, encoding="utf-8") as file:
+        events = json.load(file)
+    for event in events:
+        name = event["service"]
+        if name not in breakers:
+            breakers[name] = Breaker()
+        breakers[name].record(event["ok"])
+    for name in sorted(breakers):
+        b = breakers[name]
+        word = "open" if b.is_open() else "closed"
+        print(f"{name} {word} ({b.failures})")
+    save_state(breakers, STATE)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+Three kinds of value, three tools. `breakers` is a dict whose keys are service names, which come from the data. Each value in it is a `Breaker`, a plain class, because its count changes by rules and only `record` moves it. The dicts with the keys `limit` and `failures` exist only at the edge, in `to_dict` and `breaker_from_dict`. The `except ValueError` in `main` also takes a `state.json` that isn’t JSON at all, since `JSONDecodeError` is a kind of `ValueError`, so that case gets `Bad state:` and the parser’s message. `load_state` adds the service name to an error with `raise … from`, so that the line says which entry is wrong. The events file isn’t checked here, and a bad one ends the run with a traceback. Checking it when it is loaded, with an `Event` dataclass, would be the natural next step. `Breaker` takes `failures` as an argument in this version, which a breaker created in code never needs. It’s there because a saved breaker has to be restored with its count.
+
+</details>

@@ -1,0 +1,150 @@
+When a function’s body mentions a name, Python has to find it. You’ve seen two places it looks: the function’s own locals, then the globals of the file. There are four in all, and they’re searched in a fixed order.
+
+Start with a function defined inside another function. The same name, `limit`, is created at three levels. Predict the three lines.
+
+```python
+limit = "global"
+
+
+def outer():
+    limit = "enclosing"
+
+    def inner():
+        limit = "local"
+        print(limit)
+
+    inner()
+    print(limit)
+
+
+outer()
+print(limit)
+```
+
+```text
+$ python3 levels.py
+local
+enclosing
+global
+```
+
+Three separate names that happen to share a spelling. Each `print` found the nearest one. Now delete line 8, the assignment inside `inner`, and run it again.
+
+```text
+$ python3 levels.py
+enclosing
+enclosing
+global
+```
+
+`inner` has no local `limit` any more, so Python looks one level out, in the function that surrounds it. Delete the assignment inside `outer` as well.
+
+```text
+$ python3 levels.py
+global
+global
+global
+```
+
+Now neither function has its own, and both find the one at file level.
+
+**The order of the search.**
+
+1. **Local.** Names assigned in this function, including its parameters.
+2. **Enclosing.** The locals of the function this one was defined inside, then the one around that.
+3. **Global.** Names at the top level of the file.
+4. **Built-in.** Names Python provides everywhere, such as `print`, `len`, `int`, `sum` and `sorted`.
+
+Python stops at the first match. If all four fail, you get the `NameError` from chapter 1. People remember the order by its initials, LEGB.
+
+The search goes outwards only. A function can see names in the levels around it. Nothing outside can see a function’s locals, which is what `gone.py` showed.
+
+**Why define a function inside a function?** So the inner one can keep using a value from the outer one. Here a function builds checkers with different budgets.
+
+```python
+def make_checker(budget):
+    def check(rate):
+        return rate > budget
+
+    return check
+
+
+strict = make_checker(0.01)
+relaxed = make_checker(0.05)
+print(strict(0.03), relaxed(0.03))
+```
+
+```text
+$ python3 checker.py
+True False
+```
+
+`make_checker` returns the inner function itself, without calling it. `check` has no local `budget`, so it finds the one in `make_checker`. Each call to `make_checker` has its own `budget`, and each returned function keeps the one it was made with, even though `make_checker` has finished. `strict` remembers 0.01 and `relaxed` remembers 0.05.
+
+A function that remembers names from the place where it was defined is called a **closure**. If you know JavaScript, this is the closure you already know. You’ll write few of them in the next chapters. You’ll read them often, because Python libraries use them widely.
+
+**Rebinding an enclosing name needs `nonlocal`.** The assignment rule from the last section applies here as well. An inner function can read an enclosing name freely. If it assigns to that name, it creates a local of its own, unless it says otherwise.
+
+```python
+def make_counter():
+    count = 0
+
+    def bump():
+        nonlocal count
+        count = count + 1
+        return count
+
+    return bump
+
+
+auth_hits = make_counter()
+task_hits = make_counter()
+print(auth_hits(), auth_hits(), task_hits())
+```
+
+```text
+$ python3 counter.py
+1 2 1
+```
+
+`nonlocal count` says “`count` means the one in the enclosing function”. Without that line, `count = count + 1` raises the same `UnboundLocalError` as `count.py` did. The two counters don’t affect each other, because each call to `make_counter` created its own `count`.
+
+`global` is for the file level. `nonlocal` is for an enclosing function. Both are only needed to assign. Reading never needs either.
+
+**The fourth place, and how to lose it.** Built-in names are found last. That means any name of your own with the same spelling hides them. Predict the output.
+
+```python
+sum = 0
+for n in [18, 12]:
+    sum = sum + n
+print(sum)
+
+print(sum([3, 4]))
+```
+
+```text
+$ python3 shadow.py
+30
+Traceback (most recent call last):
+  File "/home/dev/tasks/shadow.py", line 6, in <module>
+    print(sum([3, 4]))
+          ^^^^^^^^^^^
+TypeError: 'int' object is not callable
+```
+
+Line 1 created a global called `sum`. From then on, the search finds that global at step 3 and never reaches the built-in function at step 4. On line 6, `sum` is the number 30, and a number can’t be called.
+
+`'int' object is not callable` nearly always means a name you thought was a function is now a number. `'list' object is not callable` and `'str' object is not callable` mean the same thing. The names most often hidden this way are `sum`, `list`, `max`, `min`, `id`, `type`, `input` and `str`. Choose another name, such as `total` or `items`, and the built-in works again.
+
+The same thing happens one level in. A parameter called `list` hides the built-in for the whole body of that function, and nowhere else.
+
+**From JavaScript.**
+
+| JavaScript | Python |
+| --- | --- |
+| Inner functions see outer variables | The same. Local, then enclosing, then global, then built-in |
+| `count++` on an outer `let` works | `count = count + 1` needs `nonlocal count` first |
+| Common helpers belong to an object, such as `Math.max` | `max`, `sum` and `list` are plain names, and your own names can hide them |
+| Closures keep variables alive | The same |
+
+The lookup model is close to JavaScript’s. There are two differences. Assignment needs `global` or `nonlocal` to reach an outer name. And Python offers many more common functions as plain names that look like globals.

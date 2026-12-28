@@ -1,0 +1,161 @@
+import { PythonSteps } from "../../../activities/PythonSteps"
+
+Here’s a helper from a teammate. It decides which services get a page, the alert that wakes someone up, and keeps a list of the pages sent. It’s twenty lines and it uses a default, a keyword argument, a global and a list passed into a function.
+
+```python
+limit = 0.05
+
+
+def over(rate, limit=0.02):
+    return rate > limit
+
+
+def note(name, rate, log):
+    if over(rate):
+        log.append(name)
+        rate = 0.0
+    return len(log)
+
+
+sent = []
+rate = 0.03
+n = note("auth", rate, sent)
+m = note("api", 0.01, log=sent)
+print(n, m, rate)
+print(sent, over(rate, limit))
+```
+
+Read code that uses functions with four questions.
+
+- **What does each function take and give back?** `over` takes a rate and an optional limit and returns `True` or `False`. `note` takes three required values and returns a number, the length of `log`.
+- **Which names are local and which are global?** `limit` exists twice: a global on line 1 and a parameter of `over` on line 4. `rate` exists twice as well: a global on line 16 and a parameter of `note`. Inside each function, the parameter wins.
+- **Does any function change something it was given?** Line 10 appends to `log`. Line 11 assigns to `rate`. One of those reaches the caller and one doesn’t.
+- **For each call, which value lands in which parameter?** Line 9 calls `over` with one argument. Line 20 calls it with two. Line 18 passes `log` by name.
+
+**Predict the output.** Write down both lines. Then answer two more questions. Which limit does the call on line 9 use, 0.05 or 0.02? And is the global `rate` still 0.03 at the end?
+
+Step through to check. This is a simulation of a real run. The page isn’t executing Python. While a function is running, the values panel shows that function’s locals first.
+
+<PythonSteps lines={[
+  'limit = 0.05',
+  '',
+  '',
+  'def over(rate, limit=0.02):',
+  '    return rate > limit',
+  '',
+  '',
+  'def note(name, rate, log):',
+  '    if over(rate):',
+  '        log.append(name)',
+  '        rate = 0.0',
+  '    return len(log)',
+  '',
+  '',
+  'sent = []',
+  'rate = 0.03',
+  'n = note("auth", rate, sent)',
+  'm = note("api", 0.01, log=sent)',
+  'print(n, m, rate)',
+  'print(sent, over(rate, limit))',
+]} steps={[
+  { line: -1, why: "Predict both lines of output, then follow the steps." },
+  { line: 0, values: "limit 0.05", why: "A global name. Whether anything uses it is the question." },
+  { line: 3, values: "limit 0.05 · over is a function", why: "def stores the body without running it. The default 0.02 is worked out now and stored in the function. Python jumps past the body." },
+  { line: 7, values: "limit 0.05 · over and note are functions", why: "The same for note. Nothing has been printed and no body has run." },
+  { line: 14, values: "sent []", why: "An empty list at file level." },
+  { line: 15, values: "sent [] · rate 0.03", why: "A global called rate. note has a parameter with the same spelling." },
+  { line: 16, values: "In note: name 'auth' · rate 0.03 · log []", why: "The call pauses this line. Three arguments fill three parameters by position. log is now a second name for the list that sent names. No copy was made." },
+  { line: 8, values: "In note: name 'auth' · rate 0.03 · log []", why: "The condition is a call. over gets one argument, so its second parameter will take its default." },
+  { line: 4, values: "In over: rate 0.03 · limit 0.02", why: "limit is a local here, and it's the default 0.02. The global limit of 0.05 is never looked at. 0.03 > 0.02 is True, and that goes back to line 9." },
+  { line: 9, values: "In note: log ['auth'] · File level: sent ['auth']", why: "append changes the one shared list. The caller's name sent shows the new item already, before note has returned." },
+  { line: 10, values: "In note: rate 0.0 · File level: rate 0.03", why: "Assignment rebinds the local rate. The global rate is a different name and stays 0.03." },
+  { line: 11, values: "In note: rate 0.0 · log ['auth']", why: "len(log) is 1. return hands 1 back and the call ends. The locals name, rate and log are thrown away. The list survives, because sent still names it." },
+  { line: 16, values: "n 1 · rate 0.03 · sent ['auth']", why: "Back on the paused line. The call is replaced by 1 and n gets it." },
+  { line: 17, values: "In note: name 'api' · rate 0.01 · log ['auth']", why: "A second call with fresh locals. Two arguments by position and one by name. log is the same list again, and it still holds 'auth'." },
+  { line: 4, values: "In over: rate 0.01 · limit 0.02", why: "Line 9 calls over with the default limit again. 0.01 > 0.02 is False." },
+  { line: 11, values: "In note: name 'api' · rate 0.01 · log ['auth']", why: "The two indented lines are skipped. Nothing was appended, yet len(log) is 1, because the list has one item from the first call. The function returns 1." },
+  { line: 17, values: "n 1 · m 1 · rate 0.03 · sent ['auth']", why: "m is 1 as well. It counts every page sent so far, not the pages sent by this call." },
+  { line: 18, values: "n 1 · m 1 · rate 0.03", output: "1 1 0.03", why: "The global rate was never changed by line 11." },
+  { line: 4, values: "In over: rate 0.03 · limit 0.05", output: "1 1 0.03", why: "Line 20 has to call over before it can print. This time two arguments are passed, so limit is the global's value, 0.05. 0.03 > 0.05 is False." },
+  { line: 19, values: "n 1 · m 1 · rate 0.03 · sent ['auth']", output: "1 1 0.03\n['auth'] False", why: "The same rate was over the limit on line 9 and isn't here. The two calls used two different limits. The program ends." },
+]} />
+
+**What would change it?** Work each one out before you open the answer.
+
+<details>
+<summary>Line 9 says if over(rate, limit):</summary>
+
+`note` has no local called `limit`, so Python finds the global, 0.05, and passes it. Neither rate is above 0.05, so nothing is appended.
+
+```text
+$ python3 paging.py
+0 0 0.03
+[] False
+```
+
+The original line 9 looked as if it used the file’s limit and didn’t. A default with the same name as a global is easy to misread.
+
+</details>
+
+<details>
+<summary>Line 10 says log = log + [name]</summary>
+
+That builds a new list and rebinds the local `log`. The first call returns the length of its private list, 1. The caller’s `sent` never changes, so the second call counts an empty list.
+
+```text
+$ python3 paging.py
+1 0 0.03
+[] False
+```
+
+No error. A page was “sent” and the record of it disappeared when the call ended.
+
+</details>
+
+<details>
+<summary>Line 12, the return, is deleted</summary>
+
+The function still appends. It then reaches the end of the body and returns `None`, twice.
+
+```text
+$ python3 paging.py
+None None 0.03
+['auth'] False
+```
+
+The list is right and both counts are `None`. The work happened and the answer was never handed back.
+
+</details>
+
+<details>
+<summary>Line 17 says n = note("auth", rate)</summary>
+
+`log` has no default, so the call is refused before the body runs.
+
+```text
+$ python3 paging.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/paging.py", line 17, in <module>
+    n = note("auth", rate)
+        ^^^^^^^^^^^^^^^^^^
+TypeError: note() missing 1 required positional argument: 'log'
+```
+
+A teammate might “fix” this by writing `log=[]` in the definition. Say what would go wrong, and what the default should be.
+
+</details>
+
+<details>
+<summary>Line 16 says rate = 0.02</summary>
+
+`over` asks whether the rate is greater than the limit. 0.02 is not greater than 0.02.
+
+```text
+$ python3 paging.py
+0 0 0.02
+[] False
+```
+
+A service exactly at its limit isn’t paged. Whether that’s right is a question for the team. The code’s answer is in the choice of `>` over `>=`.
+
+</details>

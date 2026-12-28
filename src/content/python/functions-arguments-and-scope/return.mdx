@@ -1,0 +1,190 @@
+A teammate writes a function to work out an error rate. It prints the answer, the answer is right, and they move on. Here it is next to the version from the last section. Predict what the last line prints.
+
+```python
+def show_rate(failures, requests):
+    print(failures / requests)
+
+
+def error_rate(failures, requests):
+    return failures / requests
+
+
+a = show_rate(18, 240)
+b = error_rate(18, 240)
+print(a, b)
+```
+
+```text
+$ python3 show.py
+0.075
+None 0.075
+```
+
+The first `0.075` came from the `print` inside `show_rate`. The second line shows what each call gave back. `error_rate` gave back the number. `show_rate` gave back `None`.
+
+`print` and `return` do two different jobs.
+
+- **`print` shows text to a person.** It writes characters to the terminal. The program itself gets nothing from it.
+- **`return` hands a value to the code that called.** Nothing appears on the screen. The call is replaced by the value, so the program can store it, compare it or pass it on.
+
+A function that reaches the end of its body without a `return` hands back `None`, the “no value” from chapter 2. `show_rate` did exactly that.
+
+**Why it matters.** The next line of the report needs to compare the rate with the budget. Try that with the printing version.
+
+```python
+def show_rate(failures, requests):
+    print(failures / requests)
+
+
+def is_over(failures, requests):
+    rate = show_rate(failures, requests)
+    return rate > 0.05
+
+
+print(is_over(18, 240))
+```
+
+```text
+$ python3 over.py
+0.075
+Traceback (most recent call last):
+  File "/home/dev/tasks/over.py", line 10, in <module>
+    print(is_over(18, 240))
+          ^^^^^^^^^^^^^^^^
+  File "/home/dev/tasks/over.py", line 7, in is_over
+    return rate > 0.05
+           ^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'NoneType' and 'float'
+```
+
+The number was on the screen and the program still couldn’t use it. `rate` was `None`, and `None > 0.05` has no meaning.
+
+**A traceback with two `File` lines.** Until now every traceback had one. This one has two, because the error happened inside a function that was called from somewhere else.
+
+1. **Read the last line first.** It names the error: a `TypeError`, comparing `NoneType` with a `float`.
+2. **The `File` line just above it is where the error happened.** Line 7, `in is_over`. That’s the function that was running.
+3. **The lines above that show how the program got there.** Line 10, `in <module>`, which means the top level of the file, called `is_over`.
+
+The marks under the code vary a little between Python versions. Read from the bottom up: what went wrong, where, and who called. The line that fails is often not the line that needs fixing. Here line 7 is fine. The cause is one step further back, on line 2, where a `print` should have been a `return`. `None` in an error message is very often a function that forgot to return.
+
+**The prompt hides the difference.** Chapter 2 said the interactive prompt shows the value of whatever you type. That makes the two functions look the same.
+
+```text
+>>> def show_rate(failures, requests):
+...     print(failures / requests)
+...
+>>> def error_rate(failures, requests):
+...     return failures / requests
+...
+>>> show_rate(18, 240)
+0.075
+>>> error_rate(18, 240)
+0.075
+>>> a = show_rate(18, 240)
+0.075
+>>> b = error_rate(18, 240)
+>>> print(a, b)
+None 0.075
+```
+
+The first `0.075` was printed by the function. The second was the prompt showing a returned value. Assign the result to a name and the difference appears: the printing function still prints, and the name gets `None`. When you try a function at the prompt, always check what it gives back, not what you see.
+
+**`return` ends the function at once.** Nothing after it in the body runs.
+
+```python
+def error_rate(failures, requests):
+    if requests == 0:
+        return 0.0
+    return failures / requests
+    print("never printed")
+
+
+print(error_rate(0, 0))
+print(error_rate(18, 240))
+```
+
+```text
+$ python3 early.py
+0.0
+0.075
+```
+
+With zero requests the function leaves on line 3, so the division on line 4 is never attempted. That’s why no `else` is needed. A check at the top that returns early is called a **guard**. Line 5 can never run and Python doesn’t complain about it.
+
+Inside a loop, `return` leaves the loop and the function together.
+
+```python
+def first_server_error(codes):
+    for code in codes:
+        if code >= 500:
+            return code
+    return None
+
+
+print(first_server_error([200, 503, 500]))
+print(first_server_error([200, 404]))
+```
+
+```text
+$ python3 first.py
+503
+None
+```
+
+The first call stops at 503 and never looks at 500. The second call finishes the loop without finding anything and reaches line 5. Writing `return None` there isn’t required, since reaching the end of the body does the same. It tells the reader that “nothing found” is an intended answer.
+
+**A path with no `return`.** This bug raises no error. Predict the three values.
+
+```python
+def label(rate):
+    if rate > 0.05:
+        return "OVER"
+    if rate < 0.05:
+        return "ok"
+
+
+print(label(0.075), label(0.03), label(0.05))
+```
+
+```text
+$ python3 label.py
+OVER ok None
+```
+
+A rate of exactly 0.05 is neither above nor below. Both questions say no, the body ends and the function returns `None`. It’s the boundary problem from chapter 3 in a new place. When a function should always give an answer, make its last line a `return` that isn’t inside an `if`.
+
+**Returning two things.** Put a comma between them.
+
+```python
+def summarise(failures, requests):
+    rate = failures / requests
+    return rate, rate > 0.05
+
+
+result = summarise(18, 240)
+print(result)
+
+rate, over = summarise(12, 400)
+print(rate, over)
+```
+
+```text
+$ python3 two.py
+(0.075, True)
+0.03 False
+```
+
+The comma builds a tuple, as in chapter 4, so the function still returns one value: a tuple of two. The caller usually unpacks it straight into names.
+
+**Why returning makes a function easy to check.** A function that returns can be asked a question, and its answer can be compared with the one you expect: `error_rate(0, 0) == 0.0` is either `True` or `False`. A function that prints can only be checked by a person reading the screen. Keep the working-out in functions that return. Print in as few places as you can, near the end of the program.
+
+**From JavaScript.**
+
+| JavaScript | Python |
+| --- | --- |
+| No `return` gives `undefined` | No `return` gives `None` |
+| `(r) => r > 0.05` returns its expression | Only a `lambda` does that. A `def` needs the word `return` |
+| `return [rate, over]` and `const [rate, over] = f()` | `return rate, over` and `rate, over = f()` |
+| `undefined > 0.05` is `false`, silently | `None > 0.05` raises `TypeError` |
+
+The last row helps you. A forgotten `return` in Python usually raises an error a few lines later. In JavaScript the `undefined` or `NaN` can pass through many lines before anyone notices it.

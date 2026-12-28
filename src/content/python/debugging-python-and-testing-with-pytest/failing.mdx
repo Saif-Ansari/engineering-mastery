@@ -1,0 +1,111 @@
+Two passing tests prove little. The valuable moment is a test that fails, and Wednesday’s bug is still in `worst`. This is step 6 of the method: turn the reproduction into a test.
+
+`repro.py` already holds the input. Add `worst` to the import line of `test_health.py`, and add a third test.
+
+```python
+def test_worst_compares_numbers():
+    services = [Service("a", 100, 10), Service("b", 100, 9)]
+    assert worst(services) == "10.0% a"
+```
+
+**Predict before you run it.** How many dots, and what will pytest say about the third test?
+
+```text
+(.venv) $ python -m pytest
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/dev/nightly
+collected 3 items
+
+test_health.py ..F                                                       [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_worst_compares_numbers __________________________
+
+    def test_worst_compares_numbers():
+        services = [Service("a", 100, 10), Service("b", 100, 9)]
+>       assert worst(services) == "10.0% a"
+E       AssertionError: assert '9.0% b' == '10.0% a'
+E         
+E         - 10.0% a
+E         + 9.0% b
+
+test_health.py:16: AssertionError
+=========================== short test summary info ============================
+FAILED test_health.py::test_worst_compares_numbers - AssertionError: assert '...
+========================= 1 failed, 2 passed in 0.01s ==========================
+(.venv) $ echo $?
+1
+```
+
+**Read a failure report in this order.**
+
+**1. The last line.** `1 failed, 2 passed`. One thing is wrong and the rest still works.
+
+**2. The line above it,** under `short test summary info`. It names the failing test in full: `test_health.py::test_worst_compares_numbers`. That form, the file, two colons and the function, is the test’s **node ID**. You can paste it after `python -m pytest` to run that test alone.
+
+**3. The block under `FAILURES`.** pytest prints the test’s source. The line marked `>` is the one that raised.
+
+**4. The lines marked `E`.** These are the error. Look at what pytest did with your assertion.
+
+```text
+E       AssertionError: assert '9.0% b' == '10.0% a'
+```
+
+You wrote `assert worst(services) == "10.0% a"`. pytest shows the **value** that the call produced, beside the value you expected. You didn’t write a message and you didn’t add a print. Below that is a comparison: the `-` line is the right-hand side of your `==`, and the `+` line is the left. For long strings, lists and dicts this is what saves you: pytest points at the part that differs.
+
+**5. The location.** `test_health.py:16: AssertionError` is the file and line.
+
+**How can a plain `assert` show values?** A bare `AssertionError` carries no values, as you saw in the last section. When pytest imports a test file, it rewrites each `assert` statement so that the pieces of the expression are recorded. That’s why you write plain `assert` in tests and never need a family of comparison functions. It happens in test files only.
+
+**The failure is good news.** It’s the first proof that this test can detect the bug. A test you’ve only ever seen pass might be checking nothing. **See every new test fail once**, for the reason you expect, before you trust it.
+
+**Step 5 · Fix the cause.** The cause was comparing formatted text. Compare the numbers, and format once, at the end.
+
+```python
+def worst(services):
+    top = max(services, key=Service.failure_rate)
+    return f"{top.failure_rate():.1%} {top.name}"
+```
+
+`max` with `key=` asks each service for its failure rate and returns the service with the highest. `Service.failure_rate` is the method reached through the class, which chapter 9 showed is an ordinary function that takes the object.
+
+```text
+(.venv) $ python -m pytest -q
+...                                                                      [100%]
+3 passed in 0.01s
+```
+
+Three dots. And the real file from Wednesday:
+
+```text
+(.venv) $ python health.py wed.json
+Checked 6 services
+Worst: 10.0% search
+```
+
+**The test stays.** It took two minutes to write. From now on it runs every time anyone runs the tests, and if a future edit brings back a text comparison, it fails within a second and names the function. A test written to make sure a fixed bug stays fixed is called a **regression test**. Look at what the debugging work turned into. The minimal reproduction became the test’s input. The sentence “expected `10.0% a`, got `9.0% b`” became its assertion.
+
+**Run fewer tests.** When you’re working on one failure you don’t need the whole report every time.
+
+```text
+(.venv) $ python -m pytest -q test_health.py::test_quiet_service_has_zero_rate
+.                                                                        [100%]
+1 passed in 0.00s
+```
+
+| Option | What it does |
+| --- | --- |
+| `-q` | Short output |
+| `-v` | One line for each test, with its node ID and result |
+| `-x` | Stop at the first failure |
+| `-k worst` | Run only tests whose names contain `worst` |
+| `test_health.py::test_name` | Run one test by its node ID |
+| `--lf` | Run only the tests that failed last time |
+| `--tb=short`, `--tb=line` | Shorter failure reports |
+
+A common loop while fixing something is `python -m pytest -x -q`: stop at the first problem, fix it, run again. When that reports no failures, run everything once more without `-x` or `-k`. A fix for one test can break another, and only a full run shows it.
+
+**The exit status changed too.** The failing run ended with status 1. Anything that runs your tests for you reads that number.
+
+**From JavaScript.** `-k worst` is `-t worst` in Jest and Vitest, and `-x` is `--bail`. The difference you’ll feel is in the report. With `expect(a).toBe(b)` the library formats the two sides. With pytest, any expression after `assert` is taken apart and shown.

@@ -1,0 +1,120 @@
+The nightly job from chapter 8 reads a report and holds each service as a dict.
+
+```python
+{"name": "auth", "requests": 240, "failed": 18}
+```
+
+The job has grown since then. Three functions now take one of those dicts and work something out from it. Here is `job.py`.
+
+```python
+def failure_rate(service):
+    if service["requests"] == 0:
+        return 0.0
+    return service["failed"] / service["requests"]
+
+
+def over_budget(service, budget=0.05):
+    return failure_rate(service) > budget
+
+
+def line(service):
+    rate = failure_rate(service)
+    return f"{service['name']}: {rate:.1%}"
+
+
+services = [
+    {"name": "auth", "requests": 240, "failed": 18},
+    {"name": "tasks", "requests": 1200, "failed": 12},
+]
+for service in services:
+    print(line(service), over_budget(service))
+```
+
+```text
+$ python3 job.py
+auth: 7.5% True
+tasks: 1.0% False
+```
+
+Nothing here is new. It works, and for a twenty-line script it’s a reasonable way to write it. Then two teammates each add a few lines.
+
+**The first adds a second source.** A health probe also knows about a service, so the teammate builds one more dict by hand and adds it to the list, just above the loop.
+
+```python
+probe = {"name": "search", "requests": 90, "fail": 9}
+services.append(probe)
+```
+
+**Predict before you go on.** The key should have been `failed`. Which line will the traceback point at: the line that built the dict, or somewhere else?
+
+```text
+$ python3 job.py
+auth: 7.5% True
+tasks: 1.0% False
+Traceback (most recent call last):
+  File "/home/dev/nightly/job.py", line 23, in <module>
+    print(line(service), over_budget(service))
+          ^^^^^^^^^^^^^
+  File "/home/dev/nightly/job.py", line 12, in line
+    rate = failure_rate(service)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/job.py", line 4, in failure_rate
+    return service["failed"] / service["requests"]
+           ~~~~~~~^^^^^^^^^^
+KeyError: 'failed'
+```
+
+Three `File` lines, and none of them is line 20, where the mistake was made. Building the dict raised nothing, because a dict accepts any keys you give it. The error waited until some other line asked for the key that wasn’t there. Here that line is in another function. In a real job the dict is built in one file and read in another, an hour later.
+
+**The second adds a correction.** Some failed requests were retried and should be counted too. The teammate writes a small function and calls it for `auth`.
+
+```python
+def add_retries(service, retried):
+    service["faild"] = service["failed"] + retried
+
+
+auth = {"name": "auth", "requests": 240, "failed": 18}
+add_retries(auth, 6)
+print(auth)
+print(auth["failed"])
+```
+
+```text
+$ python3 retries.py
+{'name': 'auth', 'requests': 240, 'failed': 18, 'faild': 24}
+18
+```
+
+No error at all. Assigning to a key that doesn’t exist creates it, which is what chapter 4 taught and what you usually want. The dict now has four keys, the report still says 18, and nothing will ever point at the misspelled line.
+
+**Three questions a dict can’t answer.**
+
+- **What fields does a service have?** There’s no single place that says. You find out by reading every line that builds one.
+- **Is this one complete?** Nobody checks. You find out when some line reads the missing key.
+- **Where is the code that works on a service?** Spread over any function that happens to take one. Nothing ties `failure_rate` to the data it needs.
+
+A dict is the right tool when the keys are the data, such as a count for each service name. Here the keys are always the same three, and they’re part of the program’s design. That design lives only in people’s heads.
+
+**What this chapter gives you.** A way to write the design down once, so that Python makes every service follow it.
+
+```python
+auth = Service("auth", 240, 18)
+print(auth.failure_rate())
+probe = Service("search", 90)
+```
+
+```text
+$ python3 job.py
+0.075
+Traceback (most recent call last):
+  File "/home/dev/nightly/job.py", line 15, in <module>
+    probe = Service("search", 90)
+            ^^^^^^^^^^^^^^^^^^^^^
+TypeError: Service.__init__() missing 1 required positional argument: 'failed'
+```
+
+The incomplete service is refused on the line that tried to build it. The calculation is reached through the service itself, as `auth.failure_rate()`.
+
+`Service` is a **class**: a description of what every service has and what it can do. You’ll write it by hand first, in about ten lines, to see what each part is for. Then you’ll let Python write most of it, with a tool called a **dataclass**, in four. After that come the things that go wrong: a value shared between objects that shouldn’t be, two objects that look equal and aren’t, a type written beside a field that nobody checks, and getting objects into and out of JSON.
+
+One warning now, so that you don’t expect too much. A class doesn’t catch every mistake a dict lets through. The misspelled assignment from the second teammate still exists in a new form, and you’ll see exactly how, and what helps.

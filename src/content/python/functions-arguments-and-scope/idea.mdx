@@ -1,0 +1,73 @@
+It’s 2:10 AM and the nightly health report has stopped halfway. The on-call engineer opens the log.
+
+```text
+$ python3 health.py
+auth 7.5% OVER
+tasks 3.0% ok
+Traceback (most recent call last):
+  File "/home/dev/tasks/health.py", line 18, in <module>
+    rate = failures / requests
+           ~~~~~~~~~^~~~~~~~~~
+ZeroDivisionError: division by zero
+```
+
+You met this error in chapter 2. Billing had no requests tonight, so the script divided by zero. The frustrating part is that the team fixed this exact problem last week. Here is the file. Find the fix.
+
+```python
+requests = 240
+failures = 18
+rate = failures / requests
+label = "OVER" if rate > 0.05 else "ok"
+print(f"auth {rate:.1%} {label}")
+
+requests = 400
+failures = 12
+if requests == 0:
+    rate = 0.0
+else:
+    rate = failures / requests
+label = "OVER" if rate > 0.05 else "ok"
+print(f"tasks {rate:.1%} {label}")
+
+requests = 0
+failures = 0
+rate = failures / requests
+label = "OVER" if rate > 0.05 else "ok"
+print(f"billing {rate:.1%} {label}")
+```
+
+The fix is on lines 9 to 12. Last week `tasks` had a night with no requests, so someone repaired the `tasks` block. The crash is on line 18, in the `billing` block, which never got the repair. The `auth` block doesn’t have it either. It just hasn’t had a night with no requests yet.
+
+The script grew the way many scripts grow. The first service worked, so its lines were copied for the second and again for the third. Now one idea, “work out the error rate”, lives in three places, and every fix has to be made three times by someone who remembers there are three.
+
+What the team wants is to write that idea once, give it a name, and use the name wherever the idea is needed. That’s a **function**.
+
+Save this version over the old `health.py`.
+
+```python
+def error_rate(failures, requests):
+    if requests == 0:
+        return 0.0
+    return failures / requests
+
+
+def report(name, failures, requests):
+    rate = error_rate(failures, requests)
+    label = "OVER" if rate > 0.05 else "ok"
+    return f"{name} {rate:.1%} {label}"
+
+
+print(report("auth", 18, 240))
+print(report("tasks", 12, 400))
+print(report("billing", 0, 0))
+```
+
+Don’t worry about the new words yet. Read it as a story first.
+
+- Lines 1 to 4 describe how to work out an error rate from two numbers. The zero rule is written once, here.
+- Lines 7 to 10 describe how to build one line of the report. To get the rate, it uses the first description by name.
+- Lines 13 to 15 are the only lines that do anything you can see. Each one asks for a report line for one service and prints it.
+
+Nothing in lines 1 to 10 mentions `auth`, `tasks` or `billing`. The descriptions work for any service. The three services appear only in the last three lines, as the values handed in.
+
+**Predict before you go on.** Write down the three lines this prints. Then answer one more question: when the fourth service is added next month, how many lines does the file gain, and can that service ever miss the zero rule?

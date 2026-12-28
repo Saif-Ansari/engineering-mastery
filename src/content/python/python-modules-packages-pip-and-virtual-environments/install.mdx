@@ -1,0 +1,74 @@
+A second team starts sending tasks to the reminder. Their system writes due dates its own way: `30 Dec 2026`, `Jan 15, 2027`. The report stops on the first one.
+
+```text
+ValueError: Invalid isoformat string: '30 Dec 2026'
+```
+
+`date.fromisoformat` reads exactly one format. You could write a parser for dates in every style people type them, and spend a month finding its mistakes. Somebody already did that work and published it. The package is called `python-dateutil`, and its `parser.parse` reads all three of the styles you now receive.
+
+Update the data in `report.py` and change the first lines of `reminders/dates.py`.
+
+```python
+    {"title": "Rotate keys", "due": "2026-12-26"},
+    {"title": "Renew cert", "due": "30 Dec 2026"},
+    {"title": "Add index", "due": "Jan 15, 2027"},
+```
+
+```python
+from dateutil import parser
+
+
+def days_left(due, today):
+    return (parser.parse(due).date() - today).days
+```
+
+`label` stays as it was. Now run the package.
+
+```text
+$ python3 -m reminders
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/dev/team-tools/reminders/__main__.py", line 1, in <module>
+    from .report import main
+  File "/home/dev/team-tools/reminders/report.py", line 3, in <module>
+    from .dates import days_left, label
+  File "/home/dev/team-tools/reminders/dates.py", line 1, in <module>
+    from dateutil import parser
+ModuleNotFoundError: No module named 'dateutil'
+```
+
+Read it from the bottom. Python searched every folder on its list and found no `dateutil`. It isn’t in the standard library and it isn’t yours. The lines above trace the chain of imports that led there: `__main__.py` imported `report`, which imported `dates`, which asked for `dateutil`. The first two `File` lines, marked `frozen runpy`, are the internal code of `-m` and can be skipped. A traceback through imports reads the same way as the tracebacks through function calls in chapter 5.
+
+**Where third-party code lives.** Packages that other people publish are collected on a public index, [PyPI](https://pypi.org/). The tool that downloads one and puts it where Python will find it is **pip**. It puts the files in the `site-packages` folder you saw at the end of the search list.
+
+The detail that matters is whose `site-packages`. A machine often has more than one Python: one that came with the operating system, one you installed, one that a tool installed. **Each Python has its own `site-packages`, and its own pip.** A package installed for one of them doesn’t exist for the others.
+
+**That’s why you write `python3 -m pip`, not `pip`.** `pip` on its own is a separate command, and your terminal finds it separately from `python3`. On a machine with two Pythons they can belong to different ones. Then `pip install` succeeds, `python3` still can’t find the package, and nothing on the screen tells you why. `python3 -m pip` can’t go wrong that way. It says: take the Python that this command starts, and run its own pip.
+
+```text
+$ python3 -m pip --version
+pip 24.0 from /usr/lib/python3/dist-packages/pip (python 3.12)
+```
+
+The line ends with the Python that this pip installs for. Whenever an installed package seems to be missing, compare that with `python3 --version`.
+
+The package you need is installed under the name `python-dateutil`, although the name you import is `dateutil`. The next section comes back to that difference.
+
+**Installing into the system’s Python.** On many Linux systems, the obvious next command is refused.
+
+```text
+$ python3 -m pip install python-dateutil
+error: externally-managed-environment
+
+× This environment is externally managed
+╰─> To install Python packages system-wide, try apt install
+    python3-xyz, where xyz is the package you are trying to
+    install.
+```
+
+The message goes on for several more lines, and its wording depends on the operating system. The reason is the same everywhere. The system’s Python runs parts of the operating system, and its packages are managed by the system’s own installer. A package you add or upgrade there could break tools you never knew were written in Python. The message offers a flag that overrides the refusal. Don’t use it, and don’t use `sudo` either.
+
+On a machine that allows the install, there’s a problem that appears later. Every project you ever work on would share one set of packages. The day two projects need different versions of the same package, one of them breaks.
+
+Both problems have the same answer, and the refusal message names it: give this project a Python environment of its own.

@@ -1,0 +1,149 @@
+The service needs a reply that it can label freely, built from stored rows that must not change. Only one list per row causes the problem. There’s no need to copy more than that.
+
+**Two pieces of syntax to recognise first.** You’ll see both in most modern Python that builds one dict or list from another.
+
+```text
+>>> row = {"id": 7, "done": False, "labels": ["db"]}
+>>> {**row, "done": True}
+{'id': 7, 'done': True, 'labels': ['db']}
+>>> [*row["labels"], "late"]
+['db', 'late']
+>>> row
+{'id': 7, 'done': False, 'labels': ['db']}
+```
+
+- `{**row, "done": True}` builds a **new dict**. `**row` means “all of `row`’s pairs go here”. The pair written after it uses a key that’s already present, and the later one wins. Read it as “`row`, but with `done` set to `True`”.
+- `[*labels, "late"]` builds a **new list**: all the items of `labels`, then one more. It’s another way to write `labels + ["late"]`.
+
+Neither changed `row`. You met `*` and `**` in chapter 5, where they collected arguments in a `def`. Inside a pair of brackets they do the opposite and spread a container out. `row | {"done": True}` builds the same new dict as the first line.
+
+`{**row}` is still a shallow copy, as the table in the last section said. The technique is in what you put after it.
+
+**The targeted copy.** Replace the one value you’re going to change with a new object, in the same expression that makes the copy.
+
+```python
+row = {"id": 7, "title": "Rotate keys",
+       "labels": ["security"]}
+
+task = {**row, "labels": [*row["labels"], "late"]}
+
+print(row["labels"])
+print(task["labels"])
+print(task["title"] is row["title"])
+```
+
+```text
+$ python3 targeted.py
+['security']
+['security', 'late']
+True
+```
+
+`task` is a new dict. Its `labels` is a new list. Its `title` is the very same string as the row’s, and that’s fine, because nobody can change a string. Two new containers were built, the ones on the way to the change, and everything else is shared.
+
+**The rule: you need a new container at every level between your name and the thing you change.** Everything off that path can stay shared. Here it is two levels down. The service’s limits are stored per service, and `rpm` is the number of requests each may make per minute. An operator wants a draft with `auth` raised to 120, leaving the live config alone.
+
+```python
+config = {
+    "auth": {"rpm": 60, "hosts": ["a1", "a2"]},
+    "tasks": {"rpm": 30, "hosts": ["t1"]},
+}
+
+draft = {
+    **config,
+    "auth": {**config["auth"], "rpm": 120},
+}
+
+print(config["auth"]["rpm"], draft["auth"]["rpm"])
+print(draft["tasks"] is config["tasks"])
+print(draft["auth"]["hosts"] is config["auth"]["hosts"])
+```
+
+```text
+$ python3 draft.py
+60 120
+True
+True
+```
+
+The path to the change is `draft`, then `"auth"`, then `"rpm"`. So there’s a new outer dict and a new `auth` dict, and the number is replaced. The `tasks` settings and the list of `auth` hosts were not on the path, and the two `True`s show they’re shared.
+
+Be clear about what that means. A targeted copy is a promise about what you’ll change next. `draft["tasks"]["rpm"] = 1` would change the live config, because that dict was never copied. If you can’t say in advance which parts will be changed, this isn’t the right tool, and the next section has one that is.
+
+**Repairing the service.** The opening file made a copy in one function and a change in another, and the change went deeper than the copy. The repair puts them in one place. The reply needs only three of the five fields anyway, so a function builds the dict that will be sent, with a label list of its own. Save this over `tasks_api.py`. The `STORE` list stays at the top, exactly as in the first section.
+
+```python
+def shape(row):
+    labels = list(row["labels"])
+    if row["days_left"] < 0:
+        labels.append("late")
+    return {
+        "id": row["id"],
+        "title": row["title"],
+        "labels": labels,
+    }
+
+
+def handle_request():
+    return [
+        shape(row)
+        for row in STORE
+        if not row["done"]
+    ]
+
+
+for visit in range(1, 4):
+    reply = handle_request()
+    print(visit, reply[0]["labels"])
+print([task["title"] for task in reply])
+print(STORE[0]["labels"])
+```
+
+```text
+$ python3 tasks_api.py
+1 ['security', 'late']
+2 ['security', 'late']
+3 ['security', 'late']
+['Rotate keys', 'Add index']
+['security']
+```
+
+Every visit gets the same answer and the store is as it started.
+
+Read `shape` with the question from two sections ago: which objects did this function build?
+
+- `list(row["labels"])` builds a new list. `shape` built it, so `shape` may append to it.
+- The `return` builds a new dict from a literal.
+- `row` is only read: three lookups and a comparison.
+
+`shape` leaves its argument alone and returns a new value, the second of the two shapes chapter 5 recommended. `handle_request` is a comprehension whose front builds something new on every pass. No function changes anything it was handed, so there’s nothing left to share by accident. The old `mark_late` both changed its argument and returned it, the combination chapter 5 warned against.
+
+**Copy at the boundary.** The same care applies wherever a mutable object crosses from one owner to another.
+
+On the way **out**: a function that returns its own internal list hands the caller a way to change it.
+
+```python
+KNOWN = ["security", "db", "ops"]
+
+
+def known_labels():
+    return KNOWN
+
+
+mine = known_labels()
+mine.append("temp")
+print(KNOWN)
+```
+
+```text
+$ python3 known.py
+['security', 'db', 'ops', 'temp']
+```
+
+`return list(KNOWN)` gives each caller a list of their own, and the output becomes `['security', 'db', 'ops']`.
+
+On the way **in**: a function that stores a list it was passed keeps an alias to the caller’s list. If the caller appends to it later, the stored value changes too. Store `list(labels)` and it can’t.
+
+You don’t need a copy at every boundary. You need one where the object will be kept, or changed, by someone other than whoever made it.
+
+**From JavaScript.** The targeted copy is the spread pattern you know: `{ ...row, labels: [...row.labels, "late"] }`. `{**row}` is `{ ...row }` and `[*labels]` is `[...labels]`, with the same rule that later keys win and the same one-level depth. If you’ve updated state in a reducer, you’ve already written the two-level version.

@@ -1,0 +1,236 @@
+Try each question before revealing the explanation. The first three are recall. The rest are the kind of question an interviewer or a teammate might ask.
+
+**1. From memory, what three things does Python do when it reaches `import remind` for the first time? What changes the second time?**
+
+<details>
+<summary>Answer</summary>
+
+It finds a file for the name by searching `sys.path`, runs that file from top to bottom, and binds the name `remind` to a module object that holds the file’s top-level names. The second time, in any file of the same program, the stored module is reused. The file doesn’t run again, and only the name is bound.
+
+</details>
+
+**2. What value does `__name__` have in a file you start with `python3 report.py`, in a file that another file imports, and in `reminders/report.py` started with `python3 -m reminders.report`?**
+
+<details>
+<summary>Answer</summary>
+
+`"__main__"`, the module name such as `"report"`, and `"__main__"` again. The file that’s started is always `__main__`, whether it was started by path or with `-m`. With `-m`, Python also knows which package the file belongs to, which is what makes relative imports work.
+
+</details>
+
+**3. Write the four commands that take a fresh copy of a project from nothing to running, and the one-line command that proves which environment a `python` belongs to.**
+
+<details>
+<summary>Answer</summary>
+
+```text
+$ python3 -m venv .venv
+$ source .venv/bin/activate
+(.venv) $ python -m pip install -r requirements.txt
+(.venv) $ python -m reminders
+```
+
+The proof is `python -c "import sys; print(sys.prefix)"`, which prints the environment’s folder. `which python` on Linux and macOS also shows the file that will run.
+
+</details>
+
+**4. Two files sit in one folder. Predict the output of `python3 app.py`, and then of `python3 greet.py`.**
+
+`greet.py`
+
+```python
+print("A")
+
+
+def hi():
+    print("B")
+
+
+if __name__ == "__main__":
+    print("C")
+```
+
+`app.py`
+
+```python
+print("D")
+import greet
+import greet
+
+greet.hi()
+print(__name__, greet.__name__)
+```
+
+<details>
+<summary>Answer</summary>
+
+```text
+$ python3 app.py
+D
+A
+B
+__main__ greet
+$ python3 greet.py
+A
+C
+```
+
+In the first run, `D` prints before the import is reached. The first import runs `greet.py`, which prints `A`, defines `hi` and skips the guarded line because its `__name__` is `"greet"`. The second import does nothing visible. The call prints `B`. In the second run `greet.py` is the program, so `A` prints, the guard is true and `C` prints. `hi` is defined and never called.
+
+</details>
+
+**5. Predict the output, then explain it.**
+
+`settings.py`
+
+```python
+LIMIT = 10
+
+
+def raise_limit():
+    global LIMIT
+    LIMIT = 20
+```
+
+`use.py`
+
+```python
+import settings
+from settings import LIMIT, raise_limit
+
+raise_limit()
+print(LIMIT, settings.LIMIT)
+```
+
+<details>
+<summary>Answer</summary>
+
+`10 20`. The `from` line made a name `LIMIT` in `use.py` and pointed it at the object the module’s `LIMIT` held then, the number 10. `raise_limit` rebinds the module’s name to 20. `global` in a function means the globals of the file where the function was defined, so `use.py`’s `LIMIT` isn’t touched. `settings.LIMIT` looks the name up in the module at the moment it’s read, and finds 20. For a value that can change while the program runs, read it through the module.
+
+</details>
+
+**6. Three runs end with these three last lines. For each, say what was found, what wasn’t, and where you’d look first.**
+
+```text
+ModuleNotFoundError: No module named 'reminders'
+ModuleNotFoundError: No module named 'reminders.dates'
+ModuleNotFoundError: No module named 'dateutil'
+```
+
+<details>
+<summary>Answer</summary>
+
+The first: the package folder itself wasn’t on the search list. Check your current folder and how the program was started. `python3 -m reminders` works only from the project folder, and a script started by path searches its own folder. The second: the package was found, and there’s no `dates` module in it. Look for a renamed or missing file, or a typo in the import. The third: a third-party package isn’t installed for the Python that’s running. Check `sys.prefix`, then whether the environment is the project’s and whether `requirements.txt` was installed into it.
+
+</details>
+
+**7. A teammate’s script starts with `import json` and fails on its first use with `AttributeError: module 'json' has no attribute 'dumps'`. What’s the most likely cause, and what one line confirms it?**
+
+<details>
+<summary>Answer</summary>
+
+A file named `json.py` in the script’s folder is shadowing the standard library’s `json`. The script’s folder is first on `sys.path`, and the search takes the first match. `print(json.__file__)` confirms it by printing a path inside the project. Rename the file. On Python 3.13 and later the error message itself suggests this, for standard library names.
+
+</details>
+
+**8. Why does `python3 reminders/report.py` fail with “attempted relative import with no known parent package” when `python3 -m reminders.report` works? Would changing the import to `from reminders.dates import …` fix the first command?**
+
+<details>
+<summary>Answer</summary>
+
+A file started by path is run as a single `__main__` module with no package. Python doesn’t know it belongs to a package, so `.dates` has nothing to be relative to. With `-m`, Python finds the module by its dotted name, so it knows the package, and it puts the current folder first on the search list. An absolute import doesn’t fix the first command. The search then starts in the `reminders` folder, where there’s no `reminders`, and the error becomes `ModuleNotFoundError: No module named 'reminders'`. Start the module with `-m` from the project folder.
+
+</details>
+
+**9. Why do Python developers write `python -m pip install …` when `pip install …` is shorter?**
+
+<details>
+<summary>Answer</summary>
+
+Packages are installed per Python. `pip` is a separate command that the terminal finds on its own, and on a machine with several Pythons it may belong to a different one from `python`. Then the install succeeds and the program still can’t import the package. `python -m pip` runs the pip module of exactly the Python named at the start of the command, so the package goes where that Python will look. `pip --version` shows which Python a given `pip` serves.
+
+</details>
+
+**10. What is a virtual environment, physically? What does activating it change, and what doesn’t it change?**
+
+<details>
+<summary>Answer</summary>
+
+It’s a folder with its own `site-packages`, a `python` that points back to the Python it was made from, and a `pyvenv.cfg` file. When Python starts from that folder, it uses that `site-packages` in place of the system’s. Activating changes one terminal session so that `python` and `pip` resolve to the environment’s. It doesn’t change other terminals, the system’s Python or the project’s files, and it isn’t required: running `.venv/bin/python` directly uses the environment. It also doesn’t isolate anything except Python packages. The operating system, other programs and the Python version itself are shared.
+
+</details>
+
+**11. Your `requirements.txt` says `python-dateutil==4.0.0`. `pip freeze` in the same environment prints two lines. Is the file wrong? What’s the trade-off between the two lists?**
+
+<details>
+<summary>Answer</summary>
+
+It isn’t wrong. The file names what the code imports, and pip adds what that package needs, here `tzdata`. The short list is easy to read and review, and leaves the indirect versions to be chosen at install time, so two installs a month apart can differ. The full `pip freeze` output fixes every version, which is what a deployed service wants, at the cost of a longer file that also records anything installed by accident. A lock file produced by a dependency tool gives the second kind of list and keeps it tied to the first.
+
+</details>
+
+**12. Two files import each other. Running `python3 a.py` gives the traceback below. Explain the order of events, and give two ways to fix it.**
+
+`a.py`
+
+```python
+from b import double
+
+BASE = 10
+print(double(BASE))
+```
+
+`b.py`
+
+```python
+from a import BASE
+
+
+def double(n):
+    return n * 2
+```
+
+```text
+Traceback (most recent call last):
+  File "/home/dev/team-tools/a.py", line 1, in <module>
+    from b import double
+  File "/home/dev/team-tools/b.py", line 1, in <module>
+    from a import BASE
+  File "/home/dev/team-tools/a.py", line 1, in <module>
+    from b import double
+ImportError: cannot import name 'double' from partially initialized module 'b' (most likely due to a circular import) (/home/dev/team-tools/b.py)
+```
+
+<details>
+<summary>Answer</summary>
+
+`a.py` starts as `__main__` and its first line begins importing `b`. `b.py` starts running, and its first line imports `a`. No module named `a` is stored yet, because the running file is stored as `__main__`, so `a.py` runs a second time as the module `a`. Its first line asks for `double` from `b`. This time `b` is found already stored, but only its first line has run and it hasn’t reached its `def`. The name doesn’t exist yet, which is what “partially initialized” means. Fixes: `b` doesn’t need `BASE` at all, so delete that import. Or move what both files share into a third module that imports neither of them. A cycle usually means a piece of code is in the wrong file. This traceback is from Python 3.12. On 3.14 the same run ends with `cannot import name 'double' from 'b'` and a suggestion to rename the file, without the words “circular import”, so learn to recognize a cycle from the `File` lines: the same file appears twice.
+
+</details>
+
+**13. A frontend developer joining your team asks how Python’s setup maps to `package.json` and `node_modules`. What do you tell them, and which habit do they most need to change?**
+
+<details>
+<summary>Answer</summary>
+
+`.venv` does the job of `node_modules`, and `requirements.txt` or `pyproject.toml` does the job of the dependency list in `package.json`. A lock file exists only if a tool writes one. The habit to change is assuming that the folder you’re in decides which packages you get. Node looks for `node_modules` near the running file. Python uses the packages of whichever interpreter was started. So the environment has to be created once per project, selected by activating it or by naming its `python`, and checked when something is “missing”. Also, installing a package doesn’t record it. Editing the requirements file is a step you do yourself.
+
+</details>
+
+**14. The reminder job works on your laptop. On the server, the scheduled run fails with `ModuleNotFoundError: No module named 'dateutil'`, although someone logged in and ran `pip install python-dateutil` successfully. List what you’d check, in order.**
+
+<details>
+<summary>Answer</summary>
+
+First, which Python the job starts. A scheduler doesn’t activate anything, so a command that says `python3 -m reminders` uses the system’s Python. It should name the environment’s interpreter, such as `/srv/team-tools/.venv/bin/python -m reminders`, with the path your server uses. Second, where the manual install went: `pip --version` for the pip that was used shows which Python it served, and it was probably not the project’s environment. Third, whether the environment on the server was built from `requirements.txt`, and whether that file lists the package. Fourth, the folder the job runs in, since `-m reminders` needs the project folder. The fix is to rebuild the environment from the file and point the job at its `python`, not to install by hand again.
+
+</details>
+
+**15. Is `__init__.py` required? What does it do when it’s there?**
+
+<details>
+<summary>Answer</summary>
+
+Not strictly. Since Python 3.3 a folder without one can be imported as a namespace package, a kind meant for splitting one package name across several folders. With the file, the folder is a regular package: `__init__.py` is the package’s own code, it runs once before any module of the package is first imported, and names defined in it become names of the package. Keep one in every package folder, usually empty, so that the folder is a package deliberately, and keep it quick, because every import from the package has to wait for it.
+
+</details>

@@ -1,0 +1,108 @@
+Picture a paper form for registering a service. The blank form decides which boxes exist: name, requests, failed. Each filled-in copy has its own values in those boxes. Nobody can hand in a copy with a box missing, because the form is printed that way.
+
+A **class** is the blank form. An **object** is one filled-in copy. That’s the whole idea, and you’ve been using it since chapter 2.
+
+```python
+print(type("auth"))
+print(type([1, 2]))
+print("auth".upper())
+```
+
+```text
+$ python3 types.py
+<class 'str'>
+<class 'list'>
+AUTH
+```
+
+Every piece of text is an object made from the class `str`. Every list is an object made from the class `list`. The class decides what each one can do, which is why every string has `upper` and every list has `append`. Until now you’ve used classes that came with Python. Here is the first one of your own.
+
+```python
+class Service:
+    def __init__(self, name, requests, failed):
+        self.name = name
+        self.requests = requests
+        self.failed = failed
+
+
+auth = Service("auth", 240, 18)
+tasks = Service("tasks", 1200, 12)
+print(auth.name, auth.failed)
+print(tasks.name, tasks.failed)
+print(type(auth))
+print(isinstance(auth, Service))
+```
+
+```text
+$ python3 service.py
+auth 18
+tasks 12
+<class '__main__.Service'>
+True
+```
+
+Read it in three parts.
+
+**`class Service:`** starts the description, and the indented block under it belongs to the class. Class names are written with a capital letter at the start of each word and no underscores: `Service`, `RetryPolicy`. That’s how you tell a class from a function quickly.
+
+**The function inside, `__init__`**, says what happens each time a service is made. The next section explains it part by part. For now, read its three assignments as “store the name, the requests and the failed count on the new service”.
+
+**`Service("auth", 240, 18)`** makes an object. You call the class as if it were a function, and what comes back is a new service with those three values stored on it. `auth` and `tasks` are two separate objects made from one class.
+
+Three words to remember.
+
+- An object made from a class is called an **instance** of that class. `auth` is an instance of `Service`. “Object” and “instance” mean the same thing. People say “instance” when they want to name the class.
+- A value stored on an object is an **attribute**. `auth` has three: `name`, `requests` and `failed`.
+- You reach an attribute with a dot: `auth.failed`. It’s the same dot as in `"auth".upper()` and in `json.loads`.
+
+The second-to-last line of output says `__main__.Service`: the class `Service`, defined in the file you ran. Chapter 7 explained why that file is named `__main__`.
+
+**Attributes can be read and changed.** An attribute works like a name that lives on the object.
+
+```python
+auth = Service("auth", 240, 18)
+auth.failed += 6
+print(auth.failed)
+print(vars(auth))
+```
+
+```text
+$ python3 service.py
+24
+{'name': 'auth', 'requests': 240, 'failed': 24}
+```
+
+`vars(auth)` shows every attribute the object has at this moment, as a dict. It’s a good tool for looking inside an object you don’t know yet. It also shows something about how Python works: an ordinary object keeps its attributes in a dict. So a class doesn’t replace the dict. It puts a fixed way of building one, and a set of functions, around it.
+
+**Reading an attribute that isn’t there.**
+
+```python
+auth = Service("auth", 240, 18)
+print(auth.fail)
+```
+
+```text
+$ python3 service.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/service.py", line 9, in <module>
+    print(auth.fail)
+          ^^^^^^^^^
+AttributeError: 'Service' object has no attribute 'fail'. Did you mean: 'failed'?
+```
+
+Compare that with the `KeyError: 'failed'` from the opening. This message names the class, and Python has looked at what the object does have and offered the nearest name. You’ve seen `AttributeError` before, in chapter 8, when `None` had no `split`. It always means the same thing: the object before the dot has nothing by the name after the dot.
+
+**Where the comparison with a paper form stops working.** A paper copy only holds values. An object also carries the things it can do, as `"auth"` carries `upper`. You’ll add those to `Service` two sections from now.
+
+**From JavaScript.**
+
+| JavaScript | Python |
+| --- | --- |
+| `class Service { constructor(name) { this.name = name } }` | `class Service:` with `def __init__(self, name):` and `self.name = name` |
+| `new Service("auth")` | `Service("auth")`. There’s no `new` |
+| `auth.name` | `auth.name` |
+| A missing property reads as `undefined` | A missing attribute raises `AttributeError` |
+| `auth instanceof Service` | `isinstance(auth, Service)` |
+| `typeof auth` is `"object"` for every class | `type(auth)` is the class itself |
+
+Leaving out `new` isn’t a shortcut. Python has no such word, and a call to a class always makes an instance.

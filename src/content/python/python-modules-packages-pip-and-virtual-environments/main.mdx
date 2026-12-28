@@ -1,0 +1,46 @@
+The Monday report printed during an import because the loop sits at the top level of `remind.py`. The file has two jobs now. Run directly, it’s a program that should print. Imported, it’s a helper that should stay quiet. The file needs a way to ask which one is happening.
+
+Python gives every module a name of its own, stored in a variable called `__name__` (two underscores on each side). Its value depends on how the file was started. Move the loop into a `main` function, as chapter 5 did, and add one temporary `print` to see the value.
+
+```python
+def main():
+    for task in TASKS:
+        days = days_left(task["due"], TODAY)
+        print(f"{task['title']}: {label(days)}")
+
+
+print("remind.py sees", __name__)
+if __name__ == "__main__":
+    main()
+```
+
+Everything above `main` stays as it was. Now start the file both ways.
+
+```text
+$ python3 remind.py
+remind.py sees __main__
+Rotate keys: 2d overdue
+Renew cert: due in 2d
+Add index: due in 18d
+$ python3 standup.py
+remind.py sees remind
+Release: due in 3d
+```
+
+- **The file you start gets the name `"__main__"`.** Whatever it’s called on disk, the one file handed to `python3` is the main module of the program.
+- **An imported file gets its module name.** Here that’s `"remind"`, the file name without `.py`.
+
+So `if __name__ == "__main__":` reads as “only if this file is the program being run”. Under `python3 remind.py` the test is true and `main()` runs. Under `import remind` it’s false, the call is skipped, and the importing file gets the functions without the report. Delete the temporary `print` and the standup script produces its one line.
+
+This is the line that chapter 5 promised to explain. You’ll find it at the bottom of nearly every Python file that’s meant to be run.
+
+**What goes under it.** Keep it to a call or two. Code written directly under the `if` is still at the top level, so its names become module names. Put the work in `main()` and let the guard decide whether to call it.
+
+```python
+if __name__ == "__main__":
+    main()
+```
+
+**What stays outside it.** Imports, constants and `def` lines belong at the top level, because the importing file needs them to run. The guard is for actions: printing, sending, writing, starting a server. A good test is to imagine a colleague importing your file to borrow one function. Anything that would surprise them goes behind the guard.
+
+**If you know JavaScript:** Node’s older module system has the same check, written `require.main === module`. In both languages the question is whether this file was the entry point.

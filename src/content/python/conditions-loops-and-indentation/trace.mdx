@@ -1,0 +1,139 @@
+import { PythonSteps } from "../../../activities/PythonSteps"
+
+Here’s a script from a teammate. It replays what happened when a client called the task service and had to retry. Every piece is from this chapter, combined the way real code combines them.
+
+```python
+responses = [503, 429, 200, 500]
+max_attempts = 3
+
+attempt = 0
+delay = 1
+result = "gave up"
+
+while attempt < max_attempts:
+    status = responses[attempt]
+    attempt += 1
+    if status < 400:
+        result = "ok"
+        break
+    if status == 429:
+        delay = delay * 2
+    print(f"Attempt {attempt} got {status}, retry in {delay}s")
+
+print(f"Result: {result} after {attempt} attempts")
+```
+
+Read a loop with four questions.
+
+- **What is set up before it?** Three names: a counter, a wait and a result that assumes failure.
+- **What makes it stop?** Find every exit. This loop has two: the question on line 8 and the `break` on line 13.
+- **What changes on each pass?** `attempt` always goes up. `delay` and `result` change only sometimes.
+- **Which lines belong to which block?** Look at the left edge. Lines 9 to 16 are the loop. Lines 12 and 13 belong to the first `if`. Line 15 belongs to the second.
+
+`responses[attempt]` picks one item by position, counting from 0, as `parts[0]` did in chapter 2.
+
+**Predict the output.** Write down every line. Then answer two more questions. Does the 500 at the end of the list ever get read? What does line 18 print for the number of attempts?
+
+Step through to check. This is a simulation of a real run. The page isn’t executing Python.
+
+<PythonSteps lines={[
+  'responses = [503, 429, 200, 500]',
+  'max_attempts = 3',
+  '',
+  'attempt = 0',
+  'delay = 1',
+  'result = "gave up"',
+  '',
+  'while attempt < max_attempts:',
+  '    status = responses[attempt]',
+  '    attempt += 1',
+  '    if status < 400:',
+  '        result = "ok"',
+  '        break',
+  '    if status == 429:',
+  '        delay = delay * 2',
+  '    print(f"Attempt {attempt} got {status}, retry in {delay}s")',
+  '',
+  'print(f"Result: {result} after {attempt} attempts")',
+]} steps={[
+  { line: -1, why: "Predict every line of output, then follow the steps." },
+  { line: 1, values: "responses has four codes · max_attempts 3", why: "Two facts are written down: what the server will answer on each call, and how many calls are allowed." },
+  { line: 5, values: "attempt 0 · delay 1 · result 'gave up'", why: "The setup before the loop. The result starts as the failure answer and is only replaced on success." },
+  { line: 7, values: "attempt 0 · delay 1 · result 'gave up'", why: "The question: is 0 less than 3? Yes, so Python enters the block." },
+  { line: 8, values: "attempt 0 · delay 1 · status 503", why: "Position 0 of the list is 503." },
+  { line: 9, values: "attempt 1 · delay 1 · status 503", why: "The counter goes up straight away. From here to the end of the pass it means “calls made so far”." },
+  { line: 10, values: "attempt 1 · delay 1 · status 503", why: "Is 503 below 400? No. Python skips the two indented lines, so there is no break." },
+  { line: 13, values: "attempt 1 · delay 1 · status 503", why: "Is 503 equal to 429? No. The delay stays at 1." },
+  { line: 15, values: "attempt 1 · delay 1 · status 503", output: "Attempt 1 got 503, retry in 1s", why: "This line is level with the two ifs, so it belongs to the loop and runs on every pass that reaches it. The block ends and Python goes back to the while line." },
+  { line: 7, values: "attempt 1 · delay 1 · status 503", output: "Attempt 1 got 503, retry in 1s", why: "Is 1 less than 3? Yes. Second pass." },
+  { line: 9, values: "attempt 2 · delay 1 · status 429", output: "Attempt 1 got 503, retry in 1s", why: "Position 1 is 429, then the counter becomes 2." },
+  { line: 14, values: "attempt 2 · delay 2 · status 429", output: "Attempt 1 got 503, retry in 1s", why: "429 isn’t below 400, so the first if is skipped. It does equal 429, so the delay doubles to 2." },
+  { line: 15, values: "attempt 2 · delay 2 · status 429", output: "Attempt 1 got 503, retry in 1s\nAttempt 2 got 429, retry in 2s", why: "The message uses the new delay. Back to the top." },
+  { line: 7, values: "attempt 2 · delay 2 · status 429", output: "Attempt 1 got 503, retry in 1s\nAttempt 2 got 429, retry in 2s", why: "Is 2 less than 3? Yes. Third pass." },
+  { line: 9, values: "attempt 3 · delay 2 · status 200", output: "Attempt 1 got 503, retry in 1s\nAttempt 2 got 429, retry in 2s", why: "Position 2 is 200, then the counter becomes 3." },
+  { line: 11, values: "attempt 3 · delay 2 · status 200 · result 'ok'", output: "Attempt 1 got 503, retry in 1s\nAttempt 2 got 429, retry in 2s", why: "200 is below 400. Python enters the if block and replaces the failure result." },
+  { line: 12, values: "attempt 3 · delay 2 · status 200 · result 'ok'", output: "Attempt 1 got 503, retry in 1s\nAttempt 2 got 429, retry in 2s", why: "break leaves the loop at once. Lines 14 to 16 are skipped for this pass, so no “retry in” message appears for the success. The 500 at position 3 is never read." },
+  { line: 17, values: "attempt 3 · delay 2 · status 200 · result 'ok'", output: "Attempt 1 got 503, retry in 1s\nAttempt 2 got 429, retry in 2s\nResult: ok after 3 attempts", why: "The first line after the loop. All the names set inside the loop are still available here." },
+]} />
+
+**What would change it?** Reading code also means asking what it assumes. Work each one out before you open the answer.
+
+<details>
+<summary>The list is [503, 503, 503, 200]</summary>
+
+No `break` this time. After the third pass `attempt` is 3, the question `3 < 3` is no and the loop ends by its first exit. `result` was never replaced.
+
+```text
+$ python3 retry.py
+Attempt 1 got 503, retry in 1s
+Attempt 2 got 503, retry in 1s
+Attempt 3 got 503, retry in 1s
+Result: gave up after 3 attempts
+```
+
+The 200 was the fourth response and only three calls were allowed. Look at the third line too. It promises a retry that never happens. The script’s message is wrong on its last pass, and fixing that needs another `if`.
+
+</details>
+
+<details>
+<summary>max_attempts is 5 and every response is 503</summary>
+
+The list has four items, at positions 0 to 3. On the fifth pass `attempt` is 4, and `responses[4]` doesn’t exist.
+
+```text
+$ python3 retry.py
+Attempt 1 got 503, retry in 1s
+Attempt 2 got 503, retry in 1s
+Attempt 3 got 503, retry in 1s
+Attempt 4 got 503, retry in 1s
+Traceback (most recent call last):
+  File "/home/dev/tasks/retry.py", line 9, in <module>
+    status = responses[attempt]
+             ~~~~~~~~~^^^^^^^^^
+IndexError: list index out of range
+```
+
+The loop’s question only looked at `max_attempts`. It assumed the list was at least that long.
+
+</details>
+
+<details>
+<summary>max_attempts is 0</summary>
+
+`0 < 0` is no on the first check, so the block never runs.
+
+```text
+$ python3 retry.py
+Result: gave up after 0 attempts
+```
+
+Because `result` was given a value before the loop, the last line still works. If `result` had only been assigned inside the loop, this would be the `NameError` from earlier in the chapter.
+
+</details>
+
+<details>
+<summary>Line 14 says elif instead of if</summary>
+
+Nothing changes. When the first `if` is true, `break` leaves the loop, so the second question is never reached either way. `elif` would state the intent more clearly: the two cases are alternatives.
+
+</details>

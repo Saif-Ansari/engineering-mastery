@@ -1,0 +1,208 @@
+Try each question before revealing the explanation. The first three are recall. The rest are the kind of question an interviewer or a teammate might ask.
+
+**1. From memory, what does a function give back when it has no `return`, when it says `return` with nothing after it, and when its last line is a `print`?**
+
+<details>
+<summary>Answer</summary>
+
+`None` in all three cases. Only `return` followed by a value hands that value back. `print` shows text and itself returns `None`.
+
+</details>
+
+**2. A function’s body uses the name `limit`. In which four places does Python look for it, and in what order?**
+
+<details>
+<summary>Answer</summary>
+
+The function’s own local names, including its parameters. Then the locals of any function it was defined inside. Then the global names of the file. Then the built-ins. It stops at the first match and raises `NameError` if all four fail.
+
+</details>
+
+**3. When is a default value worked out, and how do you write a parameter that defaults to a new empty list?**
+
+<details>
+<summary>Answer</summary>
+
+Once, when the `def` line runs, not at each call. So `items=[]` gives every call the same list. Write `items=None`, and in the body `if items is None:` followed by `items = []`.
+
+</details>
+
+**4. Predict the output, then explain it.**
+
+```python
+def count_errors(codes):
+    count = 0
+    for code in codes:
+        if code >= 500:
+            count += 1
+            return count
+
+
+print(count_errors([200, 500, 503]))
+print(count_errors([200, 404]))
+```
+
+<details>
+<summary>Answer</summary>
+
+It prints `1` and then `None`. The `return` is inside the `if`, inside the loop, so the function ends at the first server error with a count of 1 and never sees 503. In the second call no code reaches 500, the loop finishes, the body ends and the function returns `None`. Move `return count` out to the level of the `for`. Then the calls give 2 and 0.
+
+</details>
+
+**5. Predict what this does, then explain it.**
+
+```python
+retries = 3
+
+
+def show():
+    print(retries)
+    retries = 5
+
+
+show()
+```
+
+<details>
+<summary>Answer</summary>
+
+It raises `UnboundLocalError: cannot access local variable 'retries' where it is not associated with a value`, on the `print` line. Many people expect it to print 3 first. Python decides which names are local when it reads the whole `def`. Line 6 assigns to `retries`, so `retries` is local everywhere in `show`, including on line 5, where it has no value yet. The global on line 1 isn’t consulted. Delete line 6 and it prints 3.
+
+</details>
+
+**6. Predict the output, then explain it.**
+
+```python
+def add(item, bag=[]):
+    bag.append(item)
+    return bag
+
+
+a = add(1)
+b = add(2, [])
+c = add(3)
+print(a, b, c)
+```
+
+<details>
+<summary>Answer</summary>
+
+It prints `[1, 3] [2] [1, 3]`. The first and third calls leave out `bag` and both use the one default list, so `a` and `c` are the same list holding 1 and 3. The second call passed its own list, which got only the 2. `a is c` is `True`. The fix is `bag=None` with the list built inside the body.
+
+</details>
+
+**7. An interviewer asks: “Is Python pass by value or pass by reference?” What do you say?**
+
+<details>
+<summary>Answer</summary>
+
+Neither label fits well, so describe what happens. The parameter becomes another name for the same object the caller passed. No copy is made. If the function changes that object in place, with `append` or an item assignment, the caller sees the change. If the function assigns a new value to the parameter, only its local name moves and the caller sees nothing. Python’s documentation calls this pass by assignment. A good follow-up is to show it: a function that says `items = []` leaves the caller’s list alone, and one that says `items.clear()` empties it. For numbers and strings only the second half is possible, since they can’t be changed in place.
+
+</details>
+
+**8. Predict the output. Then say how to make each function remember its own limit.**
+
+```python
+checks = []
+for limit in [0.01, 0.05]:
+    def over(rate):
+        return rate > limit
+
+    checks.append(over)
+
+print(checks[0](0.03), checks[1](0.03))
+```
+
+<details>
+<summary>Answer</summary>
+
+It prints `False False`. Both functions read the name `limit` when they’re called, not when they’re defined. By then the loop has finished and `limit` is 0.05 for both. A `for` loop doesn’t create a new scope or a new `limit` on each pass. A JavaScript loop with `let` does, which is why this surprises people coming from there.
+
+One fix uses the rule about defaults: write `def over(rate, limit=limit):`. The default is worked out at definition time, so each function stores the value `limit` had on its own pass, and the output becomes `True False`. The other fix is a function that builds the checker, like `make_checker(budget)` in the chapter, since each call to it has its own `budget`.
+
+</details>
+
+**9. A teammate’s function works out a report and prints it. They ask how to test it. What do you suggest?**
+
+<details>
+<summary>Answer</summary>
+
+Separate the code that decides from the code that shows. Move the calculation and the formatting into functions that take values and return values, and leave a small function at the edge that prints what they return. Then each rule can be checked with one line that compares a call with an expected result, including the edge cases such as zero requests or a rate exactly at the budget. The printing function becomes so small that little can go wrong in it. The same change helps when the output later has to go somewhere else, such as a file or a chat message, because the functions that return don’t care where their result ends up.
+
+</details>
+
+**10. Predict the output, then explain it.**
+
+```python
+def tidy(names):
+    names = sorted(names)
+    names.append("total")
+
+
+def extend(names):
+    names.append("total")
+    names = sorted(names)
+
+
+a = ["tasks", "auth"]
+b = ["tasks", "auth"]
+tidy(a)
+extend(b)
+print(a, b)
+```
+
+<details>
+<summary>Answer</summary>
+
+It prints `['tasks', 'auth'] ['tasks', 'auth', 'total']`. In `tidy`, the first line rebinds the local `names` to a new sorted list. The `append` then changes that new list, which the caller never sees. In `extend`, the `append` comes first, while `names` still refers to the caller’s list, so `b` gains an item. The rebinding afterwards affects only the local name, so `b` isn’t sorted. The same two lines in a different order give opposite results. Ask of each line whether it changes the object or moves the name.
+
+</details>
+
+**11. A report shows `TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'` in a function that adds up totals. The line it points at looks correct. Where do you look?**
+
+<details>
+<summary>Answer</summary>
+
+One side of the `+` is `None`, so find out which name it is and where its value came from. Follow it backwards along the traceback to the call that produced it. The usual causes are a function that prints and doesn’t return, a function with a path that has no `return`, such as an `if` and `elif` with no final answer, and a result taken from a method that works in place, such as `items = items.sort()`. The failing line is where the `None` was used. The fix is where it was made.
+
+</details>
+
+**12. This is the bottom of a traceback. Which function contains the line that failed, which function called it, and what would you check first?**
+
+```text
+  File "/home/dev/tasks/sums.py", line 14, in <module>
+    print(total(["auth 3", "tasks x"]))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/tasks/sums.py", line 9, in total
+    name, count = parse(line)
+                  ^^^^^^^^^^^
+  File "/home/dev/tasks/sums.py", line 3, in parse
+    return name, int(count)
+                 ^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: 'x'
+```
+
+<details>
+<summary>Answer</summary>
+
+The failing line is line 3, inside `parse`. `parse` was called from line 9 in `total`, and `total` was called from line 14 at the top level. The message says `int` was given the text `'x'`. So `parse` is behaving correctly for what it received. The input is the problem: the second item, `"tasks x"`, has a letter where a count should be. Check where that data comes from before changing any function. Whether a bad line should stop the program or be skipped is a decision for chapter 8.
+
+</details>
+
+**13. A function is defined as `notify(name, rate, budget, urgent, retries)` and called as `notify("auth", 0.07, 0.05, True, 3)`. What’s risky about that, and how would you change the definition?**
+
+<details>
+<summary>Answer</summary>
+
+Nobody reading the call can tell what `0.05`, `True` and `3` mean, and the two floats could be swapped without any error. Give the settings sensible defaults and make them keyword-only with a bare `*`: `def notify(name, rate, *, budget=0.05, urgent=False, retries=3):`. A typical call becomes `notify("auth", 0.07, urgent=True)`, which says what it changes and leaves the rest alone. Passing five positional values is now refused with a `TypeError`, so the unclear call can’t be written.
+
+</details>
+
+**14. You know JavaScript. Name three things about functions that will surprise you in Python.**
+
+<details>
+<summary>Answer</summary>
+
+Any three of these. A default value is built once at definition, so a list or dict default is shared between calls, where JavaScript builds a fresh one each time. Assigning to an outer variable inside a function creates a new local unless you declare `global` or `nonlocal`, where JavaScript would update the outer one. A missing or extra argument raises `TypeError`, where JavaScript passes `undefined` or ignores the extra. A `def` must have run before it’s called, where a JavaScript function declaration is available from the top of its scope. Names made inside an `if` or `for` stay available in the whole function, where `let` and `const` stop at the block. And a function with no `return` gives `None`, which then raises an error in arithmetic and comparisons, where `undefined` often passes unnoticed.
+
+</details>

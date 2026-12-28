@@ -1,0 +1,84 @@
+You can now write tests. This section is about which ones are worth writing, because a test that can’t catch a mistake is worse than no test. It shows a green dot that people believe.
+
+**A test must be able to fail.** Here are three tests of `worst`. Run them against the **old** `health.py`, the one with Wednesday’s bug still in it.
+
+```python
+from health import Service, worst
+
+
+def test_worst_agrees_with_itself():
+    services = [Service("a", 100, 10), Service("b", 100, 9)]
+    assert worst(services) == worst(services)
+
+
+def test_worst_matches_the_formula():
+    services = [Service("a", 100, 10), Service("b", 100, 9)]
+    lines = [f"{s.failure_rate():.1%} {s.name}" for s in services]
+    lines.sort(reverse=True)
+    assert worst(services) == lines[0]
+
+
+def test_worst_returns_text():
+    services = [Service("a", 100, 10), Service("b", 100, 9)]
+    assert isinstance(worst(services), str)
+```
+
+```text
+(.venv) $ python -m pytest -q test_weak.py
+...                                                                      [100%]
+3 passed in 0.01s
+```
+
+Three passes, with the bug in place. Each test checks nothing, in its own way.
+
+- **The first compares the function with itself.** Whatever `worst` returns, it equals what `worst` returns.
+- **The second repeats the code’s own logic** to work out the expected value. If the logic is wrong, the test is wrong in the same way, and they agree. This is the most common test that checks nothing, because it feels thorough.
+- **The third checks the kind of answer** and ignores the answer. `'9.0% b'` is a string.
+
+The fix for all three is the same. **Write the expected value by hand**, from your own understanding of what the answer should be: `"10.0% a"`. And see the test fail once before you trust it. If you’re writing a test for code that already works, break the code on purpose for a moment, by changing a `>` to a `<` or a 60 to a 6, and check that the test fails.
+
+**The shape of a test.** Nearly every good test has three parts, in this order, and it helps to see them.
+
+```python
+def test_worst_compares_numbers():
+    services = [Service("a", 100, 10), Service("b", 100, 9)]
+    assert worst(services) == "10.0% a"
+```
+
+1. **Arrange.** Build the input. Here it’s one line.
+2. **Act.** Call the code, once.
+3. **Assert.** State what must be true of the result.
+
+If a test has two calls to the code and assertions after each, it’s two tests. Split it, and each gets a name that says what it checks.
+
+**Seven properties to aim for.**
+
+- **It checks behavior and leaves the insides alone.** The tests of `worst` call it and look at what comes back. They don’t care whether it sorts a list or uses `max`. That’s why the fix earlier in this chapter replaced the whole body of the function without touching a test. A test that reaches into the insides breaks every time someone reorganizes the code, and people learn to ignore it.
+- **It has one reason to fail.** When `test_worst_of_nothing_is_refused` fails, you know what’s broken before you open the file.
+- **It’s independent.** It passes alone, in a full run, and in any order. That means no test relies on something another test left behind: a list at the top of the file, a file on disk, a setting.
+- **It’s repeatable.** The same result on every machine and every day. Tests that read the real clock, the network or a real data file fail for reasons that have nothing to do with your change.
+- **It’s fast.** A whole file of tests like the ones in this chapter runs in hundredths of a second. Tests that are quick get run after every edit. Slow ones get run a few times a day, or less.
+- **Its name reads as a fact.** `test_quiet_service_has_zero_rate`. Avoid `test_1` and `test_rate_works`.
+- **It has no logic of its own.** No `if`, no loop that builds the expected answer. A test with branches needs tests.
+
+**What to test first.** You’ll never test everything, so spend the effort where mistakes are likely and costly.
+
+1. **Every bug you fix.** You already have the reproduction. The bug has shown that it can happen.
+2. **Every refusal.** Each `raise` in your code, with the input that triggers it.
+3. **Boundaries.** Empty, zero, one, the largest, and both sides of every comparison.
+4. **The ordinary case** of each function other code depends on.
+5. **The outside edges**: reading a file, the printed output, the exit status. A few tests here catch mistakes in how the pieces are joined.
+
+**What not to test.**
+
+- **Python and its libraries.** A test that `json.loads("[1]")` gives `[1]` checks someone else’s work.
+- **The same thing five times.** Ten rows that all take the same path through the code add reading time and no safety.
+- **Anything you’d have to rewrite on every change.** A test that checks the exact wording of twenty lines of output will be “fixed” by pasting in whatever the program now prints. Check the two lines that matter.
+
+**What passing tests tell you.** They tell you the code gives the right answer for the inputs you tried. That’s all. Fifteen green dots don’t say the program is correct. They say that fifteen specific things you care about are still true. A good set of tests chooses those inputs well. A poor one confirms the same easy case many times.
+
+So when a bug gets through anyway, and one will, the useful question isn’t “why didn’t the tests catch it?” in a tone of blame. It’s “which input did nobody think of?” Then you add that row.
+
+**Test first, or test after?** Twice in this chapter you wrote the test before the code: for the text comparison, and for the three refusals. Both times the failing test told you what to write and told you when you’d finished. That order is called test-driven development. It works best when you know what the answer should be before you know how to get it, which is always the case with a bug. When you’re still exploring what a function should do, write it first and test it as soon as it settles. Either way, the test should exist before the code is shared.
+
+**From JavaScript.** Nothing here is specific to Python. If you’ve written Jest or Vitest tests that mock half the module and assert that a function “was called”, the same warnings apply. Prefer a test that feeds in a value and looks at the result.

@@ -1,0 +1,175 @@
+A function receives a list from its caller. Can it change the caller’s list? Two teammates each write a function to empty one. Predict both lines.
+
+```python
+def reset(codes):
+    codes = []
+
+
+def clear(codes):
+    codes.clear()
+
+
+mine = [500, 503]
+reset(mine)
+print(mine)
+clear(mine)
+print(mine)
+```
+
+```text
+$ python3 reset.py
+[500, 503]
+[]
+```
+
+`reset` did nothing the caller can see. `clear` emptied the caller’s list. `.clear()` is a list method that removes every item in place.
+
+**A call is an assignment.** When line 10 calls `reset(mine)`, Python does the equivalent of `codes = mine`. No copy is made. The parameter `codes` becomes a second name for the list that `mine` names. Chapter 4 called this an alias: one list, two names. The only new thing is that one of the names is inside a function.
+
+From there, the two functions do two different things.
+
+- **`codes = []` rebinds the local name.** It points `codes` at a brand new empty list. The original list still has its other name, `mine`, and nothing happened to it. When the call ends, `codes` is thrown away with the new list.
+- **`codes.clear()` changes the object.** It reaches through the name to the one shared list and empties it. `mine` names that same list, so the caller sees it empty.
+
+That’s the whole rule. **Rebinding a parameter with `=` never affects the caller. Changing the object it names always does.**
+
+**Numbers and text can’t be changed, so only the first half applies.**
+
+```python
+def double(n):
+    n = n * 2
+    return n
+
+
+count = 4
+double(count)
+print(count)
+
+count = double(count)
+print(count)
+```
+
+```text
+$ python3 double.py
+4
+8
+```
+
+Line 7 calls the function and throws the result away. `n = n * 2` rebound the local `n`, and `count` is still 4. There’s no method on a number that changes it in place, so a function can never alter a caller’s number or string. The only way to get the new value out is to return it and let the caller assign it, as line 10 does.
+
+**The table from chapter 4, seen from inside a function.** Every operation in the left column changes the caller’s data. Every one on the right leaves it alone.
+
+| Changes the caller’s object | Only rebinds the local name |
+| --- | --- |
+| `codes.append(x)`, `codes.sort()`, `codes.clear()` | `codes = []` |
+| `codes[0] = x` | `codes = sorted(codes)` |
+| `codes += [x]` | `codes = codes + [x]` |
+| `settings["page"] = False` | `settings = {}` |
+
+The third row is the one that looks wrong. Predict the two lines.
+
+```python
+def add_a(codes, code):
+    codes += [code]
+
+
+def add_b(codes, code):
+    codes = codes + [code]
+
+
+mine = [500]
+add_a(mine, 503)
+print(mine)
+add_b(mine, 504)
+print(mine)
+```
+
+```text
+$ python3 plus.py
+[500, 503]
+[500, 503]
+```
+
+For a list, `+=` extends the existing list in place, so `add_a` changed the caller’s list. `codes + [code]` builds a new list, and `codes = ...` moves the local name onto it. The 504 went into a list that vanished when `add_b` returned.
+
+**A function that changes its argument by accident.** This one finds the worst hourly error rate.
+
+```python
+def worst(rates):
+    rates.sort()
+    return rates[-1]
+
+
+by_hour = [0.02, 0.09, 0.01]
+print(worst(by_hour))
+print(by_hour)
+```
+
+```text
+$ python3 worst.py
+0.09
+[0.01, 0.02, 0.09]
+```
+
+The answer is right. The caller’s list is no longer in hour order, and nothing in the name `worst` warned them. Whatever plots the hours next will draw the wrong chart. A change that a function makes besides returning its answer is called a **side effect**, and this one wasn’t intended.
+
+```python
+def worst(rates):
+    return sorted(rates)[-1]
+```
+
+```text
+$ python3 worst.py
+0.09
+[0.02, 0.09, 0.01]
+```
+
+`sorted` builds a new list and the caller’s stays as it was.
+
+**Choose one of two shapes.** Python’s own tools follow a convention, and your functions should too.
+
+- **Change the argument in place and return nothing.** `list.sort()` and `list.append()` do this. Returning `None` is the signal that the work was done to the thing you passed.
+- **Leave the argument alone and return a new value.** `sorted()` does this.
+
+A function that does both, changing its argument and also returning it, makes the caller think they got a copy. When you’re unsure, pick the second shape. A function that only reads its arguments and returns a result can be called anywhere, in any order, and checked with one line.
+
+To find out what an unfamiliar function does, test it the way chapter 4 tested aliases: keep a name for the argument, call the function, and look at the argument afterwards. Compare the result with the argument using `is`.
+
+**Globals follow the same rule.** No `global` statement is needed to change a global list in place, because that isn’t an assignment to the name.
+
+```python
+paged = []
+
+
+def page(name):
+    paged.append(name)
+
+
+def page_again(name):
+    paged = paged + [name]
+
+
+page("auth")
+print(paged)
+page_again("tasks")
+```
+
+```text
+$ python3 paged.py
+['auth']
+Traceback (most recent call last):
+  File "/home/dev/tasks/paged.py", line 14, in <module>
+    page_again("tasks")
+  File "/home/dev/tasks/paged.py", line 9, in page_again
+    paged = paged + [name]
+            ^^^^^
+UnboundLocalError: cannot access local variable 'paged' where it is not associated with a value
+```
+
+`page` only reads the name `paged` and then calls a method on the list it finds. That works, and the global list grows. `page_again` assigns to the name, which makes `paged` local for that whole function, and the right-hand side finds nothing in it.
+
+So a function can change global data without ever saying `global`. That’s convenient, and it’s how a helper deep in a program ends up altering a list that five other functions read. Passing the list as an argument makes the dependency visible in the call.
+
+**From JavaScript.** You don’t need to change any habits here. JavaScript passes arrays and objects the same way: reassigning a parameter doesn’t affect the caller, and `arr.push(x)` inside a function does. The Python details to remember are that `+=` on a list changes it in place, and that many list methods return `None` instead of the list.
+
+**“Is Python pass by value or pass by reference?”** People will ask you this. Neither name fits well. The function receives the same object the caller has, not a copy, so it isn’t pass by value. The function can’t make the caller’s name point somewhere else, so it isn’t pass by reference in the sense other languages use. Python’s documentation calls it **pass by assignment**: the parameter is assigned the object. Everything in this section follows from that.

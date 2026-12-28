@@ -1,0 +1,217 @@
+`error_rate` works out a value and calls it `rate`. Can the rest of the file use that name afterwards? Predict what the last line does.
+
+```python
+def error_rate(failures, requests):
+    rate = failures / requests
+    return rate
+
+
+print(error_rate(18, 240))
+print(rate)
+```
+
+```text
+$ python3 gone.py
+0.075
+Traceback (most recent call last):
+  File "/home/dev/tasks/gone.py", line 7, in <module>
+    print(rate)
+          ^^^^
+NameError: name 'rate' is not defined. Did you mean: 'range'?
+```
+
+The function ran and returned 0.075. One line later, `rate` doesn’t exist. The suggestion at the end is Python guessing at a similar name it does know. It’s no help here.
+
+A name created inside a function is **local** to it. It’s made when a call starts and thrown away when that call returns. Parameters are local names too. Each call gets a fresh set, so two calls never see each other’s values. The part of a program where a name can be used is called its **scope**.
+
+Names created at the top level of the file, outside any function, are **global**. They last until the program ends.
+
+The same name can exist in both places without any connection between the two.
+
+```python
+rate = 0.5
+
+
+def error_rate(failures, requests):
+    rate = failures / requests
+    return rate
+
+
+print(error_rate(18, 240))
+print(rate)
+```
+
+```text
+$ python3 separate.py
+0.075
+0.5
+```
+
+Line 5 created a local `rate` for the length of the call. The global `rate` on line 1 was never touched. This is what makes functions safe to write: you can choose any names inside the body without checking whether the rest of the program uses them.
+
+The only way a local value leaves a function is through `return`.
+
+**Reading a global works.** A function may use a global name it hasn’t created itself.
+
+```python
+budget = 0.05
+
+
+def label(rate):
+    return "OVER" if rate > budget else "ok"
+
+
+print(label(0.075))
+budget = 0.10
+print(label(0.075))
+```
+
+```text
+$ python3 read.py
+OVER
+ok
+```
+
+`label` has no local called `budget`, so Python looks at the file level and finds one. And it looks each time the body runs. The second call sees the new value 0.10.
+
+Compare that with `when.py` in the last section, where the same change had no effect. There, `limit=budget` copied the value once into a default. Here, the body reads the name every time. A default is fixed when the function is defined. A name in the body is looked up when the function is called.
+
+**Assigning to a global doesn’t.** A teammate writes a function to change the budget. Predict the output.
+
+```python
+budget = 0.05
+
+
+def set_budget(value):
+    budget = value
+
+
+set_budget(0.10)
+print(budget)
+```
+
+```text
+$ python3 silent.py
+0.05
+```
+
+No error, and no change. Assignment inside a function creates a local name. Line 5 made a local `budget`, gave it 0.10 and then the call ended and the local was thrown away. The global one never changed.
+
+Now the version that tries to read the global first and then assign to it.
+
+```python
+checked = 0
+
+
+def record(name):
+    checked = checked + 1
+    print(name, checked)
+
+
+record("auth")
+```
+
+```text
+$ python3 count.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/count.py", line 9, in <module>
+    record("auth")
+  File "/home/dev/tasks/count.py", line 5, in record
+    checked = checked + 1
+              ^^^^^^^
+UnboundLocalError: cannot access local variable 'checked' where it is not associated with a value
+```
+
+This error surprises almost everyone the first time. `checked` clearly has a value on line 1.
+
+Python decides which names are local when it reads the `def`, before any call. The rule is simple: **if a name is assigned anywhere in a function’s body, it’s local everywhere in that body.** Line 5 assigns to `checked`, so `checked` is local in `record`. The right-hand side of line 5 then asks for the local `checked` before it has been given anything. The global with the same spelling isn’t considered.
+
+“Unbound local” means “this is a local name and nothing has been put under it yet”.
+
+**Two ways to fix it.** The statement `global checked` tells Python that this function means the file-level name.
+
+```python
+checked = 0
+
+
+def record(name):
+    global checked
+    checked = checked + 1
+    print(name, checked)
+
+
+record("auth")
+record("tasks")
+print(checked)
+```
+
+```text
+$ python3 count.py
+auth 1
+tasks 2
+2
+```
+
+It works, and you should know it when you see it. In your own code, prefer the other way: pass the value in and return the new one.
+
+```python
+def record(name, checked):
+    print(name, checked + 1)
+    return checked + 1
+
+
+checked = 0
+checked = record("auth", checked)
+checked = record("tasks", checked)
+print(checked)
+```
+
+```text
+$ python3 count.py
+auth 1
+tasks 2
+2
+```
+
+The output is the same. The assignments on lines 7 and 8 happen at file level, where `checked` is an ordinary global, so no special statement is needed. Now everything the function needs is in its brackets and everything it changes comes out of its `return`. You can check it with one call. A function that quietly changes a global can only be understood by reading every other function that touches the same name.
+
+One use of globals is fine: values set once at the top of the file and never reassigned, such as a default budget. By convention they’re written in capitals, like `DEFAULT_BUDGET = 0.05`. Python doesn’t stop anyone from changing them. The capitals only ask readers not to change the value.
+
+**Only functions make a new scope.** An `if` or a `for` doesn’t. A name created in a loop is still there after the loop, as you saw in chapter 3. So is the loop variable.
+
+```python
+def last_code(codes):
+    for code in codes:
+        seen = True
+    return code, seen
+
+
+print(last_code([200, 503]))
+print(last_code([]))
+```
+
+```text
+$ python3 blocks.py
+(503, True)
+Traceback (most recent call last):
+  File "/home/dev/tasks/blocks.py", line 8, in <module>
+    print(last_code([]))
+          ^^^^^^^^^^^^^
+  File "/home/dev/tasks/blocks.py", line 4, in last_code
+    return code, seen
+           ^^^^
+UnboundLocalError: cannot access local variable 'code' where it is not associated with a value
+```
+
+After the loop, `code` still holds the last item. With an empty list the loop body never ran, so `code` was never given a value. It’s the same `UnboundLocalError`, and the same lesson as chapter 3: a name exists only if the line that creates it ran. Give such names a starting value before the loop.
+
+**From JavaScript.**
+
+| JavaScript | Python |
+| --- | --- |
+| `let` and `const` live inside the nearest `{ }` block | A name lives in the whole function. `if` and `for` make no scope |
+| You declare with `let`, then assign | No declaration. The first assignment creates the name |
+| An inner function can assign to an outer `let` | Assignment makes a new local unless you say `global` or `nonlocal` |
+| Using a `let` name above its declaration is a `ReferenceError` | Using a local above its first assignment is an `UnboundLocalError` |
+
+Python has no keyword that says “this is a new variable”. Assignment does both jobs, creating and changing, and that’s why it needs the rule above to decide which one you meant.

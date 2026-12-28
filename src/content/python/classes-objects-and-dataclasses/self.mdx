@@ -1,0 +1,196 @@
+One line makes a service.
+
+```python
+auth = Service("auth", 240, 18)
+```
+
+You gave three values. The function that receives them has four parameters.
+
+```python
+    def __init__(self, name, requests, failed):
+```
+
+Where does the fourth come from? Here is what Python does with that one line, in order.
+
+1. It makes a new, empty object of the class `Service`.
+2. It calls `Service.__init__` and passes that new object as the first argument. Your three values follow it.
+3. When `__init__` has finished, the call gives you the object.
+
+So `self` is the new object, the one being filled in. `self.name = name` means “on this object, store an attribute called `name`, holding the value of the parameter `name`”. The two `name`s are different things: the one after `self.` lives on the object and stays, and the bare one is a local name that disappears when the function ends, as chapter 5 described.
+
+You can watch it happen.
+
+```python
+class Service:
+    def __init__(self, name, requests, failed):
+        print("before:", vars(self))
+        self.name = name
+        self.requests = requests
+        self.failed = failed
+        print("after:", vars(self))
+
+
+auth = Service("auth", 240, 18)
+```
+
+```text
+$ python3 watch.py
+before: {}
+after: {'name': 'auth', 'requests': 240, 'failed': 18}
+```
+
+The object exists before `__init__` starts, and it’s empty. `__init__` doesn’t make the object. It prepares it.
+
+**Two names that need a short explanation.**
+
+- `__init__` has two underscores on each side. Python reserves names of that form for functions that it calls itself at fixed moments, and this one is called when an object is made. You never write `auth.__init__(…)`. People say “dunder init”, for double underscore.
+- `self` is only a convention. Python passes the object as the first argument and doesn’t care what the parameter is called. Every Python programmer calls it `self`, and so should you.
+
+**`__init__` is an ordinary function.** Everything from chapter 5 still applies: keyword arguments, defaults, and required parameters before optional ones.
+
+```python
+class Service:
+    def __init__(self, name, requests=0, failed=0):
+        self.name = name
+        self.requests = requests
+        self.failed = failed
+
+
+new = Service("search")
+auth = Service(name="auth", failed=18, requests=240)
+print(new.requests, auth.requests)
+```
+
+```text
+$ python3 defaults.py
+0 240
+```
+
+With three numbers and strings in a row, the keyword form is easier to check when you read it. `Service("auth", 18, 240)` looks fine and has the two counts the wrong way round.
+
+**Four mistakes, and the message each one gives.** All four happen to everyone in the first week.
+
+The parameter `self` is left out.
+
+```python
+class Service:
+    def __init__(name, requests, failed):
+        pass
+
+
+auth = Service("auth", 240, 18)
+```
+
+```text
+$ python3 noself.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/noself.py", line 6, in <module>
+    auth = Service("auth", 240, 18)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Service.__init__() takes 3 positional arguments but 4 were given
+```
+
+You count three arguments on line 6, and Python says four were given. The fourth is the object. Whenever a message about a method counts one more argument than you typed, look for a missing `self` in the `def` line.
+
+The `self.` is left off an assignment.
+
+```python
+class Service:
+    def __init__(self, name, requests, failed):
+        self.name = name
+        requests = requests
+        self.failed = failed
+
+
+auth = Service("auth", 240, 18)
+print(auth.failed)
+print(auth.requests)
+```
+
+```text
+$ python3 nodot.py
+18
+Traceback (most recent call last):
+  File "/home/dev/nightly/nodot.py", line 10, in <module>
+    print(auth.requests)
+          ^^^^^^^^^^^^^
+AttributeError: 'Service' object has no attribute 'requests'
+```
+
+Line 4 assigned a local name to itself and stored nothing. The object was built with two attributes, and the error came later, at the first line that read the third.
+
+An argument is missing from the call.
+
+```python
+class Service:
+    def __init__(self, name, requests, failed):
+        self.name = name
+        self.requests = requests
+        self.failed = failed
+
+
+probe = Service("search", 90)
+```
+
+```text
+$ python3 missing.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/missing.py", line 8, in <module>
+    probe = Service("search", 90)
+            ^^^^^^^^^^^^^^^^^^^^^
+TypeError: Service.__init__() missing 1 required positional argument: 'failed'
+```
+
+This is the promise from the opening. The incomplete service never exists, and the traceback points at the line that tried to make it.
+
+The name `__init__` is misspelled, here with one underscore on each side.
+
+```python
+class Service:
+    def _init_(self, name, requests, failed):
+        self.name = name
+
+
+auth = Service("auth", 240, 18)
+```
+
+```text
+$ python3 spelling.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/spelling.py", line 6, in <module>
+    auth = Service("auth", 240, 18)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Service() takes no arguments
+```
+
+Python found no function with the exact name it looks for, so this class has no way to accept arguments. `_init_` is a legal function that nothing ever calls.
+
+**`__init__` can refuse.** It runs before anyone else gets the object, so it’s the place to stop a service that makes no sense.
+
+```python
+class Service:
+    def __init__(self, name, requests, failed):
+        if failed > requests:
+            raise ValueError("failed is more than requests")
+        self.name = name
+        self.requests = requests
+        self.failed = failed
+
+
+auth = Service("auth", 18, 240)
+```
+
+```text
+$ python3 refuse.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/refuse.py", line 10, in <module>
+    auth = Service("auth", 18, 240)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/refuse.py", line 4, in __init__
+    raise ValueError("failed is more than requests")
+ValueError: failed is more than requests
+```
+
+That’s the swapped-counts mistake from a moment ago, caught. It’s chapter 8’s check where the data enters, moved to the one place every service must pass through. Code that receives a `Service` can then rely on it. There’s more on this in the section on annotations.
+
+**From JavaScript.** `__init__` does the job of `constructor`, and `self` does the job of `this`, with one real difference: `this` exists inside a method without being declared, and `self` is a parameter you must write, first, in every method. A JavaScript constructor runs with `this` already set, and so does `__init__`, so neither returns the object. A second difference will matter later: JavaScript lets you list a class’s fields at the top of the class body, and plain Python has no such list. The assignments in `__init__` are the list. Dataclasses change that.

@@ -1,0 +1,173 @@
+import { PythonSteps } from "../../../activities/PythonSteps"
+
+Here is a file from a teammate, `meter.py`. A meter adds up how much of a quota a service has used, and each request costs a set amount.
+
+```python
+class Meter:
+    cost = 1
+
+    def __init__(self, name):
+        self.name = name
+        self.used = 0
+
+    def hit(self):
+        self.used += self.cost
+        return self.used
+
+
+a = Meter("auth")
+b = a
+c = Meter("auth")
+a.hit()
+b.hit()
+c.cost = 5
+c.hit()
+Meter.cost = 2
+a.hit()
+print(a.used, c.used)
+print(a == c, a is b)
+print(vars(c))
+```
+
+Read a class you’ve never seen with four questions.
+
+- **What does one instance hold?** Read `__init__` and list every `self.` assignment. Here there are two: `name` and `used`.
+- **What sits on the class?** Look for assignments in the class body, outside the methods. There’s one, `cost`.
+- **Which methods change the object, and which only answer?** `hit` does both: it changes `used` and returns it.
+- **How many objects are there?** Count the calls to the class, not the names. This file makes two objects and has three names.
+
+Then, for each line at the bottom, ask two things. Which object is before the dot? And is this line reading an attribute or assigning one?
+
+**Predict the output of `python3 meter.py`.** Write down all three lines, including the dict on the last.
+
+Step through to check. This is a simulation of a real run. The page isn’t executing Python.
+
+<PythonSteps lines={[
+  'class Meter:',
+  '    cost = 1',
+  '',
+  '    def __init__(self, name):',
+  '        self.name = name',
+  '        self.used = 0',
+  '',
+  '    def hit(self):',
+  '        self.used += self.cost',
+  '        return self.used',
+  '',
+  '',
+  'a = Meter("auth")',
+  'b = a',
+  'c = Meter("auth")',
+  'a.hit()',
+  'b.hit()',
+  'c.cost = 5',
+  'c.hit()',
+  'Meter.cost = 2',
+  'a.hit()',
+  'print(a.used, c.used)',
+  'print(a == c, a is b)',
+  'print(vars(c))',
+]} steps={[
+  { line: -1, why: "You run python3 meter.py. Predict all three lines of output, then follow the steps." },
+  { line: 0, why: "Python reaches the class statement and runs the class body once, from top to bottom." },
+  { line: 1, values: "On the class: cost 1", why: "An assignment in the class body makes a class attribute. No object exists yet." },
+  { line: 3, values: "On the class: cost 1 · __init__", why: "def makes a function and stores it on the class. Its body doesn't run." },
+  { line: 7, values: "On the class: cost 1 · __init__ · hit", why: "The same for hit. The class body is finished, and the name Meter now refers to the class." },
+  { line: 12, values: "Meter is called with 'auth'", why: "Calling the class makes a new, empty object and passes it to __init__ as self, with 'auth' as name." },
+  { line: 4, values: "In __init__: self {'name': 'auth'}", why: "The first attribute is stored on the new object." },
+  { line: 5, values: "In __init__: self {'name': 'auth', 'used': 0}", why: "The second. __init__ ends, and back on line 13 the name a is given the object." },
+  { line: 13, values: "a and b → object 1 {'name': 'auth', 'used': 0}", why: "Assignment doesn't copy. b is a second name for the object a refers to. There is still one object." },
+  { line: 14, values: "Meter is called with 'auth' again", why: "A second call to the class, so a second object is made." },
+  { line: 4, values: "In __init__: self {'name': 'auth'}", why: "self is the new object this time. Object 1 isn't touched." },
+  { line: 5, values: "a, b → object 1 used 0 · c → object 2 used 0", why: "c refers to object 2. It holds the same values as object 1 and is a separate object." },
+  { line: 15, values: "hit is called · self is object 1", why: "The object before the dot becomes self. a refers to object 1." },
+  { line: 8, values: "In hit: self.cost 1 (from the class) · object 1 used 1", why: "Reading self.cost: object 1 has no cost of its own, so Python looks on the class and finds 1. Then used goes from 0 to 1 on object 1." },
+  { line: 9, values: "In hit: returns 1", why: "hit returns 1. Line 16 doesn't keep the result, so it's dropped." },
+  { line: 16, values: "hit is called · self is object 1", why: "b refers to the same object as a, so self is object 1 again." },
+  { line: 8, values: "In hit: self.cost 1 (from the class) · object 1 used 2", why: "The count that a.hit() started continues. used is now 2, whichever name you read it through." },
+  { line: 9, values: "In hit: returns 2", why: "Returned and dropped." },
+  { line: 17, values: "object 2 {'name': 'auth', 'used': 0, 'cost': 5} · Meter.cost 1", why: "An assignment through an object never changes the class. It creates an attribute named cost on object 2 only." },
+  { line: 18, values: "hit is called · self is object 2", why: "c is before the dot, so self is object 2." },
+  { line: 8, values: "In hit: self.cost 5 (its own) · object 2 used 5", why: "Reading self.cost: object 2 has its own cost now, so the search stops there and never reaches the class." },
+  { line: 9, values: "In hit: returns 5", why: "Returned and dropped." },
+  { line: 19, values: "Meter.cost 2 · object 2 cost 5", why: "This assignment goes to the class itself. Every object without a cost of its own will see 2 from now on." },
+  { line: 20, values: "hit is called · self is object 1", why: "a refers to object 1." },
+  { line: 8, values: "In hit: self.cost 2 (from the class) · object 1 used 4", why: "Object 1 has no cost of its own, so the read falls back to the class and finds the new value. 2 + 2 is 4." },
+  { line: 9, values: "In hit: returns 4", why: "Returned and dropped." },
+  { line: 21, values: "object 1 used 4 · object 2 used 5", output: "4 5", why: "a.used reads object 1, which was hit three times: 1, 1 and 2. c.used reads object 2, hit once at a cost of 5." },
+  { line: 22, values: "a, b → object 1 · c → object 2", output: "4 5\nFalse True", why: "Meter defines no __eq__, so == asks whether a and c are one object. They aren't. a is b is True: two names, one object." },
+  { line: 23, values: "object 2 {'name': 'auth', 'used': 5, 'cost': 5}", output: "4 5\nFalse True\n{'name': 'auth', 'used': 5, 'cost': 5}", why: "vars shows what object 2 itself holds. cost is there because line 18 put it there. vars(a) would show no cost at all." },
+]} />
+
+**What would change it?** Work each one out before you open the answer.
+
+<details>
+<summary>Line 14 becomes b = Meter("auth")</summary>
+
+```text
+$ python3 meter.py
+3 5
+False False
+{'name': 'auth', 'used': 5, 'cost': 5}
+```
+
+Now there are three objects. `b.hit()` counts on `b`’s own object, so `a` is hit twice: once at a cost of 1, and once at 2 after the class value changed. `a is b` becomes `False`.
+
+</details>
+
+<details>
+<summary>Line 18 is misspelled as c.cots = 5</summary>
+
+```text
+$ python3 meter.py
+4 1
+False True
+{'name': 'auth', 'used': 1, 'cots': 5}
+```
+
+No error. The assignment creates an attribute called `cots` on object 2, and nothing ever reads it. `c.hit()` finds no `cost` on the object, falls back to the class and adds 1. The only sign of the mistake is in the `vars` line. A wrong number and no traceback is what a misspelled assignment looks like.
+
+</details>
+
+<details>
+<summary>The line self.used = 0 is deleted, and used = 0 is added to the class body under cost</summary>
+
+```text
+$ python3 meter.py
+4 5
+False True
+{'name': 'auth', 'cost': 5, 'used': 5}
+```
+
+The numbers are the same, and that’s the surprise. `self.used += self.cost` reads `self.used`, which falls back to the class and finds 0. Then it **assigns** the result through `self`, which creates `used` on the object. Each object gets its own count at its first hit, which is why `used` now comes after `cost` in the last line. This works only because a number can’t be changed in place. With `log = []` on the class and `self.log.append(…)` in the method, nothing would ever be assigned, and every meter would share one list.
+
+</details>
+
+<details>
+<summary>The line def hit(self): loses its self</summary>
+
+```text
+$ python3 meter.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/meter.py", line 16, in <module>
+    a.hit()
+TypeError: Meter.hit() takes 0 positional arguments but 1 was given
+```
+
+The class is defined without an error and both objects are made. The first call fails: Python passes the object, and `hit` has no parameter to receive it. Line 16 gave no arguments and the message says one was given. That mismatch is the sign of a missing `self`.
+
+</details>
+
+<details>
+<summary>Line 21 becomes a.hit, with no parentheses</summary>
+
+```text
+$ python3 meter.py
+2 5
+False True
+{'name': 'auth', 'used': 5, 'cost': 5}
+```
+
+No error. `a.hit` finds the method and does nothing with it. The third hit never happens, so `a.used` stays at 2.
+
+</details>

@@ -1,0 +1,88 @@
+Start with Tuesday’s crash, because Python has already done half the work. Here is Tuesday again.
+
+```text
+$ python3 health.py tue.json
+Checked 6 services
+Traceback (most recent call last):
+  File "/home/dev/nightly/health.py", line 45, in <module>
+    sys.exit(main(*sys.argv[1:]))
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/health.py", line 40, in main
+    print("Worst:", worst(services))
+                    ^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/health.py", line 32, in worst
+    lines = [f"{s.failure_rate():.1%} {s.name}" for s in services]
+                ^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/health.py", line 15, in failure_rate
+    return self.failed / self.requests
+           ~~~~~~~~~~~~^~~~~~~~~~~~~~~
+TypeError: unsupported operand type(s) for /: 'str' and 'int'
+```
+
+Chapter 5 taught you to read a traceback from the bottom, and chapter 8 explained why the `File` lines are there: each one is a call that was waiting when the error happened. This section adds the questions to ask of it when the bug isn’t obvious.
+
+**1. What happened? Read the last line.** `TypeError: unsupported operand type(s) for /: 'str' and 'int'`. Somebody divided text by a whole number. The type of the error and the two type names in the message are facts. Write them down before you form any opinion.
+
+**2. Where did it happen? Read the last `File` line.** Line 15, in `failure_rate`: `return self.failed / self.requests`. The marks under the line point at the division. Put the two facts together: at that moment `self.failed` was a `str`.
+
+**3. Is that line wrong?** No. Dividing failures by requests is exactly what the method is for. Many people make a mistake at this point. The last frame is where the program **crashed**. It’s often not where the mistake **was made**.
+
+**4. So where did the bad value come from?** Go up the traceback, one `File` line at a time, and ask at each: did this function make the value, or was it handed it?
+
+- `failure_rate` reads `self.failed`. It didn’t make it.
+- `worst`, line 32, calls `s.failure_rate()` for each service it was given. It didn’t make it.
+- `main`, line 40, passes on `services`, which line 38 got from `load`.
+
+`load` isn’t in the traceback at all. It ran, returned and was finished long before the crash. But it’s where every `Service` in this program is made, so it’s where a service with text in `failed` must have been made. Look at `service_from_dict`: it checks that the three keys exist, and it never looks at what kind of value each one holds. Tuesday’s file has `"failed": "9"`, with quotes. The check accepted it.
+
+So this traceback has two useful ends. The bottom tells you what went wrong and what the value was. The **cause** is a function that had already returned, and you find it by asking where the value was made. A traceback lists the calls that were still waiting. It can’t list the ones that had finished.
+
+The fix belongs where the data enters, in `service_from_dict`, where chapter 9 put such checks. You’ll write it later in this chapter, with a test beside it.
+
+**When the bottom frames aren’t yours.** One more morning. The file was cut off while it was being copied.
+
+```text
+$ python3 health.py cut.json
+Traceback (most recent call last):
+  File "/home/dev/nightly/health.py", line 45, in <module>
+    sys.exit(main(*sys.argv[1:]))
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/health.py", line 38, in main
+    services = load(path)
+               ^^^^^^^^^^
+  File "/home/dev/nightly/health.py", line 27, in load
+    items = json.load(file)
+            ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+json.decoder.JSONDecodeError: Unterminated string starting at: line 4 column 38 (char 143)
+```
+
+Seven `File` lines, and the bottom four are in `/usr/lib/python3.12/json/`. That’s Python’s own `json` module. It isn’t broken, and you can’t fix a problem there.
+
+**Read the last line as always**, then find the **lowest frame that’s in your own file**. Here that’s line 27, in `load`: `items = json.load(file)`. Everything below it is the library doing what you asked with what you gave it. The question is always what you passed in. The message says it: an unterminated string at line 4, column 38 of the text. The file ends in the middle of a word.
+
+The same rule works for any library, including the ones you install. A long traceback through code you didn’t write nearly always means your code gave that library something it couldn’t use.
+
+**A traceback with two parts.** Chapter 8 showed tracebacks joined by one of two sentences: “During handling of the above exception, another exception occurred” and “The above exception was the direct cause of the following exception”. The reading rule is the same for both. The **last** part is what ended the program, and the **first** part is usually where the trouble began. Read the last line of each.
+
+**Four habits.**
+
+- **Read all of it before you change anything.** The type, the message, the last frame, then your lowest frame.
+- **Copy the last line exactly** when you search for it or ask someone. “It crashes in the report” helps nobody. `TypeError: unsupported operand type(s) for /: 'str' and 'int'` helps anybody.
+- **Don’t wrap the failing line in `try`.** An `except TypeError` around the division would turn a visible crash into Wednesday’s silent kind. Chapter 8’s rule holds: catch where you can make a decision.
+- **Note what did run.** `Checked 6 services` was printed before the traceback. So `load` finished, and the file was valid JSON with all three keys in every entry.
+
+The listings in this chapter come from Python 3.12. Newer versions draw the marks under a traceback line a little differently. The file, the line number, the type and the message are the same.
+
+**From JavaScript.** A JavaScript stack trace is printed the other way up, with the error first and the innermost call directly under it. In Python the error is the last line and the innermost call is just above it. In both, the useful frame is the nearest one that’s in your own code.

@@ -1,0 +1,55 @@
+**“The last line of the traceback is where the bug is.”** It’s where the program crashed. The mistake is where the wrong value was made, which may be a function that returned long before.
+
+**“The traceback ends in the `json` module, so the library is broken.”** Find the lowest frame in your own file. The library did what your line asked with what your line gave it.
+
+**“I’ll read the code until I see the bug.”** Reproduce it first. Without a command that shows the problem, you can’t tell when it’s gone.
+
+**“Nobody changed the code, so the code can’t be the cause.”** The input changed. Code can be wrong for months and wait for the first value that shows it.
+
+**“`print` shows me the value.”** It shows text without quotes, so `9` and `"9"` look the same. Print the `repr`, or use `f"{name=}"`.
+
+**“My experiment came out clean, so that part is fine.”** Ask whether it could have come out any other way. Calling the same thing twice with the same input often can’t.
+
+**“`n` in pdb shows my variable `n`.”** It runs the next line. Write `p n`.
+
+**“I’ll leave the `breakpoint()` in for next time.”** A job that reaches it stops and waits for a keyboard. Take it out, and take the debugging prints out with it.
+
+**“`assert` is a good way to check a file’s contents.”** `-O` removes every `assert`, and `AssertionError` isn’t what the callers catch. Use `if` and `raise ValueError`.
+
+**“`assert (x == 1, "x is wrong")`.”** The parentheses make a tuple, which is always true. Write `assert x == 1, "x is wrong"`.
+
+**“pytest ran my test.”** Only if the file is `test_*.py` and the function starts with `test`. Check the count.
+
+**“Fourteen passed, so everything’s fine.”** It was fifteen yesterday. A test that isn’t collected doesn’t fail.
+
+**“I copied the test and changed the body.”** Two functions with one name leave one test. The second `def` replaces the first.
+
+**“The test passes, so it works.”** A test passes when nothing is raised. See it fail once before you believe it.
+
+**“I check the result against the same formula.”** Then a wrong formula agrees with itself. Write the expected value by hand.
+
+**“`pytest.raises(ValueError)` proves my check works.”** Python raises `ValueError` for reasons of its own. Check the message, with `match=` or `str(info.value)`.
+
+**“I put the assertion inside the `with pytest.raises` block.”** Nothing after the raising line in that block runs. Put it after the block, one level back.
+
+**“An error and a failure are the same thing.”** A failure means the test ran and something was wrong. An error means it couldn’t run, so it’s checking nothing.
+
+**“A fixture is a shared value.”** It’s a function called again for each test that asks. That’s the point of it. If it hands out one file-level list, the tests share that list.
+
+**“A list at the top of the test file is fine.”** Until one test changes it, and a different test fails. Build mutable values in a fixture or a helper.
+
+**“My debugging print doesn’t work under pytest.”** pytest captures output and shows it only for failing tests. Run with `-s`.
+
+**“A loop with an `assert` inside is the same as `parametrize`.”** The loop stops at the first bad case and hides the rest. A table reports each row.
+
+**“`==` is fine for a calculated decimal.”** `0.1 + 0.2 == 0.3` is false. Use `pytest.approx`.
+
+**“The test should read the real data file.”** Then it fails when the data changes. Write a small file in `tmp_path`.
+
+**“`pytest` and `python -m pytest` are the same.”** `python -m` puts the current folder on the import path. With a `tests` folder, the bare command may not find your code.
+
+**“It passes when I run it alone.”** Run the whole folder as well. A test that depends on what another test left behind passes in one order only.
+
+**“More tests are always better.”** Ten rows down the same path add reading and no safety. Choose the boundaries and the refusals.
+
+**“All green means no bugs.”** It means the things you checked are still true. The next bug is an input nobody tried.

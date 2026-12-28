@@ -1,0 +1,43 @@
+Chapter 2 left two problems unsolved. The report crashed when the service handled zero requests. And it treated every failure the same, although a 404 and a 503 mean very different things.
+
+A 404 means a client asked for a task that doesn’t exist. That’s the client’s mistake. A 503 means the server couldn’t do its job. Nobody should be woken at night for a 404. Somebody should be for a large number of 503s.
+
+So the task service team wants a script that goes through the last few responses, sorts each one into a group and then decides whether to page the on-call engineer. To page someone is to send them an urgent alert. The on-call engineer is the person whose turn it is to respond when the service is in trouble.
+
+To do that, a program needs two abilities it hasn’t had so far. It has to **choose**: run these lines for this response and other lines for that one. And it has to **repeat**: do the same sorting for every response, however many there are. Those two abilities are this chapter.
+
+Here is the program. Save it as `triage.py`.
+
+```python
+statuses = [200, 404, 500, 200, 503, 201, 429, 200]
+
+ok = 0
+client_errors = 0
+server_errors = 0
+
+for status in statuses:
+    if status >= 500:
+        server_errors = server_errors + 1
+    elif status >= 400:
+        client_errors = client_errors + 1
+    else:
+        ok = ok + 1
+
+total = len(statuses)
+print(f"{total} responses: {ok} ok, {client_errors} client, {server_errors} server")
+
+if total == 0:
+    print("No traffic. Nothing to judge.")
+elif server_errors / total > 0.05:
+    print("Page the on-call engineer")
+else:
+    print("Healthy")
+```
+
+You met the shape of lines 7 to 9 in chapter 1 and followed what it did. This time you’ll learn exactly how it works.
+
+Read it aloud first. “For each status: if it’s 500 or more, count a server error. Otherwise, if it’s 400 or more, count a client error. Otherwise count it as ok.” `elif` is short for “else if”.
+
+Look at the left edge of the file as well. Some lines start further right than others. In Python that spacing isn’t decoration. It tells Python which lines belong to the loop and which belong to each choice.
+
+**Predict before you go on.** Write down the two lines this prints. Sort the eight codes into the three groups by hand first. Then work out the share of server errors and compare it with 0.05.

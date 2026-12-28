@@ -1,0 +1,89 @@
+A `for` loop fits when you already have the items: go through these eight codes. Sometimes you don’t know how many passes you need. Keep retrying until the request succeeds. Keep doubling the wait until it’s long enough. For that, Python has `while`.
+
+A `while` loop is an `if` that repeats. It asks its question, runs the block if the answer is yes, then comes back and asks again. It stops the first time the answer is no.
+
+Here a client retries a failing request. After each failure it waits twice as long as before, so a server that is already in trouble doesn’t receive too many requests. That’s called **backoff**.
+
+```python
+attempt = 1
+delay = 1
+
+while attempt <= 4:
+    print(f"Attempt {attempt} failed. Waiting {delay}s")
+    delay = delay * 2
+    attempt += 1
+
+print("Stopped retrying")
+```
+
+**Predict the output.** How many lines, and what is the last wait?
+
+```text
+$ python3 backoff.py
+Attempt 1 failed. Waiting 1s
+Attempt 2 failed. Waiting 2s
+Attempt 3 failed. Waiting 4s
+Attempt 4 failed. Waiting 8s
+Stopped retrying
+```
+
+After the fourth pass, `attempt` is 5. Python goes back to line 4, asks “is 5 at most 4?”, gets no and moves on to the line after the block.
+
+**Every `while` loop has three parts.** Find them before you trust one.
+
+1. **A starting value**, set before the loop. Here `attempt = 1`.
+2. **The question**, on the `while` line. Here `attempt <= 4`.
+3. **A change inside the block** that will eventually turn the answer to no. Here `attempt += 1`.
+
+A `for` loop does all three for you. With `while` each one is your job, and each is a place for a bug.
+
+**The question is asked before every pass, including the first.** Set `attempt = 5` on line 1.
+
+```text
+$ python3 backoff.py
+Stopped retrying
+```
+
+The block ran zero times. A `while` loop may not run at all.
+
+**The question is only asked at the top.** If the answer turns to no halfway through the block, the rest of the block still runs. Python checks again when it gets back to the `while` line.
+
+**Forget the change and the loop never ends.** Delete the two lines that update `delay` and `attempt`.
+
+```python
+attempt = 1
+
+while attempt <= 4:
+    print("Attempt", attempt)
+
+print("Stopped retrying")
+```
+
+`attempt` stays 1, the answer stays yes and the screen fills with `Attempt 1`. This is an **infinite loop**. Press Ctrl+C to stop it.
+
+```text
+$ python3 stuck.py
+Attempt 1
+Attempt 1
+Attempt 1
+^CTraceback (most recent call last):
+  File "/home/dev/tasks/stuck.py", line 4, in <module>
+    print("Attempt", attempt)
+KeyboardInterrupt
+```
+
+`KeyboardInterrupt` means you stopped the program. The traceback shows the line Python happened to be on at that moment, which tells you which loop was repeating. Your run will show many more `Attempt 1` lines than this. An infinite loop that prints nothing looks like a frozen terminal. Ctrl+C works there too.
+
+**Off by one.** The most common `while` bug isn’t the infinite loop. It’s running once too often or once too few. `attempt <= 4` starting from 1 gives four passes. `attempt < 4` gives three. Starting from 0 with `< 4` gives four again. Don’t reason about it in general. Take the first value and the last value and check them against the question by hand.
+
+**`for` or `while`?**
+
+| Situation | Use |
+| --- | --- |
+| Go through every item of a list or string | `for item in items:` |
+| Do something a known number of times | `for n in range(count):` |
+| Repeat until a condition changes, with no fixed count | `while condition:` |
+
+If a `while` loop only counts from one number to another, a `for` with `range` says the same thing in one line and can’t run forever.
+
+**From JavaScript.** `while (attempt <= 4) { ... }` becomes `while attempt <= 4:` with an indented block. Python has no `do ... while`. The next section shows what people write when they want the block to run at least once.

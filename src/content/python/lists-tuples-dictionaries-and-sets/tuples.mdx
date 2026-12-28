@@ -1,0 +1,107 @@
+Each event in the feed is three facts that belong together: an ID, a service and a kind. The script wrote each one with round brackets. That’s a **tuple**.
+
+```text
+>>> event = ("e1", "auth", "timeout")
+>>> event[1]
+'auth'
+>>> len(event)
+3
+```
+
+Reading a tuple works like reading a list. The difference is that a tuple can’t be changed once it’s made.
+
+```text
+>>> event[1] = "tasks"
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+TypeError: 'tuple' object does not support item assignment
+>>> event.append("eu")
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+AttributeError: 'tuple' object has no attribute 'append'
+```
+
+No replacing, no adding, no removing. A value like that is called **immutable**. That sounds like a restriction, but it is the purpose of a tuple. An event that arrived as `e1, auth, timeout` should stay that way, and anyone reading the code can see it will.
+
+**List or tuple?** Ask what the positions mean.
+
+- In a list, every item is the same kind of thing and the list can be any length: seven events, three kinds, no status codes at all.
+- In a tuple, each position has its own meaning and the length is part of the design. Position 0 is always the ID. Position 1 is always the service.
+
+**Unpacking gives the positions names.** `event[1]` works, but nobody remembers what position 1 was. So Python lets you hand out all the parts in one line.
+
+```text
+>>> event_id, service, kind = event
+>>> service
+'auth'
+```
+
+Three names on the left, three items on the right. The first name gets the first item, and so on. This is what line 14 of `events.py` did on every pass.
+
+```python
+for event_id, service, kind in events:
+```
+
+The loop takes the next tuple from the list and unpacks it into three names straight away. You saw the same thing in chapter 3 with `enumerate`, which hands over a pair on each pass.
+
+**The count has to match.**
+
+```text
+>>> event_id, service = event
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ValueError: too many values to unpack (expected 2)
+>>> a, b, c, d = event
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ValueError: not enough values to unpack (expected 4, got 3)
+```
+
+Read the message as “the right side had more, or fewer, items than there are names on the left”. Newer versions of Python word the first message slightly differently: 3.14 adds `, got 3`. JavaScript’s `const [id, service] = event` would have dropped the third item silently. Python wants you to say what happens to every part. If a feed starts sending four fields, a loop like line 14 fails with this error at once. That’s more useful than quietly reading the wrong field.
+
+**The comma makes the tuple.** The brackets are mostly there for readability.
+
+```text
+>>> pair = "auth", 2
+>>> pair
+('auth', 2)
+>>> type(("auth"))
+<class 'str'>
+>>> type(("auth",))
+<class 'tuple'>
+```
+
+Brackets around one value are only brackets, as in arithmetic. A tuple with one item needs a comma after it. It looks odd, and you’ll meet it in other people’s code.
+
+Because the comma builds a tuple and unpacking takes one apart, swapping two names needs no helper.
+
+```text
+>>> low, high = 200, 299
+>>> low, high = high, low
+>>> low
+299
+```
+
+**A tuple compares by its contents**, like a list.
+
+```text
+>>> ("auth", "timeout") == ("auth", "timeout")
+True
+```
+
+Since a tuple can’t change, Python lets it do two jobs a list isn’t allowed to do: be a key in a dictionary and be a member of a set. Both come up in the next two sections.
+
+**One thing to know about “can’t change”.** A tuple fixes which values sit in its positions. If one of those values is a list, that list can still grow.
+
+```text
+>>> record = ("e1", ["timeout"])
+>>> record[1].append("error")
+>>> record
+('e1', ['timeout', 'error'])
+```
+
+The tuple still holds the same list at position 1. The list itself changed. Keep tuples to simple values such as text and numbers, and this won’t surprise you.
+
+**From JavaScript.** There’s no tuple in JavaScript. You’d use a small array, `["e1", "auth", "timeout"]`, with destructuring. TypeScript has tuple types, but they’re checked before the program runs and the value is still an ordinary array. In Python the tuple is a real, separate kind of value and it refuses changes while the program runs.
+
+When a record grows past three or four fields, positions stop being readable. That’s the moment to give each field a name. The next container does that.

@@ -1,0 +1,23 @@
+A task service answered five requests in the last minute. Each answer carried a status code. You want one number: how many of those answers were the server’s own fault?
+
+You could count by hand. With five codes that works. With five thousand it doesn’t. So let’s write the counting down once and let the computer repeat it.
+
+Here is the whole program. It’s nine lines in one file.
+
+```python
+statuses = [200, 404, 500, 200, 503]
+
+failed = 0
+for status in statuses:
+    if status >= 500:
+        failed = failed + 1
+
+print("Checked", len(statuses), "responses")
+print("Server errors:", failed)
+```
+
+You haven’t learned any Python yet, and you can still read most of this. There’s a list of codes. Something goes through them one at a time. A counter goes up when a code is 500 or higher. Two lines report the result.
+
+**Predict before you go on.** What two lines will appear on the screen? Write them down exactly, including the words and the spaces. You’ll check your answer in the next section.
+
+This chapter is about getting those nine lines to run, reading what comes back and fixing the file when it breaks. Later chapters explain lists, loops and conditions properly. Here you only need to follow what happens.

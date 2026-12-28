@@ -1,0 +1,93 @@
+Chapter 5 checked functions with lines that printed `True` or `False`, and you read the output yourself. That works for three checks. At thirty you stop reading, and a single `False` in a screen of `True` is easy to miss. What you want is a tool that runs every check and stays quiet unless one fails.
+
+**Install pytest.** It’s a third-party package, so it goes in the project’s virtual environment, as chapter 7 showed. In the `nightly` folder:
+
+```text
+$ python3 -m venv .venv
+$ source .venv/bin/activate
+(.venv) $ python -m pip install pytest
+```
+
+pip prints a few lines and installs pytest with four small packages it needs. Check that it’s there.
+
+```text
+(.venv) $ python -m pytest --version
+pytest 9.2.0
+```
+
+Your version may be newer. Add the line `pytest==9.2.0`, with your number, to `requirements.txt`, so that a teammate installs the same one.
+
+**Write a test file.** Next to `health.py`, create `test_health.py`.
+
+```python
+from health import Service
+
+
+def test_failure_rate():
+    auth = Service("auth", 240, 18)
+    assert auth.failure_rate() == 0.075
+
+
+def test_quiet_service_has_zero_rate():
+    idle = Service("idle", 0, 0)
+    assert idle.failure_rate() == 0.0
+```
+
+Two ordinary functions. Each one builds a small input, calls the code and states the answer with `assert`. Nothing in the file calls them, and nothing prints.
+
+**Run it.**
+
+```text
+(.venv) $ python -m pytest
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/dev/nightly
+collected 2 items
+
+test_health.py ..                                                        [100%]
+
+============================== 2 passed in 0.01s ===============================
+```
+
+Read the report from the top.
+
+- **`platform`** names the Python and pytest that ran. If a test passes for you and fails for a teammate, compare this line first.
+- **`rootdir`** is the folder pytest treats as the project.
+- **`collected 2 items`** is the number of tests it found. Finding them is called **collection**, and you should look at this number on every run. The reason comes two sections from now.
+- **`test_health.py ..`** has one character for each test in that file. A dot is a pass.
+- **`2 passed`** is the summary. The last line is the one you’ll look at most.
+
+`-q`, for quiet, drops the header. Most of this chapter uses it.
+
+```text
+(.venv) $ python -m pytest -q
+..                                                                       [100%]
+2 passed in 0.00s
+(.venv) $ echo $?
+0
+```
+
+The exit status is 0 when every test passed. That’s what lets another program, such as the system that checks code before it’s merged, run your tests and act on the result.
+
+**What pytest did.** Every step is ordinary Python, and knowing the steps will help you when something goes wrong.
+
+1. It looked in the current folder for files named `test_*.py`.
+2. It **imported** each one, which runs the file from top to bottom, as chapter 7 described. Here that runs the `import` line and two `def` statements.
+3. It collected every function whose name starts with `test`.
+4. It called each one, with no arguments.
+5. A test that **returns without raising** has passed. A test that raises anything has failed. `assert` raises `AssertionError` when its condition is false, and that’s the whole connection between the two.
+
+So a test passes when nothing goes wrong inside it. Keep that in mind: an empty test passes, and so does a test whose assertion is never reached.
+
+**Why `from health import Service` works.** `test_health.py` sits in the same folder as `health.py`, and you ran pytest from that folder. Importing `health` runs `health.py` once, and the `if __name__ == "__main__":` guard at its end keeps `main` from running. A file without that guard would run its whole job every time the tests were collected. The guard from chapter 7 is useful a second time here.
+
+**What makes these good first tests.**
+
+- **The name says what should be true.** `test_quiet_service_has_zero_rate` reads as a sentence, and when it fails, the name alone tells you what broke.
+- **Each checks one behavior.** The ordinary case in one, the zero-request case that crashed the report in chapter 2 in the other.
+- **The expected value is written out.** `0.075` was worked out by a person, from 18 divided by 240. It isn’t computed by calling the code under test a second time.
+- **They need nothing from outside.** No file, no network and no particular date. They give the same answer on every machine.
+
+**Why `python -m pytest` and not `pytest`?** Installing pytest also gives you a `pytest` command, and you’ll see it in most tutorials. `python -m pytest` runs the same program with one difference that matters: it puts the current folder on the list of places where imports are looked up. Chapter 7 gave the same advice for `pip`, for a related reason. The difference will show itself two sections from now.
+
+**From JavaScript.** In Jest or Vitest you’d write `test("quiet service has zero rate", () => { expect(rate).toBe(0) })`. pytest needs no wrapper and no `expect`. The function’s name is the description, and a plain `assert` is the check. There’s no `describe` block either, and most Python test files are flat lists of functions.

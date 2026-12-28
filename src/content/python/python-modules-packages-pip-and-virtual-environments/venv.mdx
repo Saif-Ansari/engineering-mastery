@@ -1,0 +1,105 @@
+A **virtual environment** is a folder inside your project that holds an empty `site-packages` and a `python` command that uses it. Packages you install there exist only for that project. Python ships with the tool to make one, a module called `venv`, and you know how to run a module.
+
+**Create it.** Go to the project folder in your terminal. The last word is the name of the folder to create, and `.venv` is the usual choice.
+
+```text
+$ python3 -m venv .venv
+$ ls -a
+.  ..  reminders  standup.py  .venv
+$ ls .venv
+bin  include  lib  lib64  pyvenv.cfg
+```
+
+Three things in there matter.
+
+- `.venv/bin/python` points back to the Python that created the environment. It isn’t a second installation of Python.
+- `.venv/lib/python3.12/site-packages` is the environment’s own, nearly empty, package folder.
+- `.venv/pyvenv.cfg` is a small text file that records which Python the environment was made from.
+
+When Python starts from that folder, it notices the `pyvenv.cfg` beside it and builds its search list with this `site-packages` in place of the system’s. That’s all a virtual environment does.
+
+**Activate it.** Activation makes this terminal find the environment’s `python` first.
+
+```text
+$ source .venv/bin/activate
+(.venv) $ which python
+/home/dev/team-tools/.venv/bin/python
+(.venv) $ python -m pip --version
+pip 24.0 from /home/dev/team-tools/.venv/lib/python3.12/site-packages/pip (python 3.12)
+```
+
+The prompt gains `(.venv)`, and `python`, `python3` and `pip` now all mean the ones in the environment. Activation changes one terminal window until you close it or type `deactivate`. A new terminal starts without it. Nothing about your system was changed.
+
+On Windows the folder is `Scripts` where this page shows `bin`, and the command is `.venv\Scripts\activate`. Everything after that is the same.
+
+**Check which Python you’re in.** Don’t trust the prompt alone. Ask.
+
+```text
+(.venv) $ python -c "import sys; print(sys.prefix)"
+/home/dev/team-tools/.venv
+```
+
+`sys.prefix` is where the running Python keeps its packages. Inside an environment it’s the environment’s folder. Outside, it’s a system folder such as `/usr`.
+
+**Install into it.** The same command that the system refused now works, because this environment is yours.
+
+```text
+(.venv) $ python -m pip install python-dateutil
+Collecting python-dateutil
+  Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil)
+  Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Installing collected packages: tzdata, python-dateutil
+Successfully installed python-dateutil-4.0.0 tzdata-2026.6
+```
+
+The progress lines are left out here, and the version numbers will be newer when you run it. pip may also end with a notice that a newer pip exists, which you can ignore. You asked for one package and got two. `python-dateutil` itself depends on `tzdata`, and pip installs what your packages need as well as what you named.
+
+```text
+(.venv) $ python -m pip list
+Package         Version
+--------------- -------
+pip             24.0
+python-dateutil 4.0.0
+tzdata          2026.6
+```
+
+**The install name isn’t always the import name.** You install `python-dateutil` and you import `dateutil`. Guessing from the import line gets you this.
+
+```text
+(.venv) $ python -m pip install dateutil
+ERROR: Could not find a version that satisfies the requirement dateutil (from versions: none)
+ERROR: No matching distribution found for dateutil
+```
+
+Take the install name from the package’s own documentation or its PyPI page, and copy it. Anyone can publish to PyPI, and a misspelled name can belong to a stranger’s package that will install without any warning. Installing a package runs its code on your machine.
+
+**Run the project.**
+
+```text
+(.venv) $ python -m reminders
+Rotate keys: 2d overdue
+Renew cert: due in 2d
+Add index: due in 18d
+```
+
+All three date styles are read, and the report is the one you started with.
+
+**You don’t have to activate.** Activation is a convenience for typing. What decides the environment is which `python` file starts the program, and you can name it directly.
+
+```text
+$ .venv/bin/python -m reminders
+Rotate keys: 2d overdue
+Renew cert: due in 2d
+Add index: due in 18d
+```
+
+That’s how a scheduled job or a server starts a Python program, since nothing there types `activate` first. It’s also the fastest way to answer “which environment is this running in?” when something misbehaves.
+
+**Three rules for the folder.**
+
+- **One per project.** It’s cheap to make, so don’t share one between projects.
+- **Don’t move or rename it.** The files inside record the full path they were created at. If the project folder moves, delete `.venv` and create it again.
+- **Don’t put it in version control.** It’s large, it’s specific to your machine and operating system, and everything in it can be downloaded again. The next section is about the small file you share in its place.
+
+**If you know JavaScript:** `.venv` is the nearest thing to `node_modules`, with two differences in habit. `npm install` puts packages in the project by default, and pip puts them wherever the Python you ran it with keeps its packages, which is only the project once you’ve made an environment. And Node finds `node_modules` by looking near the file that’s running, while Python uses the packages of whichever `python` you started. In Python you choose the environment by choosing the interpreter.

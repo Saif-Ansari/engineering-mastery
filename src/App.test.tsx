@@ -24,6 +24,44 @@ it.each([
   ["/library/javascript/event-loop", "The Event Loop"],
   ["/library/frontend-system-design", "Frontend System Design"],
   ["/library/frontend-system-design/design-round", "How to Run a Design Round"],
+  ["/library/python", "Python Fundamentals"],
+  [
+    "/library/python/running-your-first-python-program",
+    "Running Your First Python Program",
+  ],
+  [
+    "/library/python/variables-numbers-strings-and-booleans",
+    "Variables, Numbers, Strings and Booleans",
+  ],
+  [
+    "/library/python/conditions-loops-and-indentation",
+    "Conditions, Loops and Indentation",
+  ],
+  [
+    "/library/python/lists-tuples-dictionaries-and-sets",
+    "Lists, Tuples, Dictionaries and Sets",
+  ],
+  [
+    "/library/python/functions-arguments-and-scope",
+    "Functions, Arguments and Scope",
+  ],
+  [
+    "/library/python/comprehensions-mutability-and-copying",
+    "Comprehensions, Mutability and Copying",
+  ],
+  [
+    "/library/python/python-modules-packages-pip-and-virtual-environments",
+    "Python Modules, Packages, pip and Virtual Environments",
+  ],
+  ["/library/python/exceptions-files-and-json", "Exceptions, Files and JSON"],
+  [
+    "/library/python/classes-objects-and-dataclasses",
+    "Classes, Objects and Dataclasses",
+  ],
+  [
+    "/library/python/debugging-python-and-testing-with-pytest",
+    "Debugging Python and Testing with pytest",
+  ],
   ["/progress", "Progress"],
   ["/missing", "Page not found"],
 ])("renders %s", (path, name) => {
@@ -113,17 +151,100 @@ it.each(["/", "/library"])(
     );
     for (const subject of curriculum) {
       const row = screen.getByText(subject.name).closest(".row");
-      if (subject.items.length) {
-        expect(row?.getAttribute("href")).toBe(subject.path);
-      } else {
-        expect(row?.tagName).not.toBe("A");
-        expect(row?.textContent).toContain("Planned");
-      }
+      expect(row?.getAttribute("href")).toBe(subject.path);
+      if (!subject.items.length)
+        expect(row?.textContent).toContain(`Planned · ${subject.total} topics`);
     }
     expect(screen.getByRole("link", { name: /React/ })).toBeDefined();
     expect(screen.queryByText("Concurrent Rendering")).toBeNull();
   },
 );
+
+it("lists planned topic titles in order without lesson links", () => {
+  const planned = curriculum.filter((s) => !s.items.length);
+  expect(planned.map((s) => s.name)).toEqual([
+    "Infrastructure, Cloud and DevOps",
+    "Distributed Systems and Backend System Design",
+    "Advanced Python and TypeScript",
+    "Product Engineering, Leadership and Customer Problem-Solving",
+  ]);
+  for (const subject of planned) {
+    render(
+      <MemoryRouter initialEntries={[subject.path]}>
+        <App />
+      </MemoryRouter>,
+    );
+    const main = screen.getByRole("main");
+    expect(within(main).getByRole("heading", { level: 1 }).textContent).toBe(
+      subject.name,
+    );
+    const rows = [...main.querySelectorAll(".row")];
+    expect(rows.map((row) => row.tagName)).toEqual(
+      subject.outline.map(() => "DIV"),
+    );
+    expect(rows.map((row) => row.textContent)).toEqual(
+      subject.outline.map(
+        (title, i) => String(i + 1).padStart(2, "0") + title + "Planned",
+      ),
+    );
+    expect(within(main).getAllByRole("link")).toHaveLength(1);
+    cleanup();
+  }
+});
+
+it("links all ten Python chapters in order with none left planned", () => {
+  render(
+    <MemoryRouter initialEntries={["/library/python"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  const main = screen.getByRole("main");
+  expect(within(main).queryByText(/topics published/)).toBeNull();
+  const rows = [...main.querySelectorAll(".row")];
+  expect(rows.map((row) => row.tagName)).toEqual([
+    "A",
+    "A",
+    "A",
+    "A",
+    "A",
+    "A",
+    "A",
+    "A",
+    "A",
+    "A",
+  ]);
+  expect(rows[0].getAttribute("href")).toBe(
+    "/library/python/running-your-first-python-program",
+  );
+  expect(rows[1].getAttribute("href")).toBe(
+    "/library/python/variables-numbers-strings-and-booleans",
+  );
+  expect(rows[2].getAttribute("href")).toBe(
+    "/library/python/conditions-loops-and-indentation",
+  );
+  expect(rows[3].getAttribute("href")).toBe(
+    "/library/python/lists-tuples-dictionaries-and-sets",
+  );
+  expect(rows[4].getAttribute("href")).toBe(
+    "/library/python/functions-arguments-and-scope",
+  );
+  expect(rows[5].getAttribute("href")).toBe(
+    "/library/python/comprehensions-mutability-and-copying",
+  );
+  expect(rows[6].getAttribute("href")).toBe(
+    "/library/python/python-modules-packages-pip-and-virtual-environments",
+  );
+  expect(rows[7].getAttribute("href")).toBe(
+    "/library/python/exceptions-files-and-json",
+  );
+  expect(rows[8].getAttribute("href")).toBe(
+    "/library/python/classes-objects-and-dataclasses",
+  );
+  expect(rows[9].getAttribute("href")).toBe(
+    "/library/python/debugging-python-and-testing-with-pytest",
+  );
+  expect(main.querySelector(".row.planned")).toBeNull();
+});
 
 it("searches planned subjects and published lessons", () => {
   render(
@@ -134,6 +255,10 @@ it("searches planned subjects and published lessons", () => {
   const search = screen.getByRole("searchbox");
   fireEvent.change(search, { target: { value: "Deployment" } });
   expect(screen.getByText("Deployment")).toBeDefined();
+  fireEvent.change(search, { target: { value: "Infrastructure as Code" } });
+  expect(
+    screen.getByRole("link", { name: /Infrastructure, Cloud and DevOps/ }),
+  ).toBeDefined();
   fireEvent.change(search, { target: { value: "How React Renders" } });
   expect(screen.getByRole("link", { name: /How React Renders/ })).toBeDefined();
 });
@@ -159,6 +284,56 @@ it.each([
     "Shared file format",
     "Plan compatibility before migration.",
   ],
+  [
+    "python/running-your-first-python-program/exercise",
+    "Only SyntaxError",
+    "Nothing ran.",
+  ],
+  [
+    "python/variables-numbers-strings-and-booleans/exercise",
+    "ValueError from int",
+    "The text wasn’t a clean whole number.",
+  ],
+  [
+    "python/conditions-loops-and-indentation/exercise",
+    "Server errors are always 0",
+    "A broader question came first.",
+  ],
+  [
+    "python/lists-tuples-dictionaries-and-sets/exercise",
+    "Every service lists every event",
+    "All the keys shared one list.",
+  ],
+  [
+    "python/functions-arguments-and-scope/exercise",
+    "The new budget is ignored",
+    "The assignment made a local name.",
+  ],
+  [
+    "python/comprehensions-mutability-and-copying/exercise",
+    "A draft edit reached the live settings",
+    "The copy went one level down.",
+  ],
+  [
+    "python/python-modules-packages-pip-and-virtual-environments/exercise",
+    "An error from inside a library",
+    "A project file named calendar.py hid the standard library’s calendar.",
+  ],
+  [
+    "python/exceptions-files-and-json/exercise",
+    "It says No report yet, and the report is there",
+    "A broad except put the wrong label on a typo.",
+  ],
+  [
+    "python/classes-objects-and-dataclasses/exercise",
+    "Every service has every tag",
+    "One list was made in the class body, and every object reached it.",
+  ],
+  [
+    "python/debugging-python-and-testing-with-pytest/exercise",
+    "It passes alone and fails in the full run",
+    "An earlier test changed a list that both tests share.",
+  ],
 ])("explores and resets the scenario in %s", async (route, choice, result) => {
   render(
     <MemoryRouter initialEntries={["/library/" + route]}>
@@ -169,6 +344,263 @@ it.each([
   expect(screen.getByText(result)).toBeDefined();
   fireEvent.click(screen.getByRole("button", { name: "Reset" }));
   expect(screen.queryByText(result)).toBeNull();
+});
+
+it("steps the Python retry loop to its break and final output", async () => {
+  render(
+    <MemoryRouter
+      initialEntries={[
+        "/library/python/conditions-loops-and-indentation/trace",
+      ]}
+    >
+      <App />
+    </MemoryRouter>,
+  );
+  const next = await screen.findByRole("button", { name: "Next step" });
+  const live = () => screen.getByText(/Simulated run/).parentElement!;
+  for (let i = 0; i < 16; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe("        break\n");
+  expect(live().querySelector("strong")?.textContent).toBe(
+    "Attempt 1 got 503, retry in 1s\nAttempt 2 got 429, retry in 2s",
+  );
+  fireEvent.click(next);
+  expect(live().querySelector("strong")?.textContent).toContain(
+    "Result: ok after 3 attempts",
+  );
+  expect(screen.getByRole("button", { name: "Replay" })).toBeDefined();
+});
+
+it("steps the Python status tracker through a flip to its final output", async () => {
+  render(
+    <MemoryRouter
+      initialEntries={[
+        "/library/python/lists-tuples-dictionaries-and-sets/trace",
+      ]}
+    >
+      <App />
+    </MemoryRouter>,
+  );
+  const next = await screen.findByRole("button", { name: "Next step" });
+  const live = () => screen.getByText(/Simulated run/).parentElement!;
+  for (let i = 0; i < 11; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    "        flips[name] = n + 1\n",
+  );
+  expect(live().textContent).toContain("n 0 · flips {'auth': 1}");
+  expect(live().querySelector("strong")?.textContent).toBe("—");
+  for (let i = 0; i < 12; i++) fireEvent.click(next);
+  expect(live().querySelector("strong")?.textContent).toBe(
+    "{'auth': 'down', 'tasks': 'down'}\n{'auth': 2}\nDown: ['auth', 'tasks']",
+  );
+  expect(screen.getByRole("button", { name: "Replay" })).toBeDefined();
+});
+
+it("steps the Python paging helper through two calls to its final output", async () => {
+  render(
+    <MemoryRouter
+      initialEntries={["/library/python/functions-arguments-and-scope/trace"]}
+    >
+      <App />
+    </MemoryRouter>,
+  );
+  const next = await screen.findByRole("button", { name: "Next step" });
+  const live = () => screen.getByText(/Simulated run/).parentElement!;
+  for (let i = 0; i < 8; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    "    return rate > limit\n",
+  );
+  expect(live().textContent).toContain("In over: rate 0.03 · limit 0.02");
+  for (let i = 0; i < 2; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    "        rate = 0.0\n",
+  );
+  expect(live().textContent).toContain(
+    "In note: rate 0.0 · File level: rate 0.03",
+  );
+  expect(live().querySelector("strong")?.textContent).toBe("—");
+  for (let i = 0; i < 9; i++) fireEvent.click(next);
+  expect(live().querySelector("strong")?.textContent).toBe(
+    "1 1 0.03\n['auth'] False",
+  );
+  expect(screen.getByRole("button", { name: "Replay" })).toBeDefined();
+});
+
+it("steps the Python response builder through a shared list to its final output", async () => {
+  render(
+    <MemoryRouter
+      initialEntries={[
+        "/library/python/comprehensions-mutability-and-copying/trace",
+      ]}
+    >
+      <App />
+    </MemoryRouter>,
+  );
+  const next = await screen.findByRole("button", { name: "Next step" });
+  const live = () => screen.getByText(/Simulated run/).parentElement!;
+  for (let i = 0; i < 6; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    '    out["tags"].append("new")\n',
+  );
+  expect(live().textContent).toContain(
+    "In mark: row tags ['db', 'new'] · out tags ['db', 'new']",
+  );
+  expect(live().querySelector("strong")?.textContent).toBe("—");
+  for (let i = 0; i < 9; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    '        if r["id"] > 11]\n',
+  );
+  expect(live().textContent).toContain("r is new[1] · r['id'] 12");
+  for (let i = 0; i < 8; i++) fireEvent.click(next);
+  expect(live().querySelector("strong")?.textContent).toBe(
+    "{1: 2, 2: 1}\n11 1\nTrue\n['new']",
+  );
+  expect(screen.getByRole("button", { name: "Replay" })).toBeDefined();
+});
+
+it("steps the Python two-file program through one import to its final output", async () => {
+  render(
+    <MemoryRouter
+      initialEntries={[
+        "/library/python/python-modules-packages-pip-and-virtual-environments/trace",
+      ]}
+    >
+      <App />
+    </MemoryRouter>,
+  );
+  const next = await screen.findByRole("button", { name: "Next step" });
+  const live = () => screen.getByText(/Simulated run/).parentElement!;
+  for (let i = 0; i < 2; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    'print("loading limits")\n',
+  );
+  expect(live().querySelector("strong")?.textContent).toBe("loading limits");
+  for (let i = 0; i < 5; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    "import limits as lim\n",
+  );
+  expect(live().textContent).toContain("lim and limits are one module");
+  expect(live().querySelector("strong")?.textContent).toBe("loading limits");
+  for (let i = 0; i < 5; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    "    return count <= RPM[name]\n",
+  );
+  expect(live().textContent).toContain("In allowed: count 61 · RPM['auth'] 60");
+  for (let i = 0; i < 4; i++) fireEvent.click(next);
+  expect(live().querySelector("strong")?.textContent).toBe(
+    "loading limits\nTrue\nFalse\nTrue\n__main__ limits",
+  );
+  expect(screen.getByRole("button", { name: "Replay" })).toBeDefined();
+});
+
+it("steps the Python loader through a handled error to its final output", async () => {
+  render(
+    <MemoryRouter
+      initialEntries={["/library/python/exceptions-files-and-json/trace"]}
+    >
+      <App />
+    </MemoryRouter>,
+  );
+  const next = await screen.findByRole("button", { name: "Next step" });
+  const live = () => screen.getByText(/Simulated run/).parentElement!;
+  for (let i = 0; i < 13; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    '            print("seen", row)\n',
+  );
+  expect(live().querySelector("strong")?.textContent).toBe("seen a=1");
+  for (let i = 0; i < 4; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    "        except ValueError:\n",
+  );
+  expect(live().textContent).toContain("a ValueError arrived");
+  for (let i = 0; i < 2; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    "            continue\n",
+  );
+  expect(live().querySelector("strong")?.textContent).toBe("seen a=1");
+  fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    '            print("seen", row)\n',
+  );
+  expect(live().querySelector("strong")?.textContent).toBe("seen a=1\nseen b");
+  for (let i = 0; i < 11; i++) fireEvent.click(next);
+  expect(live().querySelector("strong")?.textContent).toBe(
+    "seen a=1\nseen b\nseen c=x\n({'a': 1}, 2)",
+  );
+  expect(screen.getByRole("button", { name: "Replay" })).toBeDefined();
+});
+
+it("steps the Python meter through class and instance attributes to its final output", async () => {
+  render(
+    <MemoryRouter
+      initialEntries={["/library/python/classes-objects-and-dataclasses/trace"]}
+    >
+      <App />
+    </MemoryRouter>,
+  );
+  const next = await screen.findByRole("button", { name: "Next step" });
+  const live = () => screen.getByText(/Simulated run/).parentElement!;
+  for (let i = 0; i < 13; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    "        self.used += self.cost\n",
+  );
+  expect(live().textContent).toContain(
+    "self.cost 1 (from the class) · object 1 used 1",
+  );
+  expect(live().querySelector("strong")?.textContent).toBe("—");
+  for (let i = 0; i < 5; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe("c.cost = 5\n");
+  expect(live().textContent).toContain("Meter.cost 1");
+  for (let i = 0; i < 2; i++) fireEvent.click(next);
+  expect(live().textContent).toContain("self.cost 5 (its own)");
+  for (let i = 0; i < 4; i++) fireEvent.click(next);
+  expect(live().textContent).toContain(
+    "self.cost 2 (from the class) · object 1 used 4",
+  );
+  for (let i = 0; i < 2; i++) fireEvent.click(next);
+  expect(live().querySelector("strong")?.textContent).toBe("4 5");
+  for (let i = 0; i < 2; i++) fireEvent.click(next);
+  expect(live().querySelector("strong")?.textContent).toBe(
+    "4 5\nFalse True\n{'name': 'auth', 'used': 5, 'cost': 5}",
+  );
+  expect(screen.getByRole("button", { name: "Replay" })).toBeDefined();
+});
+
+it("steps the pytest run through a yield fixture to its final summary", async () => {
+  render(
+    <MemoryRouter
+      initialEntries={[
+        "/library/python/debugging-python-and-testing-with-pytest/trace",
+      ]}
+    >
+      <App />
+    </MemoryRouter>,
+  );
+  const next = await screen.findByRole("button", { name: "Next step" });
+  const live = () => screen.getByText(/Simulated run/).parentElement!;
+  for (let i = 0; i < 9; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    "    yield [3, 1]\n",
+  );
+  expect(live().querySelector("strong")?.textContent).toBe("—");
+  for (let i = 0; i < 3; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    '    log.append("close")\n',
+  );
+  expect(live().textContent).toContain("In box: log ['open', 'close']");
+  expect(live().querySelector("strong")?.textContent).toBe(".");
+  for (let i = 0; i < 4; i++) fireEvent.click(next);
+  expect(live().textContent).toContain("box [3, 1, 5] · n 5 · want 9");
+  for (let i = 0; i < 4; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")?.textContent).toBe(
+    "    print(len(log))\n",
+  );
+  expect(live().querySelector("strong")?.textContent).toBe("..4");
+  for (let i = 0; i < 2; i++) fireEvent.click(next);
+  expect(document.querySelector(".lit")).toBeNull();
+  expect(live().querySelector("strong")?.textContent).toBe(
+    "..4\n.\n3 passed in 0.00s",
+  );
+  expect(screen.getByRole("button", { name: "Replay" })).toBeDefined();
 });
 
 it("counts actual repeated scans and resets the lookup example", async () => {

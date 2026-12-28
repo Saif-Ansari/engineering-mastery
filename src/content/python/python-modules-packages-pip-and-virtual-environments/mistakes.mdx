@@ -1,0 +1,43 @@
+**“`import` just makes the functions available.”** It runs the whole file, top to bottom. Anything at the top level that prints, sends or writes will do so during the import.
+
+**“Each `import` of a module runs it again.”** A module runs once per program. Later imports reuse the stored module and only bind a name.
+
+**“A module shares only what I mean to export.”** Every top-level name is reachable, including names the module imported and leftover loop variables. A leading underscore asks people not to use the name. Nothing enforces it.
+
+**“`if __name__ == "__main__":` is a line people copy for no real reason.”** It’s the line that lets one file be both a program and a helper. Without it, importing the file runs the program.
+
+**“`__name__` is the file’s name.”** For an imported file it’s the module name. For the file you started it’s always `"__main__"`, whatever the file is called.
+
+**“`from limits import RPM` keeps my `RPM` the same as the module’s.”** It binds your name to the object the module’s name held at that moment. If the module later rebinds its name, yours still holds the old object. Read it as `limits.RPM` when it can change.
+
+**“Python looks for modules in my current folder.”** With `python3 file.py`, it looks in the folder that holds `file.py`. Only `python3 -m` puts the current folder first.
+
+**“The error says the module has no such attribute, so the library is broken.”** Print `module.__file__`. A file of yours with the same name is the usual cause.
+
+**“`calendar.py` is a fine name for my own file.”** Any name the standard library or an installed package already uses will be found in your folder first, by your code and by every library you import.
+
+**“A folder needs `__init__.py` or it can’t be imported.”** Python 3 imports it anyway, as a namespace package. Add the file so that the folder is a package on purpose and tools treat it predictably.
+
+**“`import reminders` loads everything in the folder.”** It runs `__init__.py` only. Each module loads when something imports it by name.
+
+**“I can run a file inside a package with `python3 reminders/report.py`.”** A file started by path has no package, so relative imports fail. Run `python3 -m reminders.report` from the project folder.
+
+**“`-m` takes a path.”** It takes a module name: dots, no slashes, no `.py`.
+
+**“`pip install` puts the package in my project.”** It puts it in the `site-packages` of one particular Python. That’s your project’s only if that Python is the project’s environment.
+
+**“`pip` and `python3 -m pip` are the same thing.”** Only when both happen to belong to the same Python. `python3 -m pip` always installs for the Python that runs it.
+
+**“The package name on PyPI is the name I import.”** Often, not always. You install `python-dateutil` and import `dateutil`. Copy the install name from the project’s documentation.
+
+**“If the system refuses the install, add the override flag or `sudo`.”** The refusal protects the Python that your operating system depends on. Make an environment.
+
+**“The prompt says `(.venv)`, so I’m in the environment.”** Usually. `python -c "import sys; print(sys.prefix)"` is the proof, and a new terminal is never activated.
+
+**“Activating is what makes the environment work.”** Activation only changes which `python` the terminal finds. Running `.venv/bin/python` directly uses the environment without it.
+
+**“I’ll commit `.venv` so that everyone has the same packages.”** It’s large, tied to one machine’s paths and operating system, and can’t be moved. Commit `requirements.txt` and let each person build their own.
+
+**“It runs on my machine, so `requirements.txt` is right.”** Your environment remembers everything you ever installed. Only deleting it and rebuilding from the file tests the file.
+
+**“Without a version, pip installs the version I had.”** It installs the newest one on the day. Pin with `==` to say which version you tested.

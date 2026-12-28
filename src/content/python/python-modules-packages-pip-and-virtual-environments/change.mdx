@@ -1,0 +1,90 @@
+Go back to the finished `team-tools` project with its environment active. You’ll make four changes. Predict each result before you run it, and undo each change before the next.
+
+**1. Remove the guard.** In `reminders/report.py`, replace the last two lines with a plain call.
+
+```python
+main()
+```
+
+Predict what `python -m reminders` prints, and then what `python standup.py` prints.
+
+```text
+(.venv) $ python -m reminders
+Rotate keys: 2d overdue
+Renew cert: due in 2d
+Add index: due in 18d
+Rotate keys: 2d overdue
+Renew cert: due in 2d
+Add index: due in 18d
+(.venv) $ python standup.py
+Release: due in 3d
+```
+
+The report prints twice. `__main__.py` imports `report`, which runs the file, and the file now calls `main()` at its top level. Then `__main__.py` calls `main()` itself. The standup script is unaffected, because it imports `reminders.dates` and never touches `report`. A module’s top-level code runs for whoever imports that module, and for nobody else.
+
+Put the guard back.
+
+**2. Make the package print.** Put one line in `reminders/__init__.py`.
+
+```python
+print("package loading")
+```
+
+```text
+(.venv) $ python -m reminders
+package loading
+Rotate keys: 2d overdue
+Renew cert: due in 2d
+Add index: due in 18d
+(.venv) $ python standup.py
+package loading
+Release: due in 3d
+```
+
+It prints once per run, before anything else, including in the standup script that only asked for `reminders.dates`. Importing any module of a package runs the package’s `__init__.py` first. That’s why the file should stay fast and print nothing. A slow `__init__.py` slows down every program that uses any part of the package, and one that prints adds output to all of them.
+
+Empty the file again.
+
+**3. Rename a module.** Rename `reminders/dates.py` to `reminders/date_utils.py` and change nothing else.
+
+```text
+(.venv) $ python -m reminders
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/dev/team-tools/reminders/__main__.py", line 1, in <module>
+    from .report import main
+  File "/home/dev/team-tools/reminders/report.py", line 3, in <module>
+    from .dates import days_left, label
+ModuleNotFoundError: No module named 'reminders.dates'
+```
+
+The message gives the full dotted name, even though the import line said `.dates`. That tells you the package `reminders` was found and the module `dates` inside it wasn’t. Compare it with the two other messages you’ve seen. `No module named 'reminders'` means the package itself wasn’t found, which is usually about your current folder. `No module named 'dateutil'` means a third-party package is missing from this environment. The name in quotes tells you where to look.
+
+A file name is part of your code. Renaming a file means updating every import of it, and `standup.py` would have failed too.
+
+Rename it back.
+
+**4. Leave the environment.** Type `deactivate` and run the package with the system’s Python.
+
+```text
+$ python3 -m reminders
+Traceback (most recent call last):
+  ...
+  File "/home/dev/team-tools/reminders/dates.py", line 1, in <module>
+    from dateutil import parser
+ModuleNotFoundError: No module named 'dateutil'
+```
+
+The middle of the traceback is left out here. The code hasn’t changed and the package is still on disk, in `.venv`. This Python doesn’t look there. On your machine this run may succeed, if the system’s Python happens to have `python-dateutil` already. That’s the worse outcome, because the program is then running with a version your `requirements.txt` never mentioned.
+
+Then run it without activating, by naming the environment’s Python.
+
+```text
+$ .venv/bin/python -m reminders
+Rotate keys: 2d overdue
+Renew cert: due in 2d
+Add index: due in 18d
+```
+
+**What the four have in common.** None of them changed what a function computes. The first two changed when code runs. The last two changed what an import finds. For any import problem, the questions are the same: which file was started, from which folder, by which Python, and what does that Python’s search list contain?

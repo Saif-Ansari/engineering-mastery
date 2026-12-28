@@ -1,0 +1,170 @@
+So far every test checks a good answer. Tuesday’s crash was about a bad input, and the fix is for the program to **refuse** it with a clear error. Refusing is behavior too, and if it isn’t tested, the day someone removes the check by accident will look like any other day.
+
+A test passes when nothing is raised. So how do you test that something **is** raised?
+
+**Write the tests first.** Three decisions about what the program should do.
+
+- A service dict without `failed` is refused. It already is.
+- A count that’s text is refused where the data enters. That’s Tuesday.
+- Asking for the worst of no services is refused, with a message that says so.
+
+Change the import line to bring in `pytest` and `service_from_dict`, and add three tests.
+
+```python
+import pytest
+
+from health import Service, service_from_dict, worst
+```
+
+```python
+def test_missing_key_is_refused():
+    with pytest.raises(ValueError, match="missing key: failed"):
+        service_from_dict({"name": "auth", "requests": 240})
+
+
+def test_text_count_is_refused():
+    data = {"name": "search", "requests": 90, "failed": "9"}
+    with pytest.raises(ValueError) as info:
+        service_from_dict(data)
+    assert str(info.value) == "failed must be a whole number"
+
+
+def test_worst_of_nothing_is_refused():
+    with pytest.raises(ValueError, match="no services"):
+        worst([])
+```
+
+`pytest.raises(ValueError)` is used with `with`, the block form chapter 8 used for files. It reads: “the lines inside this block must raise `ValueError`.” If they do, the exception is caught and the test goes on. If the block finishes and nothing was raised, the test fails.
+
+Run them before changing `health.py`.
+
+```text
+(.venv) $ python -m pytest -q
+....FF                                                                   [100%]
+=================================== FAILURES ===================================
+__________________________ test_text_count_is_refused __________________________
+
+    def test_text_count_is_refused():
+        data = {"name": "search", "requests": 90, "failed": "9"}
+>       with pytest.raises(ValueError) as info:
+E       Failed: DID NOT RAISE ValueError
+
+test_health.py:28: Failed
+_______________________ test_worst_of_nothing_is_refused _______________________
+
+    def test_worst_of_nothing_is_refused():
+>       with pytest.raises(ValueError, match="no services"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'no services'
+E         Actual message: 'max() iterable argument is empty'
+
+test_health.py:34: AssertionError
+=========================== short test summary info ============================
+FAILED test_health.py::test_text_count_is_refused - Failed: DID NOT RAISE Val...
+FAILED test_health.py::test_worst_of_nothing_is_refused - AssertionError: Reg...
+2 failed, 4 passed in 0.01s
+```
+
+Four dots and two failures, and each failure has something to teach.
+
+**`DID NOT RAISE ValueError`.** The block finished quietly. `service_from_dict` accepted the text count, which is exactly Tuesday’s bug, now stated as a failing test.
+
+**`Regex pattern did not match`.** Read this one slowly. `worst([])` **did** raise a `ValueError`. It came from `max`, which raises an error when it’s given nothing, and its message is `max() iterable argument is empty`. The test asked for a `ValueError` that mentions `no services`, and that isn’t the one it got.
+
+Without `match=`, this test would have passed today, by accident, on an error the code never meant to raise. **Checking only the type of an exception is a weak test**, because Python raises `ValueError`, `TypeError` and `KeyError` for many reasons of its own. Check the message too.
+
+**Now make them pass.** Three changes to `health.py`. First, `service_from_dict` checks what kind of value each count is, the way chapter 9 did.
+
+```python
+def service_from_dict(data):
+    if not isinstance(data, dict):
+        raise ValueError("a service must be an object")
+    for key in ("name", "requests", "failed"):
+        if key not in data:
+            raise ValueError(f"missing key: {key}")
+    for key in ("requests", "failed"):
+        if type(data[key]) is not int:
+            raise ValueError(f"{key} must be a whole number")
+    return Service(data["name"], data["requests"], data["failed"])
+```
+
+Second, `worst` says what’s wrong in its own words.
+
+```python
+def worst(services):
+    if not services:
+        raise ValueError("no services")
+    top = max(services, key=Service.failure_rate)
+    return f"{top.failure_rate():.1%} {top.name}"
+```
+
+Third, `main` turns both kinds of error into one short, clear line and an exit status of 1.
+
+```python
+def main(path="week.json"):
+    try:
+        services = load(path)
+        top = worst(services)
+    except FileNotFoundError:
+        print("No report:", path)
+        return 1
+    except ValueError as error:
+        print("Bad report:", error)
+        return 1
+    print("Checked", len(services), "services")
+    print("Worst:", top)
+    return 0
+```
+
+```text
+(.venv) $ python -m pytest -q
+......                                                                   [100%]
+6 passed in 0.01s
+```
+
+And the three mornings, on the real files:
+
+```text
+(.venv) $ python health.py tue.json
+Bad report: failed must be a whole number
+(.venv) $ echo $?
+1
+(.venv) $ python health.py nope.json
+No report: nope.json
+(.venv) $ python health.py wed.json
+Checked 6 services
+Worst: 10.0% search
+```
+
+Tuesday’s file is refused where it enters, with a clear sentence. The traceback is gone. That isn’t because an `except` hid it. A check now stops the bad value where it comes in.
+
+**Three ways to check the error.**
+
+- **`match="missing key: failed"`** searches the error’s message for that text. It’s a search, so a part of the message is enough.
+- **`as info`** keeps the caught exception. After the block, `info.value` is the exception object, and `str(info.value)` is its message, which you can compare exactly.
+- **The type alone**, with neither, when any error of that type will do. That’s rare.
+
+One warning about `match`: the text is a **regular expression**, a small pattern language in which characters such as `(`, `)`, `.` and `+` have special meanings. A message containing those may not match itself. When a `match` fails and the two texts look identical, that’s why. Compare `str(info.value)` with `==`, as the second test does.
+
+**The common mistake inside the block.** Look at where the last line of the second test sits.
+
+```python
+def test_text_count_is_refused():
+    data = {"name": "search", "requests": 90, "failed": "9"}
+    with pytest.raises(ValueError) as info:
+        service_from_dict(data)
+    assert str(info.value) == "failed must be a whole number"
+```
+
+The `assert` is **outside** the `with` block, one level back. Inside the block, the line that raises is the last line that runs. Anything under it in the block is skipped, as with any exception. An assertion placed there never runs, and the test passes whatever it says. You’ll diagnose a case of this later in the chapter.
+
+**Rules for a failure-path test.**
+
+- **One call in the block.** If the block has three lines, any of them could be the one that raised.
+- **Name the most specific type.** `pytest.raises(Exception)` passes on a typo in your own code, for the reason chapter 8 gave about `except Exception`.
+- **Check the message or a part of it.**
+- **Test each refusal the code makes.** Every `raise` in your program is a promise about some input. Each one deserves a test that sends that input.
+
+**What about `main`?** It doesn’t raise. It prints a line and returns 1. To test that, a test has to read what was printed and give `main` a file that the test controls. Both need help from pytest, and that’s the next section.
+
+**From JavaScript.** This is `expect(() => worst([])).toThrow("no services")`. JavaScript needs the arrow function so that the call happens inside `expect`. Python uses a `with` block for the same purpose.

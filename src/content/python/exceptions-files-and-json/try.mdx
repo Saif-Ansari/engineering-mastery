@@ -1,0 +1,144 @@
+Monday’s problem is one you can expect. The report is sometimes not there, and you know what you’d like to happen then: say so plainly. Python lets you attach that plan to the lines that might fail.
+
+```python
+try:
+    file = open("report.json")
+    print("opened")
+    file.close()
+except FileNotFoundError:
+    print("No report yet")
+print("carrying on")
+```
+
+Read it as two blocks. The lines under `try:` are the ones you’re watching. The lines under `except FileNotFoundError:` are what to do if one of the watched lines raises that kind of error. Run it both ways.
+
+```text
+$ python3 try_open.py
+No report yet
+carrying on
+```
+
+That was without the file. With `report.json` in the folder:
+
+```text
+$ python3 try_open.py
+opened
+carrying on
+```
+
+**When the file is missing.** `open` raises `FileNotFoundError` on line 2. The rest of the `try` block is skipped, so `opened` never prints. Python asks its usual question, “does anyone here handle this?”, and this time the answer is yes. The `except` block runs. Then the program continues with the first line after the whole `try` statement. No traceback, and the exit status is 0.
+
+**When the file is there.** The `try` block runs to its end. The `except` block is skipped completely.
+
+**The rest of the `try` block is abandoned, not paused.** After the `except` block, Python doesn’t go back to line 3. If you need something to happen after a failure, it goes in the `except` block or after the statement.
+
+**Getting the details.** The exception is an object, and `as` gives it a name inside the block.
+
+```python
+try:
+    file = open("report.json")
+except FileNotFoundError as error:
+    print("Could not open:", error.filename)
+    print(error)
+```
+
+```text
+$ python3 try_open.py
+Could not open: report.json
+[Errno 2] No such file or directory: 'report.json'
+```
+
+Printing the exception gives the message you’d see on the last line of a traceback, without the type. Some exceptions carry extra facts, such as `filename` here. You’ll use two more of them in the JSON section.
+
+**An error of another kind is not caught.** The `except` line names one type. It ignores every other type.
+
+```python
+try:
+    count = int("12 requests")
+    print("converted")
+except FileNotFoundError:
+    print("No report yet")
+print("carrying on")
+```
+
+```text
+$ python3 try_count.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/try_count.py", line 2, in <module>
+    count = int("12 requests")
+            ^^^^^^^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: '12 requests'
+```
+
+A `ValueError` isn’t a `FileNotFoundError`, so the `try` statement has no effect. The program stops as it would have without it. This is what you want. You made a plan for one failure, and a different failure should still stop the program with a traceback.
+
+**Handling means deciding what happens next.** Here’s a first attempt at Monday’s fix.
+
+```python
+import json
+
+try:
+    file = open("report.json")
+except FileNotFoundError:
+    print("No report yet")
+
+report = json.load(file)
+print(report["date"])
+```
+
+```text
+$ python3 try_open.py
+No report yet
+Traceback (most recent call last):
+  File "/home/dev/nightly/try_open.py", line 8, in <module>
+    report = json.load(file)
+                       ^^^^
+NameError: name 'file' is not defined. Did you mean: 'filter'?
+```
+
+The message printed, and then the program carried on as if the file had been opened. The assignment on line 4 never finished, so the name `file` doesn’t exist. It’s the rule from chapter 3: a name exists only if the line that creates it ran. Ignore the suggestion about `filter`, which is Python guessing at a typo.
+
+The `except` block printed something and decided nothing. An `except` block has to leave the program in a state where the next line makes sense. There are three correct ways to do that.
+
+**Skip this one item and go on.** This is the bad line that chapter 5 promised you’d handle.
+
+```python
+lines = ["240", "1200", "n/a", "90"]
+total = 0
+for line in lines:
+    try:
+        total += int(line)
+    except ValueError:
+        print("skipping", line)
+print(total)
+```
+
+```text
+$ python3 total.py
+skipping n/a
+1530
+```
+
+The `try` is inside the loop, so one bad line loses one item. With the `try` around the whole loop, the first bad line would end the loop.
+
+**Use a fallback value.**
+
+```python
+text = "five percent"
+try:
+    budget = float(text)
+except ValueError:
+    budget = 0.05
+print(budget)
+```
+
+```text
+$ python3 budget.py
+0.05
+```
+
+Both paths give `budget` a value, so the line after is safe either way.
+
+**Stop this piece of work, on purpose, with a clear message.** That’s the right choice for a missing report: there’s nothing to compute. You’ll see how to stop cleanly from inside a function two sections from now.
+
+**From JavaScript.** The shape is `try { … } catch (error) { … }`, with one large difference: a JavaScript `catch` takes everything, and you sort errors inside it with `instanceof`. Python sorts before entering the block. You name the type on the `except` line, and anything else never enters. The habit to stop is catching everything, and the next section shows the problem it causes.

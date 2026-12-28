@@ -1,0 +1,92 @@
+Go back to `events.py` from the start of the chapter. You’ll make four changes. Predict each result before you run it, and undo each change before the next.
+
+**1. Skip the empty pile.** Delete lines 18 and 19, the two lines that give a new service an empty list. The line that appends is still there.
+
+```text
+$ python3 events.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/events.py", line 18, in <module>
+    groups[service].append(kind)
+    ~~~~~~^^^^^^^^^
+KeyError: 'auth'
+```
+
+It fails on the first event. `groups[service]` is a read: Python has to fetch the list before it can append to it, and there’s no `auth` key to fetch. The marks under the code point at the lookup, not at `append`. Assigning to a missing key creates it. Reading one never does.
+
+Put the two lines back.
+
+**2. Decide what “the same event” means.** A teammate says the IDs are unnecessary: two events are the same if the service and the kind match. Change line 15 to `if (service, kind) in seen:` and line 17 to `seen.add((service, kind))`. The double brackets are needed. The inner pair builds one tuple and the outer pair belongs to `add`.
+
+Predict the unique count and the `tasks` line.
+
+```text
+$ python3 events.py
+7 received
+4 unique
+auth 2 ['timeout', 'restart']
+tasks 1 ['error']
+billing 1 ['timeout']
+```
+
+The code is fine. A tuple can be a member of a set, and two tuples with equal contents count as one. The result is wrong for the team, though. `tasks` really failed twice, as events `e2` and `e3`, and one of those failures is missing.
+
+A set removes whatever it considers equal. Choosing what goes into it is choosing what “duplicate” means, and that’s a decision about the data. Here the feed’s ID is the right answer. Put lines 15 and 17 back.
+
+**3. Print the IDs.** Add `print(seen)` as a new last line. Run the file twice.
+
+```text
+$ python3 events.py
+7 received
+5 unique
+auth 2 ['timeout', 'restart']
+tasks 2 ['error', 'error']
+billing 1 ['timeout']
+{'e3', 'e2', 'e5', 'e4', 'e1'}
+$ python3 events.py
+7 received
+5 unique
+auth 2 ['timeout', 'restart']
+tasks 2 ['error', 'error']
+billing 1 ['timeout']
+{'e1', 'e3', 'e2', 'e4', 'e5'}
+```
+
+Your orders will be different again. The first five lines never change, because they come from a list and a dict. The last line comes from a set of strings.
+
+Now change it to `print(sorted(seen))`.
+
+```text
+$ python3 events.py
+7 received
+5 unique
+auth 2 ['timeout', 'restart']
+tasks 2 ['error', 'error']
+billing 1 ['timeout']
+['e1', 'e2', 'e3', 'e4', 'e5']
+```
+
+The same on every run. Notice the square brackets: `sorted` handed back a list. Remove the line.
+
+**4. Tidy one pile.** Someone wants the `auth` kinds in alphabetical order for a side note. Add these two lines after the loop, before the first `print`.
+
+```python
+auth = groups["auth"]
+auth.sort()
+```
+
+They never print `auth`. Predict the report.
+
+```text
+$ python3 events.py
+7 received
+5 unique
+auth 2 ['restart', 'timeout']
+tasks 2 ['error', 'error']
+billing 1 ['timeout']
+```
+
+The report changed, although the two new lines never mention the report. `groups["auth"]` handed over the list that lives inside the dict, and `sort` rearranged that list in place. The restart happened after the timeout, and the report now says the opposite.
+
+With `auth = sorted(groups["auth"])` the side note gets its own sorted list and the report keeps the arrival order. Remove the two lines.
+
+**Explain it in your own words.** Without looking back, say what happens to the event `("e2", "tasks", "error")` the first time the loop meets it and the second time. Then say why `seen` is a set, why `groups` is a dict and why each pile is a list. Say it aloud or write it in the note below.

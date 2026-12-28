@@ -1,0 +1,15 @@
+import { PythonTrace } from "../../../activities/PythonTrace"
+
+You saw the result. Now watch how Python gets there. It starts at line 1 and works downward, one statement at a time. Nothing runs twice unless a loop sends it back.
+
+Step through the run below. Before each click, say what you expect to change. This is a simulation of the run. The page isn’t executing Python.
+
+<PythonTrace />
+
+Three things are worth noticing.
+
+**Indentation decides what belongs to what.** The line `failed = failed + 1` sits further right than the `if` above it, so it only runs when the check passes. The `if` sits further right than the `for`, so it runs once per code. JavaScript would use braces here. Python uses the colon at the end of the line and the indentation below it. Use four spaces per level.
+
+**The two `print` lines sit at the left edge.** They’re outside the loop, so they run once, after the last code has been checked.
+
+**Nothing appears until `print` runs.** The counting in lines 3 to 6 shows nothing on the screen. If you want to see a value, you have to print it. `print` does the job that `console.log` does in JavaScript. It writes its values with a space between them and ends the line.

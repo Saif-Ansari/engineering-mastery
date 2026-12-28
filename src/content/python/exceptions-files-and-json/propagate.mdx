@@ -1,0 +1,209 @@
+You know how to catch an error. The harder question is where. Real programs are functions calling functions, and the function where the error happens is often the wrong place to deal with it.
+
+Here’s a loader that tries to be helpful.
+
+```python
+import json
+
+
+def load_report(path):
+    try:
+        file = open(path)
+    except FileNotFoundError:
+        print("could not load")
+        return None
+    report = json.load(file)
+    file.close()
+    return report
+
+
+def main():
+    report = load_report("report.json")
+    print("Date:", report["date"])
+
+
+main()
+```
+
+```text
+$ python3 load.py
+could not load
+Traceback (most recent call last):
+  File "/home/dev/nightly/load.py", line 20, in <module>
+    main()
+  File "/home/dev/nightly/load.py", line 17, in main
+    print("Date:", report["date"])
+                   ~~~~~~^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+```
+
+`load_report` caught the error and returned `None`. That didn’t handle anything. It swapped a clear `FileNotFoundError` at the line that opened the file for a vague `TypeError` somewhere else. Here “somewhere else” is two lines away. In a real service it’s ten calls away, an hour later, in code written by someone who has never heard of your file.
+
+The mistake is in who decided. `load_report` knows how to read a file. It doesn’t know whether a missing file means stop, try again in five minutes or use yesterday’s. Its caller knows that.
+
+**So let the error pass up to the caller.** The loader does its one job and has no `try` at all. `main` knows what a missing report means for this program, so the `try` goes there.
+
+```python
+import json
+import sys
+
+
+def load_report(path):
+    file = open(path)
+    report = json.load(file)
+    file.close()
+    return report
+
+
+def main():
+    try:
+        report = load_report("report.json")
+    except FileNotFoundError:
+        print("No report yet")
+        return 1
+    print("Date:", report["date"])
+    return 0
+
+
+sys.exit(main())
+```
+
+```text
+$ python3 load.py
+No report yet
+$ echo $?
+1
+$ python3 load.py
+Date: 2026-12-28
+$ echo $?
+0
+```
+
+The second run is with the file in place. In the first, the error is raised inside `load_report`, which stops. It arrives at the call in `main`, which is inside a `try` with a matching `except`. An `except` catches errors from the lines in its `try` and from everything those lines call, however deep.
+
+**`sys.exit` sets the exit status.** `main` returns 1 for failure and 0 for success, and `sys.exit(main())` ends the program with that number. This is the third correct choice from two sections ago: stop on purpose, say why in one line, and tell the scheduler. A handled error that ends with status 0 would be Monday’s silent failure again, only with a nicer message. `sys.exit` works by raising `SystemExit`, one of the exceptions that sits outside `Exception`, which is another reason not to write a bare `except:`.
+
+**A rule you can apply.** Catch an exception at the place that can make a decision about it. Low-level functions, the ones that open, read, parse and convert, usually can’t, so they let it pass. The function that knows what the user or the job wanted usually can. Most programs end up with very few `try` statements, and they’re near the top.
+
+**Raising your own.** Sometimes nothing fails, and the values are still nonsense. You can stop the work yourself with `raise`.
+
+```python
+def rate(failed, requests):
+    if failed > requests:
+        raise ValueError("failed is larger than requests")
+    return failed / requests
+
+
+print(rate(18, 240))
+print(rate(300, 240))
+```
+
+```text
+$ python3 rate.py
+0.075
+Traceback (most recent call last):
+  File "/home/dev/nightly/rate.py", line 8, in <module>
+    print(rate(300, 240))
+          ^^^^^^^^^^^^^^
+  File "/home/dev/nightly/rate.py", line 3, in rate
+    raise ValueError("failed is larger than requests")
+ValueError: failed is larger than requests
+```
+
+`raise` takes an exception object: a type, called with the message. From that line on it works like any other exception. The function stops and the callers are asked in turn. Without the check, `rate(300, 240)` would have returned 1.25 and a report would have said 125% of requests failed. Use `ValueError` when a value is of the right type and makes no sense, and `TypeError` when it’s the wrong type altogether. Write the message for the person who will read it at 9:00 AM with no context.
+
+Compare this with returning `None` or `-1` to signal a problem. A special return value has to be checked by every caller, forever, and the one that forgets continues with a wrong value. An exception that nobody handles stops the program at once. Forgetting is safe.
+
+**Note it and pass it on.** Inside an `except` block, `raise` on its own sends the same exception onward, with its traceback unchanged.
+
+```python
+def load_text(path):
+    try:
+        file = open(path)
+    except FileNotFoundError:
+        print("load_text: nothing at", path)
+        raise
+    text = file.read()
+    file.close()
+    return text
+
+
+load_text("report.json")
+```
+
+```text
+$ python3 load.py
+load_text: nothing at report.json
+Traceback (most recent call last):
+  File "/home/dev/nightly/load.py", line 12, in <module>
+    load_text("report.json")
+  File "/home/dev/nightly/load.py", line 3, in load_text
+    file = open(path)
+           ^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'report.json'
+```
+
+Use this when a function wants to add a note or undo something, and has no decision to make.
+
+**Say it in your caller’s words.** A low-level message can be true and unhelpful. `raise … from error` raises a new exception and keeps the original attached as its cause.
+
+```python
+def read_budget(text):
+    try:
+        return float(text)
+    except ValueError as error:
+        raise ValueError(f"bad budget: {text}") from error
+
+
+read_budget("five")
+```
+
+```text
+$ python3 budget.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/budget.py", line 3, in read_budget
+    return float(text)
+           ^^^^^^^^^^^
+ValueError: could not convert string to float: 'five'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/dev/nightly/budget.py", line 8, in <module>
+    read_budget("five")
+  File "/home/dev/nightly/budget.py", line 5, in read_budget
+    raise ValueError(f"bad budget: {text}") from error
+ValueError: bad budget: five
+```
+
+Two tracebacks, joined by a sentence. Read the last one first, as always. It’s the error that ended the program. The one above it is the cause.
+
+**The other joining sentence is a warning.** If the middle line says `During handling of the above exception, another exception occurred:`, nobody wrote `from`. A second, unplanned error happened inside an `except` block, and it’s usually a bug in the handler itself.
+
+```python
+try:
+    budget = float("five")
+except ValueError:
+    print("bad budget:", bugdet)
+```
+
+```text
+$ python3 budget.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/budget.py", line 2, in <module>
+    budget = float("five")
+             ^^^^^^^^^^^^^
+ValueError: could not convert string to float: 'five'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/dev/nightly/budget.py", line 4, in <module>
+    print("bad budget:", bugdet)
+                         ^^^^^^
+NameError: name 'bugdet' is not defined
+```
+
+The typo `bugdet` is in the handler. Error-handling code runs rarely, so its bugs stay hidden for a long time. Keep `except` blocks short, and make each one fail at least once while you watch.
+
+**From JavaScript.** `raise ValueError("…")` is `throw new Error("…")`, a bare `raise` is `throw error` inside a `catch`, and `raise … from error` is `new Error("…", { cause: error })`. One thing has no equivalent: JavaScript will throw any value, even a string. Python raises only exception objects.

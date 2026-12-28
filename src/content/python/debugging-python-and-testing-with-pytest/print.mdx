@@ -1,0 +1,85 @@
+The reproduction says the bug is inside `worst`. Three lines.
+
+```python
+def worst(services):
+    lines = [f"{s.failure_rate():.1%} {s.name}" for s in services]
+    lines.sort(reverse=True)
+    return lines[0]
+```
+
+**Step 3 · Make one guess you can check.** The function builds a list, sorts it and returns the first item. A wrong winner means the first item is the wrong one. So either the list is built wrong, or it’s sorted wrong. Guess the second: “after the sort, the 10% line isn’t first.”
+
+A guess like that names a place and a value. You can check it by looking, and it’ll be right or wrong. “Something is wrong with the rates” can’t be checked.
+
+**Step 4 · Look.** The oldest tool is still the quickest. Print the value at the place you guessed.
+
+```python
+def worst(services):
+    lines = [f"{s.failure_rate():.1%} {s.name}" for s in services]
+    lines.sort(reverse=True)
+    print(f"{lines=}")
+    return lines[0]
+```
+
+```text
+$ python3 repro.py
+lines=['9.0% b', '10.0% a']
+9.0% b
+```
+
+`f"{lines=}"` is an f-string with an `=` after the name. It prints the name, an equals sign and the value, so that you can tell six debugging prints apart without typing six labels.
+
+The guess was right: `'9.0% b'` is first. And the printed list shows something you could have missed by reading the code. The items have quotes around them. They’re **strings**. The list was built with an f-string, so the sort is ordering pieces of text.
+
+Try the comparison at the prompt.
+
+```text
+>>> "9.0% b" > "10.0% a"
+True
+>>> "9" > "1"
+True
+>>> 9.0 > 10.0
+False
+>>> sorted(["10.0%", "9.0%", "2.5%"])
+['10.0%', '2.5%', '9.0%']
+>>> sorted([10.0, 9.0, 2.5])
+[2.5, 9.0, 10.0]
+```
+
+**Text is compared one character at a time, from the left**, the way a dictionary orders words. `"9"` comes after `"1"`, so `"9.0% b"` is greater than `"10.0% a"` and the comparison never looks at the second character. As numbers, 9.0 is less than 10.0.
+
+Now Monday makes sense. While every rate was below 10%, every line began with one digit before the point, and text order happened to match number order. The code was wrong from the day it was written. It gave right answers until the first service reached 10%.
+
+That’s worth remembering as a pattern: **a bug that appears “suddenly” in code nobody changed usually means the data changed.** Ask what’s different about today’s input.
+
+The cause is line 32, which turns numbers into text before comparing them. The fix is to compare the numbers and format afterwards. You’ll make it two sections from now, with a test in place first, so that you can watch the test go from failing to passing.
+
+**`print` hides things. `repr` shows them.** A plain `print` would not have shown Tuesday’s bug.
+
+```text
+>>> name = "auth "
+>>> print(name)
+auth 
+>>> print(repr(name))
+'auth '
+>>> count = "9"
+>>> print(count)
+9
+>>> print(f"{count=}")
+count='9'
+>>> type(count)
+<class 'str'>
+```
+
+`print` shows text without its quotes, so the text `"9"` and the number `9` look the same, and a name with a space on the end looks like a name. `repr` gives the form you’d type in code: quotes, escapes and all. The `=` form of an f-string uses `repr` for you. When a value looks right and behaves wrong, print its `repr` and its `type`.
+
+**Where to put a print.**
+
+- **At the place your guess names**, and nowhere else at first. Ten prints give you ten things to read.
+- **In the middle, if you have no guess.** Is the value already wrong halfway through? Then the bug is in the first half. That’s the halving from the last section, applied to code.
+- **Before and after a line you suspect.** If a value is right before a line and wrong after it, you’ve found the line.
+- **With a label.** A bare `0.1` in the output could have come from anywhere.
+
+**Take them out again.** A debugging print left in a job ends up in its output, and a program that reads that output gets a line it didn’t expect. Search the file for `print(` before you call the work finished, and remove the print from `worst` now.
+
+**What print can’t do.** You have to decide what to print before the run. If the answer raises a new question, you edit and run again. When each run is a second, that’s fine. When you want to look around, at any value, without deciding in advance, there’s a tool for that.

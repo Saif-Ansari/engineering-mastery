@@ -1,0 +1,96 @@
+Run the file and compare.
+
+```text
+$ python3 triage.py
+8 responses: 4 ok, 2 client, 2 server
+Page the on-call engineer
+```
+
+Four codes are below 400. Two are in the 400s. Two are 500 or more. Two out of eight is 25%, far above 5%, so the page is sent.
+
+Now look at the choosing one part at a time. Start with the smallest case: the report from chapter 2 that crashed on an hour with no requests. Save this as `report.py`.
+
+```python
+total = 0
+failed = 0
+budget = 0.05
+
+if total == 0:
+    print("No requests this hour")
+else:
+    error_rate = failed / total
+    print(f"Error rate: {error_rate:.1%}")
+    print("Healthy:", error_rate <= budget)
+
+print("Report finished")
+```
+
+**Predict the output.** Which lines run when `total` is 0?
+
+```text
+$ python3 report.py
+No requests this hour
+Report finished
+```
+
+An `if` has four parts.
+
+1. The word `if`.
+2. A question whose answer is yes or no. You wrote those in chapter 2: `total == 0` gives `True` or `False`.
+3. A colon. It says “the lines for this answer start here”.
+4. One or more lines pushed in by four spaces. This group is called a **block**. It runs only when the answer is yes.
+
+`else:` adds a second block for when the answer is no. Python runs exactly one of the two, never both and never neither.
+
+The last line starts at the left edge again. It belongs to neither block, so it runs every time.
+
+Set `total` to `240` and `failed` to `18`, then run again.
+
+```text
+$ python3 report.py
+Error rate: 7.5%
+Healthy: False
+Report finished
+```
+
+This time the answer was no, so the first block was skipped and the three lines under `else` ran. The division is now safe. It sits in a block that only runs when `total` isn’t zero.
+
+**From JavaScript.** The idea is the same and the punctuation is different.
+
+| JavaScript | Python |
+| --- | --- |
+| `if (total === 0) { ... }` | `if total == 0:` and an indented block |
+| `} else {` | `else:` |
+| Brackets around the question are required | No brackets needed |
+| Braces mark the block | The colon and the indentation mark the block |
+
+**`else` is optional.** An `if` on its own means “do this extra thing when the answer is yes, otherwise carry on”.
+
+**The question can be any value.** Python applies the rule from chapter 2: zero, empty text, an empty list and `None` count as no, and everything else counts as yes. So `if statuses:` means “if the list has anything in it”.
+
+**A name made inside a block exists only if that block ran.** Predict what this prints. `total` is 0 again.
+
+```python
+total = 0
+failed = 0
+
+if total > 0:
+    error_rate = failed / total
+
+print(f"Error rate: {error_rate:.1%}")
+```
+
+```text
+$ python3 late_name.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/late_name.py", line 7, in <module>
+    print(f"Error rate: {error_rate:.1%}")
+                         ^^^^^^^^^^
+NameError: name 'error_rate' is not defined
+```
+
+Line 5 never ran, so nothing called `error_rate` was ever created. Line 7 then asked for it. With `total = 240` the same file works, which makes this bug easy to miss: it only shows up on the unusual input.
+
+There’s also a difference from JavaScript here. A name assigned inside a Python `if` block is still available after the block. Python has no `let`-style scope for blocks. The only question is whether the assignment ran.
+
+The fix is to give every path an answer. Either add an `else` that sets `error_rate`, or put the `print` inside the block that creates it, as `report.py` does.

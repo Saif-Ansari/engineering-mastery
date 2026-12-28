@@ -1,0 +1,286 @@
+The other direction starts with what `json.loads` returns: dicts and lists. The short way to turn a dict into an object uses two stars.
+
+```python
+import json
+from dataclasses import dataclass
+
+
+@dataclass
+class Service:
+    name: str
+    requests: int
+    failed: int
+
+
+text = '{"name": "auth", "requests": 240, "failed": 18}'
+data = json.loads(text)
+auth = Service(**data)
+print(auth)
+```
+
+```text
+$ python3 load.py
+Service(name='auth', requests=240, failed=18)
+```
+
+In a call, `**data` spreads a dict into keyword arguments. `Service(**data)` is `Service(name="auth", requests=240, failed=18)`. It’s the reverse of the `**details` parameter from chapter 5, which gathered keyword arguments into a dict.
+
+It’s one short line, and it’s right only when the dict has exactly the right keys. Here is what it does with four other inputs, each valid JSON.
+
+| The JSON | `Service(**data)` |
+| --- | --- |
+| `{"name": "auth", "requests": 240}` | `TypeError: Service.__init__() missing 1 required positional argument: 'failed'` |
+| `{"name": "auth", "requests": 240, "failed": 18, "region": "eu"}` | `TypeError: Service.__init__() got an unexpected keyword argument 'region'` |
+| `{"name": "auth", "requests": "240", "failed": 18}` | No error. `requests` is text |
+| `["auth", 240, 18]` | `TypeError: __main__.Service() argument after ** must be a mapping, not list` |
+
+Set these against chapter 8’s advice for data from outside: be strict about what you depend on and relaxed about the rest. `Service(**data)` does the opposite in both ways. It breaks on the day the other team adds a field you never read, and it accepts a count that arrived as text. The messages talk about `__init__` and keyword arguments, which mean nothing to the person who has to go and fix the file.
+
+**Build objects where the data enters, in one function.** It takes what `json.loads` returned and gives back an object, or raises one clear error.
+
+```python
+import json
+from dataclasses import asdict, dataclass
+
+
+@dataclass
+class Service:
+    name: str
+    requests: int
+    failed: int
+
+    def __post_init__(self):
+        if not isinstance(self.name, str):
+            raise ValueError("name must be text")
+        if type(self.requests) is not int:
+            raise ValueError("requests must be a whole number")
+        if type(self.failed) is not int:
+            raise ValueError("failed must be a whole number")
+        if self.failed > self.requests:
+            raise ValueError("failed is more than requests")
+
+
+def service_from_dict(data):
+    if not isinstance(data, dict):
+        raise ValueError("a service must be an object")
+    for key in ("name", "requests", "failed"):
+        if key not in data:
+            raise ValueError(f"missing key: {key}")
+    return Service(data["name"], data["requests"], data["failed"])
+
+
+texts = [
+    '{"name": "auth", "requests": 240, "failed": 18}',
+    '{"name": "auth", "requests": 240}',
+    '{"name": "auth", "requests": 240, "failed": 18, "region": "eu"}',
+    '{"name": "auth", "requests": "240", "failed": 18}',
+    '["auth", 240, 18]',
+]
+for text in texts:
+    try:
+        print(service_from_dict(json.loads(text)))
+    except ValueError as error:
+        print("refused:", error)
+```
+
+```text
+$ python3 door.py
+Service(name='auth', requests=240, failed=18)
+refused: missing key: failed
+Service(name='auth', requests=240, failed=18)
+refused: requests must be a whole number
+refused: a service must be an object
+```
+
+(`asdict` is imported for a later step.) Every input gets the right answer now. The extra `region` is ignored, and the other three are refused in words about the file.
+
+The work is divided between two places, and this division is worth copying.
+
+- **`service_from_dict` knows the outside format.** Which keys the file uses, and what to say when one is missing. If the other team renames `failed` to `errors`, this function changes and nothing else does.
+- **`Service.__post_init__` knows what a valid service is.** The types, and the rule that ties two fields together. It guards every way of making a service, including a line in your own code or a test.
+
+Both raise `ValueError`, so a caller needs one `except`.
+
+**Nested data doesn’t build itself.** A report holds a date and a list of services. Add a `Report` class to the same file and try the short way.
+
+```python
+@dataclass
+class Report:
+    date: str
+    services: list[Service]
+
+
+text = """{"date": "2026-12-28", "services": [
+  {"name": "auth", "requests": 240, "failed": 18},
+  {"name": "tasks", "requests": 1200, "failed": 12}]}"""
+report = Report(**json.loads(text))
+print(report.services[0])
+print(report.services[0].name)
+```
+
+```text
+$ python3 nested.py
+{'name': 'auth', 'requests': 240, 'failed': 18}
+Traceback (most recent call last):
+  File "/home/dev/nightly/nested.py", line 42, in <module>
+    print(report.services[0].name)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'dict' object has no attribute 'name'
+```
+
+The annotation says `list[Service]`. The list holds dicts, because that’s what JSON loading produced and nothing converted them. The annotation was a note, and the note was wrong. `asdict` goes down through every level on the way out, and no built-in tool does the same on the way in.
+
+So build from the inside out: first each service, then the report that holds them. Replace the last three lines of the file with these.
+
+```python
+def report_from_dict(data):
+    if not isinstance(data, dict):
+        raise ValueError("top level must be an object")
+    for key in ("date", "services"):
+        if key not in data:
+            raise ValueError(f"missing key: {key}")
+    items = data["services"]
+    if not isinstance(items, list):
+        raise ValueError("services must be a list")
+    services = [service_from_dict(item) for item in items]
+    return Report(data["date"], services)
+
+
+report = report_from_dict(json.loads(text))
+print(report.services[0].name)
+print(report_from_dict(asdict(report)) == report)
+```
+
+```text
+$ python3 nested.py
+auth
+True
+```
+
+The last line is a test worth having for any pair of conversions: go out to a dict and come back, and compare with the original. It’s one line because the dataclass wrote `==` for you.
+
+**The finished job.** Here is chapter 8’s `nightly.py` rebuilt around these pieces. `report.json` is the file from that chapter, with `auth` at 18 of 240, `tasks` at 12 of 1200 and `search` at 9 of 90.
+
+```python
+import json
+import sys
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+HERE = Path(__file__).parent
+SOURCE = HERE / "report.json"
+TARGET = HERE / "summary.json"
+
+
+@dataclass
+class Service:
+    name: str
+    requests: int
+    failed: int
+
+    def __post_init__(self):
+        if not isinstance(self.name, str):
+            raise ValueError("name must be text")
+        if type(self.requests) is not int:
+            raise ValueError("requests must be a whole number")
+        if type(self.failed) is not int:
+            raise ValueError("failed must be a whole number")
+        if self.failed > self.requests:
+            raise ValueError("failed is more than requests")
+
+    def failure_rate(self):
+        if self.requests == 0:
+            return 0.0
+        return self.failed / self.requests
+
+    def over(self, budget=0.05):
+        return self.failure_rate() > budget
+
+
+@dataclass
+class Report:
+    date: str
+    services: list[Service]
+
+    def over(self):
+        return [s for s in self.services if s.over()]
+
+
+def service_from_dict(data):
+    if not isinstance(data, dict):
+        raise ValueError("a service must be an object")
+    for key in ("name", "requests", "failed"):
+        if key not in data:
+            raise ValueError(f"missing key: {key}")
+    return Service(data["name"], data["requests"], data["failed"])
+
+
+def report_from_dict(data):
+    if not isinstance(data, dict):
+        raise ValueError("top level must be an object")
+    for key in ("date", "services"):
+        if key not in data:
+            raise ValueError(f"missing key: {key}")
+    items = data["services"]
+    if not isinstance(items, list):
+        raise ValueError("services must be a list")
+    services = [service_from_dict(item) for item in items]
+    return Report(data["date"], services)
+
+
+def save(data, path):
+    text = json.dumps(data, indent=2) + "\n"
+    temp = path.with_suffix(".tmp")
+    temp.write_text(text, encoding="utf-8")
+    temp.replace(path)
+
+
+def main():
+    try:
+        with open(SOURCE, encoding="utf-8") as file:
+            report = report_from_dict(json.load(file))
+    except FileNotFoundError:
+        print("No report yet:", SOURCE.name)
+        return 1
+    except json.JSONDecodeError as error:
+        print("Report is not valid JSON:", error)
+        return 1
+    except ValueError as error:
+        print("Report has the wrong shape:", error)
+        return 1
+    over = Report(report.date, report.over())
+    save(asdict(over), TARGET)
+    print("Over budget:", [s.name for s in over.services])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+```text
+$ python3 nightly.py
+Over budget: ['auth', 'search']
+$ cat summary.json
+{
+  "date": "2026-12-28",
+  "services": [
+    {
+      "name": "auth",
+      "requests": 240,
+      "failed": 18
+    },
+    {
+      "name": "search",
+      "requests": 90,
+      "failed": 9
+    }
+  ]
+}
+```
+
+Read `main` and notice what’s missing from it. There isn’t a string key anywhere below the `try`. Dicts exist in two places only: just after `json.load`, and just before `json.dumps`. Everything between works with `Service` and `Report` objects that are known to be complete and valid, and asks them questions by name: `report.over()`, `s.name`.
+
+That’s the shape to aim for in any program that exchanges data with the outside. Dicts at the edges, objects in the middle, and one function at each edge that converts.
+
+**From JavaScript.** `JSON.parse` returns plain objects, and in TypeScript you’d write `as Service` and carry on. That’s the same false sense of safety as `Service(**data)`, with even less checking. Python’s loaded dict and your class are different kinds of thing, so the conversion is a step you can see. Where a TypeScript project puts a schema library at the edge, a small Python program puts a `from_dict` function there, and a larger one uses Pydantic.

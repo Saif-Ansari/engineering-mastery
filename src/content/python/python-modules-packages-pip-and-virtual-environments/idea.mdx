@@ -1,0 +1,80 @@
+Every Monday morning your team’s chat gets a short message: which tasks are overdue and which are due soon. A twenty-five-line script produces it. Here is the whole thing.
+
+```python
+from datetime import date
+
+TODAY = date(2026, 12, 28)
+TASKS = [
+    {"title": "Rotate keys", "due": "2026-12-26"},
+    {"title": "Renew cert", "due": "2026-12-30"},
+    {"title": "Add index", "due": "2027-01-15"},
+]
+
+
+def days_left(due, today):
+    return (date.fromisoformat(due) - today).days
+
+
+def label(days):
+    if days < 0:
+        return f"{-days}d overdue"
+    if days == 0:
+        return "due today"
+    return f"due in {days}d"
+
+
+for task in TASKS:
+    days = days_left(task["due"], TODAY)
+    print(f"{task['title']}: {label(days)}")
+```
+
+```text
+$ python3 remind.py
+Rotate keys: 2d overdue
+Renew cert: due in 2d
+Add index: due in 18d
+```
+
+Almost all of it is familiar. Two functions, a list of dicts and a loop. `TODAY` is fixed so that your output matches this page. A real script would ask the computer for today’s date.
+
+The first line is new. `date` isn’t defined anywhere in this file, and Python doesn’t know the word on its own. The line `from datetime import date` fetches it from another file, one that came with Python. You saw a line like it once, `import copy` in chapter 6, and were asked to accept it without an explanation. This chapter gives the explanation.
+
+**A teammate wants one of your functions.** They’re writing a note for the standup, the team’s short daily meeting, and need to say how far away Thursday’s release is. Your `days_left` and `label` already do the work. Copying them into a second file is the mistake chapter 5 warned about: two copies, and a fix that reaches only one. So they save a new file next to yours and borrow the functions.
+
+```python
+import remind
+
+left = remind.days_left("2026-12-31", remind.TODAY)
+print("Release:", remind.label(left))
+```
+
+**Predict before you go on.** They run `python3 standup.py`. The file has one `print`. How many lines appear?
+
+```text
+$ python3 standup.py
+Rotate keys: 2d overdue
+Renew cert: due in 2d
+Add index: due in 18d
+Release: due in 3d
+```
+
+Four. The last line is theirs. The first three are your Monday report, which nobody asked for. If your script had posted to the team chat instead of printing, borrowing one function would have sent the whole team a message.
+
+Nothing is broken here. Python did exactly what `import` means, and it isn’t what the word suggests. That difference is the first half of this chapter.
+
+**One file using another.** You’ll learn what `import` really does, how to read every form of it at the top of an unfamiliar file, how Python decides which file a name refers to, and how a single script grows into a folder of files that work together.
+
+**Your code using other people’s.** Then the script will need something Python doesn’t include. You’ll install it, and meet the most common Python problem that has nothing to do with Python code: the package is installed, and the program still says it’s missing. The fix is to give each project its own small, separate set of installed packages and a written list that a teammate can install from.
+
+By the end, the script is a small project with this shape. Nothing in it is new Python. It’s the same functions, organized so that other files and other people can use them.
+
+```text
+team-tools/
+    reminders/
+        __init__.py
+        __main__.py
+        dates.py
+        report.py
+    standup.py
+    requirements.txt
+```

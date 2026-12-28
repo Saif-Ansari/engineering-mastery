@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Three teammates changed `health.py`. None of them saw an error message. For each one, decide two things before you choose it: is the problem about what a function gives back, or about which object or name it touched? And which single line would you look at first? This is a simulation. Each result was copied from a real run.
+
+<ScenarioLab title="What went wrong?" prompt="Choose what the teammate saw." options={[
+  {
+    "label": "Every line is followed by None",
+    "result": "The function printed and returned nothing.",
+    "explanation": "The teammate changed the last line of report_line from return to print, so they could watch it work. main still said print(report_line(line)). The report showed auth 7.5% OVER, then None, then tasks 3.0% ok, then None. The function printed its own text and gave back None, and main printed that None. A None on a line of its own is the clue. Find the print whose argument is a call, then open that function and look at its last line. Return the text and let main do the printing."
+  },
+  {
+    "label": "The evening list includes the morning’s services",
+    "result": "The default list was made once.",
+    "explanation": "The teammate wrote def over_budget(rates, found=[]) to collect the services above budget. The morning call returned ['auth']. The evening call, with different data, returned ['auth', 'billing']. The [] in the definition ran once, when def ran, and every call that left out found appended to that one list. Check with over_budget.__defaults__, which shows the list filling up. Write found=None, and start a new list inside the body when found is None."
+  },
+  {
+    "label": "The new budget is ignored",
+    "result": "The assignment made a local name.",
+    "explanation": "The teammate added def set_budget(value) with the body budget = value, and called set_budget(0.02). The report still used 0.05. Assigning inside a function creates a local name, which was thrown away when the call ended. The global budget never changed. The clue is a function whose body is one assignment and no return. Pass the budget to the functions that need it as an argument, which is what the budget parameter of report_line is for."
+  }
+]} />
+
+Each of these three ran to the end and printed a report. In the first, the answer never came back. In the second, an object was shared when it was meant to be fresh. In the third, a name was created when one was meant to be changed. When a program built from functions gives a wrong result without an error, ask three questions of the function you suspect. What does it return on every path? Does it change anything it was given, or anything in its defaults? And does it assign to a name it thinks is global?

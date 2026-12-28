@@ -1,0 +1,164 @@
+A comprehension is worth using when it’s easier to read than the loop it replaced. That isn’t always the case. Here are four situations where the loop is better, each from the same task service.
+
+**1. One key should collect several values.** The team page shows each owner with their tasks. The last section showed that `{row["owner"]: row["title"] for row in rows}` silently keeps one task per owner. A determined teammate gets the right answer out of a comprehension anyway.
+
+```python
+rows = [
+    {"id": 7, "title": "Rotate keys",
+     "owner": "ana", "done": False},
+    {"id": 8, "title": "Fix login",
+     "owner": "raj", "done": True},
+    {"id": 9, "title": "Add index",
+     "owner": "ana", "done": False},
+]
+
+by_owner = {
+    row["owner"]: [
+        r["title"]
+        for r in rows
+        if r["owner"] == row["owner"]
+    ]
+    for row in rows
+}
+print(by_owner)
+```
+
+```text
+$ python3 owners.py
+{'ana': ['Rotate keys', 'Add index'], 'raj': ['Fix login']}
+```
+
+It’s correct. Now time yourself explaining it. For every row, it scans all the rows again to find that owner’s titles, and it builds `ana`’s list twice, throwing the first one away. Three rows cost nine comparisons. A thousand rows would cost a million.
+
+Here is the grouping pattern from chapter 4. Keep `rows` and replace the comprehension.
+
+```python
+by_owner = {}
+for row in rows:
+    owner = row["owner"]
+    if owner not in by_owner:
+        by_owner[owner] = []
+    by_owner[owner].append(row["title"])
+print(by_owner)
+```
+
+```text
+$ python3 owners.py
+{'ana': ['Rotate keys', 'Add index'], 'raj': ['Fix login']}
+```
+
+It has more lines, makes one pass, and each line does one small thing. Whenever an item has to be added to something built on an earlier pass, as in grouping, counting or a running total, a comprehension is the wrong tool. Each of its passes is meant to be independent of the others.
+
+**2. The body does something instead of making something.** A comprehension always builds a container. Using one just to run a call builds a container nobody wants.
+
+```text
+>>> titles = ["Rotate keys", "Fix login"]
+>>> [print(title) for title in titles]
+Rotate keys
+Fix login
+[None, None]
+```
+
+The two titles were printed, and then the prompt showed the list that was built: two `None`s, because `print` returns `None`. In a file that list is made and thrown away. The reader is misled, since brackets promise a result. Printing, sending, saving and appending to some other list are actions. Use a `for` loop for those.
+
+**3. You need to see inside.** A comprehension is one expression, so there’s nowhere to put a `print`, and when one item fails the traceback can only point at the whole thing. One of these rows came from an old import and has no title.
+
+```python
+rows = [
+    {"id": 7, "title": "Rotate keys"},
+    {"id": 8},
+    {"id": 9, "title": "Add index"},
+]
+
+titles = [row["title"].upper() for row in rows]
+print(titles)
+```
+
+```text
+$ python3 bad_row.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/bad_row.py", line 7, in <module>
+    titles = [row["title"].upper() for row in rows]
+              ~~~^^^^^^^^^
+KeyError: 'title'
+```
+
+You know the line and the missing key. You don’t know which row. With three rows you can see it. With three thousand from a database you can’t.
+
+On Python 3.11 and earlier this traceback has one more `File` line, ending `in <listcomp>`, because a comprehension used to run as a small hidden function. It points at the same line.
+
+**To debug it, turn the comprehension back into its loop.** It’s the conversion from the earlier sections, done in reverse, and it gives you a place to look. Keep `rows` and replace the last two lines.
+
+```python
+titles = []
+for row in rows:
+    print("checking", row)
+    titles.append(row["title"].upper())
+print(titles)
+```
+
+```text
+$ python3 bad_row.py
+checking {'id': 7, 'title': 'Rotate keys'}
+checking {'id': 8}
+Traceback (most recent call last):
+  File "/home/dev/tasks/bad_row.py", line 10, in <module>
+    titles.append(row["title"].upper())
+                  ~~~^^^^^^^^^
+KeyError: 'title'
+```
+
+The last `checking` line is the row that failed. Now you can decide what a row with no title should mean. If it should be left out, the comprehension can come back with a filter, in place of the loop.
+
+```python
+titles = [
+    row["title"].upper()
+    for row in rows
+    if "title" in row
+]
+print(titles)
+```
+
+```text
+$ python3 bad_row.py
+['ROTATE KEYS', 'ADD INDEX']
+```
+
+Turning a comprehension you don’t understand back into a loop is never cheating. It’s how you read one that’s too dense, and it’s how you debug one that’s wrong.
+
+**4. Each item needs more than one step.** The front of a comprehension must be a single expression. It can’t hold an assignment with `=`, a `return`, a `break` or two statements in a row. When each item needs a name for a halfway result, a decision with three outcomes, or a stop at the first match, write the loop. Or keep the comprehension and move the steps into a function with a good name.
+
+```python
+def is_open(row):
+    return not row["done"]
+
+
+def shape(row):
+    title = row["title"].strip()
+    return {"id": row["id"], "title": title}
+
+
+body = [shape(row) for row in rows if is_open(row)]
+```
+
+That reads as a sentence: shape each row that’s open. The detail is in two functions that can each be checked alone, as in chapter 5.
+
+**A test you can apply.**
+
+Use a comprehension when all of these are true.
+
+- You’re building **one new** list, dict or set.
+- Each item becomes **one expression**, with at most one filter.
+- You can say it aloud in one short sentence, starting from the `for`.
+
+Go back to a loop when any of these is true.
+
+- The body acts: it prints, saves, sends or changes something else.
+- A pass depends on earlier passes: grouping, counting, a running total, “the previous item”.
+- You need `break`, or handling for an item that fails. Chapter 8 covers the second.
+- There are two `for`s and a condition, and you had to stop to work out what it does.
+- You’re debugging and want to look at each item.
+
+Neither form is more advanced than the other. A reviewer who asks you to turn a three-line comprehension back into a loop is asking for the more readable program.
+
+**From JavaScript.** The same judgement applies to chains of `.map` and `.filter`. And `[print(t) for t in titles]` is the Python version of calling `.map` where `.forEach` was meant.

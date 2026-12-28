@@ -1,0 +1,138 @@
+A debugging session usually ends with you knowing something that must always be true. “A service can’t have more failures than requests.” “After the sort, the first item has the highest rate.” You found it out by looking. Python has a statement for writing such a fact into the code, so that the program checks it on every run.
+
+```python
+def failure_rate(requests, failed):
+    assert failed <= requests, "more failures than requests"
+    if requests == 0:
+        return 0.0
+    return failed / requests
+
+
+print(failure_rate(240, 18))
+print(failure_rate(90, 900))
+```
+
+```text
+$ python3 rate.py
+0.075
+Traceback (most recent call last):
+  File "/home/dev/nightly/rate.py", line 9, in <module>
+    print(failure_rate(90, 900))
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/rate.py", line 2, in failure_rate
+    assert failed <= requests, "more failures than requests"
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: more failures than requests
+```
+
+`assert` takes a condition. If it’s true, nothing happens and the program goes on. If it’s false, Python raises `AssertionError` on that line, with the text after the comma as its message. The first call passed without a sign. The second was stopped before the division, at the place where the false assumption arrived, and not three functions later where a rate of 1000% would have looked merely odd.
+
+The message is optional.
+
+```python
+failed = 900
+requests = 90
+assert failed <= requests
+```
+
+```text
+$ python3 bare.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/bare.py", line 3, in <module>
+    assert failed <= requests
+           ^^^^^^^^^^^^^^^^^^
+AssertionError
+```
+
+Without one you get the bare name and the line. Write the message. It costs ten seconds, and the person who reads the failure may be you in six months.
+
+`assert condition, message` behaves like this, which is all there is to it.
+
+```python
+if not condition:
+    raise AssertionError(message)
+```
+
+**What `assert` is for.** It states something the programmer believes can’t be false. If it fails, the **code** is wrong, and the right response is to fix the code. It’s a note to the reader that the program enforces: “by this line, `failed` is never more than `requests`.”
+
+**What it isn’t for: checking data from outside.** Chapter 8 and chapter 9 used `if` and `raise ValueError` for the report file, and that stays the rule. There are two reasons.
+
+The first is meaning. A report with a missing key isn’t a bug in your program. It’s an expected kind of bad input, with a calm message and an exit status of 1. `AssertionError` says “the programmer was wrong”.
+
+The second is that assertions can be switched off. Python has a flag, `-O`, that some deployments use. It removes every `assert` statement from the program.
+
+```text
+$ python3 -O rate.py
+0.075
+10.0
+```
+
+With `-O` the check is gone, and the nonsense rate is printed as if nothing were wrong. Now put an assertion where a validation belongs, in `door.py`.
+
+```python
+def service_from_dict(data):
+    assert "failed" in data, "missing key: failed"
+    return data["failed"]
+
+
+print(service_from_dict({"name": "auth"}))
+```
+
+```text
+$ python3 door.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/door.py", line 6, in <module>
+    print(service_from_dict({"name": "auth"}))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/door.py", line 2, in service_from_dict
+    assert "failed" in data, "missing key: failed"
+           ^^^^^^^^^^^^^^^^
+AssertionError: missing key: failed
+$ python3 -O door.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/door.py", line 6, in <module>
+    print(service_from_dict({"name": "auth"}))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/door.py", line 3, in service_from_dict
+    return data["failed"]
+           ~~~~^^^^^^^^^^
+KeyError: 'failed'
+```
+
+The first run stops with a clear message. The second has no check at all, and fails a line later with a `KeyError`. If anything catches `ValueError` to report a bad file, neither of these reaches it. **A check that guards the program against outside data must be an `if` with a `raise`.**
+
+**The mistake with parentheses.** `assert` is a statement. It isn’t a function, and writing it like one changes its meaning.
+
+```python
+failed = 900
+requests = 90
+assert (failed <= requests, "more failures than requests")
+print("still running")
+```
+
+```text
+$ python3 always.py
+/home/dev/nightly/always.py:3: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert (failed <= requests, "more failures than requests")
+still running
+```
+
+The parentheses make one value: a tuple of two things. A tuple that isn’t empty counts as true, so this assertion can never fail, and the program carried on with 900 failures out of 90 requests. Python warns about it. Read warnings.
+
+**Two smaller rules.**
+
+- **Don’t do work inside an `assert`.** `assert queue.pop() == "done"` removes an item only when assertions are on. Do the work on its own line, and assert about the result.
+- **Assert facts. Don’t assert hopes.** `assert response.ok` after a network call isn’t a fact about your code. It’s something that fails when the network or the server has a problem, and it needs real handling.
+
+**From an assertion to a test.** An `assert` inside the program checks one fact about whatever data happens to come through. It can only fail when the program is running for real, on real input, and by then it’s late.
+
+Turn it around. Write a small function, **outside** the program, that calls your code with input you chose and asserts what the answer must be.
+
+```python
+def test_failure_rate():
+    assert failure_rate(240, 18) == 0.075
+```
+
+That’s a test. It has no `-O` problem, because nobody runs tests with assertions off. It checks the code before the job ever meets real data. And you can have hundreds of them. The rest of the chapter is about writing these and running them.
+
+**From JavaScript.** `console.assert` only logs a message and carries on. Python’s `assert` raises, like the `assert` in Node’s `assert` module. In test files it does the job that `expect(…).toBe(…)` does in Jest or Vitest.

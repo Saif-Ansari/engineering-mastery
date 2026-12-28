@@ -1,0 +1,84 @@
+Go back to the repaired `tasks_api.py` from two sections ago: `STORE` at the top, then `shape`, `handle_request` and the five lines that print. You’ll make four changes. Predict each result before you run it, and undo each change before the next.
+
+**1. Drop the copy.** In `shape`, change line 15 from `labels = list(row["labels"])` to `labels = row["labels"]`.
+
+```text
+$ python3 tasks_api.py
+1 ['security', 'late']
+2 ['security', 'late', 'late']
+3 ['security', 'late', 'late', 'late']
+['Rotate keys', 'Add index']
+['security', 'late', 'late', 'late']
+```
+
+The opening bug is back and nothing was raised. `labels` is now a second name for the stored list, and line 17 appends to it. `shape` still builds a brand new dict to return, which is what makes this easy to miss in a review. A new dict with an old list inside it is exactly as shared as the old list.
+
+Put `list(...)` back.
+
+**2. Turn the filter into a choice.** In `handle_request`, replace the three lines inside the brackets with these two.
+
+```python
+        shape(row) if not row["done"] else None
+        for row in STORE
+```
+
+Predict how many items the reply has now, and which line fails.
+
+```text
+$ python3 tasks_api.py
+1 ['security', 'late']
+2 ['security', 'late']
+3 ['security', 'late']
+Traceback (most recent call last):
+  File "/home/dev/tasks/tasks_api.py", line 35, in <module>
+    print([task["title"] for task in reply])
+           ~~~~^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+```
+
+An `if … else` at the front never drops an item. The reply now has three items, and the one for the finished task is `None`. The three visit lines still print, because they only look at `reply[0]`. The titles line goes through the whole reply and fails on the `None` in the middle.
+
+Notice what the traceback can and can’t tell you. It names line 35 and the expression `task["title"]`. It doesn’t say which item. And the line with the mistake, in `handle_request`, isn’t mentioned at all, because that call finished earlier. Chapter 5 showed the same thing with a missing `return`. Follow the `None` backwards: `task` came from `reply`, and `reply` came from `handle_request`.
+
+Put the filter back.
+
+**3. Change the brackets.** In `handle_request`, change the `[` after `return` to `(` and the closing `]` to `)`.
+
+```text
+$ python3 tasks_api.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/tasks_api.py", line 35, in <module>
+    print(visit, reply[0]["labels"])
+                 ~~~~~^^^
+TypeError: 'generator' object is not subscriptable
+```
+
+Round brackets around a comprehension make a generator, not a tuple and not a list. It has no positions, so `reply[0]` fails on the first visit. Nothing in `handle_request` looks wrong when you read it quickly, which is why the message is worth memorising: “`'generator' object is not subscriptable`” nearly always means a pair of square brackets is missing somewhere earlier in the code.
+
+Put the square brackets back.
+
+**4. Spread the whole row.** In `shape`, replace the five lines of the `return` with one.
+
+```python
+    return {**row, "labels": labels}
+```
+
+Add `print(reply[0])` as the last line of the file.
+
+```text
+$ python3 tasks_api.py
+1 ['security', 'late']
+2 ['security', 'late']
+3 ['security', 'late']
+['Rotate keys', 'Add index']
+['security']
+{'id': 7, 'title': 'Rotate keys', 'done': False, 'days_left': -2, 'labels': ['security', 'late']}
+```
+
+The copying is still correct. The store is untouched, and `labels` in the reply is a list of its own. What changed is the shape: the reply now carries `done` and `days_left`, two fields the page was never meant to receive.
+
+That’s harmless here. On a row with an `email` or a `password_hash` column it would expose private data. `{**row, ...}` sends everything the row has today and everything anyone adds to it later. Listing the fields by name, as the original `shape` did, sends only what you chose. Use the spread form when the result really should have every field, as in the config draft. For a reply that leaves your service, list the fields.
+
+Restore the original `return` and remove the extra `print`.
+
+**What the four have in common.** Two ran to the end with a wrong result, and two stopped with a `TypeError` on a line that wasn’t the one you changed. In every case the comprehension did what it was told. When a result built by a comprehension surprises you, ask what each pair of brackets builds, whether the `if` is a filter or a choice, and whether the front produces a new object or hands on an old one.

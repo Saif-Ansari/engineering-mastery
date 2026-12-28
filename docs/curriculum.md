@@ -2,7 +2,7 @@
 
 ## Subject and topic tracker
 
-[The roadmap](../src/roadmap.ts) defines the ordered subject and topic names used in the Library. Plan titles there first. A matching MDX topic under the subject ID supplies its one-based order, exact title and content. The catalogue derives publication counts automatically. Keep unpublished topic names in the roadmap only. Keep published paths stable. Run the catalogue tests when changing titles or order.
+[The roadmap](../src/roadmap.ts) defines the ordered subject and topic names used in the Library. Plan titles there first. A matching MDX topic under the subject ID supplies its one-based order, exact title and content. The catalogue derives publication counts automatically. Keep unpublished topic names in the roadmap only. A subject page lists them in order as plain text marked Planned, with no lesson route. Keep published paths stable. Run the catalogue tests when changing titles or order.
 
 The six main guide series, networking, backend and the first deployment chapter follow the inventory below. HTML/CSS, TypeScript and optional DSA practice are short tracks. Deferred areas remain outside these counts. Topic order guides browsing without gating access.
 
@@ -39,6 +39,8 @@ Use [the opening of How the Internet Works](../src/content/networking/how-the-in
 - Use a small diagram or optional interaction when it clarifies the mechanism. Explain the same result in ordinary text. Use analogies to get started, then show where the real system differs.
 - For JavaScript and React, predict a result and explain surprising behavior. For data structures, show the everyday operation before complexity. For design and decisions, compare choices against a concrete constraint and explain what would change the answer.
 - End with realistic failure cases, a spoken recap and questions that require reasoning. Keep technical vocabulary in the recap once the lesson has taught it.
+- Write for a reader who is still learning English. Use short, direct sentences and familiar words. Avoid idioms, figurative phrases and vague references such as “the way a ticket would” or “fails loudly”. Say what happens in concrete terms. Keep essential technical vocabulary and explain each term in simple language when it first appears.
+- Write clock times in digits, such as 2:10 AM or 9:00 AM. Do not spell them out as “ten past two in the morning” or “noon”.
 - Review each opening as a newcomer. If understanding the first paragraph requires looking up several terms or jumping ahead, rewrite it. Keep later examples, trade-offs and exceptions accurate and specific.
 
 ## Editorial priorities
@@ -48,7 +50,7 @@ Use [the opening of How the Internet Works](../src/content/networking/how-the-in
 - Teach JavaScript, React, browser behaviour, architecture and decision-making in depth. Include UI design, accessibility and practical critique throughout.
 - Keep HTML, CSS and TypeScript concise. Cover essentials, common failures and realistic decisions. Link deeper references as needed.
 - Start backend and networking from the beginning. Define terms before relying on them. Follow a request from familiar browser behaviour into unfamiliar systems.
-- Keep data structures practical. DSA drills and machine coding are optional. Defer AI, broader infrastructure, leadership and business tracks.
+- Keep data structures practical. DSA drills and machine coding are optional. Python Fundamentals has all ten chapters published, written one chapter at a time, and ends with a two-part capstone: diagnose an inherited module, then build and test a small multi-file program against a rubric. It teaches Python from the beginning for engineers who already know JavaScript or TypeScript: show a small backend-flavoured task, then predict, run, change and explain. Each chapter includes reading unfamiliar code, a labelled simulation, debugging from real tracebacks and independent challenges with expected output and self-checks before a hidden solution. Hints decrease across challenges. Run every program and output on a real interpreter before publishing. Infrastructure, distributed systems, advanced Python and TypeScript, and product engineering are planned as titles only. Defer AI and business tracks.
 - Publish one topic per session as needed. Any published subject may be explored independently.
 
 ## JavaScript topic order

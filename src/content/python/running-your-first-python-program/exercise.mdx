@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Three people ran the same command and each got a different failure. For each one, decide two things before you choose it: did any of the program run, and where would you look first? This is a simulation. Each message was copied from a real run of the file.
+
+<ScenarioLab title="What went wrong?" prompt="Choose what the terminal showed." options={[
+  {
+    "label": "can’t open file",
+    "result": "Python never found a file to run.",
+    "explanation": "The full message is “python3: can't open file … [Errno 2] No such file or directory”. It comes from the command itself, so there’s no traceback and no line number. Check the spelling of the file name and which folder the terminal is in."
+  },
+  {
+    "label": "One line, then NameError",
+    "result": "Lines 1 to 8 ran. Line 9 failed.",
+    "explanation": "Output above a traceback means the program got that far. Read the last line for the name Python couldn’t find, then go to the line number and compare the spelling with the line that created the name."
+  },
+  {
+    "label": "Only SyntaxError",
+    "result": "Nothing ran.",
+    "explanation": "Python rejected the file while reading it. Go to the reported line and look for a missing colon, bracket, quote or comma. If that line looks right, check the one above."
+  }
+]} />
+
+The same order works for any failure. First ask whether Python found the file. Then ask whether it started. Then ask which line stopped it.

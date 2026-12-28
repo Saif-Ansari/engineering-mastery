@@ -1,0 +1,128 @@
+Chapter 9 ended with a job that checks its data where the data enters the program. This chapter is about the mornings when a program is wrong anyway, and about making sure the same thing can’t go wrong twice.
+
+A smaller job will do. `health.py` reads a file of service counts and prints the service with the highest failure rate.
+
+```python
+import json
+import sys
+from dataclasses import dataclass
+
+
+@dataclass
+class Service:
+    name: str
+    requests: int
+    failed: int
+
+    def failure_rate(self):
+        if self.requests == 0:
+            return 0.0
+        return self.failed / self.requests
+
+
+def service_from_dict(data):
+    for key in ("name", "requests", "failed"):
+        if key not in data:
+            raise ValueError(f"missing key: {key}")
+    return Service(data["name"], data["requests"], data["failed"])
+
+
+def load(path):
+    with open(path, encoding="utf-8") as file:
+        items = json.load(file)
+    return [service_from_dict(item) for item in items]
+
+
+def worst(services):
+    lines = [f"{s.failure_rate():.1%} {s.name}" for s in services]
+    lines.sort(reverse=True)
+    return lines[0]
+
+
+def main(path="week.json"):
+    services = load(path)
+    print("Checked", len(services), "services")
+    print("Worst:", worst(services))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(*sys.argv[1:]))
+```
+
+Almost all of it is from earlier chapters: a dataclass, a function that builds one from a dict, a comprehension and a `main` that returns an exit status. One thing is new. `sys.argv` is the list of words on the command line, starting with the file name. The last line passes the rest of them to `main`, so `python3 health.py mon.json` calls `main("mon.json")`.
+
+**Monday.** The file arrives and the job runs.
+
+```json
+[
+  {"name": "auth", "requests": 240, "failed": 18},
+  {"name": "tasks", "requests": 1200, "failed": 12},
+  {"name": "search", "requests": 90, "failed": 8},
+  {"name": "billing", "requests": 400, "failed": 38},
+  {"name": "email", "requests": 150, "failed": 3},
+  {"name": "files", "requests": 0, "failed": 0}
+]
+```
+
+```text
+$ python3 health.py mon.json
+Checked 6 services
+Worst: 9.5% billing
+```
+
+That’s right. `billing` failed 38 of 400 requests, which is 9.5%, and nothing else is higher.
+
+**Tuesday.** A new file, and this.
+
+```text
+$ python3 health.py tue.json
+Checked 6 services
+Traceback (most recent call last):
+  File "/home/dev/nightly/health.py", line 45, in <module>
+    sys.exit(main(*sys.argv[1:]))
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/health.py", line 40, in main
+    print("Worst:", worst(services))
+                    ^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/health.py", line 32, in worst
+    lines = [f"{s.failure_rate():.1%} {s.name}" for s in services]
+                ^^^^^^^^^^^^^^^^
+  File "/home/dev/nightly/health.py", line 15, in failure_rate
+    return self.failed / self.requests
+           ~~~~~~~~~~~~^~~~~~~~~~~~~~~
+TypeError: unsupported operand type(s) for /: 'str' and 'int'
+```
+
+The job stopped. It printed one line, then a traceback of four `File` lines.
+
+**Wednesday.** Tuesday’s problem was dealt with by hand. Wednesday’s file is Monday’s with one number changed: `search` failed 9 of its 90 requests.
+
+**Predict before you go on.** 9 of 90 is 10%. What should the second line say?
+
+```text
+$ python3 health.py wed.json
+Checked 6 services
+Worst: 9.5% billing
+```
+
+No traceback and an exit status of 0. The report says `billing` at 9.5%, and `search` is at 10%. The job has run every night for months and nobody has seen it give a wrong answer before.
+
+**Two kinds of wrong.** Tuesday’s failure was easy to see. Python stopped at the first operation it couldn’t carry out and printed where it was. Wednesday was silent. Every line did something legal, and the result is false. The silent kind is worse: there’s no line number to start from, and a wrong report can be read and believed for weeks before anyone compares it with something else.
+
+Most people react to both in the same way. They open the file, read it from the top and change whatever looks suspicious. Sometimes that works. It doesn’t tell you whether the change fixed the cause, and it leaves nothing behind to catch the next mistake.
+
+**The method this chapter teaches.** It’s the same six steps for both mornings.
+
+1. **Reproduce it.** Get a command that shows the problem every time you run it.
+2. **Make it small.** Cut the input and the code until removing anything more makes the problem go away.
+3. **Read the evidence and make one guess.** A guess you can check, such as “the list is in the wrong order after line 33”.
+4. **Look.** Print a value or stop the program at that line, and compare what’s there with what you expected.
+5. **Fix the cause.** The line where a wrong value was made, which is often not the line where the program crashed.
+6. **Keep the check.** Turn the small reproduction into a test, so that the computer repeats it every time the code changes.
+
+The first half of the chapter is steps 1 to 5, with the tools Python gives you: the traceback, `print` and `repr`, the debugger behind `breakpoint()`, and `assert`. The second half is step 6. A **test** is a small function that calls your code and states what the answer must be. **pytest** is the tool most Python projects use to find such functions, run them all and report the ones that failed. By the end, `health.py` will have fifteen of them, and you’ll run them with one command in less than a second.
+
+The chapter ends with a capstone in two parts. You’ll be handed a module you’ve never seen, with a bug report, and find the bug with this method. Then you’ll build a small program of your own, over several files, that reads JSON, refuses bad input, writes a report and comes with tests.
+
+Keep `health.py`, `mon.json` and `wed.json` in a folder called `nightly`. `tue.json` is `mon.json` with the last number on the `search` line written as `"9"`, in quotes.

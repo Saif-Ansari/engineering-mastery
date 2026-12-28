@@ -1,0 +1,100 @@
+The report ended with `Healthy: False`. That value came from a comparison.
+
+A comparison asks a question and the answer is one of two values, `True` or `False`. They’re written with a capital letter. The kind is called `bool`, short for boolean.
+
+```text
+>>> status = 404
+>>> status >= 500
+False
+>>> status == 404
+True
+>>> status != 200
+True
+>>> 400 <= status < 500
+True
+```
+
+`==` asks “are these equal?”. A single `=` gives a name to a value. Mixing them up is the most common typo in this chapter.
+
+The last line is a Python convenience. You can chain comparisons the way you’d write them in maths. In JavaScript you’d need `400 <= status && status < 500`.
+
+**Combining answers.** Python uses the words `and`, `or` and `not`.
+
+```text
+>>> is_error = status >= 400
+>>> is_server_fault = status >= 500
+>>> is_error and not is_server_fault
+True
+```
+
+**Equal means equal.** There’s no `===` because `==` never converts one kind into another to make them match.
+
+```text
+>>> 1 == "1"
+False
+>>> "Task" == "task"
+False
+>>> "10" < "9"
+True
+```
+
+The third line is easy to get wrong. Both sides are text, so Python compares them the way a dictionary orders words, character by character, and `"1"` comes before `"9"`. Convert to numbers before comparing sizes.
+
+**Values that act like yes or no.** Wherever Python expects a yes-or-no answer, it accepts any value and asks “is this empty or zero?”.
+
+```text
+>>> bool(0)
+False
+>>> bool("")
+False
+>>> bool("0")
+True
+>>> bool("False")
+True
+```
+
+Zero, empty text, an empty list and `None` count as false. Everything else counts as true, and that includes the text `"0"` and the text `"False"`, because they aren’t empty. One difference from JavaScript: an empty list counts as false in Python.
+
+**`None` means “no value here”.** It’s Python’s single replacement for JavaScript’s `null` and `undefined`. Test for it with `is`.
+
+```text
+>>> result = None
+>>> result is None
+True
+```
+
+Why not rely on emptiness? Because zero is often a real answer. This script wants a default of 3 retries when none was configured.
+
+```python
+retries = 0
+
+if not retries:
+    retries = 3
+
+print("Retries:", retries)
+```
+
+```text
+$ python3 retries_bug.py
+Retries: 3
+```
+
+Someone configured zero retries on purpose and got three. `not retries` can’t tell 0 from “not set”. Ask the precise question.
+
+```python
+if retries is None:
+    retries = 3
+```
+
+```text
+$ python3 retries_fixed.py
+Retries: 0
+```
+
+**`or` gives you a fallback.** `or` hands back its first value if that counts as true, otherwise its second. It works like `||` in JavaScript, with the same problem for zero.
+
+```text
+>>> name = ""
+>>> name or "anonymous"
+'anonymous'
+```

@@ -1,0 +1,179 @@
+import { PythonSteps } from "../../../activities/PythonSteps"
+
+Here are two files from a teammate. `limits.py` holds a request limit, the number of requests per minute that a service may make, and a function that checks a count against it. `check.py` uses it, and is the file that gets run.
+
+`limits.py`
+
+```python
+print("loading limits")
+RPM = {"auth": 60}
+
+
+def allowed(name, count):
+    return count <= RPM[name]
+
+
+if __name__ == "__main__":
+    print(allowed("auth", 61))
+```
+
+`check.py`
+
+```python
+import limits
+import limits as lim
+from limits import RPM, allowed
+
+print(lim is limits)
+RPM = {"auth": 100}
+print(allowed("auth", 61))
+limits.RPM["auth"] = 100
+print(allowed("auth", 61))
+print(__name__, lim.__name__)
+```
+
+Read a program that spans files with four questions.
+
+- **Which file was started?** That one is `__main__`. Every other file is imported and has its own name.
+- **What runs at import, and how many times?** `limits.py` has a `print` at its top level and a guard at the bottom. `check.py` has three import lines for the same module.
+- **What name does each import line create, and in which file?** Line 1 creates `limits`. Line 2 creates `lim`. Line 3 creates `RPM` and `allowed`. All four names belong to `check.py`.
+- **When a function runs, whose names does it see?** `allowed` was defined in `limits.py`. Chapter 5 said a function looks up global names in the file where it was defined.
+
+**Predict the output of `python3 check.py`.** Write down every line. Two of them are the same call, `allowed("auth", 61)`, with different results. Decide which line in between made the difference, and which one didn’t.
+
+Step through to check. This is a simulation of a real run. The page isn’t executing Python. Both files are shown in one listing, with a comment line marking where each begins.
+
+<PythonSteps lines={[
+  '# limits.py',
+  'print("loading limits")',
+  'RPM = {"auth": 60}',
+  '',
+  '',
+  'def allowed(name, count):',
+  '    return count <= RPM[name]',
+  '',
+  '',
+  'if __name__ == "__main__":',
+  '    print(allowed("auth", 61))',
+  '',
+  '# check.py',
+  'import limits',
+  'import limits as lim',
+  'from limits import RPM, allowed',
+  '',
+  'print(lim is limits)',
+  'RPM = {"auth": 100}',
+  'print(allowed("auth", 61))',
+  'limits.RPM["auth"] = 100',
+  'print(allowed("auth", 61))',
+  'print(__name__, lim.__name__)',
+]} steps={[
+  { line: -1, why: "You run python3 check.py. Predict every line of output, then follow the steps." },
+  { line: 13, values: "check.py is __main__", why: "The run starts at line 1 of check.py. Python has no module called limits yet, so it finds limits.py in the same folder and runs it from the top. check.py waits on this line." },
+  { line: 1, values: "In limits: __name__ 'limits'", output: "loading limits", why: "A print at the top level of an imported file runs during the import. This is the first line of output, and it comes from a file you didn't start." },
+  { line: 2, values: "In limits: RPM {'auth': 60}", output: "loading limits", why: "A top-level assignment. RPM becomes a name of the module limits." },
+  { line: 5, values: "In limits: RPM {'auth': 60} · allowed is a function", output: "loading limits", why: "def creates the function without running its body. It remembers that its global names live in limits." },
+  { line: 9, values: "In limits: __name__ 'limits'", output: "loading limits", why: "The guard compares 'limits' with '__main__'. They differ, so the indented print is skipped. The file is finished." },
+  { line: 13, values: "limits is the module", output: "loading limits", why: "Back in check.py. The finished module is stored, and the name limits is bound to it." },
+  { line: 14, values: "lim and limits are one module", output: "loading limits", why: "A second import of the same module. Python finds it already stored, so limits.py doesn't run again and nothing prints. lim is a second name for the same object." },
+  { line: 15, values: "check's RPM is limits.RPM · check's allowed is limits.allowed", output: "loading limits", why: "A third import, still no rerun. This form creates two names in check.py and points them at the objects that the module's names point at. Nothing is copied." },
+  { line: 17, values: "lim is limits: True", output: "loading limits\nTrue", why: "One module object under two names." },
+  { line: 18, values: "check's RPM {'auth': 100} · limits.RPM {'auth': 60}", output: "loading limits\nTrue", why: "An assignment to a bare name rebinds that name in this file. check's RPM now names a new dict. The module's RPM still names the old one." },
+  { line: 19, values: "allowed is called with name 'auth', count 61", output: "loading limits\nTrue", why: "The call pauses this line and runs the function body in limits.py." },
+  { line: 6, values: "In allowed: count 61 · RPM['auth'] 60", output: "loading limits\nTrue\nFalse", why: "allowed looks up RPM in the file where it was defined. That's limits, where the limit is still 60. 61 <= 60 is False, and return hands that back to check.py, which prints it. The dict that check.py made is invisible here." },
+  { line: 20, values: "limits.RPM {'auth': 100} · check's RPM {'auth': 100}", output: "loading limits\nTrue\nFalse", why: "This line goes through the module: limits.RPM reads the module's dict, and the assignment changes that dict in place. The two dicts now hold equal values and are still two objects." },
+  { line: 21, values: "allowed is called with name 'auth', count 61", output: "loading limits\nTrue\nFalse", why: "The same call as line 7 of check.py." },
+  { line: 6, values: "In allowed: count 61 · RPM['auth'] 100", output: "loading limits\nTrue\nFalse\nTrue", why: "The function reads the module's dict again and now finds 100. 61 <= 100 is True, which check.py prints." },
+  { line: 22, values: "__name__ '__main__' · lim.__name__ 'limits'", output: "loading limits\nTrue\nFalse\nTrue\n__main__ limits", why: "Each file has its own __name__. The file you started is __main__, and the imported one has its module name. The program ends." },
+]} />
+
+**What would change it?** Work each one out before you open the answer.
+
+<details>
+<summary>You run python3 limits.py instead</summary>
+
+Now `limits.py` is the file that was started, so its `__name__` is `"__main__"` and the guard is true. `check.py` isn’t involved at all.
+
+```text
+$ python3 limits.py
+loading limits
+False
+```
+
+The guarded line is a quick self-check for the module’s author. It runs only this way.
+
+</details>
+
+<details>
+<summary>The last two lines of limits.py lose the guard and become a plain print(allowed("auth", 61))</summary>
+
+The check now runs during every import, before `check.py` reaches its own first `print`.
+
+```text
+$ python3 check.py
+loading limits
+False
+True
+False
+True
+__main__ limits
+```
+
+One extra line, in second place. It’s a smaller form of the opening problem of this chapter: top-level code in a helper file runs for everyone who imports it.
+
+</details>
+
+<details>
+<summary>Line 6 of check.py says RPM["auth"] = 100</summary>
+
+There’s no new dict. `RPM` in `check.py` still names the module’s dict, and this line changes it in place. Chapter 6 called this one step through a shared object.
+
+```text
+$ python3 check.py
+loading limits
+True
+True
+True
+__main__ limits
+```
+
+Both calls now see 100. A name brought in with `from` gives you the same object. Rebinding your name is private to your file, and changing the object is visible to everyone who holds it.
+
+</details>
+
+<details>
+<summary>Line 8 of check.py rebinds the module’s name: `limits.RPM = {"auth": 100}`</summary>
+
+This rebinds the module’s own name, because the assignment goes through `limits.`. The function looks the name up in its module each time it’s called, so it finds the new dict.
+
+```text
+$ python3 check.py
+loading limits
+True
+False
+True
+__main__ limits
+```
+
+The output is the same as the original, for a different reason. And `check.py`’s own `RPM`, from line 6, is a third dict that nothing reads. If you need other files to see a changed setting, change it through the module, as `limits.RPM`, and read it the same way.
+
+</details>
+
+<details>
+<summary>Line 1 of check.py, import limits, is deleted</summary>
+
+The module is still loaded once, by line 2. But the name `limits` was never created in `check.py`.
+
+```text
+$ python3 check.py
+loading limits
+Traceback (most recent call last):
+  File "/home/dev/team-tools/check.py", line 4, in <module>
+    print(lim is limits)
+                 ^^^^^^
+NameError: name 'limits' is not defined
+```
+
+`import limits as lim` creates `lim` and nothing else. `from limits import RPM, allowed` creates those two names and nothing else. Loading a module and having a name for it are separate things.
+
+</details>

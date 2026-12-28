@@ -1,0 +1,82 @@
+The values an object holds at one moment are called its **state**. For a `Service` the state is three values that rarely change. Some objects exist because their state changes, and those show most clearly what a class is for.
+
+Here is one from everyday backend work. When a service keeps failing, sending it more requests only makes things worse. A common guard counts the failures in a row, and after a set number it stops sending for a while. It’s called a **circuit breaker**, after the switch in a fuse box that cuts the power when something is wrong.
+
+```python
+class Breaker:
+    def __init__(self, limit):
+        self.limit = limit
+        self.failures = 0
+
+    def record(self, ok):
+        if ok:
+            self.failures = 0
+        else:
+            self.failures += 1
+
+    def is_open(self):
+        return self.failures >= self.limit
+
+
+auth = Breaker(3)
+tasks = Breaker(3)
+for ok in [False, False, True, False]:
+    auth.record(ok)
+for ok in [False, False, False]:
+    tasks.record(ok)
+print(auth.failures, auth.is_open())
+print(tasks.failures, tasks.is_open())
+```
+
+**Predict the two lines before you read on.** A success resets the count.
+
+```text
+$ python3 breaker.py
+1 False
+3 True
+```
+
+`auth` failed twice, succeeded once, which reset the count, and failed once more. `tasks` failed three times in a row and its breaker is open.
+
+**One class, two objects, two separate counts.** The methods are shared: there’s one `record` function, on the class. The state isn’t: each object has its own `failures`. When `auth.record(False)` runs, `self` is `auth` and only `auth`’s count changes.
+
+Think about writing this with what you had before this chapter. You’d need a dict of counts keyed by service name, a second dict if limits differ, and functions that take a name and reach into both. It works, and every function has to know about both dicts. With the class, a breaker is one thing that you can make, pass to a function, and put in a list.
+
+Notice too that `__init__` takes one argument and sets two attributes. Attributes don’t have to match parameters. `failures` belongs to the object alone, and it always starts at 0.
+
+**The warning from the opening.** Here is the misspelled assignment again, on an object.
+
+```python
+auth = Breaker(3)
+auth.failure = 5
+print(auth.failures)
+print(vars(auth))
+```
+
+```text
+$ python3 breaker.py
+0
+{'limit': 3, 'failures': 0, 'failure': 5}
+```
+
+No error. Assigning to an attribute that doesn’t exist creates it, on any line, in any file, exactly as with a dict key. A class makes **reading** strict and leaves **assigning** as loose as it was.
+
+Four things help, and the first two cost nothing.
+
+- **Create every attribute in `__init__`.** Then the class has one place that lists what an instance holds, and a reader can trust it. An attribute that first appears in some other method will surprise whoever calls things in a different order.
+- **Change state through methods.** `auth.record(False)` can’t be misspelled without an error. `auth.failures += 1` from outside can. Outside code asks the object to do something, and the object changes itself.
+- **Let a tool read your code.** An editor or a type checker knows that `Breaker` has no `failure` and marks the line before you run it. The section on annotations says more.
+- **Ask Python to refuse.** There’s a switch for that, called `slots`, in the optional section near the end.
+
+**A name that says “don’t touch”.** Many classes mark attributes that outside code shouldn’t touch with a leading underscore.
+
+```python
+class Breaker:
+    def __init__(self, limit):
+        self.limit = limit
+        self._failures = 0
+```
+
+`_failures` is an ordinary attribute, and `auth._failures = 0` still works. The underscore is a message to other programmers: this is internal, use the methods, and it may change without notice. Python has no way to make an attribute truly private. The convention is all there is, and people follow it.
+
+**From JavaScript.** A JavaScript object accepts new properties in the same loose way, so the silent typo is the same bug. Two things differ. JavaScript has real private fields, written `#failures`, which the language enforces, and Python has only the underscore. And TypeScript rejects `auth.failure = 5` when it compiles. Python runs the same mistake without any message unless you add a checker to your tools.

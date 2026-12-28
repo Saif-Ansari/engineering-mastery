@@ -1,0 +1,61 @@
+You open your team’s task list in the browser. One task is overdue, and it carries a small `late` label. You refresh the page. Now it says `late` twice. Refresh again and there are three.
+
+Nobody edited the task. All you did was look at it.
+
+The page gets its data from a small Python service. Each time the page loads, the browser sends a request, the service builds a list of open tasks and sends it back as the reply. Here is that service, reduced to one file. The rows in `STORE` represent what the database returned when the service started, and the loop at the bottom represents three page loads.
+
+```python
+STORE = [
+    {"id": 7, "title": "Rotate keys",
+     "done": False, "days_left": -2,
+     "labels": ["security"]},
+    {"id": 8, "title": "Fix login",
+     "done": True, "days_left": 1,
+     "labels": []},
+    {"id": 9, "title": "Add index",
+     "done": False, "days_left": 5,
+     "labels": ["db"]},
+]
+
+
+def open_tasks(rows):
+    return [row.copy() for row in rows if not row["done"]]
+
+
+def mark_late(tasks):
+    for task in tasks:
+        if task["days_left"] < 0:
+            task["labels"].append("late")
+    return tasks
+
+
+def handle_request():
+    return mark_late(open_tasks(STORE))
+
+
+for visit in range(1, 4):
+    reply = handle_request()
+    print(visit, reply[0]["labels"])
+```
+
+```text
+$ python3 tasks_api.py
+1 ['security', 'late']
+2 ['security', 'late', 'late']
+3 ['security', 'late', 'late', 'late']
+```
+
+Read it as a story first.
+
+- `STORE` is a list of three task records. Each record is a dict, and one of its values, `labels`, is itself a list. A dict from a database is often called a **row**.
+- `open_tasks` is meant to pick out the tasks that aren’t done. Its whole body is one line in square brackets with a `for` inside it. You haven’t met that shape yet.
+- `mark_late` adds a `late` label to any task whose deadline has passed.
+- `handle_request` is what runs once per page load.
+
+Two things about this file are worth a chapter.
+
+**The line in square brackets.** `[row.copy() for row in rows if not row["done"]]` is a loop, a test and an `append` written as one expression. It’s called a **comprehension**, and Python programmers use it all the time. You’ll see one in nearly every file you open, so the first half of this chapter teaches you to read them quickly, to write them from a loop you already understand, and to notice when the loop was the better choice.
+
+**The label that grew.** The teammate who wrote `open_tasks` knew that the rows in `STORE` are shared by every request. That’s why the line says `row.copy()`. They made a copy and the stored data changed anyway. Chapter 4 showed why one copy may not be enough. The second half of this chapter turns that into a habit: before you change anything, know which objects are yours.
+
+**Predict before you go on.** The reply only ever contains tasks 7 and 9. After the three visits, what does `STORE[0]["labels"]` hold? And if the service runs for a week without a restart, what does the page show?

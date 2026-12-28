@@ -1,0 +1,27 @@
+The file works again. Now change what it does. A 404 means the client asked for something that isn’t there. Suppose you want to count those too.
+
+On line 5, change `500` to `400`.
+
+**Predict first.** Go through the five codes in your head: 200, 404, 500, 200, 503. What will the last line say?
+
+```text
+$ python3 check_responses.py
+Checked 5 responses
+Server errors: 3
+```
+
+The count went from 2 to 3, as it should. Look at the label, though. It still says “Server errors”, and one of the three is a 404, which isn’t the server’s fault. Python printed exactly the text you gave it. It has no idea whether the words match the number.
+
+Change the label on line 9 to `"Errors:"` and run again.
+
+```text
+$ python3 check_responses.py
+Checked 5 responses
+Errors: 3
+```
+
+This is the routine you’ll use for the rest of the subject. Predict, run, compare, change one thing, predict again. When the output surprises you, you’ve found something to learn.
+
+**Explain it in your own words.** Without looking back, describe what happens between pressing Enter and seeing the last line. Say it aloud or write it in the note below. Cover three things: what reads the file, what order the lines run in and why `404` is counted now when it wasn’t before.
+
+Then set the file back to `500` and `"Server errors:"`. The next sections use the original version.

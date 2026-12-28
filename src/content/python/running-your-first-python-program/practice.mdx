@@ -1,0 +1,40 @@
+Reading a program is easier than writing one. Now write one from an empty file. Keep `check_responses.py` closed while you do it.
+
+**The task.** A service recorded how long five requests took, in milliseconds: 48, 12, 930, 210 and 1200. Count the requests that took longer than 500 ms.
+
+Create `slow_requests.py`. When you run it, it should print exactly this.
+
+```text
+$ python3 slow_requests.py
+Checked 5 requests
+Slow requests: 2
+```
+
+Work in small steps and run the file after each one.
+
+1. Store the five numbers and print how many there are.
+2. Add the counter and the loop. Print the counter.
+3. Make the output match the two lines above.
+
+**Then break it on purpose.** Misspell one name and run it. Remove one colon and run it. Each time, find the line number in the message before you look at your code. Fix the file and run it once more.
+
+<details>
+<summary>One possible solution</summary>
+
+```python
+durations = [48, 12, 930, 210, 1200]
+
+slow = 0
+for duration in durations:
+    if duration > 500:
+        slow = slow + 1
+
+print("Checked", len(durations), "requests")
+print("Slow requests:", slow)
+```
+
+Your names can differ. Check that the comparison is `>` and that both `print` lines start at the left edge.
+
+</details>
+
+If your output says 3, look at your comparison. If it says 0 or prints several times, look at your indentation.

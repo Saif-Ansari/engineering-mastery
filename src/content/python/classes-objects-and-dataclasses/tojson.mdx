@@ -1,0 +1,164 @@
+The job ends by writing a summary as JSON. Try to write a service.
+
+```python
+import json
+from dataclasses import dataclass
+
+
+@dataclass
+class Service:
+    name: str
+    requests: int
+    failed: int
+
+
+auth = Service("auth", 240, 18)
+print(json.dumps(auth))
+```
+
+```text
+$ python3 out.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/out.py", line 13, in <module>
+    print(json.dumps(auth))
+          ^^^^^^^^^^^^^^^^
+  ...
+TypeError: Object of type Service is not JSON serializable
+```
+
+Chapter 8 listed what JSON can hold: objects, arrays, text, numbers, true, false and null. The `json` module writes the Python values that match those: dicts, lists, strings, numbers, `True`, `False` and `None`. Call data built only from those **JSON-friendly**. An instance of your class isn’t on the list, and `json` won’t guess which of its attributes you want written.
+
+So going to JSON takes two steps: turn the object into JSON-friendly data, then hand that to `json.dumps`.
+
+**`asdict` does the first step for a dataclass.**
+
+```python
+import json
+from dataclasses import asdict, dataclass
+
+
+@dataclass
+class Service:
+    name: str
+    requests: int
+    failed: int
+
+
+@dataclass
+class Report:
+    date: str
+    services: list[Service]
+
+
+auth = Service("auth", 240, 18)
+print(asdict(auth))
+
+report = Report("2026-12-28", [auth, Service("tasks", 1200, 12)])
+data = asdict(report)
+print(json.dumps(data, indent=2))
+```
+
+```text
+$ python3 out.py
+{'name': 'auth', 'requests': 240, 'failed': 18}
+{
+  "date": "2026-12-28",
+  "services": [
+    {
+      "name": "auth",
+      "requests": 240,
+      "failed": 18
+    },
+    {
+      "name": "tasks",
+      "requests": 1200,
+      "failed": 12
+    }
+  ]
+}
+```
+
+`asdict` returns a dict with one key for each field. It goes all the way down: the `Report` holds a list of `Service` objects, and each of those came out as a dict too. The result is a deep copy, in chapter 6’s terms, so changing `data` afterwards doesn’t reach the objects.
+
+Notice what isn’t there. `failure_rate` is a method, not a field, and `asdict` writes fields only.
+
+**Where `asdict` stops.** It converts dataclasses, lists, tuples and dicts. Any other value is passed through as it is. Here is Thursday’s bug from chapter 8, in a dataclass.
+
+```python
+import json
+from dataclasses import asdict, dataclass
+from datetime import date
+
+
+@dataclass
+class Summary:
+    checked: date
+    over: list[str]
+
+
+summary = Summary(date(2026, 12, 28), ["auth"])
+print(asdict(summary))
+print(json.dumps(asdict(summary)))
+```
+
+```text
+$ python3 summary.py
+{'checked': datetime.date(2026, 12, 28), 'over': ['auth']}
+Traceback (most recent call last):
+  File "/home/dev/nightly/summary.py", line 14, in <module>
+    print(json.dumps(asdict(summary)))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ...
+TypeError: Object of type date is not JSON serializable
+```
+
+The dict still holds a `date` object, and JSON has no date. Later versions, such as 3.14, add a line under the error that names the key: `when serializing dict item 'checked'`. Someone has to decide how a date is written, and the usual answer is text in the form `2026-12-28`.
+
+**Write the conversion yourself when it’s a decision.** Add a method to `Summary` that returns the JSON-friendly form, and use it in place of `asdict`.
+
+```python
+    def to_dict(self):
+        return {
+            "checked": self.checked.isoformat(),
+            "over": self.over,
+        }
+
+
+summary = Summary(date(2026, 12, 28), ["auth"])
+print(json.dumps(summary.to_dict()))
+```
+
+```text
+$ python3 summary.py
+{"checked": "2026-12-28", "over": ["auth"]}
+```
+
+`isoformat()` gives a date as `YYYY-MM-DD` text. `to_dict` is an ordinary method with a conventional name. Nothing calls it for you.
+
+Use `asdict` when the fields are already JSON-friendly and the file should match them. Write `to_dict` when something needs deciding: a date, a field that shouldn’t leave the program, a key the reader expects under another name, or a computed value such as the failure rate that the reader wants included. Then one method answers the question “what does this object look like outside the program?”
+
+**For a plain class**, `vars` gives the attributes of one object as a dict.
+
+```python
+import json
+
+
+class Breaker:
+    def __init__(self, limit):
+        self.limit = limit
+        self.failures = 0
+
+
+print(json.dumps(vars(Breaker(3))))
+```
+
+```text
+$ python3 plain.py
+{"limit": 3, "failures": 0}
+```
+
+It’s a quick tool with two limits. It goes one level down, so an attribute that holds another object stays an object. And it returns the object’s own dict, not a copy, so changing the result changes the object. For anything you keep, write `to_dict`.
+
+The rest of chapter 8 still holds on the way out. Tuples are written as arrays, a set is refused, and number keys become text.
+
+**From JavaScript.** `JSON.stringify(auth)` writes every property of any object without being asked, and calls the object’s `toJSON()` method if it has one. That’s why a `Date` comes out as text. Python refuses and makes you convert first. `to_dict` does the job of `toJSON`, with one difference: `json.dumps` never calls it. You do.

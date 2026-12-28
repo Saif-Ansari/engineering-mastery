@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Three teammates changed a class, ran the job and got a wrong result with no error. For each one, decide before you choose it: which rule from this chapter explains it, and which line would you look at first? This is a simulation. Each result was copied from a real run.
+
+<ScenarioLab title="What went wrong?" prompt="Choose what the teammate saw." options={[
+  {
+    "label": "Every service has every tag",
+    "result": "One list was made in the class body, and every object reached it.",
+    "explanation": "A teammate added tags to a plain Service class by writing tags = [] under the class line, and a method tag(self, word) that does self.tags.append(word). After auth.tag('critical') and tasks.tag('batch'), both services print ['critical', 'batch']. The class body ran once and made one list. self.tags.append(word) assigns nothing. It reads self.tags, the read falls back to the class, and append changes the one list in place. The clue is data from one object appearing on another. Check with auth.tags is tasks.tags, which prints True, or with vars(auth), which shows no tags at all. Look at the class body first, for a list, dict or set outside __init__. The fix is self.tags = [] inside __init__, or in a dataclass tags: list[str] = field(default_factory=list)."
+  },
+  {
+    "label": "The duplicate check finds no duplicates",
+    "result": "The class never said what equal means, so == compared identity.",
+    "explanation": "The job reads services from two reports and skips any it has already seen: if service not in seen: seen.append(service). Both reports list auth with 240 requests and 18 failed, and the output shows auth twice. Service is a plain class with __init__ and no __eq__. The in test uses ==, and for a class without __eq__ that asks whether the two are the very same object. Two objects built from two files never are. The clue is that a comparison of things that print alike keeps answering False. Check with Service('auth', 240, 18) == Service('auth', 240, 18) at the prompt. Look at the class first, for a missing __eq__ or a missing @dataclass line. The fix is to make Service a dataclass, which writes == from the fields. If only the name should decide, keep a set of names that have been seen."
+  },
+  {
+    "label": "The new budget reached one service",
+    "result": "The assignment went through an object, so the class value never changed.",
+    "explanation": "The team agreed a stricter budget of 2%. A teammate put services[0].budget = 0.02 in the setup code, ran the job and saw auth flagged at the new level. The next night tasks failed 3% of its requests and wasn't flagged. budget is a class attribute, written as budget = 0.05 in the class body. Reading it through an object falls back to the class. Assigning through an object doesn't: it created a budget attribute on that one service, which now hides the class value for that service alone. Every other service still reads 0.05 from the class. The clue is a setting that works for the object you tested and for no other. Check with Service.budget, which still prints 0.05, and vars(services[0]), which shows a budget that no other service has. Look first at what is before the dot on the assignment line. The fix is Service.budget = 0.02, or better, pass the budget to over as an argument so that there's no shared value to change."
+  }
+]} />
+
+The three have the same pattern. Nothing was misspelled and nothing raised. Each line did exactly what Python’s rules say, and the rule wasn’t the one the author had in mind: where a value in the class body lives, what `==` means for a class that hasn’t defined it, and where an assignment through an object goes. When an object gives a wrong answer without an error, look at three things before you read any logic. Use `vars(obj)` to see what this object really holds. Use `is` to see whether two things are one. And look at the class body for what’s shared.

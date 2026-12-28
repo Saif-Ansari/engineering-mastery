@@ -1,0 +1,135 @@
+Start with a smaller job. The page’s sidebar needs only the titles of the tasks. Create `shape.py` with three rows and the kind of loop you wrote in chapter 4.
+
+```python
+rows = [
+    {"id": 7, "title": "Rotate keys",
+     "owner": "ana", "done": False},
+    {"id": 8, "title": "Fix login",
+     "owner": "raj", "done": True},
+    {"id": 9, "title": "Add index",
+     "owner": "ana", "done": False},
+]
+
+titles = []
+for row in rows:
+    titles.append(row["title"])
+
+print(titles)
+```
+
+```text
+$ python3 shape.py
+['Rotate keys', 'Fix login', 'Add index']
+```
+
+Look at what the three lines that build `titles` are made of. There’s an empty list, a `for` line, and one `append` whose argument says what goes in. This pattern, “make a new list with one item for each item of an old one”, is so common that Python has a short form for it. Keep `rows` and replace the three lines that build `titles` with one.
+
+```python
+titles = [row["title"] for row in rows]
+
+print(titles)
+```
+
+```text
+$ python3 shape.py
+['Rotate keys', 'Fix login', 'Add index']
+```
+
+The output is the same, and so is the work Python does. Here is where each piece of the loop went.
+
+```text
+titles = []
+for row in rows:                    <- kept, as written
+    titles.append(row["title"])     <- only the argument is kept
+
+titles = [row["title"] for row in rows]
+          ------------ ---------------
+          what goes in    the loop
+```
+
+The square brackets say “the result is a list”. The `for` part is the loop line without its colon. What you would have passed to `append` moves to the front. The empty list and the word `append` disappear, because the brackets already say both.
+
+This form is a **list comprehension**.
+
+**How to read one.** You see the front first, but the front uses a name, `row`, that hasn’t been introduced yet. So read from the `for`.
+
+1. Find the `for`. “For each `row` in `rows`…”
+2. Go back to the front. “…take `row["title"]`.”
+3. The brackets. “Collect those in a new list.”
+
+Said as one short sentence: a list of the title of each row.
+
+**What goes in can be any expression.** Anything you could write on the right of an `=` can sit at the front. Keep `rows`, replace the rest with these four lines and predict each one.
+
+```python
+print([row["id"] * 10 for row in rows])
+print([row["title"].upper() for row in rows])
+print([len(row["title"]) for row in rows])
+print([(row["id"], row["owner"]) for row in rows])
+```
+
+```text
+$ python3 shape.py
+[70, 80, 90]
+['ROTATE KEYS', 'FIX LOGIN', 'ADD INDEX']
+[11, 9, 9]
+[(7, 'ana'), (8, 'raj'), (9, 'ana')]
+```
+
+The last one builds a tuple for each row, and a tuple at the front needs its own round brackets.
+
+In a real service the expression is most often a call to a function you wrote. The rows from the database have more fields than the page should receive, so a small function picks the ones to send, and the comprehension applies it to every row. Replace the four lines with this.
+
+```python
+def shape(row):
+    return {"id": row["id"], "title": row["title"]}
+
+
+body = [shape(row) for row in rows]
+print(body[0])
+print(len(body), len(rows))
+```
+
+```text
+$ python3 shape.py
+{'id': 7, 'title': 'Rotate keys'}
+3 3
+```
+
+**Three things that are always true of this form.**
+
+- The result is a **new list**. `rows` is not changed by building `titles` from it.
+- It has **exactly as many items** as the thing you looped over. One in, one out.
+- The source can be anything a `for` accepts: a list, a tuple, a string, a `range`, a dict’s `.items()`.
+
+```text
+>>> [n * n for n in range(5)]
+[0, 1, 4, 9, 16]
+>>> [ch for ch in "ok"]
+['o', 'k']
+```
+
+**The loop name stays inside.** Chapter 5 showed that a name made by a `for` loop is still there after the loop ends. A comprehension is tidier. Its loop name exists only between the brackets.
+
+```text
+>>> rows = [{"id": 7}, {"id": 8}]
+>>> ids = [row["id"] for row in rows]
+>>> ids
+[7, 8]
+>>> row
+Traceback (most recent call last):
+  ...
+NameError: name 'row' is not defined
+```
+
+So a comprehension can’t overwrite a `row` you already had, and you can’t use its `row` afterwards.
+
+**Writing one from an empty line.** Until the form feels natural, write the loop first and convert it. The conversion follows three fixed steps.
+
+1. Write the brackets: `[ ]`.
+2. Copy the `for` line into them, without the colon.
+3. Put the argument of `append` in front of the `for`.
+
+If the loop body has anything besides that single `append`, stop. A later section is about those loops.
+
+**From JavaScript.** This is `rows.map(row => row.title)`. Python lists have no `.map` method. The comprehension is the everyday way to say it, and the order is reversed: JavaScript names the source first and the result second, while a comprehension puts the result first. In older Python you’ll also meet `list(map(shape, rows))`. It builds the same list as `[shape(row) for row in rows]`.

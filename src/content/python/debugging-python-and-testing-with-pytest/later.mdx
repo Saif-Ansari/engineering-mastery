@@ -1,0 +1,145 @@
+Nothing in this section is needed for the rest of the chapter. These are seven things you’ll meet in real projects, each with enough to recognize it and a pointer to when it’s worth learning. Skip it now and come back when one of them turns up.
+
+**1. `--pdb`: the debugger at the moment a test fails.** Add `--pdb` and pytest opens pdb at the failing line, with the test’s values in place. This is the failing test from earlier in the chapter. The failure report that pytest prints first is left out.
+
+```text
+> /home/dev/nightly/test_health.py(16)test_worst_compares_numbers()
+-> assert worst(services) == "10.0% a"
+(Pdb) p services
+[Service(name='a', requests=100, failed=10), Service(name='b', requests=100, failed=9)]
+(Pdb) p worst(services)
+'9.0% b'
+(Pdb) q
+```
+
+Everything from the pdb section applies. Use it with `-x`, so that you stop at the first failure.
+
+**2. `monkeypatch`: change something for one test.** Some code reads things a test can’t pass in as arguments, such as an environment variable. Here is `budget.py`.
+
+```python
+import os
+
+
+def budget():
+    return float(os.environ.get("BUDGET", "0.05"))
+```
+
+The built-in `monkeypatch` fixture changes such a thing and puts it back when the test ends, whether the test passed or failed.
+
+```python
+from budget import budget
+
+
+def test_budget_has_a_default(monkeypatch):
+    monkeypatch.delenv("BUDGET", raising=False)
+    assert budget() == 0.05
+
+
+def test_budget_reads_the_environment(monkeypatch):
+    monkeypatch.setenv("BUDGET", "0.02")
+    assert budget() == 0.02
+```
+
+```text
+(.venv) $ python -m pytest -q test_budget.py
+..                                                                       [100%]
+2 passed in 0.00s
+```
+
+`monkeypatch.setattr` does the same for an attribute of a module or object. It’s the usual way to point a function at a temporary file when the path is a constant in the module. Before you use it, ask whether the function could simply take the value as a parameter, as `main(path)` does in `health.py`. A function that takes what it needs is easier to test than one that has to be patched.
+
+**3. Configuration in `pyproject.toml`.** A project can record how its tests are run, so that nobody has to remember the options. Create a file named `pyproject.toml` in the project’s top folder.
+
+```toml
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+```
+
+`testpaths` says where to look when no path is given. `pythonpath` adds the top folder to the import search list, and with it the bare `pytest` command works for the `tests` folder layout from the discovery section.
+
+```text
+(.venv) $ pytest -q
+...                                                                      [100%]
+3 passed in 0.01s
+```
+
+You’ll see the same settings in files named `pytest.ini`. Read whichever the project has before you wonder why a test isn’t found.
+
+**4. Marks: skip a test, or expect it to fail.** `parametrize` is one of several **marks**. Two more are common.
+
+```python
+import pytest
+
+from health import Service
+
+
+@pytest.mark.skip(reason="waiting for the new report format")
+def test_new_format():
+    assert False
+
+
+@pytest.mark.xfail(reason="negative counts aren't refused yet")
+def test_negative_count_is_refused():
+    with pytest.raises(ValueError):
+        Service("auth", -1, 0)
+```
+
+```text
+(.venv) $ python -m pytest -q -rsx test_marks.py
+sx                                                                       [100%]
+=========================== short test summary info ============================
+SKIPPED [1] test_marks.py:6: waiting for the new report format
+XFAIL test_marks.py::test_negative_count_is_refused - negative counts aren't refused yet
+1 skipped, 1 xfailed in 0.01s
+```
+
+A skipped test isn’t run. An `xfail` test is run and expected to fail. If it starts passing, the summary says `xpassed`, which tells you to remove the mark. Both show up in the summary line, so nobody can forget them. A test that’s been commented out shows up nowhere. Always give the reason. `-rsx` adds the list of skipped and expected-to-fail tests to the report.
+
+**5. Coverage: which lines did the tests run?** The `pytest-cov` plugin adds a `--cov` option that reports, for each file, the share of lines that ran during the tests, and which lines never ran. It’s useful for finding an `except` branch or a refusal that no test reaches. Treat the number with care. A line can run in a test that asserts nothing about it, so a high percentage doesn’t mean the code is well tested. A low one does mean something is untested. This course hasn’t run it. The plugin’s documentation shows the output.
+
+**6. `logging`: prints you can leave in.** The section on `print` told you to take debugging prints out. For a job that runs unattended you do want a record of what it did. The standard library’s `logging` module gives each message a level, and one setting decides which levels are shown.
+
+```python
+import logging
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+log = logging.getLogger("nightly")
+
+log.debug("lines=%r", ["9.0% b", "10.0% a"])
+log.info("checked %d services", 6)
+log.warning("search is at %.1f%%", 10.0)
+```
+
+```text
+(.venv) $ python log.py
+INFO checked 6 services
+WARNING search is at 10.0%
+```
+
+The `debug` line is in the code and isn’t printed, because the level is set to `INFO`. Change it to `logging.DEBUG` on the day you need the detail. Log messages go to the error stream by default, so they don’t mix with a program’s real output. pytest has a `caplog` fixture for asserting on them.
+
+**7. Other names you’ll meet.**
+
+- **`unittest`** is the test framework in the standard library, and older projects use it. Its tests are methods of a class, with assertions such as `self.assertEqual(a, b)`. pytest runs them unchanged, so a project can change to pytest one file at a time.
+
+```python
+import unittest
+
+from health import Service
+
+
+class TestService(unittest.TestCase):
+    def test_failure_rate(self):
+        self.assertEqual(Service("auth", 240, 18).failure_rate(), 0.075)
+```
+
+```text
+(.venv) $ python -m pytest -q test_unit.py
+.                                                                        [100%]
+1 passed in 0.00s
+```
+
+- **`unittest.mock`** replaces an object with a stand-in that records how it was called. It’s the tool for code that talks to something you can’t use in a test, such as a payment service. The Backend Engineering subject comes back to this in Testing Backend Systems.
+- **Linters and type checkers**, such as Ruff and mypy, read your code without running it and report certain mistakes: a misspelled name, an unused import, a `str` passed where the annotations say `int`. They find a different set of bugs from tests, and they find them earlier. They couldn’t have found Tuesday’s bug, because the text came from a file at run time.
+- **Continuous integration**, or CI, is a service that runs `python -m pytest` on every proposed change and blocks the change when the exit status isn’t 0. It’s the reason the exit statuses in this chapter matter.

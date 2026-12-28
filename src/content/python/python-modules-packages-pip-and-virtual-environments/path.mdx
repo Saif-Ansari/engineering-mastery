@@ -1,0 +1,63 @@
+`import remind` names no folder. Python has to turn a bare name into a file, and it does that by searching a list of folders in order. The list is ordinary data that you can print.
+
+```python
+import sys
+
+for folder in sys.path:
+    print(folder)
+```
+
+```text
+$ python3 where.py
+/home/dev/team-tools
+/usr/lib/python312.zip
+/usr/lib/python3.12
+/usr/lib/python3.12/lib-dynload
+/usr/local/lib/python3.12/dist-packages
+```
+
+This listing is shortened, and yours will have different folders. The three groups are the same on every machine.
+
+1. **The folder of the script you started.** Here that’s the project folder, because `where.py` is in it.
+2. **The standard library.** The folders that came with this Python. `datetime.py` is a real file in one of them.
+3. **Installed third-party packages.** A folder usually named `site-packages`, or `dist-packages` on some Linux systems.
+
+For `import remind`, Python goes through the list from the top and takes the **first** `remind` it finds. It never looks further. If no folder has one, you get `ModuleNotFoundError`.
+
+**The first entry isn’t your current folder.** It’s the folder that holds the script you ran. Your teammate tidies up by moving `standup.py` into a `scripts` folder, and runs it from the project folder, where `remind.py` is clearly visible.
+
+```text
+$ ls
+remind.py  scripts
+$ python3 scripts/standup.py
+Traceback (most recent call last):
+  File "/home/dev/team-tools/scripts/standup.py", line 1, in <module>
+    import remind
+ModuleNotFoundError: No module named 'remind'
+```
+
+The script is in `scripts`, so the first entry of the list is `/home/dev/team-tools/scripts`. There’s no `remind.py` in there, and your current folder isn’t on the list at all. Nothing about either file’s code changed. Only the starting point did.
+
+This is why “it works when I run it from here” is such a common sentence in Python projects. Two sections from now you’ll get a way of starting programs that removes the problem. For now, move `standup.py` back.
+
+**Ask a module where it came from.** Every module loaded from a file records the path in `__file__`. This is the single most useful diagnostic in this chapter.
+
+```text
+>>> import remind, datetime
+>>> remind.__file__
+'/home/dev/team-tools/remind.py'
+>>> datetime.__file__
+'/usr/lib/python3.12/datetime.py'
+```
+
+When an import gives you something you didn’t expect, print `__file__` before you try any other explanation.
+
+**Reading `ModuleNotFoundError`.** The message means the search finished and no folder on the list had that name. There are only three causes.
+
+- The name is misspelled, or it’s a file name with `.py` or a path with `/` in it.
+- The file exists, in a folder that isn’t on the list for this run.
+- It’s a third-party package that isn’t installed for the Python you’re running. A later section is about that one.
+
+**A fix to recognize and avoid.** You’ll find code that adds folders to the list by hand, with `sys.path.insert(0, "..")` or a `PYTHONPATH` setting. It works on the machine where it was written, from the folder where it was tested. Organizing the project so that the normal search finds everything is more reliable, and the next sections show how.
+
+**If you know JavaScript:** Node resolves `"./remind.js"` relative to the file that contains the import, so moving the entry script changes nothing. Python resolves a bare name against one list for the whole program, and how you started the program decides what’s first on it.

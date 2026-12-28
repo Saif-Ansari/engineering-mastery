@@ -1,0 +1,13 @@
+**“Some output appeared, so the script worked.”** Read to the end. A traceback after the output means the program stopped partway. Everything above it already happened and everything below the failing line didn’t.
+
+**“I’ll read the traceback from the top.”** Start at the bottom. The last line names the problem. The `File` line above it gives the place. In longer programs the top is mostly the route Python took to get there.
+
+**“The error is always on the marked line.”** The marker shows where Python noticed the problem. A missing bracket or quote is often on the line before.
+
+**“Python will catch my typo before it runs, the way TypeScript does.”** Python checks grammar before running and nothing else. A misspelled name fails only when its line executes. A line that rarely runs can hide a typo for a long time.
+
+**“Indentation is just formatting.”** It decides which lines belong to a loop or a check. Moving a line left or right changes what the program does, or stops it from starting.
+
+**“I typed `python3` and now the file name doesn’t work.”** With no file name, Python opens an interactive prompt that shows `>>>` and waits for Python code. Type `exit()` to leave it, then run `python3` followed by the file name from your normal terminal prompt.
+
+**“It says no such file, so Python is broken.”** That message means Python is installed and couldn’t find the file. Check the name and the current folder.

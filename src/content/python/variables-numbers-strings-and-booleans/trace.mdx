@@ -1,0 +1,72 @@
+import { PythonSteps } from "../../../activities/PythonSteps"
+
+You’ll read far more Python than you write. Here’s a script from a teammate. It takes one line of an access log and reports on it. Nothing in it is new, but some lines do several things at once.
+
+```python
+line = "  GET /tasks 200 48ms \n"
+
+parts = line.strip().split()
+method = parts[0]
+path = parts[1]
+status = int(parts[2])
+duration = int(parts[3].replace("ms", ""))
+ok = status < 400
+
+print(f"{method} {path} -> {status} ({duration} ms) ok={ok}")
+```
+
+Read it with three questions for each line. What goes in? What comes out? What kind of value is it? Two tips help.
+
+- **Read chained dots left to right.** `line.strip().split()` strips first, then splits the stripped result.
+- **Read nested brackets from the inside out.** In line 7, find `parts[3]`, then the `replace`, then the `int`.
+
+**Predict the one line of output.** Then decide: is `status` text or a number at the end? What about `parts[2]`?
+
+Step through to check. This is a simulation of a real run. The page isn’t executing Python.
+
+<PythonSteps lines={[
+  'line = "  GET /tasks 200 48ms \\n"',
+  '',
+  'parts = line.strip().split()',
+  'method = parts[0]',
+  'path = parts[1]',
+  'status = int(parts[2])',
+  'duration = int(parts[3].replace("ms", ""))',
+  'ok = status < 400',
+  '',
+  'print(f"{method} {path} -> {status} ({duration} ms) ok={ok}")',
+]} steps={[
+  { line: -1, why: "Predict the output and the kind of each value, then follow the steps." },
+  { line: 0, values: "line is text with spaces at both ends and a line ending", why: "One log line arrives as a single string. It has extra spaces and a line ending, as lines read from a file usually do." },
+  { line: 2, values: "after strip: 'GET /tasks 200 48ms'", why: "strip runs first. It returns new text without the outer spaces and the line ending. The original line is unchanged." },
+  { line: 2, values: "parts ['GET', '/tasks', '200', '48ms']", why: "split with no separator cuts at whitespace. The result is a list of four strings. Every piece is text, including '200'." },
+  { line: 3, values: "method 'GET'", why: "Position 0 of the list is the first piece." },
+  { line: 4, values: "method 'GET' · path '/tasks'", why: "Position 1 is the path. It stays text, which is what a path should be." },
+  { line: 5, values: "method 'GET' · path '/tasks' · status 200", why: "parts[2] is the text '200'. int reads it and status becomes the number 200. parts[2] itself is still text." },
+  { line: 6, values: "… status 200 · duration 48", why: "Inside out: parts[3] is '48ms'. replace swaps 'ms' for nothing, giving '48'. int turns that into 48." },
+  { line: 7, values: "… status 200 · duration 48 · ok True", why: "200 is below 400, so the comparison gives True. This works because status is a number." },
+  { line: 9, values: "… status 200 · duration 48 · ok True", output: "GET /tasks -> 200 (48 ms) ok=True", why: "The f-string puts each value into the text. Numbers and True are converted to text for you." },
+]} />
+
+**What would break it?** Reading code also means asking what input it assumes. Work these out before you open the answers.
+
+<details>
+<summary>The line is "GET /tasks 200" with no duration</summary>
+
+`parts` has three pieces, so `parts[3]` doesn’t exist. Python raises `IndexError: list index out of range` on line 7. Lines 1 to 6 have already run.
+
+</details>
+
+<details>
+<summary>The duration is "1.5s"</summary>
+
+`replace("ms", "")` finds nothing to replace and returns `"1.5s"` unchanged. `int("1.5s")` raises `ValueError`. The script assumes whole milliseconds.
+
+</details>
+
+<details>
+<summary>Line 6 is written as status = parts[2]</summary>
+
+`status` stays the text `"200"`. Line 8 then compares text with a number and raises `TypeError: '<' not supported between instances of 'str' and 'int'`. The mistake is on line 6. The error appears on line 8.
+
+</details>

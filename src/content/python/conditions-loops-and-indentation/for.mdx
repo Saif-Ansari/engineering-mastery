@@ -1,0 +1,111 @@
+A `for` loop runs a block once for each item in a collection. Here it works out two facts about five response times.
+
+```python
+durations = [48, 12, 930, 210, 1200]
+
+total = 0
+slowest = 0
+
+for ms in durations:
+    total += ms
+    if ms > slowest:
+        slowest = ms
+
+print(f"Average: {total / len(durations):.0f} ms")
+print("Slowest:", slowest, "ms")
+print("Last one seen:", ms)
+```
+
+**Predict the three lines.** For the average, add the five numbers first.
+
+```text
+$ python3 durations.py
+Average: 480 ms
+Slowest: 1200 ms
+Last one seen: 1200
+```
+
+Read line 6 as “for each item in `durations`, call it `ms` and run the block”. Before each pass, Python takes the next item and makes `ms` a name for it. When no items are left, the loop ends and Python carries on with the first line after the block.
+
+`ms` is an ordinary name that you choose. Pick the singular of what the list holds: `status` for `statuses`, `line` for `lines`.
+
+**Two patterns you’ll write constantly.** Both start a name before the loop and update it inside.
+
+- **Add up.** `total` starts at 0 and grows on every pass. Counting is the same pattern with `+= 1`.
+- **Best so far.** `slowest` holds the largest value seen up to now. Each item is compared with it and replaces it if it’s larger.
+
+In both, the starting line must sit before the loop. If `total = 0` were inside the block, it would reset on every pass.
+
+**The loop name still exists after the loop.** The third `print` still knows `ms` after the loop. It holds the last item. JavaScript’s `for (const ms of durations)` would have discarded it. This is the same rule as with `if`: Python blocks don’t hide names.
+
+**An empty list is not an error for the loop.** With `durations = []` the block runs zero times and Python moves on. The problem comes afterwards.
+
+```text
+$ python3 durations.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/durations.py", line 11, in <module>
+    print(f"Average: {total / len(durations):.0f} ms")
+                      ~~~~~~^~~~~~~~~~~~~~~~
+ZeroDivisionError: division by zero
+```
+
+The loop was fine. The average of nothing isn’t. You already have the tool: put the three prints inside `if durations:` and report “no requests” in an `else`. Whenever you write a loop, ask what the lines after it do if the loop never ran.
+
+**From JavaScript.**
+
+| JavaScript | Python |
+| --- | --- |
+| `for (const ms of durations) { ... }` | `for ms in durations:` |
+| `for (const i in durations)` gives positions as text | No equivalent. `in` always gives the items |
+| `for (let i = 0; i < 3; i++)` | `for i in range(3):` |
+
+Careful with the middle row. Python’s `for ... in` behaves like JavaScript’s `for ... of`.
+
+**Counting with `range`.** Python has no three-part `for`. When you need numbers, `range` produces them.
+
+```python
+for attempt in range(1, 4):
+    print(f"Attempt {attempt} of 3")
+```
+
+```text
+$ python3 attempts.py
+Attempt 1 of 3
+Attempt 2 of 3
+Attempt 3 of 3
+```
+
+`range(1, 4)` starts at 1 and stops before 4. It’s the same “stop is left out” rule as slices in chapter 2. Wrap a range in `list` at the prompt to see what it holds.
+
+```text
+>>> list(range(3))
+[0, 1, 2]
+>>> list(range(1, 4))
+[1, 2, 3]
+>>> list(range(0, 30, 10))
+[0, 10, 20]
+>>> list(range(3, 0, -1))
+[3, 2, 1]
+```
+
+One number means “this many, starting at 0”. Two numbers are start and stop. A third is the step, and a negative step counts down.
+
+**Numbering the items.** Often you want the item and its position, for a message such as “line 7 is broken”. `enumerate` hands you both on each pass.
+
+```python
+statuses = [200, 503, 404]
+
+for number, status in enumerate(statuses, start=1):
+    print(f"Response {number}: {status}")
+```
+
+```text
+$ python3 numbered.py
+Response 1: 200
+Response 2: 503
+Response 3: 404
+```
+
+Two names before `in` receive a pair on each pass: the count, then the item. Without `start=1` the count begins at 0. You’ll see `for i in range(len(statuses)):` with `statuses[i]` inside in code written by people who learned other languages first. It works. Looping over the items, with `enumerate` when you need the number, is shorter and harder to get wrong.
+
+A string is a collection too. `for ch in "503":` hands you `"5"`, then `"0"`, then `"3"`.

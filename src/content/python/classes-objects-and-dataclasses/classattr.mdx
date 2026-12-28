@@ -1,0 +1,136 @@
+Every service is measured against the same budget of 5%. Storing `0.05` on each object separately would be three hundred copies of one fact. A class can hold a value itself.
+
+```python
+class Service:
+    budget = 0.05
+
+    def __init__(self, name, requests, failed):
+        self.name = name
+        self.requests = requests
+        self.failed = failed
+
+    def over(self):
+        return self.failed / self.requests > self.budget
+
+
+auth = Service("auth", 240, 18)
+tasks = Service("tasks", 1200, 12)
+print(auth.budget, tasks.budget, Service.budget)
+print(vars(auth))
+```
+
+```text
+$ python3 budget.py
+0.05 0.05 0.05
+{'name': 'auth', 'requests': 240, 'failed': 18}
+```
+
+`budget` is assigned in the class body, outside any method. That makes it a **class attribute**: one value, stored on the class. The three assigned through `self` are **instance attributes**: one value for each object.
+
+The second line of output is the evidence. `auth.budget` gave 0.05, and `budget` isn’t among `auth`’s own attributes. So how did the read work?
+
+**The lookup rule.** When you read `auth.budget`, Python looks on the object first. If the object has no attribute of that name, Python looks on its class. That’s also how methods are found: `auth.over` isn’t on the object either.
+
+Change the value on the class and every object sees it, because there’s one value. Add these lines.
+
+```python
+Service.budget = 0.02
+print(auth.budget, tasks.budget)
+print(tasks.over())
+```
+
+```text
+$ python3 budget.py
+0.05 0.05 0.05
+{'name': 'auth', 'requests': 240, 'failed': 18}
+0.02 0.02
+False
+```
+
+**Now assign through one object.** Predict both lines. Start again from the first file and add these.
+
+```python
+auth.budget = 0.10
+print(auth.budget, tasks.budget, Service.budget)
+print(vars(auth))
+```
+
+```text
+$ python3 budget.py
+0.05 0.05 0.05
+{'name': 'auth', 'requests': 240, 'failed': 18}
+0.1 0.05 0.05
+{'name': 'auth', 'requests': 240, 'failed': 18, 'budget': 0.1}
+```
+
+The class still says 0.05, and so does `tasks`. `auth` has gained an attribute of its own, and from now on a read of `auth.budget` finds that one first and never reaches the class.
+
+Remember both halves of this rule. **Reading falls back to the class. Assigning never does.** An assignment through an object always creates or replaces an attribute on that one object.
+
+Sometimes that’s exactly what you want: a looser budget for one service, and the shared value for the rest. And sometimes it’s a bug. Someone writes `auth.budget = 0.02` meaning to change the budget for everyone, tests with `auth`, sees it work, and releases a change that affects one object.
+
+**The shared list.** This class gives each service a list of tags. That’s the intention. Predict the two lines.
+
+```python
+class Service:
+    tags = []
+
+    def __init__(self, name):
+        self.name = name
+
+    def tag(self, word):
+        self.tags.append(word)
+
+
+auth = Service("auth")
+tasks = Service("tasks")
+auth.tag("critical")
+print(tasks.tags)
+print(auth.tags is tasks.tags)
+```
+
+```text
+$ python3 tags.py
+['critical']
+True
+```
+
+`tasks` was never tagged, and it has `auth`’s tag.
+
+Follow the rule. `self.tags.append(word)` isn’t an assignment. It **reads** `self.tags`, and the read falls back to the class and finds the one list made in the class body. Then `append` changes that list in place. Every service reaches the same list by the same route.
+
+The class body runs once, when Python reaches the `class` statement, the same way a `def` line runs once. So `tags = []` built one list for the whole run of the program. It’s the list that remembers from chapter 5, in a new place.
+
+The fix is to make the list where code runs once for each object.
+
+```python
+class Service:
+    def __init__(self, name):
+        self.name = name
+        self.tags = []
+
+    def tag(self, word):
+        self.tags.append(word)
+
+
+auth = Service("auth")
+tasks = Service("tasks")
+auth.tag("critical")
+print(auth.tags, tasks.tags)
+```
+
+```text
+$ python3 tags.py
+['critical'] []
+```
+
+**What belongs on the class.** Values that are the same for every instance and that nobody changes in place: a budget, a limit, the name of a unit. Write anything that differs between objects, and every list, dict and set, in `__init__`.
+
+**From JavaScript.** A JavaScript reader can make two mistakes here, and they are opposites.
+
+| JavaScript | Python |
+| --- | --- |
+| `static budget = 0.05` is reached as `Service.budget` only. `auth.budget` is `undefined` | A class attribute is reached through the class and through every instance |
+| A field in the class body, `tags = []`, gives each instance a new array | `tags = []` in the class body makes one list, shared by every instance |
+
+The second row is the one to remember. The same line of code has opposite meanings in the two languages.

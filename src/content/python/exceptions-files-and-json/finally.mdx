@@ -1,0 +1,135 @@
+A `try` statement has two more optional parts. Here are all four in the order they must be written.
+
+```python
+def check(text):
+    try:
+        number = int(text)
+    except ValueError:
+        print("  except: not a number")
+    else:
+        print("  else: got", number)
+    finally:
+        print("  finally: done")
+
+
+for text in ["240", "n/a", None]:
+    print("check", text)
+    check(text)
+```
+
+**Predict the output.** Three calls. The first converts. The second raises `ValueError`. The third, `int(None)`, raises a `TypeError`, which no `except` here names.
+
+```text
+$ python3 check.py
+check 240
+  else: got 240
+  finally: done
+check n/a
+  except: not a number
+  finally: done
+check None
+  finally: done
+Traceback (most recent call last):
+  File "/home/dev/nightly/check.py", line 14, in <module>
+    check(text)
+  File "/home/dev/nightly/check.py", line 3, in check
+    number = int(text)
+             ^^^^^^^^^
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+```
+
+| What happened in `try` | `except` | `else` | `finally` | Afterwards |
+| --- | --- | --- | --- | --- |
+| Finished without an error | skipped | runs | runs | continues after the statement |
+| Raised an error that an `except` names | runs | skipped | runs | continues after the statement |
+| Raised an error that none names | skipped | skipped | runs | the error keeps going outward |
+
+**`else` is the “it worked” block.** It runs only when the `try` block finished without raising. Look at the third call: `finally: done` printed before the traceback. The error was already on its way out of the function, and `finally` still ran first.
+
+**Why not put the `else` lines inside the `try`?** Because the `except` would then cover them too. This is the broken example from the `try` section, repaired.
+
+```python
+import json
+
+try:
+    file = open("report.json")
+except FileNotFoundError:
+    print("No report yet")
+else:
+    report = json.load(file)
+    file.close()
+    print(report["date"])
+```
+
+```text
+$ python3 show_date.py
+No report yet
+```
+
+With the file in place it prints `2026-12-28`. The `try` holds the one line that the plan is about. The lines that depend on its success sit in `else`, where the name `file` is certain to exist, and where an error of theirs won’t be mistaken for a missing report. A long `try` body with one `except` under it is a sign that some of those lines belong in an `else`.
+
+**`finally` is the “no matter what” block.** It runs when the `try` succeeded, when an error was handled and when one is passing through unhandled. It even runs when the `try` block returns.
+
+```python
+def first_number(texts):
+    for text in texts:
+        try:
+            return int(text)
+        except ValueError:
+            print("not a number:", text)
+        finally:
+            print("looked at", text)
+    return None
+
+
+print(first_number(["n/a", "240", "90"]))
+```
+
+```text
+$ python3 first.py
+not a number: n/a
+looked at n/a
+looked at 240
+240
+```
+
+On the second pass, `return int(text)` has its value ready, and `finally` still runs before the function hands it back. The third item is never looked at.
+
+`finally` doesn’t handle anything. It can’t see what went wrong and it doesn’t stop the error. Its job is cleanup: giving back something that must be given back however the work ended. Files are the most common case. An open file is something your program borrowed from the operating system, and `close` returns it.
+
+```python
+import json
+
+file = open("report.json")
+try:
+    report = json.load(file)
+finally:
+    file.close()
+    print("closed:", file.closed)
+print(report["date"])
+```
+
+```text
+$ python3 show_date.py
+closed: True
+2026-12-28
+```
+
+Run it against Tuesday’s half-written report and the file is still closed before the traceback appears.
+
+```text
+$ python3 show_date.py
+closed: True
+Traceback (most recent call last):
+  File "/home/dev/nightly/show_date.py", line 5, in <module>
+    report = json.load(file)
+             ^^^^^^^^^^^^^^^
+  ...
+json.decoder.JSONDecodeError: Unterminated string starting at: line 5 column 23 (char 117)
+```
+
+There’s no `except` here at all. `try` with only `finally` is legal and common: “I can’t handle this, but I must clean up as it passes.” The pattern is so common that Python has a shorter spelling for it, which is the next section.
+
+**One thing to avoid.** Don’t put `return` inside a `finally` block. It replaces whatever was on its way out, including an exception, which then disappears with no message. From Python 3.14 the interpreter prints a `SyntaxWarning` when it sees one.
+
+**From JavaScript.** `finally` works the same way, including running after a `return`. `else` has no equivalent. In JavaScript you’d put the success lines after the `try` and guard them with a flag, or put them inside it and accept that the `catch` covers them.

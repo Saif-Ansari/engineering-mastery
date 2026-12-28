@@ -1,0 +1,142 @@
+The page has a filter menu that offers every label in use. Each row has its own list of labels, so the answer is spread across several small lists. In loop form it takes a loop inside a loop.
+
+```python
+rows = [
+    {"id": 7, "labels": ["security", "ops"]},
+    {"id": 8, "labels": []},
+    {"id": 9, "labels": ["db", "ops"]},
+]
+
+labels = []
+for row in rows:
+    for label in row["labels"]:
+        labels.append(label)
+
+print(labels)
+```
+
+```text
+$ python3 labels.py
+['security', 'ops', 'db', 'ops']
+```
+
+Row 8 has no labels, so the inner loop runs zero times for it and it adds nothing.
+
+A comprehension can hold both `for` lines. They go in **the same order as in the loop**, top to bottom becoming left to right. Keep `rows` and replace the loop.
+
+```python
+labels = [label for row in rows for label in row["labels"]]
+
+print(labels)
+```
+
+```text
+$ python3 labels.py
+['security', 'ops', 'db', 'ops']
+```
+
+```text
+for row in rows:                    <- first for
+    for label in row["labels"]:     <- second for
+        labels.append(label)
+
+[label  for row in rows  for label in row["labels"]]
+          first for           second for
+```
+
+This is the comprehension people most often read wrongly, because the front says `label` and the `for` right next to it is about `row`. Don’t pair the front with the nearest `for`. Read the `for`s left to right as if they were written one under the other, then go back to the front: “for each row, for each label in that row’s labels, take the label.”
+
+Turning several lists into one this way is called **flattening**.
+
+**Getting the order wrong.** The second `for` uses `row`, so `row` has to exist first.
+
+```python
+rows = [{"id": 7, "labels": ["security", "ops"]}]
+labels = [label for label in row["labels"] for row in rows]
+```
+
+```text
+$ python3 order.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/order.py", line 2, in <module>
+    labels = [label for label in row["labels"] for row in rows]
+                                 ^^^
+NameError: name 'row' is not defined. Did you mean: 'rows'?
+```
+
+Python reads the first `for` first and nobody has made a `row` yet. If you ever see this error on a comprehension with two `for`s, write the two loops out one under the other and compare the order.
+
+**The menu shouldn’t show `ops` twice.** Change the brackets and you have a set. Go back to `labels.py` and replace the lines below `rows`.
+
+```python
+menu = {label for row in rows for label in row["labels"]}
+
+print(sorted(menu))
+```
+
+```text
+$ python3 labels.py
+['db', 'ops', 'security']
+```
+
+A filter can still go at the end, and it can test either name. This keeps labels from the rows whose ID is above 7. Replace the lines below `rows` again.
+
+```python
+late_labels = [
+    label
+    for row in rows
+    if row["id"] > 7
+    for label in row["labels"]
+]
+print(late_labels)
+```
+
+```text
+$ python3 labels.py
+['db', 'ops']
+```
+
+That one is close to the limit of what a comprehension should hold. It’s legal, and you should be able to read it. Whether you should write it is the subject of a section coming up.
+
+**A comprehension inside a comprehension is a different thing.** Two `for`s side by side make one flat list. A whole comprehension placed at the *front* makes a list for each item, so the result is nested. Try it below `rows` in the same file.
+
+```python
+per_row = [
+    [label.upper() for label in row["labels"]]
+    for row in rows
+]
+
+print(per_row)
+```
+
+```text
+$ python3 labels.py
+[['SECURITY', 'OPS'], [], ['DB', 'OPS']]
+```
+
+Read the outer one first, from its `for` on the third line: “for each row, build…” and then the inner brackets on the second line say what’s built for that row. Three rows give three inner lists, one of them empty.
+
+**The front runs again on every pass.** That fact fixes a problem from chapter 4. There, `[[]] * 3` gave three positions that all held one shared list, and the fix was a loop that ran `[]` three times. A comprehension is that loop.
+
+```python
+shared = [[]] * 3
+separate = [[] for _ in range(3)]
+
+shared[0].append("auth")
+separate[0].append("auth")
+
+print(shared)
+print(separate)
+```
+
+```text
+$ python3 piles.py
+[['auth'], ['auth'], ['auth']]
+[['auth'], [], []]
+```
+
+In `separate` the expression at the front is `[]`, and it’s evaluated once per pass, so each position gets a list of its own. The name `_` is an ordinary name. By convention it says “I need a loop name here and I’m not going to use it.” You’ll see `for _ in range(n)` wherever something is simply repeated.
+
+`[[0] * 3 for _ in range(2)]` builds a table of two rows and three columns the same way. The inner `[0] * 3` is safe because numbers can’t be changed in place. The outer level uses a comprehension so that each row is a separate list.
+
+**From JavaScript.** Flattening is `rows.flatMap(row => row.labels)`. The nested version is a `map` inside a `map`. And `Array(3).fill([])` is the same problem as `[[]] * 3`, with the same fix: `Array.from({ length: 3 }, () => [])` runs the `[]` once per position.

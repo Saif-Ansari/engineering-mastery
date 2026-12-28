@@ -1,0 +1,195 @@
+import { PythonSteps } from "../../../activities/PythonSteps"
+
+Here is a file from a teammate, `pairs.py`. It turns lines such as `a=1` into a dict and counts the lines it couldn’t use.
+
+```python
+def parse(text):
+    key, raw = text.split("=")
+    return key, int(raw)
+
+
+def load(rows):
+    good = {}
+    bad = 0
+    for row in rows:
+        try:
+            key, n = parse(row)
+        except ValueError:
+            bad += 1
+            continue
+        else:
+            good[key] = n
+        finally:
+            print("seen", row)
+    return good, bad
+
+
+rows = ["a=1", "b", "c=x"]
+print(load(rows))
+```
+
+Read code that handles errors with four questions.
+
+- **Which lines are being watched?** Find each `try` and note what’s inside it. Here it’s one line, the call to `parse`.
+- **What can those lines raise, and where?** `parse` isn’t in the `try` itself, but it’s called from there. It has two lines that can fail, in different ways.
+- **Which `except` names that type?** There’s one, for `ValueError`. Anything else would pass straight through `load`.
+- **After each block, where does execution go?** This loop has `continue` inside `except`, and a `finally`. Decide which runs first.
+
+**Predict the output of `python3 pairs.py`.** Write down every line. Decide what happens for `"b"` and for `"c=x"`, and how many times `seen` prints.
+
+Step through to check. This is a simulation of a real run. The page isn’t executing Python.
+
+<PythonSteps lines={[
+  'def parse(text):',
+  '    key, raw = text.split("=")',
+  '    return key, int(raw)',
+  '',
+  '',
+  'def load(rows):',
+  '    good = {}',
+  '    bad = 0',
+  '    for row in rows:',
+  '        try:',
+  '            key, n = parse(row)',
+  '        except ValueError:',
+  '            bad += 1',
+  '            continue',
+  '        else:',
+  '            good[key] = n',
+  '        finally:',
+  '            print("seen", row)',
+  '    return good, bad',
+  '',
+  '',
+  'rows = ["a=1", "b", "c=x"]',
+  'print(load(rows))',
+]} steps={[
+  { line: -1, why: "You run python3 pairs.py. Predict every line of output, then follow the steps." },
+  { line: 0, values: "parse is a function", why: "def creates the function and doesn't run its body." },
+  { line: 5, values: "parse and load are functions", why: "The same for load. Nothing inside either function has run yet." },
+  { line: 21, values: "rows ['a=1', 'b', 'c=x']", why: "Three rows. The first is well formed. The other two are broken in different ways." },
+  { line: 22, values: "load is called with rows", why: "The call pauses this line. print is waiting for the value that load returns." },
+  { line: 6, values: "In load: good {}", why: "An empty dict for the rows that work." },
+  { line: 7, values: "In load: good {} · bad 0", why: "A counter for the rows that don't." },
+  { line: 8, values: "In load: row 'a=1' · good {} · bad 0", why: "First pass of the loop." },
+  { line: 9, values: "In load: row 'a=1' · good {} · bad 0", why: "The try block begins. From here to the end of the block, a ValueError will be caught." },
+  { line: 10, values: "parse is called with text 'a=1'", why: "The watched line calls parse and waits. Anything parse raises will arrive at this line." },
+  { line: 1, values: "In parse: text 'a=1' · key 'a' · raw '1'", why: "split gives ['a', '1']. Two items for two names, so the unpacking works." },
+  { line: 2, values: "In parse: returns ('a', 1)", why: "int('1') is 1. parse returns a tuple, and back in load line 11 unpacks it into key and n." },
+  { line: 15, values: "In load: key 'a' · n 1 · good {'a': 1} · bad 0", why: "The try block finished without an error, so except is skipped and else runs. The pair goes into good." },
+  { line: 17, values: "In load: good {'a': 1} · bad 0", output: "seen a=1", why: "finally runs after else. It runs on every pass, whatever happened." },
+  { line: 8, values: "In load: row 'b' · key 'a' · n 1 · good {'a': 1} · bad 0", output: "seen a=1", why: "Second pass. key and n still hold the values from the first pass." },
+  { line: 10, values: "parse is called with text 'b'", output: "seen a=1", why: "Inside the try again, load calls parse and waits." },
+  { line: 1, values: "In parse: text 'b' · split gives ['b']", output: "seen a=1", why: "One item for two names. Python raises ValueError: not enough values to unpack. parse stops here. Line 3 never runs and parse returns nothing." },
+  { line: 11, values: "In load: row 'b' · key 'a' · n 1 · a ValueError arrived", output: "seen a=1", why: "The error arrives at line 11 of the file, inside the try. The assignment to key and n never happens. Python checks the except line: ValueError matches." },
+  { line: 12, values: "In load: bad 1 · good {'a': 1}", output: "seen a=1", why: "The except block runs. The error is handled, and it stops here." },
+  { line: 13, values: "In load: bad 1 · good {'a': 1}", output: "seen a=1", why: "continue asks for the next pass of the loop. But a finally block is waiting, and it always goes first." },
+  { line: 17, values: "In load: bad 1 · good {'a': 1}", output: "seen a=1\nseen b", why: "finally runs on the way out of the try statement, and only then does continue take effect. else was skipped, because the try block didn't finish." },
+  { line: 8, values: "In load: row 'c=x' · key 'a' · n 1 · bad 1", output: "seen a=1\nseen b", why: "Third pass." },
+  { line: 10, values: "parse is called with text 'c=x'", output: "seen a=1\nseen b", why: "The watched call again." },
+  { line: 1, values: "In parse: text 'c=x' · key 'c' · raw 'x'", output: "seen a=1\nseen b", why: "This time split gives two items, and the unpacking works." },
+  { line: 2, values: "In parse: key 'c' · raw 'x'", output: "seen a=1\nseen b", why: "int('x') raises ValueError: invalid literal for int(). The same type as before, raised by a different line for a different reason. parse stops without returning." },
+  { line: 11, values: "In load: row 'c=x' · key 'a' · n 1 · a ValueError arrived", output: "seen a=1\nseen b", why: "The except line matches again. It can't tell the two failures apart, and here it doesn't need to. parse's own key 'c' was local to parse and is gone." },
+  { line: 12, values: "In load: bad 2 · good {'a': 1}", output: "seen a=1\nseen b", why: "Two bad rows so far." },
+  { line: 13, values: "In load: bad 2 · good {'a': 1}", output: "seen a=1\nseen b", why: "continue, with finally still to come." },
+  { line: 17, values: "In load: bad 2 · good {'a': 1}", output: "seen a=1\nseen b\nseen c=x", why: "The third seen line. One per row, including the two that failed." },
+  { line: 8, values: "In load: good {'a': 1} · bad 2", output: "seen a=1\nseen b\nseen c=x", why: "No rows are left, so the loop ends." },
+  { line: 18, values: "In load: returns ({'a': 1}, 2)", output: "seen a=1\nseen b\nseen c=x", why: "load returns both results as a tuple." },
+  { line: 22, values: "rows ['a=1', 'b', 'c=x']", output: "seen a=1\nseen b\nseen c=x\n({'a': 1}, 2)", why: "print shows the tuple. Two rows failed and the program still finished with exit status 0, because every error that was raised was one the code had a plan for." },
+]} />
+
+**What would change it?** Work each one out before you open the answer.
+
+<details>
+<summary>The line continue is deleted</summary>
+
+Nothing changes.
+
+```text
+$ python3 pairs.py
+seen a=1
+seen b
+seen c=x
+({'a': 1}, 2)
+```
+
+After an `except` block, `else` is skipped anyway and `finally` runs, and then the loop continues. The `continue` only stated what would have happened anyway. It would matter if there were more lines in the loop after the `try` statement.
+
+</details>
+
+<details>
+<summary>The rows are ["a=1", "b=2=3", "c= 7 "]</summary>
+
+```text
+$ python3 pairs.py
+seen a=1
+seen b=2=3
+seen c= 7 
+({'a': 1, 'c': 7}, 1)
+```
+
+`"b=2=3"` splits into three items, which is too many for two names: a `ValueError` again, with the message `too many values to unpack`. And `"c= 7 "` works. `int` ignores spaces around the digits, so `int(" 7 ")` is 7. If extra spaces should count as bad data, the check has to say so.
+
+</details>
+
+<details>
+<summary>The except line says except KeyError</summary>
+
+```text
+$ python3 pairs.py
+seen a=1
+seen b
+Traceback (most recent call last):
+  File "/home/dev/nightly/pairs.py", line 23, in <module>
+    print(load(rows))
+          ^^^^^^^^^^
+  File "/home/dev/nightly/pairs.py", line 11, in load
+    key, n = parse(row)
+             ^^^^^^^^^^
+  File "/home/dev/nightly/pairs.py", line 2, in parse
+    key, raw = text.split("=")
+    ^^^^^^^^
+ValueError: not enough values to unpack (expected 2, got 1)
+```
+
+No `except` names `ValueError` now, so it passes through `load` and ends the program at the second row. `seen b` still prints first: `finally` ran as the error passed. The traceback has three `File` lines, one for each place the error passed through.
+
+</details>
+
+<details>
+<summary>The rows are ["a=1", None, "c=x"]</summary>
+
+```text
+$ python3 pairs.py
+seen a=1
+seen None
+Traceback (most recent call last):
+  File "/home/dev/nightly/pairs.py", line 23, in <module>
+    print(load(rows))
+          ^^^^^^^^^^
+  File "/home/dev/nightly/pairs.py", line 11, in load
+    key, n = parse(row)
+             ^^^^^^^^^^
+  File "/home/dev/nightly/pairs.py", line 2, in parse
+    key, raw = text.split("=")
+               ^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'split'
+```
+
+`None` has no `split`, which is an `AttributeError`. The `except ValueError` doesn’t take it, and that’s right. A row that isn’t text at all is a different kind of problem from a badly formed line, and the author made no plan for it. The third row is never reached.
+
+</details>
+
+<details>
+<summary>The two lines bad += 1 and continue are replaced by return good, bad + 1</summary>
+
+```text
+$ python3 pairs.py
+seen a=1
+seen b
+({'a': 1}, 1)
+```
+
+The function now gives up at the first bad row. `seen b` still prints, because `finally` runs before a `return` takes effect, as it did before `continue`. The row `"c=x"` is never looked at.
+
+</details>

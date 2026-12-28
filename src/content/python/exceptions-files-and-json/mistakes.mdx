@@ -1,0 +1,51 @@
+**“A `try` makes my program safer.”** It only hides errors. A `try` is correct only when the `except` under it names an error you expected and does something sensible about it.
+
+**“`except Exception` covers everything, so nothing can go wrong.”** It covers your typos too, and reports them as whatever the message says. Name the type you planned for.
+
+**“A bare `except:` is the same as `except Exception:`.”** It’s wider. It also takes Ctrl+C and `sys.exit`, so the program can’t be stopped normally.
+
+**“After the `except` block, Python goes back and finishes the `try` block.”** The rest of the `try` block is abandoned. Execution continues after the whole statement.
+
+**“I’ll catch the error and return `None`.”** That moves the failure to another line, with a vaguer message, in someone else’s code. Let the exception pass up to the caller, or raise a clearer one.
+
+**“The order of `except` blocks doesn’t matter.”** The first match wins. A parent type placed above its child makes the child’s block unreachable, and Python doesn’t warn you.
+
+**“`JSONDecodeError` and `ValueError` are unrelated.”** The first is a kind of the second, and so is `UnicodeDecodeError`. An `except ValueError` takes all three.
+
+**“`finally` catches the error.”** It only runs code as the error passes. The error keeps going unless an `except` takes it.
+
+**“`else` on a `try` runs when there was an error.”** The opposite. It runs when the `try` block finished cleanly.
+
+**“`with` handles errors for me.”** It closes the file, whatever happens. The exception still leaves the block.
+
+**“I closed the file, I just did it at the end of the function.”** If any line before the `close` raises, the `close` is skipped. `with` doesn’t have that problem.
+
+**“`open(path, "w")` only changes the file when I write.”** It empties the file the moment it opens.
+
+**“Once `write` returns, the text is in the file.”** It may still be in a buffer. It’s delivered when the file is closed.
+
+**“`"report.json"` means the file next to my script.”** It means the file in the folder the program was started from. Build paths from `Path(__file__).parent`.
+
+**“Using `pathlib` makes my paths absolute.”** `Path("report.json")` is as relative as the string. The starting folder is what matters.
+
+**“I’ll check `exists()` and then open it.”** The file can change between the two steps, and existing isn’t the same as readable. Open it inside a `try`.
+
+**“I don’t need `encoding`. It works on my machine.”** Before Python 3.15 the default depends on the machine. Write `encoding="utf-8"` every time.
+
+**“`UnicodeDecodeError` means my code has a bug.”** It means the file was written in a different encoding from the one you read it with.
+
+**“`json.load` takes a file name.”** It takes an open file. `json.loads` takes a string of JSON. Neither opens anything.
+
+**“`print(my_dict)` gives me JSON.”** It gives single quotes, `True` and `None`. Use `json.dumps`.
+
+**“It parsed, so the data is fine.”** Parsing proves that the text is JSON. It says nothing about which keys and types are inside. Check the shape before you use it.
+
+**“`isinstance(value, int)` rejects `True`.”** `bool` is a kind of `int`. Use `type(value) is int` when a boolean would be a mistake.
+
+**“What I dump is what I’ll load.”** Tuples come back as lists and number keys come back as strings. Sets and dates don’t go in at all.
+
+**“An empty list is a valid result, so I’ll pass it on.”** An empty input often means the step before you failed. Decide whether nothing is a real answer or a problem.
+
+**“I handled the error, so the job succeeded.”** If the work wasn’t done, exit with a non-zero status. A handled failure that reports success is a failure nobody sees.
+
+**“Writing the file in one `dump` call is atomic.”** The file is emptied and then filled in pieces. Write a temporary file in the same folder and `replace` it over the target.

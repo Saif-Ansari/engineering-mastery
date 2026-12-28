@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Three teammates each ran the reminder project and got a traceback. In every case the Python code was correct. For each one, decide before you choose it: is the cause which Python ran, which file an import found, or which list of packages was installed? And what is the first command you’d type? This is a simulation. Each result was copied from a real run.
+
+<ScenarioLab title="What went wrong?" prompt="Choose what the teammate saw." options={[
+  {
+    "label": "Installed, and still missing",
+    "result": "pip and python3 belonged to two different Pythons.",
+    "explanation": "The teammate ran pip install python-dateutil and it finished. python3 -m reminders still ended with ModuleNotFoundError: No module named 'dateutil'. They ran the install again and pip answered Requirement already satisfied: python-dateutil in a folder ending python3.11/site-packages. python3 --version said Python 3.12.3. The clue is in pip’s own message: it names the site-packages folder it checked, and that folder belongs to Python 3.11. The pip command and the python3 command were found separately and served different Pythons. Type pip --version and python3 --version first, and compare. The fix is to stop using bare pip: create the project’s environment with python3 -m venv .venv, activate it, and install with python -m pip, which always installs for the Python that runs it."
+  },
+  {
+    "label": "An error from inside a library",
+    "result": "A project file named calendar.py hid the standard library’s calendar.",
+    "explanation": "After a colleague added a holiday list, python -m reminders failed with a traceback nine File lines long. The last ones were inside .venv, in dateutil’s own files, and ended: from calendar import monthrange, then ImportError: cannot import name 'monthrange' from 'calendar' (/home/dev/team-tools/calendar.py). It looks like a bug in the library. Read the path in brackets. The calendar that dateutil received lives in the project folder, not in Python’s standard library. With -m, the project folder is first on the search list for every import in the program, including the imports that libraries make. The new file calendar.py took the name. Rename it to holidays.py and update its imports. When a traceback ends inside code you didn’t write, look for a path in it that points back into your project."
+  },
+  {
+    "label": "Works for the author, fails after a fresh install",
+    "result": "A package was installed by hand and never written down.",
+    "explanation": "A new teammate followed the README: create the environment, activate it, python -m pip install -r requirements.txt, python -m reminders. They got ModuleNotFoundError: No module named 'dateutil'. On the author’s machine the same commands work. Both are in an activated environment, so this isn’t the wrong Python. The author’s python -m pip freeze shows python-dateutil and tzdata. The requirements.txt in the repository is empty. The author installed the package with pip install weeks ago, and pip doesn’t record that anywhere in the project. Their environment remembered, and the file didn’t. Compare pip freeze with requirements.txt first. Add the pinned line, then prove it by deleting .venv and rebuilding from the file."
+  }
+]} />
+
+The three have the same pattern. An import line asked for a name, and the answer depended on something outside the code: which Python was running, what was first on its search list, and what had been installed into it. So when an import fails or returns the wrong thing, don’t start by rereading the code. Ask the running program. `python -c "import sys; print(sys.prefix)"` says which environment it is. `print(module.__file__)` says which file an import found. `python -m pip freeze` says what’s installed, to compare with what’s written down.

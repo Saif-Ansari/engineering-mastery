@@ -1,0 +1,109 @@
+Most tests begin by getting something ready: a list of services, a file to read. When five tests need the same list, you can build it five times, and then every change to `Service` means five edits. Or you can build it once at the top of the file and let the tests share it, and then one test that changes the list breaks the others. Chapter 6 was about exactly that kind of sharing.
+
+pytest’s answer is a **fixture**: a function that makes what a test needs, and that pytest calls again for every test that asks.
+
+**Ask by name.**
+
+```python
+@pytest.fixture
+def services():
+    return [
+        Service("auth", 240, 18),
+        Service("tasks", 1200, 12),
+        Service("search", 90, 9),
+    ]
+```
+
+```python
+def test_worst_names_the_highest_rate(services):
+    assert worst(services) == "10.0% search"
+```
+
+Two things happen here that ordinary Python doesn’t do.
+
+- `@pytest.fixture` marks `services` as a fixture. Chapter 9 said a decorator hands the thing below it to a function, and that’s all this line does.
+- The test has a **parameter** named `services`. Nobody calls the test with an argument. pytest reads the parameter’s name, finds the fixture with that name, calls it and passes in what it returned.
+
+So inside the test, `services` is the list. And because the fixture is called once for each test that asks, every test gets **its own new list**. One test can append to it or sort it without any other test seeing the change.
+
+A plain helper function that you call yourself, such as `make_services()`, gives you the same freshness, and it’s a fine choice. Fixtures are worth using for three things a helper can’t do: pytest includes useful ones, a fixture can clean up after the test, and a fixture can ask for other fixtures.
+
+**`tmp_path`: a folder that belongs to one test.** `load` reads a file. The test must not read the real `week.json`, which changes every night, and it must not leave files behind. pytest has a built-in fixture for this. Ask for `tmp_path` and you get a `Path`, of the kind chapter 8 introduced, to a new empty folder made for that one test.
+
+Add two lines of test data under the imports, then a second fixture.
+
+```python
+GOOD = '[{"name": "auth", "requests": 240, "failed": 18}]'
+BAD_COUNT = '[{"name": "auth", "requests": 240, "failed": "18"}]'
+```
+
+```python
+@pytest.fixture
+def report(tmp_path):
+    path = tmp_path / "week.json"
+    path.write_text(GOOD, encoding="utf-8")
+    return path
+```
+
+`report` is a fixture that asks for a fixture. pytest makes the folder, passes it to `report`, and `report` writes a small file there and returns its path. Change the import line to `from health import Service, load, main, service_from_dict, worst`. Now the test is one line.
+
+```python
+def test_load_reads_services(report):
+    assert load(report) == [Service("auth", 240, 18)]
+```
+
+Notice the `==` between two lists of `Service` objects. That works because `Service` is a dataclass, which wrote `__eq__` from the fields. With a plain class and no `__eq__`, this assertion would fail for two services that print alike, as chapter 9 showed.
+
+**`capsys`: read what was printed.** `main` prints its result. The built-in fixture `capsys` collects everything a test prints, and `readouterr()` hands it over. `.out` is the normal output, as one string with its newlines.
+
+```python
+def test_main_prints_the_worst(report, capsys):
+    assert main(report) == 0
+    out = capsys.readouterr().out
+    assert out == "Checked 1 services\nWorst: 7.5% auth\n"
+
+
+def test_main_reports_a_missing_file(tmp_path, capsys):
+    assert main(tmp_path / "none.json") == 1
+    assert capsys.readouterr().out.startswith("No report:")
+
+
+def test_main_reports_a_bad_count(tmp_path, capsys):
+    path = tmp_path / "week.json"
+    path.write_text(BAD_COUNT, encoding="utf-8")
+    assert main(path) == 1
+    out = capsys.readouterr().out
+    assert out == "Bad report: failed must be a whole number\n"
+```
+
+Three tests of `main` and three kinds of morning: a good file, a missing file and Tuesday’s. Each one checks **both** results of `main`, the number it returns and the line it prints. The missing-file test asks for `tmp_path` only to get a folder that’s certain to be empty. Its message contains a path that’s different on every run, so that test checks how the line starts.
+
+```text
+(.venv) $ python -m pytest -q
+...........                                                              [100%]
+11 passed in 0.01s
+```
+
+Eleven: the six from before and these five.
+
+**What a test asks for is its setup, in one line.** `def test_main_prints_the_worst(report, capsys):` tells the reader that this test needs a report file and reads printed output, before they’ve read the body. A misspelled name is caught at once. pytest reports an error, `fixture 'service' not found`, and lists the names it does know.
+
+**Cleaning up.** A fixture that must undo something uses `yield` in place of `return`. Everything above the `yield` runs before the test, the test receives the yielded value, and everything below runs after the test, **whether it passed or failed**.
+
+```python
+@pytest.fixture
+def box():
+    log.append("open")
+    yield [3, 1]
+    log.append("close")
+```
+
+You’ll step through this one, line by line, in the trace section. `tmp_path` needs no cleaning up by you. pytest keeps the folders from the last few runs, so that you can look at them after a failure, and removes older ones.
+
+**Sharing fixtures between files.** A fixture in `test_health.py` can be used only there. Put it in a file named **`conftest.py`** in the tests folder, and every test file in that folder can ask for it with no import. pytest finds `conftest.py` by its name.
+
+**Printed output is hidden when a test passes.** pytest captures what your code prints, which is how `capsys` can hand it over. For a failing test, the captured output is shown in the report. For a passing one it’s dropped. That’s why a `print` you added for debugging seems to do nothing under pytest. Run with `-s` to see prints as they happen.
+
+**What not to put in a fixture.** The thing the test is about. If a test checks what `worst` does with a 10% service, the 10% service should be visible in the test’s own lines, as it is in `test_worst_compares_numbers`. Fixtures are for the setup that surrounds a test, and not for the values the test is about.
+
+**From JavaScript.** `beforeEach` runs before every test in its block, whether the test needs it or not, and passes values through variables in the surrounding scope. A fixture runs only for the tests that name it and arrives as an argument. `tmp_path` and `capsys` do the jobs you’d use `fs.mkdtemp` and a spy on `console.log` for.

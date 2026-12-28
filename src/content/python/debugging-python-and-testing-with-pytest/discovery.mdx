@@ -1,0 +1,154 @@
+You never told pytest which functions are tests. It decided from their names. That’s convenient, and it has a cost you should know about before it surprises you: **a test that isn’t found doesn’t fail. It simply isn’t there.**
+
+**The rules.** Run with no arguments, pytest starts in the current folder and goes down through the folders below it.
+
+- It collects from files named **`test_*.py`** or **`*_test.py`**.
+- In those files, it collects functions whose names start with **`test`**.
+- It also collects methods whose names start with `test`, inside classes whose names start with **`Test`** and which have no `__init__`. Some projects group tests that way. This chapter uses plain functions.
+
+Anything else in a test file is left alone, which is what you want for helper functions. It’s also how tests go missing. Here are four ways, each with a real run.
+
+**1. A file with the wrong name.** A teammate saves the three tests as `health_checks.py`.
+
+```text
+(.venv) $ python -m pytest
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/dev/nightly
+collected 0 items
+
+============================ no tests ran in 0.00s =============================
+(.venv) $ echo $?
+5
+```
+
+`collected 0 items` and `no tests ran`. Nothing is red. The exit status is 5, which is pytest’s code for “I found no tests”, so an automated run would notice. A person glancing at the screen might not.
+
+**2. A function with the wrong name.** In `test_health.py`, the second test is renamed `quiet_service_has_zero_rate`.
+
+```text
+(.venv) $ python -m pytest -q
+..                                                                       [100%]
+2 passed in 0.00s
+```
+
+Two passed, and nothing looks wrong. The function is still in the file, and pytest treats it as a helper. Only the number tells you: it was three yesterday.
+
+**3. Two tests with one name.** A teammate copies `test_failure_rate`, changes the body to check the zero-request case and forgets to rename it.
+
+```text
+(.venv) $ python -m pytest -q
+..                                                                       [100%]
+2 passed in 0.00s
+```
+
+Two again. This one is plain Python and not a pytest rule. A second `def` with the same name **replaces** the first, as chapter 5 said of any name. The first test was thrown away before pytest ever looked.
+
+**4. A test file that can’t be imported.** The import line is misspelled as `from health import Service, worse`.
+
+```text
+(.venv) $ python -m pytest -q
+
+==================================== ERRORS ====================================
+_______________________ ERROR collecting test_health.py ________________________
+ImportError while importing test module '/home/dev/nightly/test_health.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test_health.py:1: in <module>
+    from health import Service, worse
+E   ImportError: cannot import name 'worse' from 'health' (/home/dev/nightly/health.py). Did you mean: 'worst'?
+=========================== short test summary info ============================
+ERROR test_health.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.05s
+(.venv) $ echo $?
+2
+```
+
+This is an **error**, which is different from a failure. A failure means a test ran and its assertion was false. An error means something went wrong around the tests: here pytest couldn’t even import the file, so none of its tests ran. The run was interrupted, with exit status 2. Read the `E` line as you would the last line of a traceback. It even offers the right name.
+
+**The habit that catches the first three: know your number.** Before a change, note how many tests there are. After it, the number should have gone up by the tests you added. If it went down, or stayed the same when you added one, something wasn’t collected.
+
+To see exactly what pytest would run, without running it:
+
+```text
+(.venv) $ python -m pytest --collect-only -q
+test_health.py::test_failure_rate[240-18-0.075]
+test_health.py::test_failure_rate[100-0-0.0]
+test_health.py::test_failure_rate[100-100-1.0]
+test_health.py::test_failure_rate[0-0-0.0]
+test_health.py::test_worst_compares_numbers
+test_health.py::test_worst_names_the_highest_rate
+test_health.py::test_worst_of_nothing_is_refused
+test_health.py::test_bad_service_is_refused[data0-a service must be an object]
+test_health.py::test_bad_service_is_refused[data1-missing key: failed]
+test_health.py::test_bad_service_is_refused[data2-requests must be]
+test_health.py::test_bad_service_is_refused[data3-failed must be]
+test_health.py::test_load_reads_services
+test_health.py::test_main_prints_the_worst
+test_health.py::test_main_reports_a_missing_file
+test_health.py::test_main_reports_a_bad_count
+
+15 tests collected in 0.01s
+```
+
+That’s the finished test file from the end of this chapter, with fifteen tests. Each line is a node ID. The square brackets are explained three sections from now.
+
+**pytest’s exit statuses.**
+
+| Status | Meaning |
+| --- | --- |
+| 0 | Tests were collected and all passed |
+| 1 | Tests ran and some failed |
+| 2 | The run was interrupted, for example by an error during collection |
+| 5 | No tests were collected |
+
+**A folder for tests.** One test file beside one module is fine. As a project grows, tests usually move to a folder of their own.
+
+```text
+nightly/
+    health.py
+    tests/
+        test_health.py
+```
+
+Move the file, stay in `nightly`, and run the `pytest` command on its own.
+
+```text
+(.venv) $ pytest -q
+
+==================================== ERRORS ====================================
+____________________ ERROR collecting tests/test_health.py _____________________
+ImportError while importing test module '/home/dev/nightly/tests/test_health.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_health.py:1: in <module>
+    from health import Service, worst
+E   ModuleNotFoundError: No module named 'health'
+=========================== short test summary info ============================
+ERROR tests/test_health.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.05s
+```
+
+`No module named 'health'`. Nothing about the code changed. Now run it the way this chapter has all along.
+
+```text
+(.venv) $ python -m pytest -q
+...                                                                      [100%]
+3 passed in 0.01s
+```
+
+**Why they differ.** Chapter 7 explained that an import searches a list of folders, `sys.path`, and that `python -m` puts the current folder first on that list. So under `python -m pytest`, run from `nightly`, `import health` finds `nightly/health.py`. The bare `pytest` command doesn’t add the current folder. It adds the folder of each test file, which is now `nightly/tests`, and `health.py` isn’t in there. While the test file sat beside `health.py`, the two were the same folder, and both commands worked.
+
+So the rule for this course is short: **run `python -m pytest` from the project’s top folder.** Projects often add a line of configuration so that the bare command works as well. The optional section near the end shows it.
+
+**Does `tests` need an `__init__.py`?** No. Give every test file its own name, such as `test_health.py` and `test_loader.py`, and pytest needs nothing more. The folders of your **program** are a different matter. Chapter 7 said to put `__init__.py` in every package folder, and the capstone at the end of this chapter does.
+
+**From JavaScript.** Jest and Vitest find files by pattern too, such as `*.test.ts`. Inside a file, though, a test exists because you called `test(…)`. In pytest the name is the only marker, so pytest skips a function with a misspelled name and gives no warning. JavaScript has no equivalent of that.

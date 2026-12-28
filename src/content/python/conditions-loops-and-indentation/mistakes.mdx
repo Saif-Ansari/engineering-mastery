@@ -1,0 +1,27 @@
+**“Indentation is just formatting.”** It decides which block a line belongs to. One level too deep and a line runs on every pass. One level too shallow and it runs once, or leaves the `if` it was meant for. Python reports wrong spacing only when the file can’t be read at all. A line in the wrong valid place raises nothing.
+
+**“The order of an `if` chain doesn’t matter.”** The first yes wins and the rest are skipped. `status >= 400` before `status >= 500` means the second block never runs. Put the narrowest question first.
+
+**“A second `if` is the same as `elif`.”** A new `if` asks its question whatever happened above it. A 503 passes both `>= 500` and `>= 400` and gets counted twice. It also takes the `else` with it.
+
+**“`if status == 500 or 503:` checks for either.”** It checks `status == 500`, then treats the bare 503 as a yes. It’s always true. Write `status == 500 or status == 503`, or `status in [500, 503]`.
+
+**“If the branch usually runs, the name will exist.”** A name assigned only inside an `if` or a loop is missing when that block didn’t run. Give it a value before the block, or in every branch.
+
+**“An empty list makes the loop fail.”** The block runs zero times and nothing is raised. The failure comes later, when the code after the loop divides by a count of zero or reads a name the loop was supposed to create.
+
+**“`range(1, 4)` includes 4.”** The stop is left out. It gives 1, 2 and 3. `range(4)` gives 0 to 3.
+
+**“`for i in statuses` gives positions, like JavaScript’s `for...in`.”** It gives the items. Use `enumerate` when you also need the position.
+
+**“The `while` loop will stop on its own.”** Only if something inside the block changes what the question asks about. Check for that line, and check that it’s indented into the block.
+
+**“`<` and `<=` are close enough.”** They differ on exactly one value, and that value is the limit that someone chose on purpose. Test the number on the boundary and its two neighbours.
+
+**“`break` gets me out of everything.”** It leaves the innermost loop only. It doesn’t leave an `if`, and it doesn’t end the program.
+
+**“`else` after a loop runs when the loop didn’t.”** It runs when the loop finished without `break`, and that includes a loop over an empty list.
+
+**“Tabs and spaces are the same if they line up.”** Python counts characters, not what you see. Mixing them is a `TabError`. Set your editor to insert four spaces.
+
+**“A block can be left empty for now.”** A comment doesn’t count as a line. Write `pass`.

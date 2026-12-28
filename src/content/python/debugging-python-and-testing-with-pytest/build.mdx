@@ -1,0 +1,623 @@
+This is the last piece of work in Python Fundamentals. You’ll build a small program from an empty folder: several files, JSON in and JSON out, bad input refused with a reason, and tests that would catch a careless change. Nothing in it is new. The work is in putting ten chapters together and deciding where each piece goes.
+
+Plan on two to four hours, in more than one sitting if you like. There’s a reference solution at the end. Don’t open it until you’ve scored your own work against the rubric.
+
+**The brief.**
+
+A monitor calls each of your team’s services once a minute and records whether it answered and how long it took. At the end of the day it hands you a file of those checks. Write `uptime`, a program that reads the file, works out how each service did, prints a short summary for people, and writes a report file for a dashboard.
+
+**The input.** A JSON file holding a list of checks. This is `checks.json`.
+
+```json
+[
+  {"service": "auth", "ok": true, "ms": 120},
+  {"service": "tasks", "ok": true, "ms": 80},
+  {"service": "auth", "ok": false, "ms": 3000},
+  {"service": "search", "ok": false, "ms": 250},
+  {"service": "tasks", "ok": true, "ms": 95},
+  {"service": "auth", "ok": true, "ms": 140},
+  {"service": "tasks", "ok": true, "ms": 70}
+]
+```
+
+Each check has a `service`, which is text and not empty, an `ok`, which is `true` or `false`, and an `ms`, the response time, which is a whole number that’s 0 or more. Any other key is ignored.
+
+**A good run.**
+
+```text
+(.venv) $ python -m uptime checks.json report.json
+auth 2/3 up (66.7%), slowest 3000 ms
+search 0/1 up (0.0%), slowest 250 ms
+tasks 3/3 up (100.0%), slowest 95 ms
+Below 99.0%: auth, search
+Wrote report.json
+(.venv) $ echo $?
+0
+(.venv) $ cat report.json
+{
+  "target": 0.99,
+  "services": [
+    {
+      "service": "auth",
+      "checks": 3,
+      "up": 2,
+      "availability": 0.6667,
+      "slowest_ms": 3000
+    },
+    {
+      "service": "search",
+      "checks": 1,
+      "up": 0,
+      "availability": 0.0,
+      "slowest_ms": 250
+    },
+    {
+      "service": "tasks",
+      "checks": 3,
+      "up": 3,
+      "availability": 1.0,
+      "slowest_ms": 95
+    }
+  ],
+  "below": [
+    "auth",
+    "search"
+  ]
+}
+```
+
+The rules behind that output.
+
+- One line for each service, **sorted by name**: how many checks succeeded out of how many, the availability as a percentage with one decimal, and the slowest response.
+- A `Below` line naming every service whose availability is **less than** the target of 0.99, in the same order, or the word `none`. A service at exactly 99% isn’t below.
+- The report file holds the target, one object for each service with its availability rounded to four places, and the list of names below target. It’s written with an indent of 2 and ends with a newline.
+- An empty list is a valid file. The program prints `Below 99.0%: none`, writes a report with no services and exits with status 0.
+
+**Bad runs.** `bad.json` is a file whose second check has `"ok": "yes"`. `cut.json` is the first two lines of `checks.json`. `none.json` doesn’t exist.
+
+```text
+(.venv) $ python -m uptime bad.json report.json
+Cannot use bad.json: item 2: ok must be true or false
+(.venv) $ echo $?
+1
+(.venv) $ python -m uptime cut.json report.json
+Cannot use cut.json: not valid JSON, line 3
+(.venv) $ python -m uptime none.json report.json
+Cannot use none.json: file not found
+(.venv) $ python -m uptime
+usage: python -m uptime CHECKS REPORT
+(.venv) $ echo $?
+2
+```
+
+The rules.
+
+- Any file that can’t be used gives **one line**, `Cannot use NAME: REASON`, and exit status 1. There’s no traceback, and **no report file is written**.
+- The reasons are `file not found`, `not valid JSON, line N`, `top level must be a list`, and for a bad check `item N:` followed by one of `a check must be an object`, `missing key: KEY`, `service must be text and not empty`, `ok must be true or false`, or `ms must be a whole number, 0 or more`. Items are counted from 1. The first bad item ends the run.
+- `1` isn’t accepted for `ok`, and `true` isn’t accepted for `ms`.
+- The wrong number of arguments prints the usage line and exits with status 2.
+- A mistake in your own code must still end with a traceback. Don’t catch what you can’t explain.
+
+**The shape.** The program is a package, run with `python -m uptime`, with its tests in a folder beside it.
+
+```text
+uptime/
+    checks.json
+    uptime/
+        __init__.py
+        __main__.py
+        (your modules)
+    tests/
+        (your test files)
+```
+
+Use at least three modules besides `__main__.py`, each with one job you can state in a sentence. Use only the standard library, and pytest for the tests. Run everything from the top `uptime` folder, with `python -m uptime` and `python -m pytest`.
+
+**Decisions that are yours.** The brief doesn’t say how to hold a check, how to group checks by service, where each rule is enforced or what the functions are called. Make each choice with a reason from an earlier chapter, and be ready to say it. Chapter 9’s last section is the one to reread for the first two.
+
+**A way to work.** You don’t have to follow it.
+
+1. Write down the functions you expect to need, with what goes in and what comes out. Mark which ones touch files or print. There should be few.
+2. Start in the middle. Build the thing that holds one check and refuses a bad one, with its tests. No files yet.
+3. Add the function that turns JSON text into checks, with its tests, including every refusal in the brief.
+4. Add the summarizing, rendering and report-dict functions, with tests on small lists you build by hand.
+5. Add the command line last: arguments, reading, printing, writing and the exit status, with a few tests that use `tmp_path` and `capsys`.
+6. Run the real `checks.json` and compare with the listing above, character for character.
+7. Break your code on purpose, using the table below.
+
+**Check that your tests can fail.** With everything passing, make each of these changes to **your** code, run the tests, and undo it. Every one must make at least one test fail. Any that doesn’t has found a missing test.
+
+| Change | What it breaks |
+| --- | --- |
+| Compare availability with `<=` in place of `<` | A service at exactly 99% is reported as below |
+| Stop sorting the services by name | Output order follows the file |
+| Accept any `int` for `ok` | `1` is accepted as true |
+| Refuse an `ms` of 0 | A legal value is refused |
+| Count items from 0 | Every `item N` message is off by one |
+| Return 0 after a file that can’t be used | A scheduler thinks the run worked |
+| Round availability to one place | The dashboard gets 0.7 where it expects 0.6667 |
+| Count every check as up | Every service shows 100% |
+
+**The rubric.** Score yourself honestly, then read the reference solution and score it again. 25 points. At 20 or more, with nothing at zero, this is work you could hand to a reviewer.
+
+| Area and points | Full marks when |
+| --- | --- |
+| **It works** · 3 | `checks.json` gives the listing above exactly, and `report.json` matches |
+| **Validation** · 3 | Every rule about a check is enforced where a check is made, with the stated message, including `1` for `ok` and `true` for `ms` |
+| **Errors** · 3 | Each unusable file gives one line and status 1, nothing is written, wrong arguments give status 2, and a bug in the code still shows a traceback |
+| **Structure** · 3 | At least three modules with one job each. The functions that calculate don’t read files or print. Dicts from JSON appear only at the edges |
+| **Data** · 2 | A check is an object with named fields. Grouping uses a dict keyed by service. Nothing mutable is shared by accident |
+| **Tests run** · 3 | `python -m pytest` passes from the top folder, in under a second, in any order, touching no file outside `tmp_path` |
+| **Tests cover** · 3 | Each refusal, the empty list, the exact-target boundary, the missing file and the exit statuses each have a test |
+| **Tests catch mistakes** · 3 | All eight changes in the table above make a test fail |
+| **Readable** · 2 | Names say what things are. Tests are named for behavior. No leftover `print` or `breakpoint()`. No function you can’t describe in one sentence |
+
+Two ways to lose points that the table can’t show. A program that prints the right thing for `checks.json` and has one enormous function scores 3 for working and little else. And tests that pass, however many, score nothing under “Tests catch mistakes” until you’ve seen them fail.
+
+<details>
+<summary>Reference solution · the program</summary>
+
+Four modules and a three-line `__main__.py`. `uptime/__init__.py` is empty.
+
+`uptime/models.py` holds the two kinds of object.
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Check:
+    service: str
+    ok: bool
+    ms: int
+
+    def __post_init__(self):
+        if not isinstance(self.service, str) or not self.service:
+            raise ValueError("service must be text and not empty")
+        if type(self.ok) is not bool:
+            raise ValueError("ok must be true or false")
+        if type(self.ms) is not int or self.ms < 0:
+            raise ValueError("ms must be a whole number, 0 or more")
+
+
+@dataclass
+class Summary:
+    service: str
+    checks: int = 0
+    up: int = 0
+    slowest_ms: int = 0
+
+    def add(self, check):
+        self.checks += 1
+        if check.ok:
+            self.up += 1
+        if check.ms > self.slowest_ms:
+            self.slowest_ms = check.ms
+
+    def availability(self):
+        if self.checks == 0:
+            return 0.0
+        return self.up / self.checks
+```
+
+`uptime/loader.py` is where data enters the program: text or a file in, checks out, or one kind of error.
+
+```python
+import json
+
+from uptime.models import Check
+
+
+class ChecksError(Exception):
+    """The checks file can't be used. The message says why."""
+
+
+def check_from_dict(data):
+    if not isinstance(data, dict):
+        raise ValueError("a check must be an object")
+    for key in ("service", "ok", "ms"):
+        if key not in data:
+            raise ValueError(f"missing key: {key}")
+    return Check(data["service"], data["ok"], data["ms"])
+
+
+def parse_checks(text):
+    try:
+        items = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise ChecksError(f"not valid JSON, line {error.lineno}") from error
+    if not isinstance(items, list):
+        raise ChecksError("top level must be a list")
+    checks = []
+    for number, item in enumerate(items, start=1):
+        try:
+            checks.append(check_from_dict(item))
+        except ValueError as error:
+            raise ChecksError(f"item {number}: {error}") from error
+    return checks
+
+
+def load_checks(path):
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError as error:
+        raise ChecksError("file not found") from error
+    return parse_checks(text)
+```
+
+`uptime/report.py` does the calculating and the formatting. It reads no file and prints nothing.
+
+```python
+from uptime.models import Summary
+
+TARGET = 0.99
+
+
+def summarize(checks):
+    by_service = {}
+    for check in checks:
+        if check.service not in by_service:
+            by_service[check.service] = Summary(check.service)
+        by_service[check.service].add(check)
+    return [by_service[name] for name in sorted(by_service)]
+
+
+def below(summaries, target=TARGET):
+    return [s.service for s in summaries if s.availability() < target]
+
+
+def render(summaries, target=TARGET):
+    lines = []
+    for s in summaries:
+        lines.append(
+            f"{s.service} {s.up}/{s.checks} up "
+            f"({s.availability():.1%}), slowest {s.slowest_ms} ms"
+        )
+    names = below(summaries, target)
+    lines.append(f"Below {target:.1%}: {', '.join(names) or 'none'}")
+    return lines
+
+
+def to_dict(summaries, target=TARGET):
+    services = []
+    for s in summaries:
+        services.append(
+            {
+                "service": s.service,
+                "checks": s.checks,
+                "up": s.up,
+                "availability": round(s.availability(), 4),
+                "slowest_ms": s.slowest_ms,
+            }
+        )
+    return {
+        "target": target,
+        "services": services,
+        "below": below(summaries, target),
+    }
+```
+
+`uptime/cli.py` is the only module that touches the outside world.
+
+```python
+import json
+from pathlib import Path
+
+from uptime.loader import ChecksError, load_checks
+from uptime.report import render, summarize, to_dict
+
+
+def main(argv):
+    if len(argv) != 2:
+        print("usage: python -m uptime CHECKS REPORT")
+        return 2
+    source = Path(argv[0])
+    target = Path(argv[1])
+    try:
+        checks = load_checks(source)
+    except ChecksError as error:
+        print(f"Cannot use {source.name}: {error}")
+        return 1
+    summaries = summarize(checks)
+    for line in render(summaries):
+        print(line)
+    text = json.dumps(to_dict(summaries), indent=2) + "\n"
+    target.write_text(text, encoding="utf-8")
+    print("Wrote", target.name)
+    return 0
+```
+
+```python
+import sys
+
+from uptime.cli import main
+
+sys.exit(main(sys.argv[1:]))
+```
+
+**Why it’s shaped this way.**
+
+- **`Check` is a dataclass that validates itself**, as chapter 9’s `Service` did, so a bad check can’t exist however it’s built. That’s why its rules are tested without any JSON. `loader.py` adds only what belongs to this file format: the three keys, the list at the top level, and the item number.
+- **`Summary` is a dataclass with an `add` method.** Its fields change by one rule, so the rule is written next to them. `summarize` holds one `Summary` for each service in a dict keyed by name, because the names come from the data. That’s chapter 4’s grouping pattern, and the sorted list it returns is what everything after it uses.
+- **`ChecksError` is the program’s own exception type.** Chapter 9’s optional section showed how: a class with a docstring that inherits from `Exception`. It lets `main` catch exactly “this file can’t be used” and nothing else, so a `TypeError` from a bug keeps its traceback. `raise … from error` keeps the original reason attached, as in chapter 8. Raising `ValueError` throughout would also meet the rubric, as long as `main` catches nothing wider.
+- **`main` takes its arguments as a list and returns a number.** That’s what makes it testable: a test calls `main([...])`, with no command line and no `sys.exit`. `__main__.py` is the three lines that can’t be tested that way, so it’s kept to three lines.
+- **Nothing is written until everything is valid.** The report is built in memory and written in one call at the end. A bad file can’t leave half a report behind.
+- **`render` returns lines and `main` prints them.** A function that returns can be compared with `==`. A function that prints needs `capsys`.
+
+</details>
+
+<details>
+<summary>Reference solution · the tests</summary>
+
+Four test files, one for each module, and 36 tests.
+
+```python
+import pytest
+
+from uptime.models import Check, Summary
+
+
+def test_a_good_check_keeps_its_values():
+    check = Check("auth", True, 120)
+    assert (check.service, check.ok, check.ms) == ("auth", True, 120)
+
+
+@pytest.mark.parametrize(
+    "service, ok, ms, message",
+    [
+        ("", True, 1, "service must be text and not empty"),
+        (7, True, 1, "service must be text and not empty"),
+        ("auth", "yes", 1, "ok must be true or false"),
+        ("auth", 1, 1, "ok must be true or false"),
+        ("auth", True, -1, "ms must be a whole number, 0 or more"),
+        ("auth", True, 1.5, "ms must be a whole number, 0 or more"),
+        ("auth", True, True, "ms must be a whole number, 0 or more"),
+    ],
+)
+def test_a_bad_check_is_refused(service, ok, ms, message):
+    with pytest.raises(ValueError, match=message):
+        Check(service, ok, ms)
+
+
+def test_zero_ms_is_allowed():
+    assert Check("auth", True, 0).ms == 0
+
+
+def test_summary_counts_and_keeps_the_slowest():
+    summary = Summary("auth")
+    summary.add(Check("auth", True, 120))
+    summary.add(Check("auth", False, 3000))
+    summary.add(Check("auth", True, 140))
+    assert summary == Summary("auth", checks=3, up=2, slowest_ms=3000)
+    assert summary.availability() == pytest.approx(2 / 3)
+
+
+def test_summary_without_checks_has_zero_availability():
+    assert Summary("auth").availability() == 0.0
+```
+
+```python
+import pytest
+
+from uptime.loader import ChecksError, load_checks, parse_checks
+from uptime.models import Check
+
+
+def test_parse_checks_builds_objects_in_order():
+    text = """[
+        {"service": "auth", "ok": true, "ms": 120},
+        {"service": "tasks", "ok": false, "ms": 80, "region": "eu"}
+    ]"""
+    assert parse_checks(text) == [
+        Check("auth", True, 120),
+        Check("tasks", False, 80),
+    ]
+
+
+def test_an_empty_list_is_valid():
+    assert parse_checks("[]") == []
+
+
+@pytest.mark.parametrize(
+    "text, message",
+    [
+        ('[{"service": "auth",', "not valid JSON, line 1"),
+        ('{"service": "auth"}', "top level must be a list"),
+        ('["auth"]', "item 1: a check must be an object"),
+        ('[{"service": "a", "ok": true}]', "item 1: missing key: ms"),
+        (
+            '[{"service": "a", "ok": true, "ms": 1},'
+            ' {"service": "a", "ok": "yes", "ms": 1}]',
+            "item 2: ok must be true or false",
+        ),
+    ],
+)
+def test_bad_text_is_refused_with_a_reason(text, message):
+    with pytest.raises(ChecksError, match=message):
+        parse_checks(text)
+
+
+def test_load_checks_reads_a_file(tmp_path):
+    path = tmp_path / "checks.json"
+    text = '[{"service": "a", "ok": true, "ms": 5}]'
+    path.write_text(text, encoding="utf-8")
+    assert load_checks(path) == [Check("a", True, 5)]
+
+
+def test_a_missing_file_is_a_checks_error(tmp_path):
+    with pytest.raises(ChecksError, match="file not found"):
+        load_checks(tmp_path / "none.json")
+```
+
+```python
+import pytest
+
+from uptime.models import Check, Summary
+from uptime.report import below, render, summarize, to_dict
+
+
+@pytest.fixture
+def checks():
+    return [
+        Check("tasks", True, 80),
+        Check("auth", True, 120),
+        Check("auth", False, 3000),
+        Check("tasks", True, 95),
+    ]
+
+
+def test_summarize_groups_by_service_in_name_order(checks):
+    assert summarize(checks) == [
+        Summary("auth", checks=2, up=1, slowest_ms=3000),
+        Summary("tasks", checks=2, up=2, slowest_ms=95),
+    ]
+
+
+def test_summarize_of_nothing_is_empty():
+    assert summarize([]) == []
+
+
+def test_summarize_leaves_its_input_alone(checks):
+    before = list(checks)
+    summarize(checks)
+    assert checks == before
+
+
+@pytest.mark.parametrize(
+    "up, total, expected",
+    [
+        (99, 100, []),
+        (989, 1000, ["auth"]),
+        (0, 1, ["auth"]),
+    ],
+)
+def test_below_uses_a_strict_comparison(up, total, expected):
+    summary = Summary("auth", checks=total, up=up)
+    assert below([summary]) == expected
+
+
+def test_render_lists_each_service_then_the_ones_below(checks):
+    assert render(summarize(checks)) == [
+        "auth 1/2 up (50.0%), slowest 3000 ms",
+        "tasks 2/2 up (100.0%), slowest 95 ms",
+        "Below 99.0%: auth",
+    ]
+
+
+def test_render_says_none_when_all_are_up():
+    summaries = summarize([Check("auth", True, 1)])
+    assert render(summaries)[-1] == "Below 99.0%: none"
+
+
+def test_to_dict_is_ready_for_json(checks):
+    assert to_dict(summarize(checks)) == {
+        "target": 0.99,
+        "services": [
+            {
+                "service": "auth",
+                "checks": 2,
+                "up": 1,
+                "availability": 0.5,
+                "slowest_ms": 3000,
+            },
+            {
+                "service": "tasks",
+                "checks": 2,
+                "up": 2,
+                "availability": 1.0,
+                "slowest_ms": 95,
+            },
+        ],
+        "below": ["auth"],
+    }
+
+
+def test_to_dict_rounds_availability_to_four_places():
+    summary = Summary("auth", checks=3, up=2)
+    report = to_dict([summary])
+    assert report["services"][0]["availability"] == 0.6667
+```
+
+```python
+import json
+
+import pytest
+
+from uptime.cli import main
+
+GOOD = """[
+    {"service": "auth", "ok": true, "ms": 120},
+    {"service": "auth", "ok": false, "ms": 300}
+]"""
+BAD = '[{"service": "auth", "ok": 1, "ms": 5}]'
+
+
+@pytest.fixture
+def source(tmp_path):
+    path = tmp_path / "checks.json"
+    path.write_text(GOOD, encoding="utf-8")
+    return path
+
+
+def test_a_good_run_prints_and_writes(source, tmp_path, capsys):
+    target = tmp_path / "report.json"
+    assert main([str(source), str(target)]) == 0
+    assert capsys.readouterr().out == (
+        "auth 1/2 up (50.0%), slowest 300 ms\n"
+        "Below 99.0%: auth\n"
+        "Wrote report.json\n"
+    )
+    report = json.loads(target.read_text(encoding="utf-8"))
+    assert report["below"] == ["auth"]
+    assert report["services"][0]["availability"] == 0.5
+
+
+def test_a_bad_file_stops_and_writes_nothing(tmp_path, capsys):
+    source = tmp_path / "checks.json"
+    source.write_text(BAD, encoding="utf-8")
+    target = tmp_path / "report.json"
+    assert main([str(source), str(target)]) == 1
+    out = capsys.readouterr().out
+    assert out == "Cannot use checks.json: item 1: ok must be true or false\n"
+    assert not target.exists()
+
+
+def test_a_missing_file_stops_with_status_1(tmp_path, capsys):
+    code = main([str(tmp_path / "none.json"), str(tmp_path / "report.json")])
+    assert code == 1
+    assert capsys.readouterr().out == "Cannot use none.json: file not found\n"
+
+
+@pytest.mark.parametrize("argv", [[], ["checks.json"], ["a", "b", "c"]])
+def test_wrong_arguments_print_usage(argv, capsys):
+    assert main(argv) == 2
+    assert capsys.readouterr().out.startswith("usage:")
+```
+
+```text
+(.venv) $ python -m pytest
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/dev/uptime
+collected 36 items
+
+tests/test_cli.py ......                                                 [ 16%]
+tests/test_loader.py .........                                           [ 41%]
+tests/test_models.py ...........                                         [ 72%]
+tests/test_report.py ..........                                          [100%]
+
+============================== 36 passed in 0.04s ==============================
+```
+
+**What to notice.**
+
+- **Most tests need no file.** 31 of the 36 build their input in a line or two. Five ask for `tmp_path`, three in `test_cli.py` and two in `test_loader.py`, because only those are about files.
+- **Each refusal is a row.** Seven for `Check`, five for the text of a file. When the brief gains a rule, a row is added.
+- **The boundary has its own table.** 99 of 100 is exactly the target and isn’t below. 989 of 1000 is just under. That’s the row that catches `<=`.
+- **Dataclass equality does the comparing.** `summarize(checks) == [Summary(...), Summary(...)]` checks every field of every summary in one assertion, and pytest shows which field differs when it fails.
+- **`test_cli.py` checks three results of one run**: the status, the printed lines and the file. The bad-file test also checks that **no** file appeared.
+- **The last test in `test_report.py` was added late.** When the changes in the table were tried against this solution, rounding to one place left every test passing: the only availabilities in the tests were 0.5 and 1.0, which round to themselves. The check found a gap in the reference tests, and a test with 2 of 3 filled it. That’s what the table is for.
+
+</details>
+
+**When you’ve finished.** You can read a Python program you didn’t write, find out why it’s wrong, fix the cause and prove the fix. You can build a small one that takes outside data seriously, in files that each do one thing, with tests another person can run. Those are the skills the Backend Engineering subject assumes on its first page. Python for Backend Work continues from here.

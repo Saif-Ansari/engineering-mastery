@@ -1,0 +1,214 @@
+`groups` in `events.py` had to answer one question again and again: “where is the pile for this service?” A list can’t answer that without checking every item. A **dictionary** can. It stores pairs, a **key** and the **value** that belongs to it, and it finds the value when you give it the key.
+
+Think of a contact list. You look up a name and get a number. You don’t care which position the entry is in.
+
+You write a dictionary with curly brackets, a colon between each key and its value. Python programmers usually say **dict**.
+
+```python
+event = {
+    "id": "e1",
+    "service": "auth",
+    "kind": "timeout",
+}
+
+print(event["service"])
+event["kind"] = "error"
+event["region"] = "eu"
+print(event)
+print(len(event))
+```
+
+**Predict the three outputs.** Line 8 uses a key that exists. Line 9 uses one that doesn’t.
+
+```text
+$ python3 event.py
+auth
+{'id': 'e1', 'service': 'auth', 'kind': 'error', 'region': 'eu'}
+4
+```
+
+Square brackets with a key read a value. Assigning to a key replaces the value if the key exists and creates the pair if it doesn’t. So a dict is mutable, like a list. A key appears only once: line 8 replaced `timeout`, it didn’t add a second `kind`.
+
+This is the same three facts as the tuple from the last section. Now each fact has a name. This is also the shape JSON takes, which is why you’ll meet dicts in almost every backend program.
+
+**Reading a key that isn’t there is an error.** This is the dict behaviour that surprises JavaScript developers most often.
+
+```text
+>>> owners = {"auth": "team-a"}
+>>> owners["tasks"] = "team-b"
+>>> owners["billing"]
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+KeyError: 'billing'
+```
+
+`KeyError` means “I looked for this key and it isn’t here”. The message is the key itself. JavaScript would have given you `undefined` and failed somewhere later. Notice the difference: assigning to a missing key creates it, and reading a missing key fails.
+
+You have two ways to deal with a key that may be missing.
+
+```text
+>>> "billing" in owners
+False
+>>> owners.get("billing")
+>>> print(owners.get("billing"))
+None
+>>> owners.get("billing", "nobody")
+'nobody'
+>>> owners.get("auth", "nobody")
+'team-a'
+```
+
+- **Ask first with `in`.** For a dict, `in` checks the keys. Then choose a path with `if`.
+- **Use `.get`.** It returns the value when the key exists. When it doesn’t, it returns `None`, or the fallback you pass as a second value. The prompt shows nothing for `None`, which is why the second line seems to print nothing.
+
+`in` never looks at the values.
+
+```text
+>>> "team-a" in owners
+False
+>>> "team-a" in owners.values()
+True
+```
+
+**Which one should you use?** It depends on what a missing key means.
+
+- The key is optional, and there’s a sensible fallback. Use `.get` with that fallback.
+- The key must be there, and its absence is a bug. Use square brackets and let the `KeyError` tell you. A clear error at the right line is better than a `None` that passes through ten more lines.
+
+`.get` can hide a typing mistake.
+
+```text
+>>> event = {"id": "e1", "service": "auth"}
+>>> print(event.get("serivce"))
+None
+>>> event["serivce"]
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+KeyError: 'serivce'
+```
+
+Both lines contain the same typo. Only the second one tells you.
+
+**Counting with a dict.** How many times did each kind of problem occur? Use the kinds as keys and the counts as values.
+
+```python
+kinds = [
+    "timeout", "error", "error",
+    "restart", "error",
+]
+
+counts = {}
+for kind in kinds:
+    counts[kind] = counts.get(kind, 0) + 1
+
+print(counts)
+```
+
+```text
+$ python3 count.py
+{'timeout': 1, 'error': 3, 'restart': 1}
+```
+
+Read line 8 from the right. Get the count so far, or 0 if this kind is new. Add 1. Store it under the kind. The shorter `counts[kind] += 1` looks tempting, and fails on the very first item.
+
+```text
+$ python3 count.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/count.py", line 8, in <module>
+    counts[kind] += 1
+    ~~~~~~^^^^^^
+KeyError: 'timeout'
+```
+
+`+=` has to read the old value before it can add to it, and there’s no old value yet.
+
+**Grouping with a dict.** `events.py` needed a pile per service. The pattern is the same with a list as the starting value.
+
+```python
+    if service not in groups:
+        groups[service] = []
+    groups[service].append(kind)
+```
+
+The first time a service appears, it gets an empty list. After that, the key exists and the kind is appended to the list stored there. `groups[service]` is a list, so everything from the list section applies to it.
+
+You’ll meet a one-line version of this in other people’s code.
+
+```text
+>>> groups = {}
+>>> groups.setdefault("auth", []).append("timeout")
+>>> groups.setdefault("auth", []).append("restart")
+>>> groups
+{'auth': ['timeout', 'restart']}
+```
+
+`setdefault` returns the value for the key, and stores the fallback first if the key is missing. It does the same job as the three lines above. Use whichever you can read without stopping. The standard library also has `defaultdict` and `Counter` for these two patterns. They need an `import`, which chapter 7 covers.
+
+**Looping.** A `for` loop over a dict gives the keys. `.items()` gives key and value as a pair, ready to unpack. `.values()` gives only the values.
+
+```python
+counts = {"timeout": 1, "error": 3}
+
+for kind in counts:
+    print(kind)
+
+for kind, count in counts.items():
+    print(f"{kind}: {count}")
+
+print(sum(counts.values()), "in total")
+```
+
+```text
+$ python3 loop_dict.py
+timeout
+error
+timeout: 1
+error: 3
+4 in total
+```
+
+`sum` adds up a collection of numbers.
+
+**A dict remembers the order in which keys were added.** That’s why the report listed `auth`, then `tasks`, then `billing`: the order in which each service was first seen. The language has guaranteed this since Python 3.7, so you can rely on it.
+
+```text
+>>> counts = {"timeout": 1, "error": 3}
+>>> counts["restart"] = 1
+>>> counts["timeout"] = 5
+>>> counts
+{'timeout': 5, 'error': 3, 'restart': 1}
+>>> del counts["timeout"]
+>>> counts["timeout"] = 5
+>>> counts
+{'error': 3, 'restart': 1, 'timeout': 5}
+```
+
+Changing the value of an existing key keeps its place. Deleting a key and adding it again puts it at the end. `del` removes a pair and raises `KeyError` if the key is missing. `counts.pop("deploy", 0)` removes a key if it’s there and returns the fallback if it isn’t.
+
+**What can be a key?** Text, numbers and tuples. A list can’t.
+
+```text
+>>> {["auth", "timeout"]: 2}
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+TypeError: unhashable type: 'list'
+>>> counts = {("auth", "timeout"): 2}
+>>> counts[("auth", "timeout")]
+2
+```
+
+To find a key quickly, Python works out a number from the key’s contents and uses it to decide where the pair is stored. That number is called a **hash**. If the contents could change later, the number would change too and the pair could never be found again. So only values that can’t change may be keys. “Unhashable” means “this kind of value can change, so I can’t use it here”. A tuple is fine, and a tuple key is how you count by two things at once, such as service and kind.
+
+**From JavaScript.**
+
+| JavaScript | Python |
+| --- | --- |
+| `event.service` or `event["service"]` | `event["service"]` only |
+| A missing key gives `undefined` | A missing key raises `KeyError` |
+| `event.region ?? "unknown"` | `event.get("region", "unknown")` |
+| `"service" in event` | `"service" in event` |
+| `Object.entries(event)` | `event.items()` |
+| Object keys become text, so `1` and `"1"` are one key | `1` and `"1"` are two different keys |
+| `{}` counts as true in a condition | An empty dict counts as false |
+
+There’s no dot access. `event.service` on a dict is an `AttributeError`. A dict is closest to a JavaScript `Map` in behaviour and closest to an object literal in how it’s written.

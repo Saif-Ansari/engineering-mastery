@@ -1,0 +1,162 @@
+A field can have a default, written with an equals sign after the type. It becomes an optional argument of the written `__init__`.
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Service:
+    name: str
+    requests: int = 0
+    failed: int = 0
+
+
+print(Service("search"))
+print(Service("auth", 240, 18))
+print(Service("tasks", failed=12, requests=1200))
+```
+
+```text
+$ python3 defaults.py
+Service(name='search', requests=0, failed=0)
+Service(name='auth', requests=240, failed=18)
+Service(name='tasks', requests=1200, failed=12)
+```
+
+The fields become parameters in the order they’re written, so chapter 5’s rule applies: fields without a default come first.
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Service:
+    name: str
+    requests: int = 0
+    failed: int
+```
+
+```text
+$ python3 order.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/order.py", line 4, in <module>
+    @dataclass
+     ^^^^^^^^^
+  ...
+TypeError: non-default argument 'failed' follows default argument
+```
+
+No object was being made. The error comes from the decorator, at the moment the class is defined, so a file with this mistake can’t even be imported. The `...` stands for lines from inside the `dataclasses` module. Later versions, such as 3.14, add the name of the earlier field to the end of the message.
+
+**Now a field that holds a list.** Each service should carry its own tags, and most have none, so an empty list looks like the natural default.
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Service:
+    name: str
+    tags: list[str] = []
+```
+
+**Predict before you run it.** You’ve met this line twice: as a default argument in chapter 5 and as a class attribute four sections ago. Both times one list ended up shared.
+
+```text
+$ python3 tags.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/tags.py", line 4, in <module>
+    @dataclass
+     ^^^^^^^^^
+  ...
+ValueError: mutable default <class 'list'> for field tags is not allowed: use default_factory
+```
+
+`dataclass` knows this problem and refuses to define the class. It does the same for a dict and a set. The message also names the fix.
+
+**`default_factory`.** A factory is a function that makes things. You give the field a function, and the written `__init__` calls it each time an object is made without that argument.
+
+```python
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Service:
+    name: str
+    tags: list[str] = field(default_factory=list)
+
+
+auth = Service("auth")
+tasks = Service("tasks")
+auth.tags.append("critical")
+print(auth)
+print(tasks)
+print(auth.tags is tasks.tags)
+print(Service("search", ["new"]))
+```
+
+```text
+$ python3 tags.py
+Service(name='auth', tags=['critical'])
+Service(name='tasks', tags=[])
+False
+Service(name='search', tags=['new'])
+```
+
+`field` is a second import from `dataclasses`, used when a field needs more than a plain value. `list` is the built-in you know: called with no arguments, `list()` returns a new empty list. So each service made without tags gets a list of its own, and a caller who supplies a list still can.
+
+Write `default_factory=list`, with no parentheses. You’re handing over the function for later use. With `list()` you’d hand over one finished list, and the first object made would fail with `TypeError: 'list' object is not callable`.
+
+For an empty dict the factory is `dict`, and for a set it’s `set`. For anything else, write a small function that returns the starting value.
+
+```python
+from dataclasses import dataclass, field
+
+
+def starting_tags():
+    return ["new"]
+
+
+@dataclass
+class Service:
+    name: str
+    tags: list[str] = field(default_factory=starting_tags)
+
+
+print(Service("auth"))
+```
+
+```text
+$ python3 start.py
+Service(name='auth', tags=['new'])
+```
+
+**The same fix in a plain class** is the one from chapter 5: default to `None`, and build the list inside `__init__`.
+
+```python
+class Service:
+    def __init__(self, name, tags=None):
+        self.name = name
+        self.tags = [] if tags is None else tags
+```
+
+**What the refusal doesn’t cover.** `dataclass` only inspects the default. It can’t see what callers pass.
+
+```python
+common = ["critical"]
+auth = Service("auth", common)
+tasks = Service("tasks", common)
+auth.tags.append("paged")
+print(tasks.tags)
+```
+
+```text
+$ python3 tags.py
+['critical', 'paged']
+```
+
+Two objects were handed one list, and each stored the list itself. This is chapter 6: an object keeps what it’s given and makes no copy. When a class must own its list, copy it on the way in, with `self.tags = list(self.tags)` in `__post_init__`.
+
+The refusal is also narrow in another way. It triggers on a list, a dict, a set and other values that can’t be dict keys. An instance of one of your own classes passes the test, and as a default it would be shared in exactly the same way. The rule to remember is the general one from chapter 5: a default is made once. If it can be changed in place, use a factory.
+
+**From JavaScript.** A class field written `tags = []` and a default parameter written `tags = []` both run again for every object and every call, so JavaScript never needed a name for this. In Python a default is one stored value, and `default_factory` is how you ask for a new one each time.

@@ -1,0 +1,209 @@
+One morning is left. On Thursday the script emptied `summary.json`, wrote part of the new contents, and reached a value JSON can’t hold. The dashboard was left with half a file.
+
+The cause is the order of events. Opening with `"w"` destroys the old contents first. The new contents then arrive in pieces. Anything that goes wrong in between leaves the file in a state that’s neither old nor new. And an error isn’t the only way to stop halfway: the machine can lose power, the process can be killed, the disk can fill.
+
+**First fix: do the risky part before you touch the file.** `json.dump` converts and writes as it goes. `json.dumps` converts everything first and gives you a string. If the conversion fails, no file has been opened.
+
+```python
+import json
+from datetime import date
+
+summary = {"date": "2026-12-28", "checked": date.today()}
+text = json.dumps(summary)
+with open("summary.json", "w", encoding="utf-8") as file:
+    file.write(text)
+```
+
+```text
+$ python3 save.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/save.py", line 5, in <module>
+    text = json.dumps(summary)
+           ^^^^^^^^^^^^^^^^^^^
+  ...
+TypeError: Object of type date is not JSON serializable
+$ cat summary.json
+{"date": "2026-12-27", "over": ["auth"]}
+```
+
+The same bug, and yesterday’s summary is untouched. The error came on line 5, and the `open` on line 6 never ran.
+
+That deals with conversion errors. It doesn’t deal with a crash during the write itself, or with a reader that opens the file at the wrong moment.
+
+**Second fix: write a new file beside the old one, then swap.**
+
+```python
+import json
+from pathlib import Path
+
+TARGET = Path(__file__).parent / "summary.json"
+
+
+def save(summary, path):
+    text = json.dumps(summary, indent=2) + "\n"
+    temp = path.with_suffix(".tmp")
+    temp.write_text(text, encoding="utf-8")
+    temp.replace(path)
+
+
+save({"date": "2026-12-28", "over": ["auth", "search"]}, TARGET)
+print(sorted(p.name for p in TARGET.parent.glob("summary.*")))
+```
+
+```text
+$ python3 save.py
+['summary.json']
+$ cat summary.json
+{
+  "date": "2026-12-28",
+  "over": [
+    "auth",
+    "search"
+  ]
+}
+```
+
+Four lines do the saving.
+
+1. Build the complete text in memory. A conversion error stops here.
+2. Work out a temporary name next to the real one: `summary.tmp`.
+3. Write all of the text to the temporary file. During this step, `summary.json` is still the complete old version.
+4. `replace` renames the temporary file onto the real name. The old file is gone and the new one is in its place.
+
+The rename is the key step. On Linux and macOS the operating system carries out a rename as a single step, so there’s no moment at which `summary.json` is partly written. Python’s documentation makes that promise for those systems. On Windows the same call is still the safest way to swap a file, without the same written guarantee. A reader gets the complete old file or the complete new one. A step that can’t be seen half-done is called **atomic**. If the program dies during step 3, the real file was never touched. The worst that’s left behind is a leftover `summary.tmp`, which the next run overwrites.
+
+Two conditions come with it. The temporary file must be in the same folder as the target, because the single-step promise holds only when both names are on the same disk, and that’s why the code builds the name from the target’s own path. And the text ends with `"\n"` because tools that show or compare text files expect a final newline. In a real terminal, the first script’s `cat` output runs into the next prompt because that newline is missing.
+
+**The finished job.** Everything in this chapter, in one file.
+
+```python
+import json
+import sys
+from pathlib import Path
+
+BUDGET = 0.05
+HERE = Path(__file__).parent
+SOURCE = HERE / "report.json"
+TARGET = HERE / "summary.json"
+
+
+def load_report(path):
+    with open(path, encoding="utf-8") as file:
+        return json.load(file)
+
+
+def check_service(service, where):
+    if not isinstance(service, dict):
+        raise ValueError(f"{where} must be an object")
+    if not isinstance(service.get("name"), str):
+        raise ValueError(f"{where}.name must be text")
+    for key in ("requests", "failed"):
+        if type(service.get(key)) is not int:
+            field = f"{where}.{key}"
+            raise ValueError(f"{field} must be a whole number")
+
+
+def check_shape(report):
+    if not isinstance(report, dict):
+        raise ValueError("top level must be an object")
+    for key in ("date", "services"):
+        if key not in report:
+            raise ValueError(f"missing key: {key}")
+    if not isinstance(report["date"], str):
+        raise ValueError("date must be text")
+    services = report["services"]
+    if not isinstance(services, list) or not services:
+        raise ValueError("services must be a non-empty list")
+    for i, service in enumerate(services):
+        check_service(service, f"services[{i}]")
+
+
+def over_budget(services, budget):
+    return [
+        s["name"]
+        for s in services
+        if s["requests"] and s["failed"] / s["requests"] > budget
+    ]
+
+
+def save(summary, path):
+    text = json.dumps(summary, indent=2) + "\n"
+    temp = path.with_suffix(".tmp")
+    temp.write_text(text, encoding="utf-8")
+    temp.replace(path)
+
+
+def main():
+    try:
+        report = load_report(SOURCE)
+        check_shape(report)
+    except FileNotFoundError:
+        print("No report yet:", SOURCE.name)
+        return 1
+    except json.JSONDecodeError as error:
+        print("Report is not valid JSON:", error)
+        return 1
+    except ValueError as error:
+        print("Report has the wrong shape:", error)
+        return 1
+    over = over_budget(report["services"], BUDGET)
+    save({"date": report["date"], "over": over}, TARGET)
+    print("Over budget:", over)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+Read `main` first. It’s the only function with a `try`, because it’s the only one that knows what a bad report means for this job. `load_report`, `check_shape` and `save` do one thing each and let their errors go.
+
+- **Three `except` lines, three plans, most specific first.** `json.JSONDecodeError` is above `ValueError`. Swap them and every half-written file is reported as a wrong shape.
+- **The `try` covers two lines.** The arithmetic and the save are outside it. If `over_budget` has a bug, you get a traceback, not a message blaming the report.
+- **A `return` inside `with` is fine.** In `load_report` the file is closed on the way out.
+- **`s["requests"] and …`** skips a service with no requests, the zero-division guard from chapter 3 written as a condition.
+- **Every failure returns 1.** The scheduler sees it, and the summary on disk is still the last good one, carrying its own date.
+
+The good night, then the three bad ones from the start of the chapter.
+
+```text
+$ python3 nightly.py
+Over budget: ['auth', 'search']
+$ echo $?
+0
+```
+
+```text
+$ python3 nightly.py
+No report yet: report.json
+$ echo $?
+1
+$ cat summary.json
+{"date": "2026-12-27", "over": ["auth"]}
+```
+
+```text
+$ python3 nightly.py
+Report is not valid JSON: Unterminated string starting at: line 5 column 23 (char 117)
+$ echo $?
+1
+```
+
+```text
+$ python3 nightly.py
+Report has the wrong shape: missing key: services
+$ echo $?
+1
+```
+
+And started from another folder, it still finds its files.
+
+```text
+$ cd ..
+$ python3 nightly/nightly.py
+Over budget: ['auth', 'search']
+```
+
+**What it deliberately doesn’t catch.** A report that exists and can’t be read raises `PermissionError`. A full disk raises `OSError` during the save. A bug raises whatever it raises. None of those has a plan here, so each one ends the job with a full traceback and status 1. That’s the correct result for an error nobody planned for. The script handles the three failures it expects and lets every other error stop the program with a traceback.
+
+**From JavaScript.** The same pattern is `fs.writeFileSync(temp, text)` followed by `fs.renameSync(temp, target)`. And `sys.exit(main())` does the job of setting `process.exitCode`.

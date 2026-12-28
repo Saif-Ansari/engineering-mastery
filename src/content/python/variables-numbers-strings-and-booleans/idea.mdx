@@ -1,0 +1,27 @@
+In chapter 1 you counted failed responses. A count alone doesn’t tell you much. Eighteen failures out of twenty requests is an outage. Eighteen out of a million is a normal day.
+
+So the task service team sets a rule. If more than 5% of requests fail, the service is unhealthy and the engineer on duty gets an alert. This hour the service handled 240 requests and 18 of them failed. Should the alert be sent?
+
+To answer that, a program has to do four small jobs. It has to remember a few facts. It has to divide one number by another. It has to build a readable sentence. And it has to answer a yes-or-no question. Those four jobs are this chapter.
+
+Here is the program. Save it as `report.py`.
+
+```python
+service = "task-api"
+total = 240
+failed = 18
+budget = 0.05
+
+error_rate = failed / total
+healthy = error_rate <= budget
+
+print(f"{service}: {failed} of {total} requests failed")
+print(f"Error rate: {error_rate:.1%}")
+print("Healthy:", healthy)
+```
+
+Most of it reads like a note to yourself. The top four lines write down facts. The next two work something out. The last three report.
+
+Two things are new. The `f` in front of a quote lets you put a value into text by writing its name in braces. And `:.1%` inside the braces is an instruction for how to show the number. Guess what it does.
+
+**Predict before you go on.** Write down the three lines this prints. Work out 18 divided by 240 first. Then decide what the last line shows for a yes-or-no answer.

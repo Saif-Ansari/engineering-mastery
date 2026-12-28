@@ -1,0 +1,113 @@
+A call has to connect each value to a parameter. Python has two ways to do it. Try them at the prompt with a three-parameter function.
+
+```text
+>>> def report(name, failures, requests):
+...     rate = failures / requests
+...     return f"{name} {rate:.1%}"
+...
+>>> report("auth", 18, 240)
+'auth 7.5%'
+>>> report("auth", 240, 18)
+'auth 1333.3%'
+```
+
+**By position.** The first value goes to the first parameter, the second to the second, and so on. These are **positional arguments**. The second call has the two numbers the wrong way round. Python can’t know that. Both are whole numbers, so it divides 240 by 18 and reports an error rate of 1333.3% without any complaint.
+
+**By name.** Write the parameter’s name, an equals sign and the value. These are **keyword arguments**.
+
+```text
+>>> report("auth", requests=240, failures=18)
+'auth 7.5%'
+>>> report(requests=240, name="auth", failures=18)
+'auth 7.5%'
+```
+
+With names, the order no longer matters, and the call explains itself. Use position when the meaning is obvious, such as a single argument or a natural order. Use names when two arguments have the same type and could be swapped, and for anything like a flag or a limit. `report("auth", failures=18, requests=240)` can’t be misread.
+
+You’ve already used keyword arguments. `sorted(codes, reverse=True)` in chapter 4 was one. `print` has two worth knowing: `print("auth", "ok", sep=" | ")` shows `auth | ok`, and `end=""` stops `print` from finishing with a new line.
+
+**The count must be right.** Python checks every call against the definition. Each of these stops with a `TypeError` before the body runs.
+
+```text
+>>> report("auth", 18)
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+TypeError: report() missing 1 required positional argument: 'requests'
+>>> report("auth", 18, 240, 0.05)
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+TypeError: report() takes 3 positional arguments but 4 were given
+>>> report("auth", 18, request=240)
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+TypeError: report() got an unexpected keyword argument 'request'
+>>> report("auth", 18, name="tasks")
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+TypeError: report() got multiple values for argument 'name'
+```
+
+| Message | What happened |
+| --- | --- |
+| `missing 1 required positional argument: 'requests'` | Too few values. The message names the parameter that got nothing |
+| `takes 3 positional arguments but 4 were given` | Too many values |
+| `got an unexpected keyword argument 'request'` | No parameter has that name. Usually a typing mistake. Newer versions of Python add a suggestion |
+| `got multiple values for argument 'name'` | A parameter was filled by position and then again by name |
+
+These messages are worth reading closely. Each one names the function and tells you which side is wrong: the count, or a name.
+
+**Positional first, then keyword.** In one call you can mix both styles, as long as every positional argument comes before the first keyword argument.
+
+```text
+>>> report("auth", failures=18, 240)
+  File "<stdin>", line 1
+    report("auth", failures=18, 240)
+                                   ^
+SyntaxError: positional argument follows keyword argument
+```
+
+It’s a `SyntaxError`, so in a file nothing would run at all.
+
+**Three things you’ll meet in other people’s code.** You don’t need to write these yet. You do need to recognise them in a definition.
+
+```python
+def page(name, *, urgent=False):
+    return f"page {name} urgent={urgent}"
+
+
+def total(*numbers):
+    return sum(numbers)
+
+
+def describe(name, **details):
+    return f"{name} {details}"
+
+
+print(page("auth", urgent=True))
+print(total(18, 12, 3))
+print(describe("auth", region="eu", tier=1))
+```
+
+```text
+$ python3 star.py
+page auth urgent=True
+33
+auth {'region': 'eu', 'tier': 1}
+```
+
+- **A bare `*`** means “everything after this must be passed by name”. `page("auth", True)` is refused with `TypeError: page() takes 1 positional argument but 2 were given`. Authors use it so that nobody writes a call with an unexplained `True` in it.
+- **`*numbers`** collects any number of extra positional arguments into a tuple. `print` works this way, which is why it accepts as many values as you give it.
+- **`**details`** collects any extra keyword arguments into a dict.
+
+The names `*args` and `**kwargs` are the traditional spellings of the last two. When you see them, read “any further positional arguments” and “any further keyword arguments”.
+
+**From JavaScript.**
+
+| JavaScript | Python |
+| --- | --- |
+| A missing argument becomes `undefined` | A missing argument raises `TypeError` |
+| Extra arguments are ignored | Extra arguments raise `TypeError` |
+| No keyword arguments. An options object is used instead: `report({ name, failures })` | Any parameter can be passed by name: `report(name="auth", failures=18, requests=240)` |
+| `...numbers` collects the rest into an array | `*numbers` collects the rest into a tuple |
+
+A Python call is checked much more strictly than a JavaScript one. You’ll see more `TypeError`s on the first run, and fewer values that are quietly `undefined`.

@@ -1,0 +1,25 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Three teammates ran the tests and were misled by what they saw. Nothing crashed in the way they expected. For each one, decide before you choose it: which rule from this chapter explains it, and what would you run or read first? This is a simulation. Each result was copied from a real run.
+
+<ScenarioLab title="What went wrong?" prompt="Choose what the teammate saw." options={[
+  {
+    "label": "The test passes with the wrong message",
+    "result": "The assertion sat under the line that raised, so it never ran.",
+    "explanation": "A teammate tested the refusal of a text count with: with pytest.raises(ValueError) as info: and, indented under it, two lines. The first calls service_from_dict(data). The second is assert str(info.value) == 'failed must be an integer'. The real message is 'failed must be a whole number', and the run says 1 passed. Inside the with block, the call raises on its first line. Python leaves the block at that point, as it does for any exception, and pytest.raises catches the error at the block's end. The assert below the call is never reached, so it can say anything. The clue is an assertion that can't be made to fail: change the expected text to nonsense and the test is still green. Look first at the indentation of the lines after the call. The fix is to move the assert one level back, so that it runs after the block. Then it fails as it should, and the message can be corrected. One call inside the block, and every check after it."
+  },
+  {
+    "label": "It passes alone and fails in the full run",
+    "result": "An earlier test changed a list that both tests share.",
+    "explanation": "The file has SERVICES = [auth, search] at the top and three tests that use it. test_worst asserts worst(SERVICES) == '10.0% search'. The full run says 1 failed, 2 passed, with assert '20.0% billing' == '10.0% search'. Run on its own, as python -m pytest test_health.py::test_worst, it passes. The test above it, test_worst_with_a_new_service, does SERVICES.append(Service('billing', 400, 80)). The list was made once, when the file was imported, and every test receives the same one. Tests run in file order, so by the time test_worst runs, billing is in the list. Alone, the append never happened. The clue is a result that depends on which other tests ran. A value in the failure that this test never created, here billing, points at the test that did. Look first at the top of the file for a list, dict or set that tests share, then for a test that changes it. The fix is a fixture that builds the list, so that each test gets a new one, as the services fixture in this chapter does."
+  },
+  {
+    "label": "A wrong expectation, and it still passes",
+    "result": "The parentheses made a tuple, and a tuple with two items always counts as true.",
+    "explanation": "A teammate wrote assert (worst(services) == '7.5% auth', 'wrong service') with auth at 7.5% and search at 10%. The right answer is '10.0% search', so the expected value in the test is wrong, and the run says 1 passed, 1 warning. With the parentheses, assert receives one value: a tuple holding False and a piece of text. A tuple that isn't empty is true whatever is in it, so the assertion can never fail. The clue was on the screen. Under 'warnings summary' pytest printed: assertion is always true, perhaps remove parentheses? A summary line that says '1 warning' is asking to be read. Look first at the warnings section, then at the assert line. The fix is to remove the parentheses and keep the comma. The test then fails, showing '10.0% search' against the expected '7.5% auth', which is how the teammate finds out that the expectation was the mistake."
+  }
+]} />
+
+The three have the same pattern. Each run was green, or green where it mattered to the person watching, and each green dot was false. In the first, the check never ran. In the second, the result belonged to the order of the tests and not to the code. In the third, the check couldn’t fail. None of them is a bug in the program. They’re bugs in the tests, and nothing checks the tests except you.
+
+Three habits cover all of them. **See a new test fail once** before you believe it: it would have exposed the first and the third immediately. **Run a suspicious test alone and then in the full run**, and compare. And **read the whole summary line**, including the count and any warning, every time.

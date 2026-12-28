@@ -1,0 +1,162 @@
+A teammate wants a separate report for `auth`. They give the `auth` pile a second name, `report`, and add one more entry to it. Predict what this prints.
+
+```python
+auth = ["timeout", "restart"]
+report = auth
+
+report.append("error")
+
+print(auth)
+print(report is auth)
+```
+
+```text
+$ python3 alias.py
+['timeout', 'restart', 'error']
+True
+```
+
+`auth` was never touched by name, and it changed.
+
+Chapter 2 said that `=` makes a name for a value. Line 2 doesn’t build a second list. It makes `report` another name for the list that `auth` already names. There’s one list with two names on it. Appending through either name changes that one list, and both names show the result.
+
+`is` asks “are these the very same object?” You used it in chapter 2 for `is None`. Here it confirms that `report` and `auth` are one list.
+
+Two names for one object are called **aliases**.
+
+**Why wasn’t this a problem in chapter 2?** Because numbers and text can’t be changed in place. With `a = 5` and `b = a`, the only thing you can do to `b` is point it at a different value, and that never affects `a`. Sharing an immutable value is harmless. Sharing a mutable one means every change is visible through every name.
+
+If you know JavaScript, you know this already. Arrays and objects there behave the same way. What you need to learn for Python is which operations change the existing object and which build a new one.
+
+**Change in place, or build new?**
+
+| Changes the existing object | Builds a new object |
+| --- | --- |
+| `kinds.append(x)`, `kinds.remove(x)` | `kinds + [x]` |
+| `kinds.sort()` | `sorted(kinds)` |
+| `kinds[0] = x` | `kinds[1:]` |
+| `kinds += [x]` | `kinds = kinds + [x]` |
+| `groups[key] = x`, `del groups[key]` | `groups.copy()` |
+| `seen.add(x)` | `seen - other` |
+
+The fourth row surprises people. Predict both lines.
+
+```python
+a = ["timeout"]
+b = a
+
+b += ["error"]
+print(a, b)
+
+b = b + ["restart"]
+print(a, b)
+```
+
+```text
+$ python3 rebind.py
+['timeout', 'error'] ['timeout', 'error']
+['timeout', 'error'] ['timeout', 'error', 'restart']
+```
+
+For a list, `+=` extends the list in place, so `a` saw it. `b + [...]` builds a brand new list, and `b = ...` then moves the name `b` onto it. From line 7 on, `a` and `b` are two different lists. For numbers and text the two spellings do the same thing, because those can’t be changed in place.
+
+**Equal or identical?** `==` compares contents. `is` asks whether it’s the same object.
+
+```text
+>>> a = ["timeout"]
+>>> b = a
+>>> c = ["timeout"]
+>>> a == c
+True
+>>> a is c
+False
+>>> a is b
+True
+```
+
+`a` and `c` look the same and are separate lists. Changing one leaves the other alone. Use `==` to compare values. Keep `is` for `None`, and for moments like this when you’re investigating who shares what.
+
+**Making a real copy.** When you want a second list that starts with the same items, ask for one.
+
+```text
+>>> d = a.copy()
+>>> d.append("error")
+>>> a
+['timeout']
+>>> d
+['timeout', 'error']
+```
+
+`a.copy()`, `list(a)` and `a[:]` all build a new list with the same items. Dicts and sets have `.copy()` too.
+
+**Where aliases come from.** You rarely write `report = auth` on purpose. Aliases appear without you noticing.
+
+- Reading from a container: `auth = groups["auth"]` gives you the list inside the dict, not a copy of it. This is why `groups[service].append(kind)` works at all.
+- Storing in a container: `groups["auth"] = kinds` stores that list, not a copy.
+- Looping: `for service, kinds in groups.items()` hands you the real lists.
+
+Most of the time that’s what you want. It becomes a bug when one part of the program changes a list that another part thought was its own. The usual cause is `sort`.
+
+```python
+auth = groups["auth"]
+auth.sort()
+```
+
+That rearranges the list inside `groups`, and the arrival order is gone for everyone. `sorted(groups["auth"])` gives you a sorted list of your own and leaves the original alone.
+
+**Don’t change a list while you loop over it.** A monitoring tool sends `probe` events that the team wants to drop. Predict the output.
+
+```python
+kinds = ["probe", "probe", "error", "probe"]
+
+for kind in kinds:
+    if kind == "probe":
+        kinds.remove(kind)
+
+print(kinds)
+```
+
+```text
+$ python3 clean.py
+['error', 'probe']
+```
+
+One probe survived, and no error was raised. The loop keeps track of a position. On the first pass it looks at position 0, finds a probe and removes it. Everything slides one place to the left, so the second probe now sits at position 0. The loop moves on to position 1, which holds `error`, and the second probe is never examined. On the third pass position 2 holds the last probe. `remove` deletes the first probe it can find, which is the skipped one at position 0. The list is now two items long, there’s no position 3 and the loop ends.
+
+The loop and the `remove` are both using the same list. The fix is to leave the original alone and build a new one.
+
+```python
+kinds = ["probe", "probe", "error", "probe"]
+
+kept = []
+for kind in kinds:
+    if kind != "probe":
+        kept.append(kind)
+
+print(kept)
+```
+
+```text
+$ python3 clean.py
+['error']
+```
+
+A dict is stricter. Adding or removing a key while looping over it stops the program.
+
+```python
+counts = {"timeout": 1, "probe": 4}
+
+for kind in counts:
+    if kind == "probe":
+        del counts[kind]
+```
+
+```text
+$ python3 clean_counts.py
+Traceback (most recent call last):
+  File "/home/dev/tasks/clean_counts.py", line 3, in <module>
+    for kind in counts:
+RuntimeError: dictionary changed size during iteration
+```
+
+The fix is the same: build a new dict, or loop over a copy with `for kind in list(counts):`.

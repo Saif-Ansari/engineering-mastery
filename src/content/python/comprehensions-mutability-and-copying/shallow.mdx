@@ -1,0 +1,118 @@
+Back to the label that grew. You can now read the line that was meant to protect the stored rows.
+
+```python
+def open_tasks(rows):
+    return [row.copy() for row in rows if not row["done"]]
+```
+
+For each row that isn’t done, take a copy of it, and collect the copies in a new list. The front builds a new dict each time, so this is better than plain `row`. Open the `tasks_api.py` from the first section and add four lines at the bottom to see how much better.
+
+```python
+print(STORE[0]["labels"])
+print(reply is STORE)
+print(reply[0] is STORE[0])
+print(reply[0]["labels"] is STORE[0]["labels"])
+```
+
+```text
+$ python3 tasks_api.py
+1 ['security', 'late']
+2 ['security', 'late', 'late']
+3 ['security', 'late', 'late', 'late']
+['security', 'late', 'late', 'late']
+False
+False
+True
+```
+
+The first new line answers the prediction from the opening: the stored row now carries three `late` labels. After a week without a restart it would carry one for every time anyone loaded the page.
+
+The three `is` checks show where the protection stops. This data has three levels.
+
+| Level | In `STORE` | In `reply` | Separate? |
+| --- | --- | --- | --- |
+| The outer list | `STORE` | Built by the comprehension | Yes |
+| Each task dict | `STORE[0]` | Built by `row.copy()` | Yes |
+| Each list of labels | `STORE[0]["labels"]` | The same list | **No** |
+
+```text
+STORE[0]                 reply[0]
+{"id": 7,                {"id": 7,
+ "title": ...,            "title": ...,
+ "labels": --+       +--- "labels"}
+             v       v
+    ["security", "late", ...]
+```
+
+Chapter 4 called this a **shallow copy**. `row.copy()` built a new dict and filled it with the same values the old one had. Four of those values are numbers, strings and booleans, which can’t be changed, so sharing them is harmless. The fifth is a list. Both dicts point at it, and `mark_late` appended to it.
+
+**Which changes to a copy are safe?** This is the part that’s easy to get wrong while typing. Predict what `row` looks like at the end.
+
+```python
+row = {"id": 7, "title": "Rotate keys",
+       "labels": ["security"]}
+task = row.copy()
+
+task["title"] = "ROTATE KEYS"
+task["labels"].append("late")
+
+print(row)
+print(task)
+```
+
+```text
+$ python3 levels.py
+{'id': 7, 'title': 'Rotate keys', 'labels': ['security', 'late']}
+{'id': 7, 'title': 'ROTATE KEYS', 'labels': ['security', 'late']}
+```
+
+The title change stayed in the copy. The label change reached the original.
+
+- `task["title"] = ...` **assigns to a key of your dict.** It makes `task`’s own `title` entry point at a new string. That’s one step from `task`, and `task` is yours.
+- `task["labels"].append(...)` first **reads a value out** of your dict, and then changes that value in place. That’s two steps from `task`. The second step lands on an object you were handed.
+
+So count the steps. `task[key] = value` is safe after a shallow copy. `task[key].append(...)`, `task[key].sort()`, `task[key][0] = ...` and `task[key][inner] = ...` are not, whenever `task[key]` is a list, dict or set.
+
+**The `+=` problem, one level down.** Chapter 4 showed that `+=` on a list extends it in place. Predict which of these two teammates changed the stored row.
+
+```python
+row = {"id": 7, "labels": ["security"]}
+
+a = row.copy()
+a["labels"] = a["labels"] + ["late"]
+print(row["labels"])
+
+b = row.copy()
+b["labels"] += ["late"]
+print(row["labels"])
+```
+
+```text
+$ python3 plus.py
+['security']
+['security', 'late']
+```
+
+The first teammate built a new list with `+` and stored it in their own dict. One step, and it’s safe. The second looks almost the same. `+=` extended the shared list in place and then stored that same list back in `b`. It has an `=` in it and it still changed the original.
+
+**Every one of these is shallow.** They differ in spelling and not in depth.
+
+| For a dict | For a list |
+| --- | --- |
+| `row.copy()` | `rows.copy()` |
+| `dict(row)` | `list(rows)` |
+| `{**row}` | `rows[:]` |
+| `{k: v for k, v in row.items()}` | `[row for row in rows]` |
+
+The last row is worth a second look. A comprehension whose front is the bare loop name is a shallow copy, and nothing more.
+
+**How to check, when you’re not sure what you’ve got.** Use `is`, one level at a time, as the four lines above did. The copy and the original are separate down to the first level where `is` says `True`. Everything from there down is shared.
+
+**Shallow is the right default.** Don’t read this section as “shallow copies are broken”. They’re cheap, since only the outer container is rebuilt, and they’re all you need in two common cases.
+
+- The values inside are immutable: a dict of counts, a list of titles, a row with no lists in it.
+- You’ll only add, remove or reorder items at the top level.
+
+The stored rows here have exactly one mutable value each, `labels`. So the repair doesn’t need to copy everything. It needs to deal with that one list.
+
+**From JavaScript.** `{ ...row }`, `Object.assign({}, row)`, `[...rows]` and `rows.slice()` are all shallow in the same way, and a reply built from `{ ...row }` shares `row.labels`. The bug in this chapter can be written word for word in JavaScript.

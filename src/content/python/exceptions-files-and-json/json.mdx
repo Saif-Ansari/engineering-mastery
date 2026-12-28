@@ -1,0 +1,248 @@
+JSON is text. It’s a way of writing down lists, dicts, strings, numbers, true, false and nothing, in a form that every language can read. A `.json` file is a text file whose contents follow those rules, and the body of most API requests and responses is the same thing.
+
+Python’s `json` module converts in both directions. Try it at the prompt, with a string that holds JSON.
+
+```text
+>>> import json
+>>> text = '{"name": "auth", "failed": 18, "ok": true, "note": null}'
+>>> json.loads(text)
+{'name': 'auth', 'failed': 18, 'ok': True, 'note': None}
+>>> json.dumps({"name": "auth", "ok": True, "note": None})
+'{"name": "auth", "ok": true, "note": null}'
+>>> json.loads("[1, 2.5]")
+[1, 2.5]
+>>> json.loads("18")
+18
+```
+
+`loads` takes JSON text and returns Python values. `dumps` takes Python values and returns JSON text. Look at what changed on the way: `true` became `True`, `null` became `None`, and the quotes around the result of `dumps` show that it’s one string.
+
+| JSON | Python |
+| --- | --- |
+| object `{"a": 1}` | `dict` |
+| array `[1, 2]` | `list` |
+| string `"auth"` | `str` |
+| number `18` or `2.5` | `int` or `float` |
+| `true`, `false` | `True`, `False` |
+| `null` | `None` |
+
+The top of a JSON document doesn’t have to be an object. A list is valid, and so is a bare number. Remember that for the next section.
+
+**Four functions, two questions.** The names differ by one letter, and that letter stands for **string**.
+
+| | from or to a **string** | from or to an open **file** |
+| --- | --- | --- |
+| JSON text → Python values | `json.loads(text)` | `json.load(file)` |
+| Python values → JSON text | `json.dumps(value)` | `json.dump(value, file)` |
+
+All four in one script:
+
+```python
+import json
+
+with open("report.json", encoding="utf-8") as file:
+    report = json.load(file)
+print(type(report), len(report["services"]))
+
+with open("report.json", encoding="utf-8") as file:
+    text = file.read()
+print(type(text), len(text))
+same = json.loads(text)
+print(same == report)
+
+line = json.dumps(report["services"][0])
+print(type(line), line)
+
+with open("first.json", "w", encoding="utf-8") as file:
+    json.dump(report["services"][0], file)
+```
+
+```text
+$ python3 four.py
+<class 'dict'> 3
+<class 'str'> 208
+True
+<class 'str'> {"name": "auth", "requests": 240, "failed": 18}
+$ cat first.json
+{"name": "auth", "requests": 240, "failed": 18}
+```
+
+`load(file)` is `loads(file.read())` done for you. `dump(value, file)` is `file.write(dumps(value))`. `dumps` returns the text and `dump` returns nothing, because its result went into the file.
+
+**The two mix-ups, and their messages.** You’ll make both. Learn the messages now.
+
+```python
+import json
+
+report = json.load("report.json")
+```
+
+```text
+$ python3 mix.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/mix.py", line 3, in <module>
+    report = json.load("report.json")
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  ...
+AttributeError: 'str' object has no attribute 'read'
+```
+
+`load` wants an open file and was given a file name, which is a string. Neither function opens files. And the other way round:
+
+```python
+import json
+
+with open("report.json", encoding="utf-8") as file:
+    report = json.loads(file)
+```
+
+```text
+$ python3 mix.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/mix.py", line 4, in <module>
+    report = json.loads(file)
+             ^^^^^^^^^^^^^^^^
+  ...
+TypeError: the JSON object must be str, bytes or bytearray, not TextIOWrapper
+```
+
+`loads` wants text and was given a file object. `TextIOWrapper` is the type of a file opened in text mode. A worse version of the first mix-up raises nothing useful: `json.loads("report.json")` tries to read the file’s name as JSON and fails with `Expecting value`.
+
+**JSON is stricter than Python.** A dict written in Python and an object written in JSON look alike, and the differences are where hand-edited files break.
+
+- Strings and keys use double quotes. Single quotes aren’t JSON.
+- No comma after the last item.
+- No comments.
+- `true`, `false` and `null`, in lower case.
+
+Text that breaks a rule raises `json.JSONDecodeError`. Tracebacks print its full name, `json.decoder.JSONDecodeError`, and it’s the same type.
+
+```python
+import json
+
+json.loads("{'name': 'auth'}")
+```
+
+```text
+$ python3 mix.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/mix.py", line 3, in <module>
+    json.loads("{'name': 'auth'}")
+  ...
+json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+```
+
+The message ends with where the parser stopped: the line, the column, and the count of characters from the start. Three messages cover most real cases.
+
+| Message | Usual cause |
+| --- | --- |
+| `Expecting value: line 1 column 1 (char 0)` | The text is empty, or isn’t JSON at all. An empty file, or an HTML error page where you expected an API response. |
+| `Expecting property name enclosed in double quotes` | Single quotes, or a comma after the last item of an object on Python 3.12. |
+| `Unterminated string starting at` | The text was cut off: a half-written file or a broken download. |
+
+A comma after the last item of a list is reported as `Expecting value` on Python 3.12. From 3.13 both trailing-comma cases get a message of their own, `Illegal trailing comma before end of array` or `before end of object`.
+
+**The error object knows the position.** That’s useful for a message a person will act on.
+
+```python
+import json
+
+try:
+    with open("report.json", encoding="utf-8") as file:
+        report = json.load(file)
+except json.JSONDecodeError as error:
+    print("line", error.lineno, "column", error.colno)
+    print(error.msg)
+    print(error)
+```
+
+```text
+$ python3 where.py
+line 5 column 23
+Unterminated string starting at
+Unterminated string starting at: line 5 column 23 (char 117)
+```
+
+That’s Tuesday’s half-written report. Remember that `JSONDecodeError` is a kind of `ValueError`, so an `except ValueError` placed above it would take it first.
+
+**`print` doesn’t produce JSON.** A dict printed or passed to `str` looks similar enough to be mistaken for JSON.
+
+```python
+import json
+
+summary = {"date": "2026-12-28", "over": ["auth"], "paged": True}
+with open("summary.json", "w", encoding="utf-8") as file:
+    file.write(str(summary))
+
+with open("summary.json", encoding="utf-8") as file:
+    print(file.read())
+with open("summary.json", encoding="utf-8") as file:
+    json.load(file)
+```
+
+```text
+$ python3 mix.py
+{'date': '2026-12-28', 'over': ['auth'], 'paged': True}
+Traceback (most recent call last):
+  File "/home/dev/nightly/mix.py", line 10, in <module>
+    json.load(file)
+  ...
+json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+```
+
+Single quotes and a capital `True`. It’s a Python dict written as text, and no other program can read it. If a file or a log line is meant to be JSON, it goes through `dump` or `dumps`.
+
+**What changes or fails in the conversion.** JSON has six kinds of value. Python has many more, and `dumps` handles the extra ones in three different ways.
+
+```text
+>>> import json
+>>> json.dumps({"ids": (1, 2), 404: "missing"})
+'{"ids": [1, 2], "404": "missing"}'
+>>> json.dumps("café")
+'"caf\\u00e9"'
+>>> json.dumps("café", ensure_ascii=False)
+'"café"'
+>>> print(json.dumps({"b": 1, "a": [1, 2]}, indent=2, sort_keys=True))
+{
+  "a": [
+    1,
+    2
+  ],
+  "b": 1
+}
+>>> str({"ok": True, "note": None})
+"{'ok': True, 'note': None}"
+>>> json.dumps(float("nan"))
+'NaN'
+```
+
+- **Changed with no warning.** A tuple becomes a list, and a number used as a key becomes a string, because JSON keys are always strings. Load that text back and you get `[1, 2]` and `"404"`, so `data[404]` is now a `KeyError`. Converting to JSON and back doesn’t always return what you started with.
+- **Refused.** A set, a `date` and most other objects raise `TypeError`.
+- **Written as something that isn’t JSON.** The float `nan`, the result of some broken arithmetic, comes out as `NaN`, which strict readers in other languages reject.
+
+```python
+import json
+
+summary = {"date": "2026-12-28", "over": {"auth", "search"}}
+print(json.dumps(summary))
+```
+
+```text
+$ python3 mix.py
+Traceback (most recent call last):
+  File "/home/dev/nightly/mix.py", line 4, in <module>
+    print(json.dumps(summary))
+          ^^^^^^^^^^^^^^^^^^^
+  ...
+TypeError: Object of type set is not JSON serializable
+```
+
+That’s the message from Thursday morning, with `set` in place of `date`. Newer versions, checked here on 3.14, add a line saying which key held the value. The fix is to convert before you dump, to a type JSON has: `sorted(names)` for a set, and `today.isoformat()` for a date, which gives a string such as `"2026-12-28"`.
+
+**Three options worth knowing**, all shown in the prompt listing above.
+
+- `indent=2` spreads the output over lines for people to read. Without it you get one long line, which is fine for machines.
+- `sort_keys=True` writes keys in alphabetical order, so two runs with the same data produce the same file.
+- `ensure_ascii=False` writes `é` as itself. By default `dumps` writes it as `é`, which is valid JSON and reads back the same, and is harder for a person to read. With this option, the file you write to must be opened with `encoding="utf-8"`.
+
+**From JavaScript.** `json.loads` is `JSON.parse` and `json.dumps` is `JSON.stringify`. `indent=2` is the third argument of `JSON.stringify(value, null, 2)`. JavaScript has no `load` or `dump`, because you read the file yourself first. Three habits differ. Python puts a space after each colon and comma, so the two languages produce different text for the same data, and you should compare parsed values and never the strings. `JSON.stringify` turns a `Date` into a string and silently drops `undefined` and functions, where Python raises `TypeError`. And `JSON.parse` on bad text throws a `SyntaxError`, where Python’s is a `ValueError`.

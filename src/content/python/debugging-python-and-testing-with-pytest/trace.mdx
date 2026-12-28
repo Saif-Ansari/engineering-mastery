@@ -1,0 +1,190 @@
+import { PythonSteps } from "../../../activities/PythonSteps"
+
+Here is a test file from a teammate, `test_box.py`. It tests nothing useful. It was written to show the order in which pytest does things.
+
+```python
+import pytest
+
+log = []
+ROWS = [(2, 6), (5, 9)]
+
+
+@pytest.fixture
+def box():
+    log.append("open")
+    yield [3, 1]
+    log.append("close")
+
+
+@pytest.mark.parametrize("n, want", ROWS)
+def test_total(box, n, want):
+    box.append(n)
+    assert sum(box) == want
+
+
+def test_log():
+    print(len(log))
+    assert log[-1] == "close"
+```
+
+Read a test file you’ve never seen with four questions.
+
+- **What runs when the file is imported?** Every line at the left margin. Here that makes two lists, `log` and `ROWS`, and three functions. Each file-level value is made **once** and lasts for the whole run.
+- **Which functions are fixtures, and what do they hand over?** `box` is one. It yields a list, so it has a part that runs before each test and a part that runs after.
+- **How many tests will be collected?** Count the functions whose names start with `test`, and multiply a parametrized one by its rows. `test_total` has two rows and `test_log` has none: three tests.
+- **Does any test depend on another?** Look for a test that reads something it didn’t make. `test_log` reads `log`, which the fixture changes.
+
+**Predict the output of `python -m pytest -q -s test_box.py`.** `-s` shows what the tests print. Write down the characters you expect, in order: a dot for each pass and whatever `print` sends.
+
+Step through to check. This is a simulation of a real run. The page isn’t executing Python.
+
+<PythonSteps lines={[
+  'import pytest',
+  '',
+  'log = []',
+  'ROWS = [(2, 6), (5, 9)]',
+  '',
+  '',
+  '@pytest.fixture',
+  'def box():',
+  '    log.append("open")',
+  '    yield [3, 1]',
+  '    log.append("close")',
+  '',
+  '',
+  '@pytest.mark.parametrize("n, want", ROWS)',
+  'def test_total(box, n, want):',
+  '    box.append(n)',
+  '    assert sum(box) == want',
+  '',
+  '',
+  'def test_log():',
+  '    print(len(log))',
+  '    assert log[-1] == "close"',
+]} steps={[
+  { line: -1, why: "You run python -m pytest -q -s test_box.py. Predict the characters it prints, then follow the steps." },
+  { line: 0, why: "pytest finds the file by its name and imports it. Importing runs the file from the top, like any module." },
+  { line: 2, values: "log []", why: "A file-level list. It's made once, now, and every test in this run will see the same one." },
+  { line: 3, values: "log [] · ROWS [(2, 6), (5, 9)]", why: "Two rows of data. Nothing has been tested yet." },
+  { line: 7, values: "log [] · box is a fixture", why: "def makes the function, and the decorator above it marks it as a fixture. The body doesn't run." },
+  { line: 14, values: "log [] · test_total has 2 rows", why: "def makes the function. The decorator records that it should run once for each row." },
+  { line: 19, values: "Collected: test_total[2-6] · test_total[5-9] · test_log", why: "The import is finished. pytest collects three tests, in file order. Only now does it start to run them." },
+  { line: 14, values: "Test 1 of 3 · n 2 · want 6", why: "pytest reads the parameter names. n and want come from the first row. box names a fixture, so pytest calls it first." },
+  { line: 8, values: "In box: log ['open']", why: "The fixture's first part runs before the test." },
+  { line: 9, values: "In box: yields a new list [3, 1]", why: "yield hands the list to the test and pauses the fixture right here. The line below it waits." },
+  { line: 15, values: "In test_total: box [3, 1, 2] · n 2 · want 6", why: "Inside the test, box is the list that was yielded. The test adds 2 to it." },
+  { line: 16, values: "In test_total: sum 6 · want 6", output: ".", why: "6 equals 6, so nothing is raised and the test returns. That's a pass, and pytest prints a dot." },
+  { line: 10, values: "In box: log ['open', 'close']", output: ".", why: "After the test, pytest resumes the fixture below its yield. This part would run even if the test had failed." },
+  { line: 14, values: "Test 2 of 3 · n 5 · want 9", output: ".", why: "The second row. The test asks for box again, so pytest calls the fixture again from its first line." },
+  { line: 8, values: "In box: log ['open', 'close', 'open']", output: ".", why: "log is the file-level list, so it has kept the two entries from test 1." },
+  { line: 9, values: "In box: yields a new list [3, 1]", output: ".", why: "The list display [3, 1] is evaluated again, which makes a new list. The 2 that test 1 added is on a list nobody holds any more." },
+  { line: 15, values: "In test_total: box [3, 1, 5] · n 5 · want 9", output: ".", why: "This test starts from a clean [3, 1] and adds 5." },
+  { line: 16, values: "In test_total: sum 9 · want 9", output: "..", why: "9 equals 9. A second dot." },
+  { line: 10, values: "In box: log ['open', 'close', 'open', 'close']", output: "..", why: "The fixture finishes again. log now has four entries." },
+  { line: 19, values: "Test 3 of 3 · no parameters", output: "..", why: "test_log asks for nothing, so no fixture runs. It goes straight to its body." },
+  { line: 20, values: "log has 4 entries", output: "..4", why: "print sends 4. With -s it appears at once, straight after the two dots, and ends the line." },
+  { line: 21, values: "log[-1] 'close'", output: "..4\n.", why: "The last entry is 'close', so the assertion holds. A third dot, on the new line." },
+  { line: -1, values: "3 tests · 3 passed", output: "..4\n.\n3 passed in 0.00s", why: "Every test has run. pytest prints the summary. The time differs from run to run." },
+]} />
+
+Three things in that run are worth noticing.
+
+- **The fixture ran twice, once for each test that asked.** Each test got its own `[3, 1]`. That’s why the second row saw a total of 9 and not 11.
+- **`log` was made once and shared.** It carried information from one test to the next. That’s deliberate here, and in real test files it’s usually an accident.
+- **`test_log` passes only because the other tests ran first.** It’s a dependent test, and three of the changes below break it.
+
+**What would change it?** Work each one out before you open the answer.
+
+<details>
+<summary>A line BOX = [3, 1] is added under ROWS, and the fixture yields BOX</summary>
+
+```text
+(.venv) $ python -m pytest -q -s test_box.py
+.F4
+.
+=================================== FAILURES ===================================
+_______________________________ test_total[5-9] ________________________________
+
+box = [3, 1, 2, 5], n = 5, want = 9
+
+    @pytest.mark.parametrize("n, want", ROWS)
+    def test_total(box, n, want):
+        box.append(n)
+>       assert sum(box) == want
+E       assert 11 == 9
+E        +  where 11 = sum([3, 1, 2, 5])
+
+test_box.py:18: AssertionError
+=========================== short test summary info ============================
+FAILED test_box.py::test_total[5-9] - assert 11 == 9
+1 failed, 2 passed in 0.01s
+```
+
+Now the list is made once, when the file is imported, and the fixture hands the same one to every test. Test 1 appends 2. Test 2 gets `[3, 1, 2]`, appends 5 and finds 11. pytest prints the arguments of the failing test above its source, and `box = [3, 1, 2, 5]` shows the leftover 2. The first row still passes, and so would the second if you ran it alone. A fixture gives each test a fresh value only if it **makes** the value. Handing out a shared one gives no protection.
+
+</details>
+
+<details>
+<summary>The second row becomes (5, 8)</summary>
+
+```text
+(.venv) $ python -m pytest -q -s test_box.py
+.F4
+.
+```
+
+A dot, an `F`, then the `4` and a dot. The report below these lines says `assert 9 == 8`, and the last line is `1 failed, 2 passed`. Look at the `4`. The fixture’s last line ran after the failed test, so `log` still has four entries and `test_log` still passes. That’s the point of putting cleanup after a `yield`: a failing test doesn’t skip it.
+
+</details>
+
+<details>
+<summary>test_log is moved to the top of the file, above the fixture</summary>
+
+```text
+(.venv) $ python -m pytest -q -s test_box.py
+0
+F..
+```
+
+pytest runs tests in file order, so `test_log` goes first. It prints `0`, and then `log[-1]` on an empty list raises `IndexError: list index out of range`. The test fails with an exception that isn’t an `AssertionError`, and pytest reports that as a failure all the same. The other two tests pass. Nothing about any test’s body changed. Only the order did.
+
+</details>
+
+<details>
+<summary>The file is unchanged, and you run only test_log by adding -k log</summary>
+
+```text
+(.venv) $ python -m pytest -q -s test_box.py -k log
+0
+F
+```
+
+The same failure, and the last line is `1 failed, 2 deselected`. A test that passes in the full run and fails alone depends on the tests around it. This is the most common way to find out: someone runs one test while working on it.
+
+</details>
+
+<details>
+<summary>The line @pytest.fixture is deleted</summary>
+
+```text
+(.venv) $ python -m pytest -q -s test_box.py
+EE0
+F
+```
+
+Two `E` characters and an `F`. `box` is now an ordinary function, so when `test_total` asks for a parameter named `box`, pytest finds no fixture with that name. Each row is reported as an **error** at setup, with the line `fixture 'box' not found` and a list of the fixtures that do exist. The test body never ran. Then `test_log` prints 0 and fails, because nothing ever appended to `log`. The last line is `1 failed, 2 errors`.
+
+</details>
+
+<details>
+<summary>The file is unchanged, and you leave out -s</summary>
+
+```text
+(.venv) $ python -m pytest -q test_box.py
+...                                                                      [100%]
+3 passed in 0.00s
+```
+
+Three dots on one line, and no `4`. Without `-s`, pytest captures what tests print and shows it only for a test that fails. The `[100%]` at the end of the line is pytest’s progress display, which it leaves out under `-s`.
+
+</details>
