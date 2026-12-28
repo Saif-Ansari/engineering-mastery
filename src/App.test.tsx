@@ -163,7 +163,6 @@ it.each(["/", "/library"])(
 it("lists planned topic titles in order without lesson links", () => {
   const planned = curriculum.filter((s) => !s.items.length);
   expect(planned.map((s) => s.name)).toEqual([
-    "Infrastructure, Cloud and DevOps",
     "Distributed Systems and Backend System Design",
     "Advanced Python and TypeScript",
     "Product Engineering, Leadership and Customer Problem-Solving",
@@ -190,6 +189,32 @@ it("lists planned topic titles in order without lesson links", () => {
     expect(within(main).getAllByRole("link")).toHaveLength(1);
     cleanup();
   }
+});
+
+it("keeps Linux Essentials linked ahead of the planned infrastructure titles", () => {
+  const subject = curriculum.find((s) => s.id === "deployment")!;
+  expect(subject.name).toBe("Infrastructure, Cloud and DevOps");
+  expect(curriculum.some((s) => s.id === "infrastructure")).toBe(false);
+  render(
+    <MemoryRouter initialEntries={[subject.path]}>
+      <App />
+    </MemoryRouter>,
+  );
+  const main = screen.getByRole("main");
+  expect(within(main).getByText("1 of 12 topics published.")).toBeDefined();
+  const rows = [...main.querySelectorAll(".row")];
+  expect(rows.map((row) => row.tagName)).toEqual([
+    "A",
+    ...subject.outline.slice(1).map(() => "DIV"),
+  ]);
+  expect(rows[0].getAttribute("href")).toBe(
+    "/library/deployment/linux-essentials",
+  );
+  expect(rows.slice(1).map((row) => row.textContent)).toEqual(
+    subject.outline
+      .slice(1)
+      .map((title, i) => String(i + 2).padStart(2, "0") + title + "Planned"),
+  );
 });
 
 it("links all ten Python chapters in order with none left planned", () => {
@@ -253,8 +278,10 @@ it("searches planned subjects and published lessons", () => {
     </MemoryRouter>,
   );
   const search = screen.getByRole("searchbox");
-  fireEvent.change(search, { target: { value: "Deployment" } });
-  expect(screen.getByText("Deployment")).toBeDefined();
+  fireEvent.change(search, { target: { value: "Payment Ledger" } });
+  expect(
+    screen.getByRole("link", { name: /Distributed Systems/ }),
+  ).toBeDefined();
   fireEvent.change(search, { target: { value: "Infrastructure as Code" } });
   expect(
     screen.getByRole("link", { name: /Infrastructure, Cloud and DevOps/ }),
