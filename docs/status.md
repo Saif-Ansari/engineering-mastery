@@ -8,6 +8,8 @@ The Library derives publication status from the [ordered roadmap](../src/roadmap
 
 ## Working now
 
+- The Event Loop one-minute recap was rewritten on 2026-12-29 as a shorter spoken answer that starts from the current code finishing, then microtasks, a chance to paint and one task. The earlier wording began with the event loop taking a task from the queue, which read as if a timer ran before promise callbacks. The recap no longer mentions `requestAnimationFrame`, the 50 ms threshold, INP, `scheduler.yield` or virtualization. Sections 7 and 8 still teach them. The production build and 109 tests passed. The page was not opened in a browser.
+
 - Distributed Systems and Backend System Design keeps 13 planned titles at a basics-first depth. On 2026-12-29 the consistency title became Consistency and the CAP Trade-off, with consensus as a part of that lesson, and Event Streams with Kafka moved from fifth to seventh, after consistency and distributed transactions. The production build and 109 tests passed.
 
 - Deployment and the planned Infrastructure, Cloud and DevOps subject were merged on 2026-12-29 because they covered one track. The subject keeps the `deployment` ID and takes the name Infrastructure, Cloud and DevOps, with 12 ordered topics: Linux Essentials is published first and 11 planned titles follow, reordered so that running a Linux service, Git, Docker, configuration and CI/CD come before cloud services, Terraform, Kubernetes and deployment strategies. The Linux Essentials path and stored progress are unchanged. The empty `/library/infrastructure` page no longer exists. The Library reports 107 of 151 topics across 13 of 16 subjects. The production build and 109 tests passed. No browser check was run for this change.
