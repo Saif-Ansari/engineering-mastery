@@ -1,0 +1,34 @@
+The term **technical debt** compares certain code to a loan. The comparison is useful because non-engineers already understand loans.
+
+When you borrow money, there are two amounts.
+
+| Loan | Meaning | In code |
+| --- | --- | --- |
+| **Principal** | The amount you borrowed and must return | The work needed to put the code right |
+| **Interest** | What you pay regularly for as long as the loan exists | The extra time and trouble the code causes while it stays as it is |
+
+A team takes on debt when it builds something in a quick way to reach a goal sooner. That can be a good decision, like borrowing to buy a tool that earns money. The earlier lesson on trade-offs showed how to do it on purpose, with a note and a repayment date.
+
+Debt also appears without any decision.
+
+| How debt arises | Example in the notification code |
+| --- | --- |
+| **On purpose, for a date** | Push messages were added in one week before a launch, by copying the email code |
+| **By learning** | The first design assumed one notification per event. Now users want summaries |
+| **By growth** | It was built for 2,000 users and now serves 20,000 |
+| **By neglect** | The libraries it uses are four years old |
+| **By many hands** | Three authors, three styles, no shared structure |
+
+Only the first row was a choice. The others happen to every system that stays in use and keeps changing. This is normal. A product with no technical debt is usually a product that nobody is developing.
+
+The most important idea in this lesson follows from the loan comparison:
+
+> Debt costs you only where you pay interest.
+
+A messy piece of code that nobody has touched for three years, and that works, has a principal and almost no interest. It may be ugly. It costs nothing. Rewriting it would spend real weeks to remove a cost of zero.
+
+A messy piece of code that the team changes every week and that fails in production is expensive. **Production** is the real system that customers use.
+
+So the right question is never “how bad is this code?”. It is “how much does this code cost us per month, and what will it cost next year?”. That question has an answer in numbers, and Lena can weigh those numbers against anything else.
+
+One caution about the word. Engineers sometimes call everything they dislike “technical debt”: a style they would not have chosen, an older but working framework, any code written by someone else. That makes the word useless. Keep it for code that demonstrably slows the team down or harms customers.

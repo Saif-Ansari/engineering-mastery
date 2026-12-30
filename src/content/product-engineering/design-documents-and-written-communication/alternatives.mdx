@@ -1,0 +1,46 @@
+This section is the one that inexperienced authors leave out and experienced reviewers read first. It lists other ways to solve the problem and says why you did not choose them.
+
+It does three jobs.
+
+- **It shows that the choice was a choice.** A proposal with no alternatives looks like the first idea the author had.
+- **It answers questions before they are asked.** Every reviewer arrives with “why not simply…?”. If the document already answers it, the review can go deeper.
+- **It protects the decision later.** A year from now, someone will suggest locking. The reasons against it are on record.
+
+> **Alternatives considered**
+>
+> **A. Lock the description while someone edits it.** The first person to open the editor gets a lock. Others see “Dana is editing” and cannot edit until she saves or closes.
+>
+> *Why not:* locks get stuck. People open an editor and go to lunch, or close the laptop without saving. We would need rules to release locks after some time, and then the original problem returns for whoever was locked out. It also blocks the common harmless case where two people fix different lines. Effort is similar to the proposal, about two weeks.
+>
+> **B. Refuse the save when the version has changed (proposed).**
+>
+> *Weakness:* the second person must compare two texts by hand. With long descriptions this is tiring. If conflicts were frequent, this would be a poor experience. At 0.3% of saves, we judge it acceptable.
+>
+> **C. Real-time editing together.** Both people see each other’s typing as it happens, and the app merges the changes automatically, as in shared document editors.
+>
+> *Why not now:* this is the best experience, and it is a different size of project. It needs a permanent connection between each open editor and the server, a method to merge changes, and a new way to store text. We estimate three to four months for two engineers. It would be justified if shared editing became a main use of the product. Today 0.3% of saves conflict.
+>
+> **D. Do nothing.** About 170 silent losses per month continue. One customer has complained three times. Lost text is data loss, which we treat as unacceptable.
+
+Then a small table for readers who want the comparison at a glance.
+
+| | A. Lock | B. Version check | C. Real-time | D. Nothing |
+| --- | --- | --- | --- | --- |
+| Silent loss prevented | Yes | Yes | Yes | No |
+| Blocks harmless edits | Yes | No | No | No |
+| Effort | 2 weeks | 2 weeks | 3 to 4 months | 0 |
+| New kinds of failure | Stuck locks | Manual comparison | Many | None |
+
+Four rules make this section honest and useful.
+
+**Describe each alternative fairly.** Write it so that a person who prefers it would agree with the description. If you make the alternatives look foolish, readers conclude that you did not really consider them.
+
+**Name the weakness of your own proposal.** Option B has one, and it is written down. Reviewers trust an author who shows the weak side.
+
+**Say what would change the answer.** “Justified if shared editing became a main use” tells a future reader when to open the question again.
+
+**Always include “do nothing”.** It forces you to state why the work is needed at all, and sometimes it turns out to be the right answer.
+
+Notice that alternative A is what Arun started to build after the meeting. If this section had existed on that Monday, he would have read why locking was rejected. He would either have built the right thing or objected with a good reason. Both results are better than discovering the difference three weeks later.
+
+When a reviewer proposes an alternative that you did not list, add it to the document with your reasons. The document then holds the whole discussion, and nobody has to search the comments for it.

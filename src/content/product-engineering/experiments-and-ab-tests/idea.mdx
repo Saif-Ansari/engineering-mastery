@@ -1,0 +1,26 @@
+You work on a task app that companies pay for. A new company can try the app for free before deciding to pay. This period is called a **trial**. An earlier lesson showed that trials succeed or fail at one step: the first user must invite colleagues. Trials where someone invites a colleague become paying customers far more often.
+
+Today, 40% of trials invite at least one colleague within three days. Mei has built a new version of the invitation step.
+
+| | Current version | Mei’s new version |
+| --- | --- | --- |
+| When | A button “Invite team” in the settings menu | A prompt directly after the user creates their first task |
+| How | Type each email address | Type addresses, or copy one link to share in a team chat |
+
+Mei shows it in the team meeting.
+
+> **Mei:** “The new version is obviously better. Let us just release it.”
+>
+> **Arun:** “I am not so sure. A prompt after the first task interrupts people. Some will close it and feel pushed.”
+
+Both are experienced engineers. Both have reasons. Neither has evidence. In many teams, such a discussion is decided by whoever argues longer or has the higher rank.
+
+There is a tempting middle way: release it to everyone and compare the invitation rate before and after. The previous lesson showed why this is weak. Suppose the rate rises from 40% to 47% in the month after the release. Was it the new step? In that month, the marketing team also changed its advertising, which brought a different kind of visitor. A holiday week fell into it. Any of these could move the number by seven points.
+
+A before-and-after comparison cannot separate your change from everything else that changed. An **experiment** can. In an experiment you change one thing for one group of users, leave it unchanged for another group that is otherwise the same, and compare the two groups over the same period.
+
+The most common form in software is the **A/B test**: two versions, A and B, each shown to a random half of the users.
+
+This lesson runs that test for the invitation step. It covers how to set it up, how many users it needs, how to read the result honestly and what can go wrong. It also covers something that many articles leave out: a product like this one, sold to companies and with a few hundred new trials a month, often has too few users for an A/B test, and you need to know what to do then.
+
+The product and its counts are invented for the example. The statistical numbers in this lesson, such as sample sizes and the results of simulated tests, were calculated for these counts and are real.

@@ -1,0 +1,59 @@
+People often expect a technical strategy to be bold: a new architecture, a new platform, a change of language. Most good strategies are plain. They say things like “use the tools we have”, “do it the same way everywhere”, “finish what was started”. This plainness is a sign of quality, and there are reasons for it.
+
+**Reason 1: most problems in a growing system come from variety.**
+
+Look at the diagnosis again. Three mechanisms, four release procedures, two kinds of database. None of the problems came from a lack of modern technology. They came from having too many different things.
+
+Every additional technology has costs that continue for as long as it exists.
+
+| Cost | Explanation |
+| --- | --- |
+| Someone must know how to operate it | Including at 03:00, when it fails |
+| It must be updated and secured | Every component has faults and security problems over time |
+| It must be monitored | New alerts, new dashboards |
+| New engineers must learn it | Longer time until they are productive |
+| It fails in its own way | Faults that nobody has seen before |
+| It interacts with everything else | Two components can fail together in ways that neither fails alone |
+
+Engineers tend to compare technologies by what they can do on the first day. The costs in this table arrive later and continue for years.
+
+**Reason 2: well-known technology has well-known faults.**
+
+Dan McKinley’s essay *Choose Boring Technology*, listed in the references, makes this argument. A technology that has been widely used for ten years is “boring” in a specific and useful sense: its failures are known. When it misbehaves, thousands of people have seen the same fault, and the answer can be found. A new technology may be better in several respects, and its failures are still unknown, to you and to everyone else.
+
+The essay proposes a helpful picture: a company has a small budget for novelty. It can afford to adopt a few new and unproven things, because each one will consume attention through surprises. The budget should be spent where novelty gives the company a real advantage, and nowhere else.
+
+For the task app, the product itself is where to be inventive: how teams plan and track work. The database, the job mechanism and the release procedure are not where this company competes. There, the dullest choice that works is the right one.
+
+**Reason 3: a strategy must be carried out by many people.**
+
+A plain rule is understood, remembered and followed. “All background work runs on mechanism A” needs no interpretation. A sophisticated strategy with many conditions is applied differently by each team, which returns you to the starting point.
+
+What does a boring strategy look like in practice?
+
+| Tempting | Boring, and usually better |
+| --- | --- |
+| “Let us rebuild this on a modern architecture” | “Let us remove two of the three mechanisms we have” |
+| “This new database is ideal for the feature” | “The main database can do this adequately. One fewer thing to run” |
+| “Each team should use the best tool for its problem” | “We use few tools, and everyone knows them” |
+| “We need a new platform” | “We need the existing parts to work the same way everywhere” |
+
+This is not an argument against all new technology. Sometimes the existing tools truly cannot do what is needed, and then adopting something new is right. The search database in the example was a correct decision: the main database could not search text well. The strategy keeps it. The problem was that another team then used it for a purpose it was not intended for.
+
+The rule is that novelty must be justified, and familiarity need not be. The guiding choice in the strategy expresses this: a new component needs a written case. The case should answer a few plain questions.
+
+```text
+Case for a new component (one page)
+
+1. What problem are we solving?
+2. Why can the tools we already have not solve it? What did
+   we try?
+3. What will it cost to run: who operates it, who is on duty
+   for it, what must new engineers learn?
+4. What do we remove in exchange, if anything?
+5. How do we get out if it turns out to be the wrong choice?
+```
+
+Question 2 does most of the work. In a surprising number of cases, the honest attempt to answer it shows that the existing tool is sufficient.
+
+A staff engineer often has to be the person who says: “We do not need anything new here.” It is not an exciting role. Nobody receives praise for a problem that never occurred. Its value shows in what does not happen: the incident that did not occur and the fourth mechanism that was never built. It also shows in a new engineer who is productive in three weeks, where it used to take eight.

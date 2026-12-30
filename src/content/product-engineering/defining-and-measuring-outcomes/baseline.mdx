@@ -1,0 +1,35 @@
+A **baseline** is the value of a metric before you change anything. Without it, a number after the release has no meaning.
+
+Suppose the report page is released, and eight weeks later the typical user needs 11 minutes to send a report. Is that good? It depends entirely on how long it took before. If it took three hours, 11 minutes is an enormous improvement. If most users already managed in 15 minutes with a spreadsheet template, the feature achieved almost nothing.
+
+So before building, measure where things stand. For the report page there are four baseline values.
+
+| What | Baseline | How it was measured |
+| --- | --- | --- |
+| Time to produce a weekly report | About 3 hours | Watching a site manager at Calder do it, and asking three other customers |
+| Workspaces that send a report from the app | 0 | The feature does not exist |
+| Workspaces with the manual copying pattern on Fridays | 9 clearly, about 40 suspected | Usage logs and support messages |
+| Wrong numbers in client reports | Calder: about one small mistake a month, one serious case | Told by Calder’s operations director |
+
+Look at the quality of these baselines. Only one is a precise measurement. The three hours come from watching one person and asking three others. The 40 workspaces are an estimate. That is normal. A rough baseline measured before the release is worth far more than a precise one that nobody thought to take.
+
+Be honest about how rough it is. Write “about 3 hours, from one observation and three conversations”. Do not write “185 minutes” as if it were a measured average.
+
+**Take the baseline before the release.** The reason is practical. Some things cannot be measured afterward. Once customers use the report page, you can no longer observe how long the manual way took them. Baselines from memory, collected later, are bent by what people now believe.
+
+**Record numbers for long enough.** A metric that moves by itself needs a baseline over several weeks. Support requests vary from week to week. Usage drops in holiday weeks and rises at the end of a quarter. If you compare one week before with one week after, you measure the calendar.
+
+```text
+Support requests per week about reports and exports
+
+Before:  12  9  15  11  8  14  10  13     average about 11.5
+After:    7  9   5   8  6   4   7   6     average about 6.5
+```
+
+Eight weeks on each side show a real drop. A single pair of weeks, such as 8 before and 9 after, would have suggested that nothing changed.
+
+**Set the target relative to the baseline.** “Under 15 minutes” makes sense because the baseline is three hours. A target without a baseline is only a wish for a number.
+
+**Sometimes the baseline changes the plan.** Suppose you had measured and found that most of the 40 workspaces already produce their reports in 20 minutes with a clever template. Then the problem is much smaller than Calder’s case suggested, and the five weeks would be better spent elsewhere. Measuring the baseline is one more check of whether the problem is real.
+
+For internal work, the baseline is usually already in your tools: how long changes take, how many bugs an area produces, how long the tests run. An earlier lesson built a business case from exactly such numbers. The same numbers, read again after the work, tell you whether the case was right.

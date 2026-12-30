@@ -1,0 +1,55 @@
+People adopt a change when the cost of adopting is low and the benefit is clear. An engineer leading without authority cannot raise the cost of refusing. That leaves one thing to work on: lowering the cost of saying yes.
+
+Ask of your proposal: what exactly would a team have to do, and how much of that can I do for them?
+
+| What a team would have to do | How to reduce it |
+| --- | --- |
+| Understand the new format | One page with examples, not a twenty-page standard |
+| Write code that produces it | A shared library: one function call per error |
+| Find every place that reports an error | A script that lists them |
+| Convert each place | A worked example from their own code. For simple cases, do the conversion and send it for review |
+| Keep existing customers working | A way to serve old and new formats side by side for a time |
+| Test it | Shared tests that check any address against the format |
+| Explain it to customers | One documentation page for all teams, written by you |
+
+A **library** is code written once and used by many teams.
+
+After this work, the request to Projects changes from “please redesign your error handling” to “please review these changes that we prepared, and tell us where they are wrong”.
+
+Three specific techniques are worth knowing.
+
+**Do the first conversion for them.** Offer to convert three addresses of the Projects API yourself, as a proposed change for the team to review. They see what it looks like in their own code, they keep full control because they approve or reject it, and the effort to evaluate is twenty minutes. Always ask first: “Would it help if I prepared a first conversion for you to look at?” A change that arrives unannounced in another team’s code is an intrusion.
+
+**Make the new way the default.** If new code is created from a template, put the shared error library into the template. Every new address then uses the common format without any decision. Over time the old formats shrink, and nobody had to act.
+
+**Allow the old and the new to coexist.** Tomas’s constraint was that two large customers depend on the numeric codes. The design answers it: the new format has a text code such as `project_not_found`, and Projects may also keep the old number in an extra field for as long as needed.
+
+```text
+{
+  "errors": [
+    {
+      "code": "project_not_found",
+      "message": "No project exists with this ID.",
+      "field": "project_id",
+      "docs": "https://docs.example.com/errors/project_not_found",
+      "legacy_code": 4041
+    }
+  ]
+}
+```
+
+The same example answers Sara’s constraint: `errors` is a list, so a payment can report several failures at once. Both leads can see their requirement in the design. That is worth more than any argument, because it shows that the conversations had an effect.
+
+Sara’s other constraint was time. Design the rollout so that her team needs to do nothing now.
+
+> “Billing does not need to do anything before the tax deadline. The format is designed so that your current responses are almost valid already. When you are ready, I estimate two days, and I will prepare the changes if you like.”
+
+A request that respects the other team’s plan is far more likely to be accepted later than one that competes with it.
+
+Reducing the cost has limits, and you should watch them.
+
+- **Do not take over another team’s system.** You prepare, they decide and own. If you change their code against their will or without their review, you have used force, and the account described earlier is emptied.
+- **Do not promise support you cannot give.** If you say “I will help with the conversion”, your own manager needs to know that this is where your next weeks go.
+- **Do not build so much that you become the permanent owner.** The shared library needs a home. Agree early which team maintains it once the effort is over. Otherwise you have created a new piece of code that belongs to nobody, and that kind of gap caused the four formats in the first place.
+
+A useful test before you ask any team for anything: could they say yes in one sentence and be done in two days? If not, there is more for you to prepare.

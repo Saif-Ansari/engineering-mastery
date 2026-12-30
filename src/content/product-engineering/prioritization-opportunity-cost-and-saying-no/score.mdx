@@ -1,0 +1,47 @@
+For the remaining requests, a rough score helps to compare things that look very different. One widely used method is called **RICE**, after its four inputs.
+
+| Letter | Input | Question | Scale used here |
+| --- | --- | --- | --- |
+| R | **Reach** | How many customers or trials does it affect in a quarter? | A count |
+| I | **Impact** | How much does it help each of them? | 3 = massive, 2 = high, 1 = medium, 0.5 = low, 0.25 = minimal |
+| C | **Confidence** | How sure are we about reach and impact? | 100% = data, 80% = good evidence, 50% = a guess |
+| E | **Effort** | How many engineer-weeks? | A count |
+
+The score is reach times impact times confidence, divided by effort.
+
+```text
+score = (reach × impact × confidence) / effort
+```
+
+A high score means much benefit for little work. Confidence lowers the score of ideas that rest on guesses.
+
+Lena and you fill in the table together. You use what earlier work has shown.
+
+| # | Request | Reach | Impact | Confidence | Effort | Score |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Invitation emails | 450 trials | 2 | 80% | 4 | 180 |
+| 3 | Time tool connection | 85 workspaces | 2 | 80% | 3 | 45 |
+| 4 | Weekly report page | 40 workspaces | 2 | 80% | 3 | 21 |
+| 6 | Dark mode | 300 workspaces | 0.25 | 80% | 3 | 20 |
+| 9 | Calendar view | 120 workspaces | 0.5 | 50% | 5 | 6 |
+| 7 | Offline mode | 60 workspaces | 1 | 50% | 10 | 3 |
+| 2 | Board speed | 5 workspaces | 3 | 100% | 6 | 2.5 |
+| 5 | Single sign-on | 4 companies | 3 | 50% | 8 | 0.75 |
+
+A **workspace** is one company’s private area in the app.
+
+Here is one row calculated in full.
+
+```text
+Invitation emails: 450 × 2 × 0.8 / 4 = 180
+```
+
+Filling in the table is more useful than the final numbers, for three reasons.
+
+**It forces an estimate of reach.** “Many users want dark mode” becomes “about 300 workspaces, and it helps each of them a little”. “Customers need offline mode” becomes “two customers asked, and we guess about 60 would use it”.
+
+**It makes confidence visible.** The calendar view and offline mode have 50%. Nobody has evidence for them. That is a reason to do discovery before building, and you can say so.
+
+**It gives everyone the same questions.** The founder’s calendar view is scored with the same four inputs as an engineer’s proposal. The discussion moves from “who wants it” to “whom does it reach and how much does it help”.
+
+The table also contains two strange results. The board speed and single sign-on are at the bottom, although an earlier look showed that both may be important. The score is not wrong by its own rules. It has limits, and the next section is about them.

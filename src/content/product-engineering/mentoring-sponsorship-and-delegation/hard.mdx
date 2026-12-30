@@ -1,0 +1,59 @@
+Some feedback is hard to give because the subject is serious or personal. Arun’s last three changes each caused a production problem. A colleague interrupts others in meetings. A capable engineer’s designs are repeatedly late. These conversations are avoided for months, and they become harder with every week of delay.
+
+A structure helps.
+
+**1. Prepare the facts.** Write down the specific observations. For Arun: “The change on 2027-03-03 broke the import for files with empty rows. The change on 2027-03-11 removed a check on permissions. The change on 2027-03-19 slowed the task list for large workspaces. In each case, the automated tests passed and the fault was found by a customer.”
+
+A **workspace** is one company’s private area in the app.
+
+**2. Check your own part.** Before the conversation, ask what you contributed. Did his changes pass your review? Was he given tasks beyond his experience without guidance? Often the honest answer changes the conversation from “you have a problem” to “we have a problem”.
+
+**3. Open directly.** Do not start with ten minutes of friendly talk, and do not wrap the message between two compliments. People notice that pattern and learn to distrust your praise.
+
+> “Arun, I would like to talk about something that concerns me, because I want you to do well here. Three of your recent changes caused problems in production. I would like to understand what is happening and what would help.”
+
+This opening states the purpose, names the subject and invites his view, in three sentences.
+
+**4. Describe, then ask, then listen.**
+
+> “Here are the three cases. … How do you see it?”
+
+Then be quiet. You may learn something that you did not know. Perhaps he says: “I was told the dates were fixed, so I skipped testing the unusual cases. I did not want to be the one who was late.” Now the problem looks different. He misunderstood what was expected, and you or the team may have caused that.
+
+**5. Agree on what changes.** Make it specific and shared.
+
+> “For the next month: before you ask for review, you write down which unusual cases you tested. I will review your changes myself and look at exactly that. And if a date seems to leave no time for testing, you tell me, and I will deal with the date.”
+
+**6. Follow up.** Set a date. When things improve, say so specifically. “Your last four changes had no problems, and your notes on the tested cases were thorough. That is exactly the change we talked about.” Without this step, the person only ever hears the criticism.
+
+Some things to expect.
+
+**The person may be upset.** That is a normal reaction to hard news. Stay calm, give them time, and do not withdraw the message to make the moment easier. “I can see that this is hard to hear. Would it help to take a break and continue tomorrow?”
+
+**The person may disagree.** Listen. If they are right about a fact, say so. If you still hold your view, say that too: “I understand that you see it differently. From what I observed, this is still a concern for me.”
+
+**You may be wrong.** Go into the conversation ready to learn that the picture is different.
+
+**Know the limit of your role.** If you are not the person’s manager, feedback about their work is appropriate. Matters of formal performance, pay or serious misconduct belong to the manager. If a problem continues after you have raised it directly, tell the person that you will speak to the manager, and then do so. Do not go to the manager first, in secret.
+
+**Receiving feedback yourself.**
+
+Senior engineers receive less feedback than anyone, because people hesitate to criticize them. You have to ask for it, and make it easy to give.
+
+| Weak question | Strong question |
+| --- | --- |
+| “Do you have any feedback for me?” | “What is one thing I could do differently in design reviews that would make them more useful for you?” |
+
+The weak question nearly always gets the answer “no, all good”. The strong one is specific, it asks for one thing, and it assumes that something exists.
+
+When feedback comes, especially from someone junior:
+
+- **Listen to the end.** Do not interrupt to explain.
+- **Thank them.** It took courage. “Thank you for telling me. That cannot have been easy.”
+- **Ask for an example** if you do not understand. Do not ask in order to argue.
+- **Do not defend yourself in the moment.** Even if you disagree. “Let me think about that” is always available.
+- **Act on it visibly**, and tell them. “You said that I take over in reviews. In yesterday’s review, I tried to ask questions only. Was that better?”
+
+The last point decides whether you will ever hear feedback from that person again. If a junior engineer tells a senior one something uncomfortable and sees a change, the whole team learns that speaking up is safe. If the reply is a defense, the team learns to keep quiet.
+
+Suppose that Mei, when asked, tells you: “When you review my designs, you rewrite them. I end up building your design.” That is exactly the pattern from the first section, described from her side. It is unpleasant to hear, and it is probably the most valuable sentence anyone has said to you this year.

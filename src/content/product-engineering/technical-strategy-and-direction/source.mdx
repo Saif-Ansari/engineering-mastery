@@ -1,0 +1,49 @@
+Where does a real strategy come from? Engineers who are asked to “write the technical strategy” often start with an empty page and try to deduce the right principles by thinking. The result is usually abstract and gets ignored.
+
+A more reliable method works from the bottom upward. Will Larson describes it in the guides listed in the references: to write a strategy, collect several recent design documents and look for what they have in common. To write a vision, collect several strategies and extend them.
+
+The reasoning behind this is sound. A company makes technical decisions all the time, in design documents and reviews. Each one is a specific answer to a specific question. Taken together, they already contain a strategy, although nobody has written it down, and it is partly inconsistent. Writing the strategy means making it explicit and resolving the contradictions.
+
+Apply it to the example. Take five design documents from the last year.
+
+| Design document | Decision it contained | Discussion it caused |
+| --- | --- | --- |
+| Email reminders | Used mechanism B, because A cannot delay jobs | Two weeks of argument about which mechanism |
+| Reports per project | Stored aggregated data in the search database | Objection from the database owners. Overruled by the deadline |
+| Import from files | Wrote directly to six tables | A fault later put tasks into the wrong workspace |
+| Company login | Proposed a new, separate service | Rejected after three weeks. Built into the main application |
+| Public API errors | One format for four teams | Took a month to agree |
+
+Now look for patterns.
+
+- Three of the five involved the question “which shared mechanism do we use, or do we add a new one?”. Each time it was argued from the beginning, and the answers differed.
+- Two involved writes to the database that bypassed any common check.
+- In every case where a new component was proposed, the discussion took weeks.
+
+The patterns point directly to the guiding choices: one mechanism for background work, a single layer for writes, and a standing rule about new components. Nobody invented these choices at a desk. They are the questions that the organization has already paid to answer several times, each time differently.
+
+This method has clear advantages.
+
+| Advantage | Why |
+| --- | --- |
+| The strategy concerns real problems | It comes from decisions that actually arose |
+| It is specific | The examples are at hand |
+| People recognize it | They were in those discussions |
+| It shows immediate value | “This would have saved us the three weeks on the login service” |
+
+The last row is the most persuasive argument for any strategy: here are five discussions from last year that it would have shortened or avoided.
+
+A practical procedure:
+
+1. **Collect** five to ten recent design documents, and the incident reports of the year.
+2. **List** for each the decisions that were contested.
+3. **Group** the contested decisions. Which questions recur?
+4. **Note** where the same question was answered differently.
+5. **Propose** one answer for each recurring question. These are your candidate guiding choices.
+6. **Check** each against the diagnosis and the direction of the business. Drop those that do not connect.
+
+If your company writes few design documents, use what exists: discussions in code review, the threads in which architecture was argued, the memory of experienced engineers. Ask them: “Which technical argument have we had more than twice?”
+
+Recording decisions helps this process in the future. Some teams keep a short note for each significant technical decision, called an **architecture decision record**: the context, the decision, the alternatives considered and the consequences, on half a page. After a year, a folder of such notes is the raw material for the next version of the strategy. It also answers the question that new engineers always ask: “Why is it built this way?”
+
+One more consequence follows from this method. A strategy cannot be written by someone who is far from the actual work. It requires knowing the designs, the incidents and the code. That is why it is a task for a staff engineer who still reads code and reviews designs, and why strategies written by people who have left the daily work tend to be ignored.

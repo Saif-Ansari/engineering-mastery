@@ -1,0 +1,54 @@
+In a project with thirteen people, the most dangerous sentence is “I thought someone else was doing that”. It is prevented by one rule:
+
+> Every piece of work and every decision has exactly one owner, by name.
+
+An **owner** is the person who makes sure that the thing happens. The owner does not have to do all the work. The owner is the one who notices when it is not moving and the one you ask about it.
+
+| Thing | Owner |
+| --- | --- |
+| Company records (A) and sign-in server (B) | Sara |
+| Automatic accounts (E) | Ben |
+| Activity record (F) | Mei |
+| Web sign-in (C) and admin screens (G) | Arun |
+| Mobile sign-in (D) | Tomas |
+| Security review (H) | Sara prepares it. The security reviewer performs it |
+| Contract terms (I) | The legal contact. You check progress every two weeks |
+| Documentation and training (J) | Priya |
+| The connection between sign-in server and mobile app | Sara and Tomas agree on it. Sara owns the written description |
+
+The last row is a kind of work that is easily lost. The place where two teams’ parts meet belongs to neither team’s list. Give every such meeting point an owner and a written description of what goes across it.
+
+“Exactly one” is important. “Sara and Ben own it” means that each can assume the other is watching. Shared ownership works inside a pair that talks every day. Across teams, it fails.
+
+**Decisions need owners too.** A simple scheme with four roles prevents most confusion.
+
+| Role | Meaning |
+| --- | --- |
+| **Driver** | Makes sure the decision gets made: gathers the facts, the options and the people |
+| **Approver** | One person who makes the final call |
+| **Contributors** | People whose knowledge is needed |
+| **Informed** | People who must be told the result |
+
+Applied to the first big decision of the project:
+
+```text
+Decision: how are companies stored? (stream A)
+
+Driver        Sara
+Approver      You, as technical lead
+Contributors  Arun, Tomas, Ben, the security reviewer
+Informed      Lena, the three engineering managers
+Needed by     End of week 2
+```
+
+Writing this down takes two minutes. It answers the questions that otherwise slow every decision: who is pushing this, who has the last word, who must be asked, and by when.
+
+Which decisions do you approve yourself? Those that cross team boundaries or are hard to reverse. Decisions inside one team’s part belong to that team. If you decide everything, you become the bottleneck, and the engineers stop thinking for themselves.
+
+**The engineers have other managers and other work.** Tomas’s manager has a separate roadmap for the mobile app. You cannot assign Tomas’s time. So the commitment must come from the manager, and it must be explicit.
+
+> “For the company accounts project I need Tomas for about half of his time from week 4 to week 12, and nearly full time in weeks 13 and 14. Does that fit with your plans? If it does not, I would rather know now.”
+
+Ask this in week 1 and write the answer down. Check it again every few weeks, because priorities in other teams change without anyone telling you. If a manager must take a person back, you want to hear it before it happens.
+
+When people from other teams do good work on your project, tell their manager, specifically and in writing. It costs you one minute. It is the best way to make sure that the next request for help is welcome.

@@ -1,0 +1,67 @@
+The action is where the interviewer finds the evidence. Three things make it strong: it is about you, it shows decisions with their reasons, and it is specific.
+
+**Say “I” for what you did.**
+
+Engineers are taught to say “we”. It is good manners in a team, and it reflects reality, since software is built together. In an interview it creates a problem. The interviewer is assessing one person, and “we” hides that person.
+
+| What you say | What the interviewer can conclude |
+| --- | --- |
+| “We decided to roll back” | Someone decided. Perhaps not the candidate |
+| “I decided to roll back, after checking that the release had changed no stored data” | The candidate decided, and had a reason |
+| “We talked to the other teams” | Unknown who talked |
+| “I talked to each of the three leads separately” | The candidate did it, and chose how |
+
+The rule is simple: **use “I” for your own actions and decisions, and “we” for what the group did.** Both belong in a good answer.
+
+> “I proposed the trial and wrote the shared code. Ben’s team converted their five most used addresses, and together we found two fields that the format lacked.”
+
+This sentence is precise about your part and generous about the other team’s. That combination is exactly what an interviewer hopes for. Claiming a whole team’s work as “I” is the opposite error. Interviewers detect it with one follow-up question, and it costs more than any other mistake. A later section deals with honesty.
+
+Many engineers feel uncomfortable saying “I”. It can feel like boasting. Consider it as a matter of accuracy. The interviewer has asked what you did. Telling them is an answer to the question.
+
+**Show the decisions, and the reasons.**
+
+What separates levels is judgment, and judgment becomes visible only where there was a choice. Find the points in your story where you could have done something else, and say why you did not.
+
+| Without the decision | With the decision |
+| --- | --- |
+| “I rolled back the release” | “The author wanted twenty minutes to find the fault. I decided to roll back first, because the timing and the pattern both pointed to the release, the rollback took eight minutes and could be undone, and 2,600 people were waiting” |
+| “I ran a trial with one team” | “I could have proposed the standard to all four teams at once. I chose to start with the one willing team, because a two-week trial asked little, would test the design, and would give me a second person who could speak from experience” |
+
+The right column contains the alternative, the choice, and the reasons. Useful phrases:
+
+- “I considered … and decided against it, because …”
+- “The choice was between … and …”
+- “What made me choose that was …”
+- “The risk I saw was …, so I …”
+
+One or two such moments in a two-minute answer are enough. They are the most valuable sentences in it.
+
+**Be specific.**
+
+| Vague | Specific |
+| --- | --- |
+| “I communicated with stakeholders” | “I sent each of the three leads the draft individually, before the group meeting, and asked what would cause them trouble” |
+| “I dug into the data” | “I read the 38 support requests and sorted them by which part of the API they concerned” |
+| “I mentored a junior engineer” | “When he was stuck for two days, I sat with him and asked how he could measure where the time went. He found the cause in half an hour” |
+| “I improved the process” | “I added a check that fails the build when a table is created without the company’s ID” |
+
+Vague phrases such as “stakeholders”, “aligned”, “drove” and “leveraged” are the language of people who have nothing particular to report. One concrete action is worth more than five of these.
+
+**Include the difficulty.**
+
+A story in which everything went smoothly shows little. The interviewer learns most from the point where something stood in your way: a person who refused, an assumption that proved false, a plan that had to change.
+
+> “My first design had a single error and a text code. In the conversations, I learned that it would have broken two customers of one team and lost information that another team needed. So I changed it.”
+
+This passage admits that your first idea was wrong. It makes the answer stronger, because it shows that you listen and adjust.
+
+**Keep the technical detail in proportion.**
+
+In a behavioral interview, the interviewer is rarely interested in how the code worked. Give enough for the story to make sense, in one or two sentences, and spend the time on what you decided and how you worked with people. If the interviewer wants the technical depth, they will ask.
+
+| Too much | Enough |
+| --- | --- |
+| A minute on the structure of the error format and the design of the library | “The format had a code, a message and the name of the field that failed. I wrote a shared library so that each team only had to call one function” |
+
+**Follow the time order.** Tell what you did first, then next. Stories that jump back and forth lose the listener.

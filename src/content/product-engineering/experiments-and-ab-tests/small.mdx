@@ -1,0 +1,43 @@
+The table on sample size showed a hard limit. With 150 trials a month, this company can test only large effects on frequent events. Many products are in a similar position, and some are in a worse one.
+
+| Situation | Why an A/B test fails |
+| --- | --- |
+| A feature for 40 customers | Two groups of 20 show nothing but noise |
+| Selling to large companies, 5 new customers a month | Years to reach any sample |
+| A change that affects everyone in a company together | The unit is the company, and there are few companies |
+| Internal tools with 30 users | Far too few |
+| An effect that takes a year to appear, such as renewals | Nobody can wait |
+| Changes that must be consistent for all, such as prices in a published list | Different customers would see different offers |
+
+This describes most business software. A/B testing was developed at companies with millions of users a day. If you have hundreds, you need other methods, and you must accept less certainty. The aim remains the same: to compare with something, before believing that a change worked.
+
+**A staged rollout with a comparison.** Switch the feature on for some customers first, and compare them with similar customers who do not have it yet. The previous lesson did this with support requests. It is weaker than a random split, because the first customers are usually chosen and not random. If you can choose them by chance, do so.
+
+**A careful before-and-after.** Use many weeks on each side. Check that nothing else changed. Check whether the number was unusually high or low before. Look for the mechanism. This is the weakest design, and often the only one available.
+
+**Watching a few users directly.** Give the new invitation step to five people in a test session and watch what they do. This shows no percentages. It shows whether people understand the step and where they hesitate. Five sessions often find the largest problems.
+
+**A pilot with customers who agreed.** Three to five customers use the new version for a few weeks and tell you about it. An earlier lesson used this for a connection to a time tool.
+
+**A test that asks for a commitment.** Before building something expensive, offer it and see who commits. For example, a waiting list, or a button that says “request access”. People who join have shown interest with an action. Tell them honestly that it is not ready yet.
+
+**Larger changes.** With few users, do not test whether a button should be blue or green. Test whether the step should exist at all. Bold changes have effects that small samples can show.
+
+A table helps to choose.
+
+| You have | Use |
+| --- | --- |
+| Thousands of users a week on the thing you change | An A/B test |
+| Hundreds a month, and a change that might have a large effect | An A/B test on an early, frequent metric, for a few months |
+| Dozens of customers | Staged rollout with a comparison group, plus conversations |
+| A handful of large customers | A pilot with each, and direct observation |
+| A question about why, not how much | Interviews and watching people work |
+
+There are also cases where you should not test even if you could.
+
+- **A clear fix.** A broken link, a security problem, a bug that loses data. Fix it. Nobody needs evidence that losing data is bad.
+- **A legal or contractual requirement.** It must be done whatever the numbers say.
+- **A decision that will not change.** If the company will release the feature whatever the result, a test wastes ten weeks. Ask before every test: “What result would make us decide differently?” If there is none, do not run it.
+- **A change where the cost of testing exceeds the cost of being wrong.** A wording change on a rarely visited page can simply be made.
+
+Knowing when an experiment is the wrong tool is as much a part of the skill as running one well.

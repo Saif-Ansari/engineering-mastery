@@ -1,0 +1,55 @@
+The confusion at 09:15 had a simple cause. Several people were doing the same job, investigating, and nobody was doing the others. An incident needs a few distinct roles, and each person should know which one is theirs.
+
+| Role | Responsibility | Does not |
+| --- | --- | --- |
+| **Incident lead** | Coordinates. Decides. Keeps the overview. Assigns the other roles | Investigate or repair personally |
+| **Technical responders** | Find out what is wrong and repair it | Talk to customers. Decide alone on risky actions |
+| **Communication lead** | Writes updates for customers and for the company | Investigate |
+| **Note-taker** | Records what happens, with times | Anything else, if possible |
+
+These names differ between companies. The lead is often called the incident commander. The separation is what matters.
+
+**The incident lead does not repair.** This is the hardest rule for a senior engineer, and the most important. You took the lead at 09:17. You probably know the system as well as anyone, and you want to look at the code. If you do, nobody coordinates. Within minutes you will be deep in one hypothesis, and the three investigations will again run without connection.
+
+The lead’s work is different.
+
+- Keep a current picture: what is known, what is being tried, by whom.
+- Decide between options, such as rolling back a release or continuing to search.
+- Make sure that each person has one clear task.
+- Notice what is not being done.
+- Protect the responders from interruptions.
+- Call in more people, or send people away.
+- Watch the time. “We have been investigating for ten minutes. What do we know now that we did not know then?”
+
+At 09:20 you assign the roles.
+
+> “Roles: I am leading. Tomas and Mei are investigating. Tomas: is the data intact? Mei: what changed since Friday? Priya handles communication with customers. I will draft with her. Arun, please take notes in this thread: every finding and every action, with the time. Sara, thank you. We have enough people for now. I will call if we need you.”
+
+Three details in this message deserve attention.
+
+**Each responder has one specific question.** “Investigate” is too wide. “What changed since Friday?” can be answered.
+
+**Someone takes notes.** It seems a luxury in the moment. The notes are what make the later review possible, and during the incident they prevent the same thing from being checked twice. If no one can be spared, the channel itself serves as the record, provided that people write what they do there.
+
+**One person is sent away.** More people do not make an incident go faster. Every additional participant adds questions, suggestions and noise. Thank those who are not needed, and tell them that you will call. It is a kindness to them and to the responders.
+
+In a small team, one person may hold two roles. If you must combine, the lead can also take communication. The lead should not also be the main investigator.
+
+Two rules keep the roles effective.
+
+**One place for everything.** One channel, or one call, for the incident. Private messages between two responders hide information from the lead and the note-taker. If something was discussed elsewhere, its conclusion is written into the main place.
+
+**Say actions before doing them.**
+
+```text
+09:27  Mei   I want to check the releases since Friday.
+             Read only, no changes.
+09:36  Mei   I propose to roll back the 08:35 release.
+       Lead  Agreed. Go ahead. Tell us when it is done.
+```
+
+For anything that changes the system, the responder proposes and the lead confirms. That takes five seconds and prevents two people from changing things at once. It also protects the responder, who does not carry the decision alone.
+
+**Handing over the lead.** A long incident outlasts one person’s concentration. After about two or three hours, hand over deliberately: summarize the state in writing, name the new lead in the channel, and leave. An exhausted lead makes poor decisions and does not notice.
+
+**People under pressure.** The lead also watches how people are doing. Arun wrote the release that will turn out to be the cause, and at some point he will realize it. Say something early and plainly: “We are fixing this now. How it happened is for the review, and it is never one person’s doing.” A frightened engineer hides information. If he feels safe, he will say at once, “I think it might be my change”, and that is exactly the sentence the incident needs.

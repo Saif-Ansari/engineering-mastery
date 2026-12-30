@@ -1,0 +1,57 @@
+Most of what an engineer writes is much shorter than a design document. The same principles apply: know the reader, put the main point first, be specific. Four short forms come up every week.
+
+**The status update.** Its reader is a manager or a stakeholder with one minute. A **stakeholder** is anyone affected by the work or able to decide about it. They want to know four things.
+
+```text
+Lost edits fix: update, week 2 of 4
+
+Status      On track for release to all customers in week 4.
+
+Done        Server and database changes are live.
+            The web app shows the conflict screen for our own company.
+
+Next        Switch on for Vesta and four other workspaces on Monday.
+
+Risk        Mobile release 4.2 is waiting for store approval.
+            If it is not approved by Friday, phones stay unprotected a week longer.
+
+Need        Nothing this week.
+```
+
+The first line answers the question the reader actually has: is it fine or not? Many updates are written as a diary: “On Monday we did this, on Tuesday that.” The reader must then work out the state by themselves.
+
+Use plain words for the status: “on track”, “at risk” or “late”. If it is at risk, say so early. A manager can help with a risk in week 2. A surprise in week 4 leaves no time to help.
+
+**The request for a decision.** Its reader is someone who must choose. Make the choice as easy as possible.
+
+```text
+Decision needed by Thursday: support for older mobile apps
+
+After 8 weeks, about 15% of mobile users will still have an old release
+that can overwrite other people's text.
+
+Option 1  Force those users to update. No more overwrites. Some users are annoyed.
+Option 2  Keep accepting old releases. Overwrites continue for that group.
+
+I recommend option 1. We show a notice for two weeks before it takes effect.
+If I hear nothing by Thursday, I will plan for option 1.
+```
+
+It contains the deadline, the situation in two sentences, the options with their effects, your recommendation and what happens if nobody answers. The reader can reply with a single word.
+
+**The question.** A poor question costs the other person time, and you wait longer for an answer.
+
+| Poor | Better |
+| --- | --- |
+| “Hi, do you have a minute?” | Ask the question directly. They answer when they can |
+| “The save is not working. Any ideas?” | “Saving a description returns error 409 in the test system since this morning. I checked that the version is sent. Did something change in the server check?” |
+
+A good question says what you want to do, what happened, what you already tried and what exactly you are asking. People answer such questions quickly, because they can.
+
+**The message to someone senior.** A director or an executive reads on a phone, between meetings, without the background. Three sentences are usually right.
+
+> “The lost-text problem that Vesta reported is fixed in the web app from Monday. Phones follow with the next app release in about two weeks. Nothing is needed from you.”
+
+It gives the result, the remaining gap and whether they must act. Offer the details in a link. Do not put them in the message.
+
+One habit ties these together. Before you send anything, read the first line alone and ask: if the reader stops here, do they know the most important thing? If not, move that thing to the top.

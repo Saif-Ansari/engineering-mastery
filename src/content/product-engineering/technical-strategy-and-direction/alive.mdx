@@ -1,0 +1,72 @@
+The day a strategy is approved is the beginning of its work. Most strategies are forgotten within a year. Usually nobody rejects them. They are simply not attended to. Keeping one alive needs a few modest routines.
+
+**Measure whether it is working.**
+
+Choose a small number of figures that show whether the strategy is being carried out and whether it has the intended effect. The earlier lesson on outcomes distinguished between doing the work and achieving the result. Both matter here.
+
+| | Measure | Start | After two quarters |
+| --- | --- | --- | --- |
+| **Carried out?** | Mechanisms for background work | 3 | 1 |
+| | Tables without the company’s ID | 14 | 0 |
+| | Release procedures with manual steps | 2 | 0 |
+| | Writes that pass through the write layer | 0% | 60% |
+| **Effect?** | Incidents per quarter | 5.5 on average | 3 |
+| | Availability | 99.5% | 99.8% |
+| | Weeks until a new engineer is productive | 8 | 5 |
+| | Large prospects blocked by a missing requirement | 11 of 15 | 4 of 15 |
+
+The figures in the last column are invented, like the rest of the example. They show what such a table looks like.
+
+The first group shows whether people did what was decided. The second shows whether it helped. If the first group moves and the second does not, the diagnosis was wrong, and you need to know that.
+
+Three incidents in a quarter against five or six is a small number, and such counts vary by chance. Look at the trend over several quarters before you claim success.
+
+**Review it on a schedule.**
+
+| When | What |
+| --- | --- |
+| Every quarter | Progress on the actions. The figures. Which exceptions were requested. Set the actions for the next quarter |
+| Every year | The whole strategy. Is the diagnosis still true? Has the business direction changed? Which choices stay, which go, which are added? |
+
+The quarterly review takes an hour with the working group. Its result is a short note to all engineers: what was done, what the figures show, what comes next. This note is the main way in which people learn that the strategy is still in force.
+
+**Know when to change it.**
+
+A strategy should be stable enough that teams can rely on it, and it should change when the facts change. The difficulty is telling the two situations apart.
+
+| Change it when | Do not change it when |
+| --- | --- |
+| The business direction changes: the company decides against large customers | A single team finds it inconvenient |
+| A central assumption proves false: mechanism A cannot carry the load | The work is harder or slower than hoped |
+| The same exception is requested repeatedly | A new technology appears that looks attractive |
+| A choice has done its work: all releases are automated | Someone new joins and prefers a different approach |
+
+The last row of the left column is easy to forget. Choices can be retired. When no manual release procedure remains, choice 4 can leave the list. It has become simply the way things are. Removing completed items keeps the strategy short and current.
+
+**Record why things changed.**
+
+When you revise the strategy, write down what changed and the reason.
+
+> “**Changed in the yearly review:** Choice 3 now permits a separate service for the processing of uploaded files. Reason: three exceptions were requested for the same need, and the main application cannot isolate untrusted files safely.”
+
+Without such a record, people conclude that the rules are arbitrary. A recorded reason shows that the strategy responds to evidence.
+
+**Watch for decay.**
+
+There are early signs that a strategy is losing its hold.
+
+| Sign | What it means |
+| --- | --- |
+| A design document does not mention it | People have stopped consulting it |
+| An exception was taken without asking | The procedure is too slow, or the rule is not respected |
+| New engineers have not heard of it | It is no longer part of how the company introduces people |
+| The actions slip each quarter | The plans give it no room |
+| Nobody can say what it has achieved | The measurement was never done |
+
+Each of these can be corrected if it is noticed early. Together, they mean that the strategy exists only on paper.
+
+**Hand it on.**
+
+A strategy that depends on its author ends when the author changes roles. The working group, the place in the templates, the checks in the tests and the review schedule are what make it independent of any person. Ideally, someone else leads the second yearly review.
+
+The real measure of a strategy is found two years later. Has the system become simpler or more complicated? Can the company do what the business needed? And do engineers who joined after it was written make decisions that fit it, perhaps without knowing where the rule came from?

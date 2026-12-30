@@ -1,0 +1,25 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A month later, Priya forwards a request from Vesta, a marketing agency that uses the task app with its own clients.
+
+> “Vesta wants admins to be able to delete other people’s comments on tasks. They say it is urgent.”
+
+The change is small. It is perhaps one day of work. You also know that deleting other people’s words is a sensitive feature: other customers rely on comments as a record of what was agreed.
+
+<ScenarioLab title="Choose your reply" prompt="What do you do with Vesta’s request?" options={[
+  {
+    "label": "Build it, because it is only one day of work",
+    "result": "Vesta’s admins delete comments. Two months later another customer complains that an agreement with a client disappeared from a task.",
+    "explanation": "The feature now exists for every customer, including those who use comments as a record. You never learned why Vesta wanted it, so you could not see that a narrower solution would have been safer."
+  },
+  {
+    "label": "Ask what happened the last time they needed this",
+    "result": "An employee pasted a client’s password into a comment by mistake, and nobody could remove it for three days.",
+    "explanation": "The job is to remove sensitive information quickly when it was posted by mistake. Several solutions fit: the author can delete their own comment, or an admin can hide a comment with a visible note that something was removed. Both solve Vesta’s problem and keep the record that other customers depend on."
+  },
+  {
+    "label": "Decline, because comments must stay a permanent record",
+    "result": "Vesta accepts the answer. The password stays visible in the task. The agency starts to move client conversations to another tool.",
+    "explanation": "The principle is reasonable, but you defended it without knowing the problem. A real and serious need was behind the request. A refusal without a question teaches the customer to stop telling you what is wrong."
+  }
+]} />

@@ -1,0 +1,55 @@
+Try each question before revealing the explanation.
+
+**1. Why is it a problem if the technical lead writes the most critical part of the code?**
+
+<details>
+<summary>Answer</summary>
+
+Two reasons. The lead’s main job is to hold the whole picture, connect people and remove what blocks progress. Deep work on one part takes the attention that this needs. And the lead is interrupted all day by meetings and questions, so the part that everything depends on moves slowly, and others wait for it. It is better to give critical pieces to engineers who can work undisturbed and to take work that nobody depends on.
+
+</details>
+
+**2. The mobile sign-in is one week late, and so is the sign-in server. Why does only one of these move the trial date?**
+
+<details>
+<summary>Answer</summary>
+
+Because only the sign-in server is on the critical path: company records, then sign-in server, then web sign-in, then security review, then the trial. A delay there moves everything after it. The mobile sign-in is on a side branch. Meridian can start the trial on the web, so a week of delay on mobile costs nothing for the trial date. Knowing the critical path tells you which delays need your attention at once.
+
+</details>
+
+**3. Compare two milestones for week 7: “Server work complete” and “All employees of our own company sign in with their company account.” Why is the second better?**
+
+<details>
+<summary>Answer</summary>
+
+The first describes activity in one layer. It can be true while the web screens do not fit the server and nobody has ever signed in. It also cannot be checked from outside. The second can be seen by anyone, goes through every part, and is clearly reached or not. It also puts real users on the system, who find problems that tests do not.
+
+</details>
+
+**4. In the premortem you say “the project has failed, tell me why” and not “what could go wrong?”. What difference does the wording make?**
+
+<details>
+<summary>Answer</summary>
+
+“What could go wrong?” asks people to criticize a plan that their colleagues made, so they answer carefully and politely. “It has failed” treats the failure as a fact and asks for an explanation, which feels like analysis and not like criticism. People then name the concerns they already had and did not want to raise. The result is a more honest list, and some of its items can be defused with a cheap early step.
+
+</details>
+
+**5. In week 8, the customer demands something that is out of scope. Why is “it is out of scope” a poor answer, and why is “we will fit it in” also poor?**
+
+<details>
+<summary>Answer</summary>
+
+The brief exists to serve the goal, and the goal was this customer’s trial. Refusing by the document protects the plan and loses the purpose. Accepting silently hides the cost: the bottleneck team absorbs the work, something else slips, and nobody decided that. The good path is to understand the real need, find the smallest version, show what it costs and what would move, let the owners decide, and then update the brief and tell everyone.
+
+</details>
+
+**6. The code is merged in week 14, and the release to all customers is in week 20. What fills six weeks, and why can it not be shortened to one?**
+
+<details>
+<summary>Answer</summary>
+
+Everything between “it works for us” and “customers use it and are looked after”: a rollout that starts small and is watched, monitoring and alerts, a decision about what happens when a company’s login system is down, a setup guide tested by an outsider, training for support and sales, contract terms, handover to the teams that will maintain it, and removal of temporary switches. The trial with 50 users alone found a problem that would have hit hundreds. These steps involve other people and real use, so they take calendar time whatever the engineering effort is.
+
+</details>

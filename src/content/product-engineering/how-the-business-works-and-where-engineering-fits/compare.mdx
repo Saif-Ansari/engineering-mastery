@@ -1,0 +1,52 @@
+Now return to the two proposals. Put both into the same terms: what they cost and what they return in the first year.
+
+**Proposal A: rebuild the notification service.**
+
+```text
+Cost     2 engineers × 6 weeks = 12 engineer-weeks × 3,000 = 36,000 dollars
+Return   4,000 dollars per month lower cloud bill = 48,000 dollars per year
+```
+
+The return is quite certain. The current bill is known, and the new design can be measured in a test before the work starts.
+
+**Proposal B: fix the invitation step.**
+
+```text
+Cost     2 engineers × 4 weeks = 8 engineer-weeks × 3,000 = 24,000 dollars
+```
+
+The return depends on how much the conversion rate improves. Nobody knows that in advance. So calculate three cases.
+
+| Case | Conversion | Extra customers per month | Extra revenue in the first year |
+| --- | --- | --- | --- |
+| Low | 12% to 13% | 1.5 | About 58,000 dollars |
+| Middle | 12% to 15% | 4.5 | About 175,000 dollars |
+| No effect | 12% | 0 | 0 |
+
+How is the first-year revenue calculated? In the middle case, 4.5 extra customers join every month, and each pays 500 dollars per month from then on. Customers who join in month 1 pay for 12 months. Customers who join in month 2 pay for 11 months, and so on.
+
+```text
+4.5 customers × 500 dollars = 2,250 dollars of new monthly revenue, added each month
+2,250 × (12 + 11 + 10 + ... + 1) = 2,250 × 78 = 175,500 dollars
+```
+
+This is the special property of recurring revenue. A one-time improvement in conversion adds new paying customers every month, and they keep paying.
+
+Put the two side by side.
+
+| | A: notification service | B: invitation step |
+| --- | --- | --- |
+| Cost | 36,000 dollars | 24,000 dollars |
+| First-year return | 48,000 dollars, quite certain | 0 to 175,000 dollars, uncertain |
+| After the first year | 48,000 per year | Keeps growing while trials continue |
+| Lever | Cost | Conversion and seats |
+
+B is better in the low case and much better in the middle case. Its risk is the “no effect” case. Recall the caution from the funnel section: teams that invite colleagues may simply be the serious ones.
+
+A staff-level recommendation deals with that risk directly. You do not need to choose blindly. You propose a cheap test first.
+
+> “I recommend B. Before we commit four weeks, I suggest three days to fix only the delivery of invitation emails for half of the new trials, and to compare the two halves for two weeks. If the invitation rate does not move, we do A.”
+
+Omar now has a recommendation, the reasoning in numbers, the main risk and a way to reduce it. Arun’s proposal is not rejected as bad work. It is second in line, with a reason he can check.
+
+Notice how rough these calculations are. Every input is an estimate. That is acceptable, because the aim is to see which option is larger by a clear distance. If the two results had been close, the numbers alone could not have decided it.

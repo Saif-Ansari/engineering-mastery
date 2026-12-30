@@ -1,0 +1,78 @@
+Sometimes two reasonable people cannot agree, and the matter is important enough that it must be settled. Then the decision has to go to someone who has authority over both. This is called **escalation**. Many engineers avoid it, because it feels like failing or like reporting a colleague. Done properly, it is neither.
+
+Suppose that the remaining disagreement is this. You and Ben believe that the old plain text errors of Integrations should be switched off after six months, so that customers move to the new format. Tomas believes that old formats must be supported indefinitely, because breaking any customer’s program is unacceptable. Both positions are defensible. You have discussed it twice, and neither side has moved.
+
+First, check that escalation is justified.
+
+| Escalate when | Do not escalate when |
+| --- | --- |
+| You have really tried to agree, more than once | You have not yet talked to the person directly |
+| Both sides understand each other’s position | You have simply not got your way |
+| The matter is important and cannot wait | The question can be postponed or tried on a small scale |
+| No option exists that both can accept | You have not looked for a third option |
+
+Then escalate in a way that keeps the relationship intact. The method is to **escalate together**.
+
+**1. Tell the other person, and propose to go jointly.**
+
+> “Tomas, I think we both understand each other, and we still see this differently. I do not think either of us will convince the other. I suggest that we take it to the director together and ask for a decision. Would you write up your side, and I mine, in one document?”
+
+This sentence changes the character of the act. Nothing happens without the other person’s knowledge. Two colleagues are asking for a decision that neither can make alone.
+
+**2. Write one document, with both positions described fairly.**
+
+```text
+Decision needed: how long do we support old error formats?
+
+Background  The four API teams have agreed on a common error
+            format. One question is open.
+
+Option A (Tomas)
+            Old formats stay available without a time limit.
+            Reason: we have never broken a customer's program,
+            and two large customers rely on the current codes.
+            Cost: two formats to maintain and test, permanently.
+
+Option B (Ben and the author)
+            Old formats are switched off 6 months after the new
+            one is available, with three notices to customers.
+            Reason: as long as the old form exists, customers do
+            not move, and the support cost remains.
+            Cost: some customers must change their programs.
+            Risk of an unhappy large customer.
+
+What we agree on
+            The new format itself. That customers get at least
+            6 months. That the two large customers are contacted
+            personally.
+
+What we ask for
+            A decision between A and B by 2027-02-12.
+```
+
+The strongest sign of a fair escalation is that each side would accept the description of its own position. Show Tomas the text of Option A and let him rewrite it. If you describe the other side weakly in order to win, the decision maker will notice, and so will your colleague.
+
+**3. Present it together, and accept the outcome.**
+
+The director hears both, asks questions, and decides. Perhaps on a third way: old formats are switched off after twelve months, except for customers on a named list who are moved individually. Whatever the decision is, both of you carry it out. The principle from the previous lesson applies: once the decision is made, commit to it fully.
+
+**4. Afterward, repair if needed.**
+
+A short word to the colleague helps: “Thank you for doing that together. I think the result is better than either of our versions.”
+
+Compare this with the form of escalation that damages trust.
+
+| Clean escalation | Escalation that damages trust |
+| --- | --- |
+| The other person knows beforehand | They learn of it from their manager |
+| Both positions in one document | One side, told by one side |
+| Asks for a decision | Asks for the other person to be overruled |
+| About the question | About the person |
+
+Two further points.
+
+**Keep your own manager informed before you escalate.** Omar should not learn from the director that you brought a disagreement to them.
+
+**Escalate rarely.** Each escalation costs a senior person’s time and signals that two experienced engineers could not resolve something. Once or twice a year, for matters of real weight, is normal. If you escalate monthly, people conclude that you cannot work with others.
+
+A healthy organization wants escalations of this kind. The alternative is a disagreement that lingers for months, slows two teams and is finally settled by whoever is more stubborn. A decision taken in twenty minutes by someone with the authority and the wider context is far cheaper.

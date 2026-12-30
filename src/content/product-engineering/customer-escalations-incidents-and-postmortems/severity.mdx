@@ -1,0 +1,49 @@
+Not every problem is an emergency, and treating everything as one exhausts people. Treating a real emergency as routine is worse. A shared scale of **severity**, agreed before anything happens, lets a team decide in seconds how to respond.
+
+Companies define their own scales. A typical one has three or four levels.
+
+| Level | Meaning | Examples | Response |
+| --- | --- | --- | --- |
+| **1 Critical** | The product is unusable for many customers, or data is lost or exposed | Nobody can log in. Customer data visible to the wrong company | Everyone needed, immediately, at any hour. Leadership informed. Updates every 15 to 30 minutes |
+| **2 Major** | An important function is broken for a significant group, or one very large customer cannot work | Task lists empty for some customers. Export fails for everyone | The responsible team, immediately. Updates every 30 to 60 minutes |
+| **3 Minor** | Something works badly, and there is a workaround | Slow reports. One button fails in one browser | During working hours. Normal priority |
+| **4 Low** | A cosmetic fault | A wrong label | The normal queue |
+
+A **workaround** is another way for the user to reach the goal while the fault exists.
+
+To place an event on the scale, ask four questions.
+
+| Question | For the Monday incident |
+| --- | --- |
+| **How many customers are affected?** | Unknown at first. At least three, including the largest |
+| **How badly?** Can they work? | No. Without task lists, the product is unusable for them |
+| **Is data lost, damaged or exposed?** | No. Confirmed at 09:22 |
+| **Is it getting worse?** | Reports are still arriving |
+
+At 09:23 you decide: level 2, possibly level 1 if many more customers turn out to be affected.
+
+Three principles make the scale work in practice.
+
+**When in doubt, choose the higher level.** You can lower it ten minutes later at no cost. If you start too low, you lose time that you cannot recover. People sometimes hesitate because they fear looking alarmist. Calling five people for something that turns out to be minor costs them fifteen minutes. Calling nobody for something major costs customers an hour.
+
+**Data comes first.** Any sign that data is lost, corrupted or visible to the wrong people makes the event critical, even if only one customer is affected. An hour of unavailability is forgotten. A leak of one customer’s data to another can end contracts and has legal consequences. This is why “is data affected?” was the first question in the previous section.
+
+**Severity is about the effect on customers, not about the technical cause.** A trivial fault in one line that makes the product unusable is critical. A spectacular failure of an internal system that no customer notices is not.
+
+A second consideration lies beside the scale: **who is affected.** Northwind is one customer among 400, and it pays as much as dozens of average customers. Should that raise the severity? Opinions differ between companies. A reasonable position is this: the technical level follows the scale, and the communication follows the customer. A level 2 incident that involves the largest customer gets a personal call from customer success, and their account manager is informed immediately, where a smaller customer would receive the standard update.
+
+The severity also decides whom to inform inside the company.
+
+| Level | Who is told |
+| --- | --- |
+| 1 | Head of engineering, head of support, the head of the company. Legal, if data is involved |
+| 2 | Engineering manager, head of support, the account owners of affected customers |
+| 3 | The team |
+
+Omar, your manager, should hear about a level 2 incident from you within minutes. The lesson on managing up explained why: he must never learn about it from someone else.
+
+You write at 09:24:
+
+> “Severity 2. Task lists appear empty for at least three customers, including Northwind. No data lost. Omar, for your information. Priya, please find out how many customers have reported it.”
+
+Severity can and should be revised as you learn more. At 09:29 a query shows that 23 workspaces are affected, all of them using custom roles, with about 2,600 users in total. That is about 6% of the 400 customers. It stays at level 2: a significant group, an important function, no data affected. A **workspace** is one company’s private area in the app.

@@ -1,0 +1,55 @@
+Try each question before revealing the explanation.
+
+**1. A manager says: “I need all features, by the date, with the current team.” Nothing is said about quality. What will happen, and what do you say?**
+
+<details>
+<summary>Answer</summary>
+
+Three of the four things are fixed, so the fourth one moves. Quality will drop without a decision: tests and error cases are skipped, and customers find the result. Say this plainly, and ask which matters more if both cannot be had, the date or the complete list. Then offer options that reduce scope while keeping the floor. Most people who are asked directly have a clear preference.
+
+</details>
+
+**2. Why does freeing Mei and Arun from bug duty help more than adding two engineers to the project?**
+
+<details>
+<summary>Answer</summary>
+
+New engineers need about a week to learn the work, and Mei and Arun must spend part of that week teaching them, which slows down the two people who know the most. Four people also need more coordination than two. Removing other duties gives the existing team more undisturbed time immediately, with no learning and no extra coordination. Their share of project time might rise from 65% to 80%, which is worth more than a week of effort over the four weeks.
+
+</details>
+
+**3. Both of these reduce the work: “users reconnect every 30 days” and “automatic renewal without tests”. Why is one acceptable and the other not?**
+
+<details>
+<summary>Answer</summary>
+
+Manual reconnection is a visible limit. The user sees a message, and if they ignore it, no timer starts and no hours are lost. Untested automatic renewal is a hidden risk: if it fails, timers may stop being recorded without the user noticing, and recorded hours are on the quality floor. The first is a decision about scope with a small known cost. The second gambles with data that feeds invoices.
+
+</details>
+
+**4. Mei wanted to store only total hours per task to save a day. Why was that shortcut rejected while three others were accepted?**
+
+<details>
+<summary>Answer</summary>
+
+Because of what repair would cost later. If only totals are stored, the detail of who worked when is lost for every hour recorded until the design changes, and it cannot be recovered. Customers will need that detail for invoices. The accepted shortcuts, such as manual reconnection or one time tool, stay inside the product and can be replaced later without loss. A day spent on the storage design prevents an irreversible problem.
+
+</details>
+
+**5. Why include Option C, which you advise against, in the table at all?**
+
+<details>
+<summary>Answer</summary>
+
+Because it is the option that happens by default, and someone will propose it. If it is missing, the table looks incomplete and the discussion returns to it without the facts. Shown next to the others with its risk in plain words, wrong or lost hours in front of thousands of new users, it can be rejected on purpose. An option that is named and rejected is much less likely to return than one that was never discussed.
+
+</details>
+
+**6. One month after the release, all shortcuts are repaid and customers are satisfied. Why still hold a review?**
+
+<details>
+<summary>Answer</summary>
+
+To learn two things. First, whether the bets were right: which limits hurt more or less than expected. Larger workspaces cared more than predicted, which changes how a size limit should be chosen next time. Second, why the trade-off was needed at all. The work doubled because nobody had read the outside service’s limits before planning. The review led to a rule: a one-day spike on the service’s limits before any such project. That change prevents future trade-offs, which is worth more than handling them well.
+
+</details>

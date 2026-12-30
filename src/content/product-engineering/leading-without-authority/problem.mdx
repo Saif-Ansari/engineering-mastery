@@ -1,0 +1,63 @@
+A common reason why cross-team proposals fail is that the author argues for a solution while the audience has not yet agreed that there is a problem. People do not adopt a solution to a problem they do not feel.
+
+So the first thing to establish, in writing, is the problem. The solution comes later.
+
+At this moment, the four teams see the situation differently.
+
+| Team | How the situation looks from there |
+| --- | --- |
+| Tasks | “The API is inconsistent, and it is embarrassing” |
+| Projects | “Our errors work fine. Customers use our codes” |
+| Billing | “Our errors are correct. We have real work to do” |
+| Integrations | “Ours are bad, we know” |
+
+Each team looks at its own part, and each part is acceptable. Only someone using all four at once sees the problem, and that someone is the customer. Your task is to show every team that view.
+
+Write a short problem statement. An earlier lesson in this subject described its parts: who is affected, what happens, how often, and what it costs.
+
+```text
+Problem: errors in our public API
+
+Who       Customers who connect their own software to more than
+          one part of our API. Today that is 46 customers.
+
+What      Each of the four parts reports errors in a different
+          form. A customer's program must handle four forms.
+
+Evidence  - 38 of 210 API support requests last quarter (18%)
+            came from a misread error.
+          - Kite: "We had to write four separate pieces of code
+            to understand your errors."
+          - Two prospects asked in sales calls for "a list of
+            your error codes". No such list exists.
+
+Cost      About 38 support requests a quarter. Slower
+          integrations. Customers' programs that fail silently
+          when an error is not recognized.
+
+Not the problem
+          No single team's format is wrong. Each is reasonable
+          alone. The cost comes from having four.
+```
+
+Look at the last part. It is there for a reason. The teams will read this page to see whether they are being blamed. “No single team’s format is wrong” is true, and it removes the need to defend.
+
+Three things make a problem statement convincing to people who did not ask for it.
+
+**Evidence that they can check.** The 38 requests are listed in a linked sheet, with each request readable. People trust numbers that they can inspect.
+
+**The customer’s own words.** One sentence from Kite does more than a page of argument from you. It also moves the discussion away from the question of whose opinion is right. A customer said this, so what do we do?
+
+**No solution.** The moment a solution appears, the discussion turns to its flaws, and the problem is forgotten. Keep them apart.
+
+Then test the statement with each lead, individually, before any wider audience sees it.
+
+> “This is how I would describe the problem. Is it accurate? Is anything unfair to your team? Is anything missing?”
+
+You may receive corrections. Tomas points out that his two large customers have handled the Projects codes without trouble, so the evidence should say which requests concern which part. You check: 21 of the 38 concern Integrations, 9 Billing, 5 Tasks and 3 Projects. You add the figures. The statement is now more accurate, and Tomas has helped to write it.
+
+Sara reads it and says: “Fine. It is a real problem. I still cannot do anything before the tax deadline.” That is a good outcome. She has agreed with the problem. The timing can be solved.
+
+Getting agreement on the problem changes the nature of everything that follows. Before it, you are a person with an idea who wants something from three busy teams. After it, four teams share a problem, and you are the person who is organizing the answer. People will work hard on a solution to a problem they have accepted as theirs. They will not work on your idea.
+
+If a team does not agree that there is a problem, stop and find out why. Either you have missed something, or the problem does not affect them, in which case you may not need them. Do not continue to the solution in the hope that agreement will come later.

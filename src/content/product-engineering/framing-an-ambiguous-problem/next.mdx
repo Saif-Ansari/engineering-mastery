@@ -1,0 +1,33 @@
+The frame has not solved anything yet. It has made the next steps obvious.
+
+**Step 1: the first check, limited to 2 days.** Two engineers measure where the 9.4 seconds are spent when Northwind’s board loads. They find this:
+
+| Part of the page load | Time |
+| --- | --- |
+| The server reads the tasks from the database | 1.1 s |
+| The data travels to the browser | 0.9 s |
+| The browser builds and draws 31,000 cards | 7.4 s |
+
+Most of the time is spent in the browser. The page draws a card for every task in the workspace, even though only about 40 cards fit on the screen.
+
+**Step 2: judge the first three ideas again.**
+
+| Idea from the first minute | What it would have done |
+| --- | --- |
+| Add a cache in front of the database | Saves at most 1.1 s. The board still takes more than 8 s |
+| Rewrite the board page | Could fix it, but does not fit into 7 weeks |
+| Bigger servers | Saves almost nothing. The slow part runs in the customer’s browser |
+
+None of the three ideas was foolish. Each one came from an engineer who imagined a different problem. With the frame and one measurement, the team can now discuss solutions that fit the real problem, such as drawing only the cards that are visible. Choosing between solutions is the subject of later lessons.
+
+**Step 3: tell people what happens next.** You send a short update to the stakeholders: what you found, what the options are, and the day on which you will report again. People who know when the next update comes do not need to ask every day.
+
+How much framing is enough? Use the cost of being wrong as a guide.
+
+| Situation | Framing |
+| --- | --- |
+| A small change that is easy to undo | A few minutes. Write two sentences in the ticket |
+| Several weeks of work for a team | A few hours to 2 days. Write the half page |
+| A decision that is expensive to reverse | Longer, with more people and more evidence |
+
+Stop framing when one more day of questions would not change what you do first. A frame is a tool for starting the right work. It does not have to be perfect, and you can correct it when you learn more.

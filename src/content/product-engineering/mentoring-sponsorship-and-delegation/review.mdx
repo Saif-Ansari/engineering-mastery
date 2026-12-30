@@ -1,0 +1,77 @@
+For most engineers, code review is the place where they receive the most frequent feedback of their working life. A senior engineer may write hundreds of review comments a year. That makes code review the largest teaching channel you have, and one that is often used badly.
+
+A **code review** is the practice of having another engineer read a change before it becomes part of the product.
+
+Consider one change by Arun and two ways to review it.
+
+```text
+Review A
+
+Line 12:  Wrong. Use a map.
+Line 30:  No.
+Line 41:  Why??
+Line 58:  This is not how we do it.
+General:  Needs work.
+```
+
+```text
+Review B
+
+General:  The approach works, and the tests for the empty and
+          the very large list are a good addition. Two things
+          should change before this goes in, and I have two
+          smaller suggestions.
+
+Line 12:  (Must change) This loop searches the whole list for
+          every task, so for a workspace with 5,000 tasks it
+          does 25 million comparisons. A map from ID to task
+          makes it one pass. Happy to go through it together.
+
+Line 41:  (Must change) If the request fails here, the user
+          sees an empty list and no message. What should they
+          see?
+
+Line 30:  (Suggestion, your choice) This name is used for a
+          different thing in the billing code. "pendingTasks"
+          might avoid confusion.
+
+Line 58:  (Question) I do not know this function. What does it
+          do with archived tasks?
+```
+
+Both reviews found the same problems. After Review A, Arun knows that he did something wrong and that you are displeased. After Review B, he knows what to change, why, how serious each point is, and what was good. He has also learned something general about loops inside loops.
+
+The practices behind Review B:
+
+**Explain the reason.** “Use a map” is an instruction. “This does 25 million comparisons for a large workspace” is knowledge that he will apply to the next ten changes.
+
+**Mark how important each comment is.** Authors cannot tell whether a comment is a requirement or a matter of taste unless you say so. A simple set of labels is enough.
+
+| Label | Meaning |
+| --- | --- |
+| Must change | A fault, a risk, or a violation of an agreed rule |
+| Suggestion | Would improve it, in your view. The author decides |
+| Question | You do not understand, or want to check an assumption |
+| Praise | Something done well |
+
+**Ask questions when you want the author to think.** “What should the user see if this fails?” makes Arun consider the case. “Add an error message” does not.
+
+**Say what is good, specifically.** “The tests for the empty and the very large list are a good addition” tells him to keep doing that. A review without any positive comment teaches people to dread reviews.
+
+**Separate your taste from the team’s rules.** If the team has agreed on a style, refer to it. If it is your preference, say so, and accept it if the author prefers otherwise. Arguments about taste in review cost more goodwill than almost anything else. Formatting and similar questions should be settled by automatic tools, so that people do not discuss them at all.
+
+**Write about the code, not the person.** “This function does two things” and not “you always write functions that are too long”.
+
+**Talk when it gets long.** If a review would need more than a handful of substantial comments, or a discussion has gone back and forth three times, stop writing. Speak for ten minutes, and then note the conclusion in the review for others to read.
+
+**Be quick.** A change that waits two days for review teaches the author that their work is unimportant, and it forces them to switch between tasks. Reviewing within a few hours is one of the most effective things that a senior engineer can do for a team’s speed.
+
+**Review at the right level for the person.** For Arun, detailed explanation is right. For Mei, in the service she knows better than you, most of your comments should be questions.
+
+Review also works as teaching in the opposite direction.
+
+**Ask junior engineers to review your code.** Arun will learn a great deal from reading how you solved a problem, and from having to form an opinion about it. Tell him honestly: “I would like your review. Ask about anything that is unclear. If you cannot follow something, that is a fault in my code.” Sometimes he will find a real error. Thank him publicly when he does.
+
+**Spread the reviewing.** In the first section, you reviewed 70% of all changes. That made you the limit on the team’s speed, and it kept the others from learning to judge code. Reviewing is a skill of its own, and people acquire it only by doing it.
+
+In the long run, your review comments matter less than the fact that the team has learned to see the same problems without you.

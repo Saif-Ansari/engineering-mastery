@@ -1,0 +1,67 @@
+The first minutes of an incident decide much of its course. Three things need to happen quickly, and none of them is technical.
+
+**1. Someone takes charge, and says so.**
+
+At 09:17 you write:
+
+> “I am taking the lead on this. Treating it as an incident. Everyone who is investigating: please say in this thread what you are looking at. Do not change or restart anything without saying so here first.”
+
+This message has four parts, and each matters.
+
+| Part | Effect |
+| --- | --- |
+| “I am taking the lead” | One person now coordinates. Others know whom to tell and whom to ask |
+| “Treating it as an incident” | The situation has a name. Normal work stops for those involved |
+| “Say what you are looking at” | The parallel investigations become visible |
+| “Do not change anything without saying so” | Nobody makes it worse, and every change is recorded |
+
+Who should take the lead? The person who is present and willing. It does not have to be the most senior engineer or the one who knows the system best. In the first minutes, a clear lead matters much more than the perfect lead. If someone better suited arrives, the role can be handed over, explicitly: “Mei, you are taking the lead from now. I am continuing as before on the customer side.”
+
+Many engineers hesitate to say “I am taking the lead”, because it feels presumptuous. In an incident it is a service to everyone. If nobody says it, each person assumes that someone else is in charge.
+
+**2. Establish what is known.**
+
+Ask three questions and write the answers where everyone can see them.
+
+```text
+09:19  What we know
+       - Task lists are empty for some customers. No error shown.
+       - Affected so far: Northwind and 2 others. Not everyone.
+       - Started: unknown. First report 09:12.
+       - Data: unknown whether tasks are lost or only not shown.
+
+       What we do not know
+       - How many customers. What they have in common.
+       - What changed.
+```
+
+Separating the known from the unknown takes one minute and prevents the most common early error, which is acting on a guess as if it were a fact. “Could be their network?” was a guess. Three customers at once make it unlikely.
+
+The most urgent unknown is the fourth line. If tasks have been deleted, the situation is far more serious than if they are merely not displayed. You ask Tomas to check that one thing first: do Northwind’s tasks still exist in the database? At 09:22 he answers: they are all there. That single fact changes the weight of everything that follows.
+
+**3. Answer the people who are waiting.**
+
+Priya has a customer on the phone. She needs something to say now. A truthful statement is enough for the moment, even without an explanation.
+
+> “Priya, for Northwind right now: ‘We have confirmed a problem that makes task lists appear empty for some customers. Your tasks are not lost. They are stored safely. Our engineers are working on it as the top priority. I will call you back with an update by 09:45.’”
+
+Twenty seconds of your attention produced this. For the customer, it changes the situation from “nobody knows anything” to “they know, my data is safe, and I will hear again at a stated time”.
+
+A fourth step follows immediately: **decide how serious it is and who else is needed.** The next two sections cover that.
+
+A short checklist helps for these first minutes. Under pressure, people forget steps that they know perfectly well.
+
+```text
+First 15 minutes
+
+[ ] One person has said: "I am taking the lead."
+[ ] Everything is in one place (one channel or call).
+[ ] Known and unknown are written down.
+[ ] Is data being lost or exposed? Checked first.
+[ ] Severity decided. The right people called.
+[ ] Someone is assigned to talk to customers.
+[ ] First message to affected customers sent.
+[ ] Time of the next update announced.
+```
+
+It is 09:25, thirteen minutes after the first message. Nothing has been repaired. The situation is still very different from the one at 09:16: one person leads, the facts are written down, the worst case has been excluded, and the customer has been told the truth.

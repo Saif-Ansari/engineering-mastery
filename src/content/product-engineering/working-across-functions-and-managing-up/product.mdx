@@ -1,0 +1,43 @@
+The closest partner of an engineering team is usually the **product manager**, the person who decides what the product should do next and in which order. How well this partnership works decides much of the team’s success.
+
+The basic division is simple to state.
+
+| The product manager owns | Engineering owns |
+| --- | --- |
+| **What** problem to solve, for whom | **How** to solve it |
+| **Why** it matters to customers and the business | **How long** it will take, and what it will cost |
+| **In which order** things are done | **How** to keep the system reliable and changeable |
+
+In practice the boundary is not a wall. The best results come when each side reaches a little into the other’s area.
+
+- A good engineer asks about the why, and proposes a different what when a cheaper solution would serve the same need. Earlier lessons in this subject showed this: a daily file where the customer had asked for a live export, and sign-in with common accounts where sales had asked for full single sign-on.
+- A good product manager understands enough of the how to see why one request takes a day and a similar one takes a month.
+
+The partnership fails in two opposite ways.
+
+| Failure | What it looks like | Result |
+| --- | --- | --- |
+| **Engineers as order takers** | The product manager writes detailed tickets. Engineers build them without question | Solutions that are more expensive than necessary. Engineers who do not care about the outcome |
+| **Engineers who override** | Engineers decide what to build because they consider it technically right | Well-built features that customers did not need |
+
+The healthy form lies between them. The product manager brings a problem and its context. Engineers bring options with their costs. The decision is made together, with a clear final word: the product manager on what and when, engineering on how.
+
+Some practices make this work day to day.
+
+**Ask for the problem, not only the solution.** When a request arrives as “add a filter for due dates”, ask what the user is trying to do. The first lessons in this subject were about exactly this.
+
+**Bring options with costs.**
+
+> “I see three ways. The full version takes three weeks. A simpler one covers the main case in one week. And there is a setting we could expose in two days that helps about half of these users. Which problem matters most?”
+
+A product manager can do very little with “that is hard”. With three priced options, they can decide.
+
+**Share technical concerns as risks with a size.** “This design will cause problems later” does not help. “If we store it this way, adding reports per person will need a migration of all data, about two weeks. Do we expect to need that?” is something a product manager can weigh.
+
+**Make invisible work visible.** A product manager cannot value what they cannot see. An earlier lesson showed how to present technical debt in terms of cost and return. Without that, maintenance work will always lose against features, and that is not the product manager’s fault.
+
+**Disagree openly and early, then commit.** If you believe a decision is wrong, say so once, clearly, with your reasons, before the work starts. If the decision stands, carry it out fully. An engineer who builds something half-heartedly to prove it was a bad idea damages the product and their own reputation.
+
+**Talk often, in small pieces.** A weekly half hour between the lead engineer and the product manager, with no fixed agenda, prevents most surprises. “What are you hearing from customers? What are you worried about? Here is what worries me.”
+
+One sign of a strong partnership is that each speaks for the other when they are absent. The product manager explains to sales why a feature takes six weeks. The engineer explains to the team why a customer problem matters. When you hear “product wants this, I do not know why”, the partnership needs attention.

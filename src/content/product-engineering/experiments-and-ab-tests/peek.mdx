@@ -1,0 +1,45 @@
+The test has a dashboard, and people look at it every morning. On day 9, B is far ahead. On day 20, the two are nearly equal. On day 31, B leads again, and the dashboard shows “p = 0.04, significant”. Lena asks: “It is significant. Can we stop and release?”
+
+Stopping a test early because the result looks good is the most common way to get a false result. It is often called **peeking**. To see how serious it is, run another simulation.
+
+Two groups receive exactly the same version, with a true invitation rate of 40% in both. About five new trials arrive each day for 70 days. There is no real difference at all. A program simulates this 5,000 times, under three rules for stopping.
+
+| Rule | How often the test declares a “significant” winner, although the versions are identical |
+| --- | --- |
+| Look once, at the end, after 70 days | About 5% |
+| Look every week, and stop at the first p below 0.05 | About 20% |
+| Look every day from day 7, and stop at the first p below 0.05 | About 28% |
+
+With daily looks, more than one test in four “finds” an effect that does not exist. The promise of the 0.05 level, to be fooled only once in twenty times, holds only if you look once.
+
+The reason is simple. During a test, the difference between the groups wanders up and down as new trials arrive. Early on, with few trials, it wanders widely. If you check every day and stop the first time it crosses the line, you are giving chance seventy opportunities and taking the first lucky one.
+
+```text
+difference
+B - A     .   .
+   +     . . . . .           .  .
+   0 ───.───────.─.───.─.──.─.───.─.─.──.──.─.─.─.─  (true difference: zero)
+   -             . . . . .
+         ↑
+       day 9: looks like a big win
+```
+
+Early results are also misleading in another way. The first days of a test contain few trials, so the measured effect swings widely. Tests that are stopped early because they look good nearly always report an effect that is larger than the true one.
+
+The rule that follows is strict and simple.
+
+> Decide the sample size before the test. Evaluate the main metric once, when that size is reached.
+
+Some practical ways to live with it.
+
+**Hide the significance until the end.** Show the dashboard with counts and the split, for checking that the test is healthy. Do not show the p-value or a “winner” label while the test runs.
+
+**Give the stakeholders a date.** “The test ends on Monday of week 10. I will send the result that week.” People who know when the answer comes ask less often.
+
+**Separate “is it broken?” from “is it winning?”.** Looking for harm every day is fine and necessary. The guardrails have their own limits, set in advance. Looking for a win every day is what produces false results.
+
+**If you must be able to stop early, plan for it.** There are statistical methods made for tests with planned looks. They use a much stricter threshold at each look, so that the overall chance of a false result stays at 5%. If your experiment tool offers such a method, use it as designed. Otherwise, do not improvise.
+
+The same reasoning applies in the other direction. If a test looks flat on day 20, do not stop it for that reason either. It has not yet collected the trials it was planned for.
+
+Back to Lena’s question. You show her the table above and say: “On day 31 we have 78 trials per group of the 173 we planned. If we stop every time it crosses the line, we are wrong more than a quarter of the time. The answer comes in week 10.”

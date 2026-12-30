@@ -1,0 +1,49 @@
+Week 10 is over. Every trial in the test has had its three days. Now, and only now, you read the main metric.
+
+| | A, current step | B, new step |
+| --- | --- | --- |
+| Trials | 172 | 171 |
+| Invited a colleague within 3 days | 70 | 96 |
+| Rate | 40.7% | 56.1% |
+
+| | Value |
+| --- | --- |
+| Difference | 15.4 percentage points |
+| 95% confidence interval | 5.0 to 25.9 points |
+| p-value | 0.004 |
+
+Read it in order.
+
+**1. Is the test healthy?** The split is 172 against 171, as planned. The rate in group A is 40.7%, which matches the known baseline of 40%. Both are good signs. If A had shown 55%, you would suspect the recording before you believed anything else.
+
+**2. The main metric.** B is higher by 15.4 points. The p-value of 0.004 means that if the two versions were truly equal, chance alone would produce a difference this large in about 1 of 250 such tests. That is far below the 0.05 level. The difference is statistically significant.
+
+**3. The size, with its uncertainty.** The interval runs from 5 to 26 points. So the new step very likely helps, and the true size of the help is still quite uncertain. It could be a modest 5 points or a very large 26. The plan said that less than 10 points, a rise to 50%, would not be worth the extra step. The measured value is well above that, though the lower end of the interval is not. Report the interval, not only “15 points”.
+
+**4. The guardrails.**
+
+| Guardrail | A | B | Reading |
+| --- | --- | --- | --- |
+| Trials that create a second task | 61% | 63% | No sign that the prompt drives people away |
+| Complaints about the prompt | 0 | 2 | Two users wrote that the prompt appeared too early. Small, and worth reading |
+
+Arun’s concern was reasonable. It was tested, and the data does not support it.
+
+**5. The metric you were only watching.**
+
+| | A | B |
+| --- | --- | --- |
+| Became paying customers | 21 of 172 (12.2%) | 29 of 171 (17.0%) |
+| Difference | 4.7 points | |
+| 95% confidence interval | −2.7 to +12.2 points | |
+| p-value | 0.21 | |
+
+B looks better here too, by almost five points. But the interval includes zero and even negative values, and the p-value is 0.21. Chance alone produces a difference like this in about one test of five. As the plan predicted, the test was too small for this question.
+
+The honest statement is: “The number of paying customers was higher in B, and this test cannot show whether that is a real effect.” It is wrong to say “B increased paying customers by 40%”, and it is equally wrong to say “B had no effect on paying customers”.
+
+**6. Do not go hunting in subgroups.** With the result in hand, it is tempting to split it: by company size, by country, by device, by weekday. Among twenty such splits, one will show something striking by chance. If a subgroup result was not in the plan, treat it as an idea for a later test, never as a finding. With groups of 170, the subgroups are far too small in any case.
+
+**7. Apply the decision rule.** The plan said: if B is clearly higher on the main metric and both guardrails hold, release B. Both conditions are met. B goes to everyone.
+
+Write the result in a few lines, in the same place as the plan, including the uncertain parts. The next section looks at what this result does and does not show.

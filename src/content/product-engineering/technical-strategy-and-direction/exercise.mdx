@@ -1,0 +1,25 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+The strategy has been in force for four months. Guiding choice 3 says that a new service, database or bought component needs a written case and approval. Ben, the lead of the Integrations team, comes to you.
+
+> “We are building the feature that shows which tasks depend on which. That is a graph. We want to use a graph database for it. It is the right tool, and two of my engineers have used one before. We could start on Monday.”
+
+The feature matters: it is in the plan for this quarter. Ben’s team is capable. Nobody has yet checked whether the main database could do the job.
+
+<ScenarioLab title="Choose what to do" prompt="How do you respond to Ben’s request?" options={[
+  {
+    "label": "Say no. The strategy says one main database, and it was agreed by everyone",
+    "result": "Ben’s team builds the feature on the main database without investigating, resents the decision, and tells other teams that the strategy is dogma. Two months later, another team introduces a component without asking.",
+    "explanation": "The strategy does not forbid new components. It requires a case. By refusing without one, you applied a stricter rule than the one that was agreed, and you gave no reason connected to this feature. People follow a strategy that they see applied with judgment. When it is used only to refuse, they find ways around it."
+  },
+  {
+    "label": "Say yes. The team knows its problem best, and the feature is due this quarter",
+    "result": "The graph database goes into production. Six months later it fails at night, and the engineer on duty has never seen it. A second team starts using it for something else.",
+    "explanation": "You granted an exception without the case that the strategy asks for. Nobody examined whether the existing database was sufficient, who would operate the new one, or what it costs over years. This is exactly how the company arrived at three job mechanisms. Each of those was also the right tool for one team at one moment."
+  },
+  {
+    "label": "Ask for the one-page case, and offer to help test the main database against the real need this week",
+    "result": "The team measures. The largest customer has 8,000 tasks and about 12,000 dependencies. A recursive query on the main database answers the needed questions in under 50 milliseconds. Ben decides to stay with the main database, and the case is filed with a note on when to reconsider.",
+    "explanation": "You applied the rule as it was written. The second question of the case, why the existing tools cannot solve it, had not been asked, and a two-day test answered it. The decision was Ben’s, made on evidence, so the team supports it. The filed note says that a graph database should be reconsidered if dependency data grows beyond a stated size. Had the test failed, the exception would have been justified and recorded."
+  }
+]} />

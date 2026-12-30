@@ -1,0 +1,80 @@
+The guiding choices are the heart of the strategy. They are a small number of standing decisions that tell every team how to decide in a whole class of situations, without asking.
+
+For the example, four choices follow from the gap.
+
+```text
+Guiding choices
+
+1. One mechanism for background work.
+   All background work runs on mechanism A. Mechanisms B and C
+   are retired. No new mechanism is introduced.
+   We accept: A must first learn to delay jobs, and two teams
+   must move work that runs fine today.
+
+2. Every record belongs to a company.
+   Every table carries the company's ID, and every write passes
+   through one layer that checks it and records the change.
+   We accept: direct writes to the database from feature code
+   are no longer allowed, which makes some changes slower.
+
+3. Fewer moving parts before new ones.
+   New functionality is added to the existing application and
+   the main database. A new service, database or bought
+   component needs a written case and approval.
+   We accept: some problems will be solved with a tool that
+   is adequate and not ideal.
+
+4. Releases without manual steps.
+   Every team releases through the same automated procedure.
+   We accept: two teams lose procedures that they built and
+   are attached to.
+```
+
+Each choice has the same form: a clear rule, and a line that begins with “we accept”. That second line is what makes it a choice. It names the cost. If a rule has no named cost, either nothing was decided or the price has not been understood.
+
+Good guiding choices have several properties.
+
+**They rule things out.** Choice 3 means that the team that wanted a new database for its feature will not get one without a strong case. A choice that forbids nothing guides nothing.
+
+**They are few.** Four, perhaps five. Each additional rule weakens the others, because people cannot keep twelve rules in mind, and twelve priorities mean no priority.
+
+**They follow from the diagnosis.** Each can be traced back.
+
+| Choice | Follows from |
+| --- | --- |
+| 1. One mechanism | 9 of 22 incidents. The 99.9% commitment |
+| 2. Every record belongs to a company | Record of changes. Data location. The 14 tables |
+| 3. Fewer moving parts | No additional engineers. Reliability |
+| 4. Automated releases | 5 of 22 incidents. Reliability |
+
+A rule that cannot be traced to the diagnosis or the business direction does not belong in the strategy, however sensible it sounds.
+
+**They decide real questions.** Before these choices, an engineer who needed background work had to choose among three mechanisms, and often asked three people. Now the answer is known. A good guiding choice removes a recurring discussion.
+
+**They are specific enough to apply.** “Keep the system simple” cannot be applied. “A new service needs a written case and approval” can. Someone reading a design can tell whether it complies.
+
+Equally important is what the strategy says it will **not** do.
+
+```text
+What we are not doing
+
+- We are not splitting the application into small services.
+- We are not rewriting working code in another language.
+- We are not building for ten times the number of users.
+- We are not choosing the best tool for each problem. We are
+  choosing the fewest tools that are good enough.
+```
+
+This list often causes more discussion than the choices themselves, and that is a good sign. Every line disappoints someone who had hoped for that project. A strategy that disappoints nobody has not decided anything.
+
+How to choose among possible policies? For each candidate, ask three questions.
+
+| Question | Why |
+| --- | --- |
+| Does it address the central difficulty in the diagnosis? | Otherwise it is a personal preference |
+| Can we afford it with the people and time we have? | Otherwise it will not be carried out |
+| Does it work together with the other choices? | Choices that pull in different directions cancel each other |
+
+The third question is about **coherence**. The four choices above support each other. One mechanism and automated releases both reduce incidents. Fewer moving parts makes both easier. The single write layer becomes possible because there is one application. A set of choices that reinforce each other is far stronger than a list of good ideas.
+
+Finally, the choices are not laws of nature. They are the best decisions for this company, in this situation, for the next year or two. Another company with other customers would rightly choose the opposite on several points.

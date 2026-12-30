@@ -1,0 +1,65 @@
+Arun comes to your desk. “The export job fails for one customer. I do not know why.”
+
+You look at the error for ten seconds and see the cause: that customer has a project name with a special character, and the export does not handle it. You could say so, and the conversation would be over in a minute.
+
+Consider what Arun learns in each case.
+
+| What you do | What Arun learns |
+| --- | --- |
+| Tell him the cause | That this fault had this cause. And that the way to solve hard problems is to ask you |
+| Fix it yourself | Nothing, except that you are quicker |
+| Ask questions that lead him to find it | How to find such a cause. Next time he will need you less |
+
+The third way takes fifteen minutes instead of one. Here is roughly how it goes.
+
+> **You:** “What have you tried so far?”
+> **Arun:** “I ran it again. Same error.”
+> **You:** “What does the error say, exactly?”
+> **Arun:** “Invalid character at position 212.”
+> **You:** “Where does that message come from? Our code, or something we use?”
+> **Arun:** “I do not know. … It is from the library that writes the file.”
+> **You:** “So the library received something that it does not accept. What do we pass to it?”
+> **Arun:** “The project names, the task titles, the dates.”
+> **You:** “It fails for one customer and works for the others. What could be different about this customer’s data?”
+> **Arun:** “Something in a name? … Let me look at position 212. … There is a project called ‘Q3 → Q4 plan’. The arrow.”
+> **You:** “Good. How would you confirm that this is the cause?”
+
+Arun found it. He also practiced a method: read the exact message, find where it comes from, ask what differs between the failing case and the working ones, confirm before fixing. He will apply this method to faults that you never see.
+
+Questions that work in almost any technical situation:
+
+| Purpose | Question |
+| --- | --- |
+| Start from what they know | “What have you tried? What did you see?” |
+| Make the problem precise | “What exactly happens? What did you expect?” |
+| Find the difference | “When does it work, and when not?” |
+| Bring out a hypothesis | “What do you think is going on?” |
+| Test it | “How could you check that?” |
+| Widen the options | “What else could you do? What would you do if that were not possible?” |
+| Weigh | “What speaks for each option? What could go wrong?” |
+| Decide | “What will you do next?” |
+
+Some rules make this work.
+
+**Ask real questions.** “Have you considered that it might be the character encoding?” is an answer with a question mark. A real question is one where you want to know what the other person thinks.
+
+**Wait after asking.** Silence of ten seconds feels long to you. The other person is using it to think. If you fill it, you take the thinking away.
+
+**Accept a different path.** They may reach the answer by a route you would not have taken. If it leads there, leave it.
+
+**Do not turn it into a test.** If the person feels examined, they stop thinking and start guessing what you want to hear. The tone is of two people looking at a problem together.
+
+**End with their next step in their words.** “So what will you do now?” If they can say it, the conversation worked.
+
+There are clear cases where you should simply give the answer.
+
+| Situation | Why telling is right |
+| --- | --- |
+| Production is down and customers are affected | Speed matters now. Explain afterward |
+| The answer is a fact they cannot work out | “Where is the configuration for the export?” has an answer. Give it |
+| They have already thought hard and are stuck | Further questions would be frustrating. Give a hint, or the answer and the reasoning |
+| They are overloaded or upset | This is not the moment for a lesson |
+
+A good middle way is to give the smallest hint that unblocks them: “Look closely at what differs in this customer’s data.” That leaves most of the discovery to them.
+
+When you do tell, add the reasoning. “It is the arrow character” solves today’s fault. “I looked at the position in the message and then at what data sits there” teaches the method as well.

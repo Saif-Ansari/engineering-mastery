@@ -1,0 +1,37 @@
+To measure an outcome, the product must record what users do. This recording is often called **instrumentation**. It has to be planned with the feature. If it is added after the release, the first weeks of data are missing, and those are the weeks in which you learn most.
+
+An **event** is a record that something happened: who did it, what, and when. For each part of the outcome statement, ask which event shows it.
+
+| Part of the outcome | What must be recorded |
+| --- | --- |
+| Workspaces that try it | “Report page opened”, with workspace and project |
+| Workspaces that reach the valuable moment | “Report sent”, with workspace, project and how it was sent (link or PDF) |
+| Regular use | The date of each “report sent”, so that weeks can be counted |
+| Time from opening to sending | The time of “opened” and of “sent” for the same report |
+| Where people give up | “Comment added”, “photo added”, “send pressed”, “send failed” |
+| Device | Whether each event came from a phone or a computer |
+
+The steps between opening and sending matter as much as the two ends. If many people open the page and few send a report, you need to know where they stopped. Without the steps in between, you only know that something is wrong somewhere.
+
+Write the list of events into the design document, next to the outcome statement, and treat it as part of the work. In the report page project it was five events and half a day of effort.
+
+**Record less than you could.** The temptation is to record everything in case it is useful later. Resist it, for three reasons.
+
+- Nobody looks at two hundred events. The five that matter are lost among them.
+- Every recorded event must be kept correct when the feature changes. Most are not, and wrong data is worse than no data.
+- Recording has a cost for users: it is their behavior that you are storing.
+
+**Respect privacy.** This deserves care, and in many countries the law requires it.
+
+| Rule | In this case |
+| --- | --- |
+| Record what happened, not the content | “A comment was added”, never the text of the comment |
+| Record at the level you need | The outcome is per workspace. You do not need a profile of each person |
+| Do not record what you would not explain to the customer | If you would be uncomfortable describing it in a call with Calder, do not collect it |
+| Follow the company’s privacy rules and the customers’ contracts | Ask the person responsible before adding new kinds of data |
+
+**Check that the recording works before the release.** Use the feature yourself on a test system and look at the recorded events. A surprising number of measurements fail here: an event that fires twice, a time in the wrong time zone, a send that is recorded even when it failed. If you find this eight weeks later, the eight weeks are gone.
+
+**Prepare the view in advance.** Build the simple table or chart that you will look at before the release, using test data. Then on the day after the release, the numbers are simply there. If producing them needs an afternoon of work by an engineer each time, they will be looked at twice and then never again.
+
+Not everything can be recorded by the product. Whether a client was satisfied with the report, or whether Friday afternoon feels better, happens outside the app. For those, you need the conversations described in a later section. Instrumentation gives you the part that the product can see.

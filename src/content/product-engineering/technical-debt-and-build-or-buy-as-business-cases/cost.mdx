@@ -1,0 +1,57 @@
+The observations are in days, bugs and incidents. To compare them with other work, turn them into one unit. Use engineer-weeks per year first, then money.
+
+**Slow changes.**
+
+```text
+Extra days per change       6 - 2 = 4 days
+Changes in six months       11
+Extra days in six months    4 × 11 = 44 days
+Per year                    88 days ≈ 18 engineer-weeks
+```
+
+**Bugs.** If the notification code produced bugs at the same rate as the rest of the app, 8% of 31 would be 2 or 3 bugs. It produced 9. So about 6 are extra.
+
+```text
+Extra bugs in six months    6
+Days per bug                1.5
+Extra days in six months    9
+Per year                    18 days ≈ 3.5 engineer-weeks
+```
+
+**Incidents.**
+
+```text
+Incidents in six months     2
+Days per incident           6 (two engineers, three days)
+Days in six months          12
+Per year                    24 days ≈ 5 engineer-weeks
+```
+
+**Total interest.**
+
+| Source | Engineer-weeks per year | Dollars per year |
+| --- | --- | --- |
+| Slow changes | 18 | 54,000 |
+| Extra bugs | 3.5 | 10,500 |
+| Incidents | 5 | 15,000 |
+| **Total** | **26.5** | **About 80,000** |
+
+The team has three engineers. It works about 150 engineer-weeks a year. More than one sixth of that goes to interest on this one piece of code. Put differently, the company pays half an engineer every year for nothing.
+
+There is a second kind of cost that does not fit into this table.
+
+| Cost that is hard to count | What is known |
+| --- | --- |
+| Lost trials | During the two incidents, about 40 invitation emails arrived hours late. Some of those trials probably ended there |
+| Customer trust | Four customers wrote to support about missing notifications |
+| Dependence on two people | If Arun or Mei leaves, changes in this area nearly stop |
+
+Do not force these into dollars with invented precision. List them next to the table, with what is known. A reader can see that the 80,000 dollars is the smaller part of the cost that can be counted safely.
+
+Three rules keep this calculation credible.
+
+**Show every step.** A total of “80,000 dollars” without the path looks invented. With the path, a skeptical reader can disagree with one input and correct the result. That is a good outcome.
+
+**Round, and say that it is an estimate.** “About 80,000” is honest. “79,500” suggests an accuracy the inputs do not have.
+
+**Be conservative.** If you are unsure, choose the value that makes your case weaker. You counted only extra bugs, not all nine. A case that survives careful assumptions is much stronger than one that needs generous ones. If someone later finds that you exaggerated, they will distrust every number you bring afterward.

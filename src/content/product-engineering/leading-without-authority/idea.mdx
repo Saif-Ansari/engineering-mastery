@@ -1,0 +1,41 @@
+You work on a task app that companies pay for. Some customers connect their own software to it through the **API**, the set of addresses that other programs call to read and change data. Four teams own parts of this API: Tasks, Projects, Billing and Integrations. You are a senior engineer in the Tasks team.
+
+A customer called Kite has written a program that uses all four parts. Their engineer sends a complaint, and Priya from customer success forwards it to you.
+
+> “When something goes wrong, each part of your API tells us in a different way. We had to write four separate pieces of code to understand your errors, and we still get it wrong.”
+
+You look, and the complaint is correct.
+
+```text
+Tasks         { "error": "Task not found" }
+Projects      { "code": 4041, "message": "No such project" }
+Billing       { "errors": [ { "detail": "Card declined" } ] }
+Integrations  plain text: "Bad request"
+```
+
+Each team chose its format years ago, and each format is reasonable when you look at it alone. The trouble is that a customer has to deal with all four. You check the support requests of the last quarter. Of 210 requests about the API, 38 were caused by customers misreading an error. That is 18%.
+
+The solution is obvious to you: one error format for the whole API. Your own team can adopt it in a week. Now look at your position.
+
+| Team | Lead | Reports to you? |
+| --- | --- | --- |
+| Tasks | You are the senior engineer | Your own team |
+| Projects | Tomas | No |
+| Billing | Sara | No |
+| Integrations | Ben | No |
+
+You cannot assign this work to anyone outside your team. The three other teams have their own plans, their own managers and their own opinions about error formats. Nobody in the company owns “the API as a whole”. That is exactly why the four formats exist.
+
+Three things an engineer might do next all fail.
+
+| Attempt | What happens |
+| --- | --- |
+| Write a standard and announce it in the engineering channel | A few people react with a thumbs-up. Nobody changes anything |
+| Ask a director to order all teams to adopt it | The teams comply slowly and resentfully, and they adopt the letter of the standard and not its purpose |
+| Give up, because “it is not my area” | The customers keep writing four pieces of code |
+
+This is the normal situation of a senior or staff engineer. The problems worth solving at that level usually cross team boundaries, and the engineer has no formal power over the people whose work must change. A manager has **authority**: the formal right to decide what a group of people works on. A staff engineer mostly has **influence**: the ability to change what people do because they are convinced, because they trust the person, or because the path has been made easy.
+
+Leading without authority can be learned. It consists of specific steps, and this lesson follows them through the error format case. Even people with authority rely on the same steps for most of what they achieve, because an order produces compliance, and good work needs conviction.
+
+The people, companies, formats and numbers in this lesson are invented for the example.

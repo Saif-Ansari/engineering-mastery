@@ -1,0 +1,30 @@
+The scope page lists what the user will see. A large part of the real work is not visible in any request. The CSV import went from three weeks to seven because of such work.
+
+Experienced engineers carry a checklist in their heads. Here it is written down. Go through it for every piece of work before you estimate.
+
+| Area | Questions | For the report page |
+| --- | --- | --- |
+| **Empty and extreme cases** | What if there is no data? What if there is a very large amount? | A project with no tasks. A project with 30,000 tasks |
+| **Errors** | What can fail, and what does the user see then? | The PDF cannot be created. The link has expired |
+| **Access rights** | Who may see and do this? | Who may create a report? What can a client see through the link, and for how long? |
+| **Existing data** | Does old data fit the new feature? | Do we know what the tasks looked like one week ago? |
+| **Other platforms** | Phone, tablet, different browsers | The main use is on a phone with a weak connection |
+| **Other features** | What else does this touch? | Archived tasks, deleted tasks, tasks moved between projects |
+| **Security and privacy** | Does data leave the company? | A public link shows project data to anyone who has it |
+| **Tests** | How will we know it keeps working? | Automated tests for the counts |
+| **Release** | How does it reach customers safely? | Pilot customers first, then everyone |
+| **Measurement** | How will we know it is used? | Count reports created and sent |
+| **Support and documentation** | Who answers questions? | A help page. A short briefing for the support team |
+| **Operation** | What must be watched after release? | Errors in PDF creation. Storage used by reports |
+
+Three lines of this table deserve a closer look, because each one could change the estimate by a week.
+
+**“Do we know what the tasks looked like one week ago?”** The scope includes “what changed since last week”. That needs a record of past states. If the app only stores the current state of each task, this line is a large piece of work. Nobody knows the answer yet. Mark it as the main unknown.
+
+**“A public link shows project data to anyone who has it.”** This needs a decision: how long is the link valid, can it be withdrawn, and does the customer’s admin have to allow it? A decision like this takes days of waiting for people, which is time the estimate must include.
+
+**“A project with 30,000 tasks.”** Counting is fast. Listing every change in a week for a very large project on a phone may not be.
+
+You do not need to solve these now. You need to know that they exist, so that the estimate has room for them.
+
+A simple check shows whether you have found the hidden work. Describe the feature to a colleague from support and to one from another engineering team, and ask each: “What would you worry about?” Their answers usually add two or three lines.

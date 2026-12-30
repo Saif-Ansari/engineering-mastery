@@ -1,0 +1,48 @@
+The usual comparison goes wrong in a predictable way. People compare the price of the vendor with the cost of building the first version.
+
+```text
+Build:  6 weeks, then it is ours and free
+Buy:    400 dollars every month, forever
+```
+
+Seen like this, building looks cheaper after a few years. The comparison leaves out most of the cost on both sides.
+
+The **total cost of ownership** is everything a choice costs over the time you will live with it, including what comes after the first version. Count it over three years. That period is long enough to include the costs that come after the start, and short enough to estimate.
+
+**If we build.**
+
+| Cost | Estimate | Three years |
+| --- | --- | --- |
+| Build the first version | 6 engineer-weeks | 18,000 dollars |
+| Maintain it: provider rule changes, library updates, bugs | About 4 engineer-weeks per year | 36,000 dollars |
+| Servers for the queue | 150 dollars per month | 5,400 dollars |
+| **Total** | | **About 59,000 dollars** |
+
+The second row is the one that people forget. Software that runs must be kept running. Apple, Google and the mail providers change their rules. Libraries need updates. Someone must understand the code when it fails at night. The team’s own records support the estimate. The current sending part cost about 5 engineer-weeks a year in incidents alone. A well-built replacement should need less than that, but it will not need nothing, because the services it talks to change their rules every year. Four weeks a year is a careful guess, and it is the number in this table that most deserves a second opinion.
+
+**If we buy.**
+
+| Cost | Estimate | Three years |
+| --- | --- | --- |
+| Connect our app to the vendor | 2 engineer-weeks | 6,000 dollars |
+| Price in year 1 | 400 dollars per month | 4,800 dollars |
+| Price in year 2, more users | 600 dollars per month | 7,200 dollars |
+| Price in year 3 | 800 dollars per month | 9,600 dollars |
+| Keep the connection working | About 0.5 engineer-weeks per year | 4,500 dollars |
+| **Total** | | **About 32,000 dollars** |
+
+Three points about this side.
+
+**Vendor prices grow with use.** Most services charge by volume. Estimate your volume in three years, not today’s. Here the price doubles, and buying is still cheaper.
+
+**Buying is not free of engineering work.** The connection must be built and looked after.
+
+**The difference is larger than the totals show.** Building needs 6 weeks before anything improves. Buying needs 2. Those 4 weeks are available for the planned features, and the incidents stop a month earlier. This is the opportunity cost from the lesson on prioritization.
+
+| | Build | Buy |
+| --- | --- | --- |
+| Three-year cost | About 59,000 dollars | About 32,000 dollars |
+| Time until the incidents stop | 6 weeks | 2 weeks |
+| Engineering time over three years | 18 weeks | 3.5 weeks |
+
+The picture can turn around at large size. Suppose the product grew to 50 times its volume and the vendor asked 20,000 dollars per month. Then a small team of your own could be cheaper, and many large companies do build such things themselves for that reason. So write down at which volume or price you would look at the decision again. Here: “Review if the monthly price passes 3,000 dollars.”

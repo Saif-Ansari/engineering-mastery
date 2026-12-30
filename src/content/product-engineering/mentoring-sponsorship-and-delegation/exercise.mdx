@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Arun has been in the team for a year. On Monday, you gave him his first larger task: make the task list load faster for large workspaces. It is now Wednesday afternoon. In the daily meeting he has said “still investigating” three times. You look at his branch and see almost no changes. You know this code well, and you can already guess the cause: the list loads every task and then filters, when it should filter in the database. You could fix it in about two hours.
+
+Nothing is urgent. No customer is waiting for this particular change this week.
+
+<ScenarioLab title="Choose what to do" prompt="How do you help Arun?" options={[
+  {
+    "label": "Fix it yourself this afternoon and explain to him afterward what the problem was",
+    "result": "The list is fast by evening. Arun thanks you and says little. The next time he is stuck, he waits again, and a little longer.",
+    "explanation": "The task was done, and the purpose of giving it to him was lost. He learned that being stuck ends when you take over, and that his first larger task was not really his. Nothing was urgent, so the two days you saved bought nothing. An explanation afterward teaches much less than finding the cause with help."
+  },
+  {
+    "label": "Leave him alone. Struggling is how people learn",
+    "result": "On Friday, Arun is still stuck and visibly discouraged. He has spent the week reading code without a method, and he now believes that he is not good enough for this kind of work.",
+    "explanation": "Struggle teaches when the person has a method and is making progress. Three days without movement, on a first task of this kind, is not productive struggle. He needed closer guidance for a task he had never done, and he did not ask, perhaps because asking felt like failing. Leaving him alone was neglect. It only looked like trust."
+  },
+  {
+    "label": "Sit down with him, ask what he has tried, and guide him with questions to a way of measuring where the time goes",
+    "result": "In thirty minutes, Arun measures the steps and sees that loading all tasks takes 90% of the time. He proposes filtering in the database himself. You agree to talk again the next morning. He finishes on Friday.",
+    "explanation": "You started from what he had done, and found that he had been reading code without measuring. You did not name the cause. You asked how he could find out where the time is spent, and he found it. He learned a method that he will use again. You also agreed on a daily contact for the rest of this task and told him that asking after half a day of no progress is expected. Next time you will set that up at the handover."
+  }
+]} />

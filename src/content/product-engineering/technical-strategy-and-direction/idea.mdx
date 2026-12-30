@@ -1,0 +1,38 @@
+You work at a company that makes a task app. Engineering has grown to 28 engineers in six teams. Each team is capable and works hard. Each quarter, every team chooses its own technical approach for the features it builds.
+
+You have been asked to look at the system as a whole, and this is what you find.
+
+| Area | What exists today |
+| --- | --- |
+| Work that runs in the background, such as sending email or building exports | Three different mechanisms, built by three teams |
+| Storing data | The main database, plus a second kind of database that one team introduced for search. Two other teams now use it as well, one of them for purposes other than search |
+| Releasing code | Four different procedures |
+| Finding out which company a piece of data belongs to | Present in most tables. Missing in 14 |
+| Recording what a user did | Each team logs its own way, or not at all |
+
+A **table** is a collection of records of one kind in a database, such as all tasks or all comments.
+
+None of these choices was foolish. Each team solved the problem in front of it with a sensible tool at that moment. The costs appear only when the whole is considered.
+
+- Of 22 production incidents last year, 9 involved background work. Each mechanism fails in its own way, and only its authors know how to repair it.
+- A new engineer needs about eight weeks to become productive, because moving from one team’s code to another’s is like changing companies.
+- When a customer asks, “who changed this task, and when?”, nobody can answer for the whole product.
+
+Then the business changes direction. The head of the company announces the goal for the next two years: sell to larger companies, with 500 seats and more. Daniel from sales lists what these customers demand before they sign.
+
+| What large customers ask for | State today |
+| --- | --- |
+| A record of every change, by whom and when | Does not exist across the product |
+| Signing in through the customer’s own company login | Partly built |
+| Data stored inside the European Union for European customers | Not possible. The 14 tables cannot be separated by company |
+| A written commitment that the service is available 99.9% of the time | Measured last year: 99.5% |
+
+99.9% allows about 43 minutes of downtime in a month of 30 days. 99.5% is about 3 hours and 36 minutes. The service would have to fail five times less than it does.
+
+Every one of the four requirements touches all six teams. No single team can deliver any of them. And the six teams are about to plan their next quarter, each one separately, as before.
+
+If nothing changes, the following will happen. Each team will add its part of the record of changes in its own way. Two teams will introduce new tools to improve reliability, and the tools will not match. In a year, the product will have six partial answers to four requirements, and more variety than today.
+
+What is missing is not effort and not talent. It is a shared direction: a small number of decisions, known to everyone, that make the separate choices of six teams add up. That is a **technical strategy**. Writing one and getting it adopted is among the central tasks of a staff engineer, and this lesson follows the case through.
+
+The company, the people and the numbers in this lesson are invented for the example.

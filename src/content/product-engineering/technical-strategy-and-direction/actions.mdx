@@ -1,0 +1,62 @@
+Guiding choices that lead to no action are decoration. The third part of a strategy is a set of concrete steps that put the choices into effect and that fit together.
+
+Many strategy documents end too early. They state principles, everyone agrees, and each team returns to its plan. Six months later, nothing has changed, and people conclude that strategy is a waste of time.
+
+For each guiding choice, name the first actions: what, who and by when.
+
+```text
+Actions for the next two quarters
+
+Choice 1: one mechanism for background work
+  - Add delayed jobs to mechanism A.        Tasks team   Q1
+  - Move the 12 kinds of job from B.        Billing      Q1-Q2
+  - Move the 9 kinds of job from C.         Integrations Q2
+  - Switch off B and C.                     Platform     end Q2
+  - From today: no new jobs on B or C.
+
+Choice 2: every record belongs to a company
+  - Add the company's ID to the 14 tables.  Owning teams Q1
+  - Build the write layer with change log.  Platform     Q1
+  - Move writes behind the layer, team by
+    team, starting with Tasks.              All teams    Q2-Q3
+
+Choice 3: fewer moving parts
+  - From today: new services, databases and bought
+    components need a one-page case.
+  - Move the non-search use of the search
+    database back to the main database.     Reporting    Q2
+
+Choice 4: automated releases
+  - Move the two manual procedures to the
+    common one.                             Two teams    Q1
+```
+
+Several features make such a list effective.
+
+**Each action has an owner and a time.** “We should consolidate background work” is an intention. “Billing moves 12 kinds of job in the first and second quarter” is a commitment that can be checked.
+
+**Some actions start today and cost nothing.** “From today: no new jobs on B or C” stops the problem from growing before anyone has repaired anything. Rules of this kind, which only stop additions, are the cheapest and most immediately effective part of a strategy. Always look for them.
+
+**The actions are ordered by dependency.** The write layer must exist before teams can move their writes behind it. Delayed jobs must exist in A before B can be emptied. An earlier lesson on leading large projects described how to find and order dependencies.
+
+**They are sized to what the organization can do.** With 28 engineers and no additions, this list is roughly what fits into two quarters beside the feature work. A strategy that lists twenty actions for the first quarter will complete none of them. It is better to finish one choice than to begin four.
+
+That leads to the question of **sequence**. Which choice comes first? Three considerations help.
+
+| Consideration | In the example |
+| --- | --- |
+| What reduces the most pain soonest? | Background work: 9 of 22 incidents |
+| What do the other steps depend on? | The company’s ID in all tables. Everything about data location and the change record depends on it |
+| What shows early that the strategy is real? | Switching off mechanism C. Everyone knows it, and everyone fears it |
+
+The third row matters more than it seems. People have seen strategies announced and forgotten. A visible early result, such as the removal of something that everyone complained about, convinces people that this one is being carried out.
+
+**Give the work room in the plans.** If the teams’ quarterly plans are already full of features, the actions will not happen, whatever the document says. The strategy must be accepted by the people who decide the plans: the head of engineering and the product managers. The lesson on technical debt showed how to make that case in terms of cost and return. Here the case is strong, because the four requirements of large customers cannot be delivered otherwise. Say that directly: “This work is the first half of the record of changes and of data location. It is not in competition with them.”
+
+**Say what stops.** With no additional engineers, new work displaces other work. Name what is postponed.
+
+> “To make room, the redesign of the mobile navigation moves from the second to the fourth quarter. Lena has agreed.”
+
+A strategy that only adds work and stops nothing does not fit the plans of a company with a fixed number of engineers.
+
+The test of this section is simple. An engineer in any of the six teams should be able to read the list and say what their team does differently next quarter because of the strategy. If they cannot, the strategy has not yet reached the level of action.

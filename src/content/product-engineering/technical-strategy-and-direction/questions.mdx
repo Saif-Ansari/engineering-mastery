@@ -1,0 +1,55 @@
+Try each question before revealing the explanation.
+
+**1. A document titled “Engineering Strategy” says: “We will build a scalable, reliable, world-class platform, guided by simplicity and ownership.” What is missing, and what test shows it?**
+
+<details>
+<summary>Answer</summary>
+
+It has no diagnosis, no choice and no action. The test is whether a sensible person could choose the opposite. Nobody chooses an unreliable platform or complexity, so the sentence decides nothing and rules nothing out. A real guiding choice has a nameable cost, such as “all background work runs on one mechanism, even where another would fit a team better”.
+
+</details>
+
+**2. The inventory shows three mechanisms for background work. One engineer says the diagnosis is “we have too many technologies”. Why is that not yet a diagnosis, and what is a better one?**
+
+<details>
+<summary>Answer</summary>
+
+It describes a symptom. It does not say why three mechanisms arose, or why that matters now. The better diagnosis names the cause and the reason for urgency. Each team decides for its own area and no decision applies across teams. That worked for features that stood alone. The requirements of large customers cut across all teams, and the present way of deciding cannot produce them. That statement points toward what must change.
+
+</details>
+
+**3. The company will not hire more engineers this year. How does that fact change the technical strategy?**
+
+<details>
+<summary>Answer</summary>
+
+It is a constraint that belongs in the strategy. The company cannot run more systems than today and should run fewer, which supports the choice of fewer moving parts. The actions must fit beside feature work, so there can be only a few, in sequence. And the strategy must name which other work is postponed to make room. A strategy that would need many more people than exist will not be carried out.
+
+</details>
+
+**4. Why does each guiding choice in the example carry a line beginning with “we accept”?**
+
+<details>
+<summary>Answer</summary>
+
+Because naming the cost is what makes it a decision. “One mechanism” means that two teams must move work that runs fine today. “Fewer moving parts” means that some problems are solved with an adequate tool and not the ideal one. Stating this shows that the price was understood and accepted in advance, and it prepares the teams who will pay it. A rule with no cost has either decided nothing or not been thought through.
+
+</details>
+
+**5. The strategy assumes that mechanism A can handle all background work at five times today’s volume. What should happen with this assumption, and when?**
+
+<details>
+<summary>Answer</summary>
+
+It is the assumption whose failure would do the most damage, so it should be tested first: a load test with five times today’s jobs in the first month, which costs about a week. If it fails, the strategy can be changed while little has been invested. The strategy should also state in advance what result would lead to reconsidering the choice, and keep job submission behind one small interface so that the mechanism could be replaced.
+
+</details>
+
+**6. In one year, three different teams ask for the same exception to a guiding choice. What does that tell you, and what do you do?**
+
+<details>
+<summary>Answer</summary>
+
+It suggests that the strategy is wrong or incomplete at that point, because a real and recurring need is not covered by the standard way. In the yearly review, change the choice to provide for that need, as in the example where a separate service for uploaded files was permitted, and record what changed and why. Granting the same exception again and again would create an unofficial second standard without anyone having decided it.
+
+</details>

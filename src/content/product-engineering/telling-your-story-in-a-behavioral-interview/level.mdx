@@ -1,0 +1,56 @@
+The same events can be told in a way that shows a mid-level engineer or in a way that shows a staff engineer. The facts are identical. The difference lies in what the teller noticed and considered, and therefore in what they choose to say.
+
+Take the Monday incident from the previous lesson. Here are two true accounts by the same person.
+
+**Told at mid-level.**
+
+> “We had an incident where task lists were empty for some customers. I looked at the recent releases and saw that one had changed the permission check. We rolled it back, and that fixed it. Afterward, I found the fault. It was in how custom roles were handled. I fixed it and added a test.”
+
+Everything in it is correct. It shows that the person can find and repair a fault.
+
+**Told at staff level.**
+
+> “On a Monday morning, our largest customer called because their task lists were empty. Three engineers were investigating separately, and nobody was coordinating, so I took the lead. I had someone confirm first that no data was lost, because that would have changed how serious it was. We found that a release had gone out 37 minutes before the first report. The author wanted twenty minutes to find the fault. I decided to roll back first, after checking that the release had changed no stored data: 2,600 people were waiting, and the rollback could be undone. Lists were back eight minutes later. Customer success had a statement for the customer within the first ten minutes and gave an update every twenty.
+>
+> In the review, I broke the 71 minutes into phases. More than half had passed before we knew anything, because a successful request with an empty result raised no alert. Our test data also had no custom roles, a feature added a year earlier. I checked, and two other features were missing in the same way. We added an alert, fixed the test data, and started to release permission changes to a small group first. Six months later, a similar fault reached 5% of workspaces and was rolled back before any customer called.”
+
+The second account contains several things that the first lacks.
+
+| Dimension | Mid-level account | Staff-level account |
+| --- | --- | --- |
+| **What was the problem?** | A fault in the code | Customers who could not work, and a response without coordination |
+| **Role** | Found and fixed | Led. Decided. Assigned |
+| **Decision** | None visible | Roll back or investigate, with reasons |
+| **People** | Not mentioned | Engineers, customer success, the customer |
+| **Customer** | “Some customers” | The largest customer, 2,600 people, kept informed |
+| **Cause** | The fault | Why the system let the fault through, and for how long |
+| **Scope of the remedy** | One test | A class of problems: detection, test data, gradual release |
+| **Time span** | That day | The following six months |
+| **Result** | Fixed | A later incident that was contained |
+
+The staff account contains no technical information beyond the first. What it adds is wider.
+
+There are questions to ask of each of your stories, to find the larger version.
+
+| Question | What it adds |
+| --- | --- |
+| **Why did this matter to the customer or the business?** | Connection to outcomes |
+| **Who else was involved, and how did I work with them?** | Influence, collaboration |
+| **What did I decide, and what was the alternative?** | Judgment |
+| **What was the cause behind the cause?** | Depth of understanding |
+| **Did I solve this case, or this kind of case?** | Scope |
+| **What happened in the months afterward?** | Lasting effect |
+| **What did others become able to do because of it?** | Multiplying effect |
+| **What did I change in how I work?** | Learning |
+
+Three cautions apply.
+
+**You can tell only what happened.** If you did not lead the incident, you cannot say that you did. This method brings out the part of your real experience that shows the level. It does not create experience. If your stories do not contain these elements, you have learned what kind of work to seek next, and that is useful. It may be the most useful thing a candidate can take from interview preparation.
+
+**Scope is not the same as size.** A project with twenty people in which you carried out assigned tasks shows less than a project with three people that you defined, led and brought to a measurable result. Interviewers are looking at the extent of your own responsibility and judgment. The size of the project around you matters much less.
+
+**Choose stories that fit the level.** For a staff position, at least two or three of your stories should cross team boundaries, extend over months, and involve a problem that you identified yourself. If your best story is an excellent feature built within your own team, it is a senior story. Tell it for a question about execution, and bring a larger one for questions about leadership.
+
+Staff engineers also do different kinds of work. Will Larson’s guide in the references describes several patterns: leading a team’s technical work, taking on the hardest problems, setting architectural direction, or working closely with a senior leader on that leader’s problems. Your stories will lean toward one of these. It helps to know which, and to be able to say what kind of staff engineer you are.
+
+One final point. The staff-level account is longer, about 210 words against 55. Length does not make an answer senior, and a long answer about a small matter is merely long. The additional words are justified because each one carries a decision, a person or a consequence.

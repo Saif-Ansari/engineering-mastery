@@ -1,0 +1,30 @@
+Interest shows itself in four places. For each one, there is usually data that the team already has.
+
+| Where interest appears | What to look at | Source |
+| --- | --- | --- |
+| **Changes take longer** | How long changes in this area take compared with similar changes elsewhere | The team’s task tracker |
+| **More bugs** | What share of bugs comes from this area, compared with its share of the code | The bug list |
+| **Failures in production** | Incidents caused by this area, and the hours spent on them | Incident reports |
+| **People avoid it** | How many engineers can work on it. How long a new person needs | Ask the team |
+
+An **incident** is an event where the product fails or works badly for customers and the team must react at once.
+
+You spend half a day with the tracker, the bug list and the incident reports for the last six months. This is what you find.
+
+**Changes.** In six months, 11 planned changes touched the notification code. They took 6 working days each on average. You pick 11 changes of similar size in other parts of the app. Those took 2 days each on average.
+
+**Bugs.** Customers reported 31 bugs in six months. Nine of them were in notifications. The notification code is about 8% of all the code and produced 29% of the bugs. Each took about a day and a half to find and repair.
+
+**Incidents.** There were two. Both times, emails were delayed by several hours because the sending part became stuck under load. Each incident took two engineers about three days in total: finding the cause, clearing the stuck messages by hand and answering customers.
+
+**People.** Only Arun and Mei are willing to change this code. A third engineer tried in spring and needed three weeks for a change that was planned for one. When Arun is on vacation, notification work waits.
+
+Three points about collecting this evidence.
+
+**Use what is already recorded.** You do not need a measurement project. Trackers, bug lists and incident reports already exist. Half a day is enough for a first picture.
+
+**Compare with something.** “Changes take six days” means nothing alone. “Six days where similar changes elsewhere take two” is a finding. The comparison is what turns a number into evidence.
+
+**Include the customer’s side.** The two incidents delayed emails for hours. Among those emails were invitations to new trial users. An earlier lesson showed that the invitation step decides whether a trial becomes a paying customer. Arun never mentioned this in his two requests, and it is the part Lena cares about most.
+
+You now have something very different from “the code is a mess”. You have four observations that anyone can check against the same sources.

@@ -1,0 +1,38 @@
+In week 14, everything is built. The sign-in works, accounts are created automatically, the activity record fills, and the security review has passed. It feels finished.
+
+It is not. Experienced leads know that the last part of a project takes far longer than its share of the features suggests. Nothing new is being designed in these weeks. The work is everything that stands between “it works on our system” and “customers use it and are looked after”.
+
+A checklist helps, because none of these items is interesting and all are easy to forget.
+
+| Area | Questions |
+| --- | --- |
+| **Rollout** | How is it switched on, for whom first, and how is it switched off again? |
+| **Existing customers** | Does anything change for customers who do not use it? Has that been tested? |
+| **Monitoring** | Which numbers show that it works? Who is alerted when sign-ins fail? |
+| **Failure** | If a company’s login system is down, can their users still get in somehow? |
+| **Support** | Can the support team answer the ten most likely questions? Can they see what a customer has configured? |
+| **Documentation** | Is there a setup guide that a customer’s IT admin can follow alone? |
+| **Sales** | Does sales know exactly what is included and what is not? |
+| **Legal and contracts** | Are the new terms signed off? |
+| **Pricing** | Is it part of an existing plan or sold separately? Is billing ready? |
+| **Operations** | Who is called at night if it breaks? Do they know how it works? |
+
+An **alert** is an automatic message to an engineer when a measurement shows a problem.
+
+Go through the list in week 12, not in week 15. You will find gaps. Here, three appear.
+
+- Nobody has decided what happens when a company’s login system is unavailable. The security reviewer and Lena agree: the company’s admin keeps one emergency account with a password.
+- Support cannot see which login system a customer has connected. Arun adds a small internal page.
+- The setup guide exists only for one of the three login systems.
+
+**Test the whole route with a real outsider.** Before Meridian, ask someone who has never seen the project to set up the connection using only the written guide. Priya asks a colleague from finance. The colleague is stuck at step 4. The guide is corrected. This hour is worth more than another week of testing by the engineers who built it.
+
+**Start small and watch.** Meridian begins with 50 employees. For the first week, you look at the numbers every morning: sign-ins tried, sign-ins failed, accounts created. On the third day, 6 of 50 people cannot sign in. Their email addresses are written with capital letters in Meridian’s system. It is a one-line fix, and it would have affected hundreds of people if the trial had started with all 2,000.
+
+**Hand it over.** After the release, the project team dissolves. Someone must own the result permanently. For each part, name the team that will maintain it, and make sure they know how it works and where the documents are. Without a new owner, the work is orphaned: it runs, and nobody feels responsible when it breaks.
+
+**Remove what is temporary.** Switches that were used for the rollout, test accounts, the manual workaround for removing accounts. Each one left behind becomes a small trap for someone later.
+
+**Done means used.** The brief said that done is “Meridian starts its trial” and “all customers can switch it on”. Go back and check each line. A project that is declared finished when the code is merged, weeks before any customer uses it, has not yet met its goal.
+
+Why is this part so hard? The interesting problems are solved, and people are tired. Other projects are already asking for them. Managers start to move engineers to the next thing. Part of your job in these weeks is to hold the team together until the goal is really reached, and to say clearly to the sponsor: “We are not done. These six items remain, and this is when they will be finished.”

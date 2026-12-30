@@ -1,0 +1,33 @@
+Arun asked for one thing: six weeks for a rewrite. A request with one option invites a yes or a no. Several options invite a choice. There are at least four, and “do nothing” is always one of them.
+
+| | A. Do nothing | B. Full rewrite | C. Repair the worst part | D. Repair step by step with the features |
+| --- | --- | --- | --- | --- |
+| What happens | The code stays | Everything is rebuilt from the beginning | Only the sending part, which caused both incidents, is replaced | Each time a planned feature touches a part, that part is rebuilt first |
+| Cost | 0 weeks now | 12 weeks, two engineers for six weeks | 2 to 6 weeks | About 5 extra weeks, spread over two quarters |
+| Features meanwhile | Continue, slowly | None for six weeks | Continue | Continue |
+| Interest removed | None | Most, if it succeeds | The incidents and some bugs | Most, in the parts that are used |
+| Risk | Interest continues. A third incident is likely | High | Low | Low |
+
+**A complete rewrite is riskier than it looks.** It deserves its own explanation, because it is what engineers usually ask for.
+
+Old code contains years of small corrections. Each one handles a case that someone once met in real use: a mail server that answers strangely, a user with two accounts, a time zone problem. Nobody remembers them all, and they are not written down anywhere except in the code. A rewrite starts without them and has to rediscover them, usually through new bugs in production.
+
+A rewrite also delivers nothing until it is complete. For six weeks, the old code still runs and still needs fixes, so the team maintains two systems. And rewrites are usually estimated like new features, although they are larger. Six weeks often become ten.
+
+**Step-by-step repair** avoids these problems. The old and the new part run side by side. One piece is moved at a time, starting with the piece that the next feature needs. If a moved piece misbehaves, only that piece is affected, and the old one can take over again. Each step delivers value by itself. This is the usual way experienced teams replace old systems.
+
+Looking at the options, a combination is best.
+
+1. **First, option C:** replace the sending part, because it causes the incidents and puts trial invitations at risk. This has a cost of 2 to 6 weeks, depending on a question that the second half of this lesson answers.
+2. **Then, option D:** before each of the four planned features, rebuild the part it touches. About 5 extra weeks in total.
+
+Compare this with Arun’s original request.
+
+| | Arun’s request | The combination |
+| --- | --- | --- |
+| Time before anything improves | 6 weeks or more | 2 weeks |
+| Feature work stops | Yes | No |
+| Risk | High | Low |
+| Covers parts that nobody will touch | Yes, at full cost | No. They stay as they are |
+
+The last row matters. The combination deliberately leaves some old code alone. Parts that work and that no planned feature touches have no interest, so repairing them returns nothing.

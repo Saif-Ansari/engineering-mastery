@@ -1,0 +1,86 @@
+The incident was mitigated on Monday at 09:46. On Monday you promised the affected customers a full account by Wednesday. That document is one of the most important texts that a company writes. It is the customer’s main evidence of whether you understood what happened and whether it can be trusted not to happen again.
+
+A good report to customers answers five questions, in plain language.
+
+| Question | Content |
+| --- | --- |
+| **What happened?** | What the customer experienced, with times |
+| **Who was affected, and how?** | The scope, honestly. Whether data was affected |
+| **Why did it happen?** | The cause, explained so that a non-engineer understands |
+| **What did we do?** | How it was detected and repaired |
+| **What are we changing?** | Specific actions, with dates |
+
+Here is the report for the Monday incident.
+
+```text
+What happened on Monday
+
+On Monday between 08:35 and 09:46, task lists appeared empty
+for 23 customers who use custom roles. During these 71 minutes,
+people in those workspaces could not see their tasks. No tasks
+were lost or changed, and no one could see tasks that they were
+not permitted to see.
+
+Why it happened
+
+At 08:35 we released a change to the way task lists check
+which tasks a person is allowed to see. The change contained a
+fault: for people with a custom role, it concluded that they
+were allowed to see no tasks at all. Our tests before the
+release covered the standard roles and did not cover custom
+roles, so the fault was not found.
+
+How we responded
+
+We did not detect the problem ourselves. We learned of it at
+09:12, when a customer called us. That is 37 minutes after it
+began, and it is too long. We identified the release as the
+likely cause at 09:31, began reversing it at 09:38, and lists
+were working again at 09:46.
+
+What we are changing
+
+1. Our automated tests now include workspaces with custom
+   roles. (Done on Tuesday.)
+2. We are adding an alert that warns us when task lists
+   suddenly return empty for a workspace that has tasks.
+   (By the end of next week.)
+3. Changes to permission checks will be released to a small
+   group of workspaces first, and to everyone only after they
+   have run correctly there. (By the end of the month.)
+
+We are sorry. You rely on us to start your working day, and on
+Monday we failed in that. If you have questions, your contact
+is Priya, who can also arrange a conversation with our
+engineers.
+```
+
+Look at how this report is written.
+
+**It is honest about what went badly, including what the customer could not have known.** “We did not detect the problem ourselves” is an uncomfortable sentence. It is also the one that convinces a reader that the rest is true. Customers can tell a report that hides something from one that does not.
+
+**It explains the cause in ordinary words.** “It concluded that they were allowed to see no tasks at all” can be understood by anyone. The report contains no internal names and no technical terms that need explanation.
+
+**It states the limits of the harm precisely.** “No one could see tasks that they were not permitted to see” answers the question that a careful customer asks next when they read the word “permissions”.
+
+**The actions are specific and dated.** “We will improve our testing” means nothing. “Our automated tests now include workspaces with custom roles. Done on Tuesday” can be believed, and checked.
+
+**It names no person.** The report says “we released a change”. It does not say that an engineer made a mistake. Responsibility lies with the company and its process.
+
+**The apology is specific.** It names what the customer lost.
+
+Some further rules.
+
+**Send it when you said you would.** If the investigation is not complete by Wednesday, send what is known on Wednesday, and say what is still open and when it will follow.
+
+**Promise only what you will do.** Each action in this report will be checked by the customer, perhaps at the renewal meeting. Three delivered actions are worth more than eight announced ones. The follow-up actions are discussed in a later section, and the report should contain only those that have an owner and a date.
+
+**Send it to all affected customers.** Twenty-three, not three.
+
+**Have it read before it is sent.** Customer success checks whether a customer will understand it. Legal reads it when data or contractual commitments are involved. An engineer who was in the incident checks that it is accurate.
+
+**Offer a conversation to the largest customers.** For Northwind, Priya proposes a call in which you go through the report. Twenty minutes with an engineer who explains calmly what happened and what is changing often does more for the relationship than the document.
+
+**Report again when the actions are done.** A short message three weeks later, “all three changes are now in place”, costs two minutes. Very few companies send it, and customers remember those that do.
+
+One more observation. Writing this report forces clarity inside the company as well. If you cannot explain in ordinary words why it happened and what is changing, you have not yet understood it well enough. That is the subject of the next two sections.

@@ -1,0 +1,39 @@
+Four things describe any piece of work.
+
+| Thing | Question | In this case |
+| --- | --- | --- |
+| **Scope** | What does it include? | Connect Hourline and Clockhand, start timers from tasks, show hours on tasks |
+| **Time** | When is it done? | The conference in four weeks |
+| **People** | Who works on it? | Mei and Arun |
+| **Quality** | How good is the result? | Not yet discussed, which is the danger |
+
+These four are connected. You cannot set all of them freely. If you fix three, the fourth is decided by reality.
+
+```text
+Fixed: scope (everything), people (2), quality (as usual)   →  time becomes 6 weeks
+Fixed: time (4 weeks), people (2), quality (as usual)       →  scope must shrink
+Fixed: time (4 weeks), people (2), scope (everything)       →  quality drops
+```
+
+The third line describes what happens when nobody decides. The team is told “everything, by the date, with the people you have”. The team says yes. Nobody mentions quality. So quality becomes the part that moves. Tests are skipped, error cases are ignored, and the result is discovered by customers.
+
+This happens so often for a simple reason. Scope, time and people are easy to see. Everyone notices a missing feature, a missed date or a new team member. Quality is hard to see on the day of the release. A feature with no tests looks the same in a demonstration as a feature with good tests. The difference appears weeks later.
+
+So the first step in any trade-off is to ask which of the four is really fixed.
+
+| Thing | Fixed here? | Why |
+| --- | --- | --- |
+| Time | **Yes** | The conference date is set by another company |
+| People | Mostly | The next section explains why adding people helps little |
+| Scope | **Open** | Nobody has yet asked which parts the conference actually needs |
+| Quality | Partly | Some parts cannot move at all. Others can, on purpose |
+
+The date is fixed from outside. That makes this a **time-boxed** piece of work: the time is set first, and the content is chosen to fit into it. The opposite is scope-boxed work, where the content is set and the date follows.
+
+Both ways are legitimate. The mistake is to fix both and say nothing about the rest.
+
+When someone gives you a date and a full list of features, a useful reply is this:
+
+> “Which matters more if we cannot have both: the date or the complete list?”
+
+Most people have never been asked, and most have a clear answer. Here Sofia answers at once: “The date. If we are not on that stage, the whole thing is worth much less.”

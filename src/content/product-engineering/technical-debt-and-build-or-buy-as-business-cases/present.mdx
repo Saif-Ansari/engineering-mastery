@@ -1,0 +1,39 @@
+The case is written. Now it has to be decided on. The meeting is with Lena and with Omar, the engineering manager. How you present matters as much as what is on the page.
+
+**Start with the request and the return, in three sentences.**
+
+> “I am asking for 7 engineer-weeks spread over two quarters to repair the notification code in steps. Today that code costs us about 26 engineer-weeks a year and caused both email incidents. With the repair, the four notification features in your plan take about 8 weeks, where they would take 16.”
+
+After these three sentences, the listeners know what you want, why and what they get. Everything else is support. Many engineers do the opposite: they begin with the history of the code and reach the request after ten minutes, when attention has gone.
+
+**Use their words.** Compare.
+
+| Engineering words | Words that reach the listener |
+| --- | --- |
+| “The architecture is tightly coupled.” | “A change in one place breaks another, so changes take three times as long.” |
+| “There is no retry with backoff.” | “When the mail provider is busy, our messages get stuck. That is what delayed the trial invitations.” |
+| “We have accumulated a lot of technical debt.” | “This area costs us half an engineer per year.” |
+
+**Expect the questions.** Prepare an answer for each.
+
+| Question | Answer |
+| --- | --- |
+| “Why not after the next release?” | “The next release contains the reminders feature, which goes through this code. Waiting means building it the slow way.” |
+| “How sure are you about the 8 weeks?” | “It is an estimate by the two people who know the code. I will measure the first feature and report. If the saving is not there, we stop.” |
+| “Why not rewrite everything, as Arun proposed?” | “That needs 12 weeks without features and has a high risk of new bugs. Repairing in steps gives most of the benefit at lower risk.” |
+| “Why pay a vendor when we have engineers?” | “Over three years, buying costs about 32,000 dollars and building about 59,000. And our engineers are free four weeks sooner.” |
+| “What about our customers’ data?” | “Task titles go to the vendor. I have asked security and legal to check the contract before we commit. If they say no, we build, and the first step takes 6 weeks.” |
+
+The last answer shows an open issue. Say it yourself. If the listeners find a weakness that you did not mention, they will wonder what else is missing. If you name it, with the plan for it, they trust the rest.
+
+**Ask for a decision, and make a small yes possible.**
+
+> “I would like to start with the two weeks for the sending part, right after the security check. I will come back with measured results before we continue with the rest.”
+
+A manager who hesitates over seven weeks will usually agree to two with a review afterward. That is enough. After two weeks with real results, the remaining five will be easy to approve.
+
+**What happened.** Lena agreed in the meeting. Her comment afterward is worth remembering.
+
+> “This is the first time someone has shown me what that code costs. If I had seen these numbers a year ago, I would have said yes a year ago.”
+
+Arun had been right for a year. The code had not changed and the engineering judgment had not changed. Only the way of presenting it changed. For engineers who move toward staff level, that is an important lesson: being right about a technical question helps the company only when you can make the people who decide see it.

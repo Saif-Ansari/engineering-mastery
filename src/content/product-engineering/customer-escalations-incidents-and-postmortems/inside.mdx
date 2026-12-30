@@ -1,0 +1,69 @@
+An incident also needs communication inside the company. Sales has a demonstration with a prospect at 10:00. Support is receiving questions. Omar’s manager wants to know whether the largest customer is about to leave. If these people are not told, they come to the incident channel and ask, one after another, and the responders spend their attention on answering.
+
+A regular, well-formed update prevents this. It has a fixed structure, so that people can read it in fifteen seconds.
+
+```text
+INCIDENT UPDATE 2 - 09:45 - Severity 2 - ONGOING
+
+Impact     Task lists appear empty for 23 workspaces that use
+           custom roles (about 2,600 users). Includes Northwind.
+           No data lost.
+Status     Likely cause found: this morning's 08:35 release.
+           Rolling it back now.
+Expected   Lists should return within about 10 minutes.
+Customers  Affected customers were informed at 09:25 and 09:45.
+           Priya is in direct contact with Northwind.
+What you can do
+           Sales: do not demonstrate custom roles until further
+           notice. Support: use the prepared answer in the
+           support channel.
+Lead       (your name). Next update: 10:00 or on resolution.
+```
+
+Each line answers a question that somebody in the company has.
+
+| Line | Who needs it |
+| --- | --- |
+| Impact | Everyone. How bad is it? |
+| Status | Managers. Is it under control? |
+| Expected | Sales, support. What do I tell people? |
+| Customers | Account owners. Does my customer know? |
+| What you can do | The people who want to help or need to adapt |
+| Lead and next update | Anyone with a question. Where and when |
+
+Some rules.
+
+**Post updates in a separate place from the working channel.** The responders work in one channel. Updates go to a wider channel that the company reads. Questions from outside are answered there, by the communication lead, and not in the working channel.
+
+**Keep a rhythm.** For a level 2 incident, every 30 minutes or at each significant change. A regular update that says “no change, still investigating” is useful: it tells people that someone is in control.
+
+**Write the first line so that it can stand alone.** Many people read only that.
+
+**State facts and expectations separately.** “Rolling back now” is a fact. “Should return within about 10 minutes” is an expectation, marked as such.
+
+**Protect the responders.** The lead, or the communication lead, stands between the outside and the people repairing. When a director writes directly to Mei at 09:40 to ask how long it will take, the right response is for the lead to answer: “I am leading this. Mei is working on the repair. The latest status is in the update channel. I will tell you personally as soon as it changes.” Senior people usually accept this readily when it is said calmly. They want the problem solved. They do not want to slow it.
+
+**Tell your manager directly.** Omar should not have to read a channel. A direct message at the start, at the mitigation, and when anything unexpected happens is enough.
+
+> “09:24: Severity 2 incident. Task lists empty for several customers including Northwind. No data lost. I am leading. More in the update channel.”
+>
+> “09:50: Mitigated by rolling back this morning’s release. 71 minutes of impact for 23 workspaces. Priya has spoken to Northwind twice. Review on Wednesday. Nothing needed from you now. You may want to call Northwind’s account owner today.”
+
+The last sentence of the second message is useful to a manager. It suggests what he could do, and it leaves the decision to him.
+
+**Involve the right experts early.** If there had been any sign that one customer’s data was shown to another, legal and security would have had to be informed within minutes, because some contracts and laws set deadlines for telling customers. The lead does not need to know those rules. The lead needs to know that they exist and whom to call.
+
+**Report the end.** When the incident is mitigated, post a final update with the same structure and the word RESOLVED or MITIGATED in the first line, the duration, and when the review will take place. People who saw the first alarm should also see the end.
+
+```text
+INCIDENT UPDATE 3 - 09:52 - Severity 2 - MITIGATED
+
+Impact     Task lists were empty for 23 workspaces from 08:35
+           to 09:46 (71 minutes). No data lost.
+Status     Release rolled back. Lists confirmed working.
+Cause      Under investigation. The release stays rolled back.
+Customers  All 23 informed at 09:52. Full report by Wednesday.
+Next       Review on Wednesday at 14:00. Notes to follow.
+```
+
+Internal communication can seem secondary while the system is broken. Its effect is practical. Every question that an update answers in advance is an interruption that does not reach the people doing the repair. The salesperson who knew about the incident at 09:45 did not show custom roles to a prospect at 10:00.

@@ -1,0 +1,55 @@
+Try each question before revealing the explanation.
+
+**1. You write an excellent standard for API errors and post it in the engineering channel. Three weeks later, no team has changed anything. Why, and what was skipped?**
+
+<details>
+<summary>Answer</summary>
+
+The teams were never asked whether they see a problem, so nothing in the standard is theirs. Each team’s own format works when seen alone. Skipped were the individual conversations, which would also have shown that the design breaks two of the teams, an agreed problem statement with evidence, a first trial with a willing team, and the work that makes adoption cheap. Announcing a standard assumes authority that the author does not have.
+
+</details>
+
+**2. Tomas says: “We cannot change our error format.” What do you ask next, and why?**
+
+<details>
+<summary>Answer</summary>
+
+Ask what stands behind it: “What would break if it changed? Who uses it today?” The sentence is a position. The answer, that two large customers’ programs depend on the numeric codes, is the constraint. A position can only be accepted or fought. A constraint can be designed for, here by allowing the old code to remain in an extra field. Tomas then turns out to be in favor of the common format.
+
+</details>
+
+**3. Why should the written problem statement contain no solution and a line saying that no single team’s format is wrong?**
+
+<details>
+<summary>Answer</summary>
+
+As soon as a solution appears, the discussion moves to its flaws and the problem is forgotten. People do not adopt a solution to a problem they have not accepted. The line about no team being wrong is true, since the cost comes from having four formats, and it removes the need for any team to defend its past choices. Teams read such a page first to see whether they are being blamed.
+
+</details>
+
+**4. After a two-week pilot, error-related support requests fell from 9 to 3. How do you present this, and what are the more solid results of the pilot?**
+
+<details>
+<summary>Answer</summary>
+
+Present it as an encouraging sign with small numbers over a short time, and say that a difference of this size can come from chance. Overstating it would cost credibility with careful engineers. The more solid results are that the format was tested against real code and needed two additions, the field name and the documentation link, that the effort of a conversion was measured in days, and that a second team can now describe the experience in its own voice.
+
+</details>
+
+**5. You and another lead disagree about how long old error formats must be supported. You have discussed it twice. Describe a clean escalation.**
+
+<details>
+<summary>Answer</summary>
+
+Tell the other lead that you see no agreement coming and propose to take it to the responsible director together. Write one document with both options, each described so that its supporter accepts the description, plus what you agree on and the decision you ask for with a date. Inform your own manager first. Present it jointly, ask for a decision on the question and not against the person, and carry out the result fully whichever way it goes.
+
+</details>
+
+**6. The effort succeeded. What do you write in the announcement, and what must be in place before you stop paying attention?**
+
+<details>
+<summary>Answer</summary>
+
+The announcement gives the result in numbers and names what each person and team contributed specifically, such as who ran the trial, who found the missing field and who designed the way to keep old codes. Before you step back, the shared library needs an owning team, the format needs a rule for how it changes, new code should use it by default, an automated test should fail when an address returns another form, and the customer documentation needs an owner. Otherwise the change decays when you move on.
+
+</details>

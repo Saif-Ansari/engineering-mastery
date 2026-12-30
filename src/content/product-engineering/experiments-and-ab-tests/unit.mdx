@@ -1,0 +1,38 @@
+“Each user gets A or B at random” hides a decision. What exactly is being split? The thing you assign to a version is called the **unit**. There are three candidates here.
+
+| Unit | Meaning | Problem or advantage |
+| --- | --- | --- |
+| Each page view | The same person may see A now and B a minute later | Confusing for the user, and useless for measuring a three-day behavior |
+| Each user | Each person always gets the same version | Two colleagues in the same new company could get different versions |
+| Each trial workspace | Everyone in the same new company gets the same version | Matches the thing being measured |
+
+A **workspace** is one company’s private area in the app.
+
+The metric is “share of trials that invite a colleague”. A trial belongs to a workspace. So the unit should be the workspace. Two rules lead to this choice.
+
+**The unit must match what you count.** If you assign by user and count by trial, one trial can contain people from both groups, and you cannot say which version that trial saw.
+
+**One group must not affect the other.** If two colleagues in one company see different invitation steps, they will talk about it, and one may use the other’s link. The groups are no longer separate. In products for teams this happens easily, and it is a reason to assign whole companies.
+
+**Assignment must be stable.** A workspace that was placed in B must stay in B for the whole test, on every device. The usual way is to compute the group from the workspace’s identifier, without storing anything.
+
+```text
+group = hash("invite-step-test" + workspace_id) mod 100
+        0 to 49   →  A
+        50 to 99  →  B
+```
+
+A **hash** is a function that turns any text into a number that looks random and that is always the same for the same text. The same workspace always lands in the same group. Adding the name of the test to the input makes sure that a different test splits the workspaces in a different way.
+
+**Record who was actually exposed.** Assign every new trial to a group, and record separately when the user actually reached the point where the versions differ. Here that is the moment after the first task. A trial whose user never created a task saw neither version of the prompt.
+
+It is still usual to compare all assigned trials, including those who never reached the step. Otherwise you compare only the users who went far enough, and the two versions may differ in who gets that far. Keep both counts, and say which one you report.
+
+**Who is included.** The plan says “all new trials”. Some groups are worth excluding from the start, and the exclusion must apply to both versions equally.
+
+- Trials created by your own employees and test accounts.
+- Trials that were started by the sales team for a large prospect, who are guided by a person in any case.
+
+**The split.** Half and half gives the most information for a given number of trials. If the change is risky, you can start with 10% in B for a few days to check that nothing breaks, and then move to 50%. Do not mix the data from before and after that change of split carelessly, because the two periods may differ.
+
+With the unit, the assignment and the exposure settled, the test is defined. Before starting it, there are two questions about numbers. How much do two groups differ when nothing is different? And how many trials are needed to see a real effect?

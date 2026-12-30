@@ -1,0 +1,54 @@
+The goal is clear. Next, break the project into parts and find out which part needs which other part.
+
+A **workstream** is a part of a project that one group can mostly work on by itself. With the engineers, you identify seven.
+
+| # | Workstream | Team |
+| --- | --- | --- |
+| A | Company records: a way to store that users belong to a company | Platform |
+| B | Sign-in with a company account, server side | Platform |
+| C | Sign-in screens, web | Web |
+| D | Sign-in, mobile app | Mobile |
+| E | Automatic creation and removal of accounts | Platform |
+| F | Activity record | Platform, with a list view by Web |
+| G | Admin screens to set everything up | Web |
+
+Then there is work that is not engineering and that the project still depends on.
+
+| # | Work | Who |
+| --- | --- | --- |
+| H | Security review | Security reviewer. Needs 2 weeks |
+| I | Contract terms for large customers | Legal. Needs about 4 weeks |
+| J | Documentation and training for support and sales | Technical writer, Priya, Daniel |
+
+A **dependency** exists when one piece of work cannot start, or cannot finish, before another is done. Draw them.
+
+```text
+A company records ──► B sign-in server ──► C web sign-in ──────┐
+        │                    │                                 │
+        │                    └──────────► D mobile sign-in     ├──► H security review ──► Meridian trial
+        │                                                      │         (2 weeks)
+        ├──► E automatic accounts ──► G admin screens ─────────┘
+        │
+        └──► F activity record ─────► G admin screens
+
+I contract terms (4 weeks, independent) ───────────────────────────► Meridian trial
+```
+
+Three things become visible that no list would show.
+
+**Everything starts with A.** The way companies are stored is needed by every other stream. If A is late or wrong, everything is late or wrong. A must be designed first, carefully, and with all three teams in the room.
+
+**The platform team is on most paths.** Streams A, B, E and F all belong to two engineers, one of whom will be away for three weeks. The team that is busiest is the team that everyone waits for. A point like this, which limits the speed of everything else, is called a **bottleneck**.
+
+**There is a longest chain.** Follow A, then B, then C, then the security review, then the trial. Add up the durations, and you get the earliest possible date for the trial. This chain is the **critical path**: the sequence of dependent work that decides the end date. A delay of one week anywhere on it moves the end by one week. A delay elsewhere may cost nothing.
+
+The critical path tells you where to look every day. If the mobile sign-in slips by a week, the trial is unaffected, because Meridian can start on the web. If stream B slips by a week, the trial slips by a week.
+
+Two items need action on the first day, although their work is weeks away.
+
+- **The legal check takes four weeks and depends on nothing.** Start it now. It costs you one message. If you start it in week 12, it finishes in week 16, with no room for a single question.
+- **The security review must be booked.** The reviewer has other projects. Agree on the two weeks in the calendar today, and ask what they need to see beforehand.
+
+Outside dependencies like these are the most common reason for a late project. They are often forgotten, because they sit outside the team’s own work.
+
+What about the bottleneck? You raise it with the sponsor in week 2, with a specific request: Mei from the web team has worked on logins before and could take stream F, the activity record. The sponsor and the managers agree. A problem that was found in week 2 was solved in one conversation. Found in week 9, it would have cost the date.

@@ -1,0 +1,46 @@
+The number of users in each group is the **sample size**. It decides what a test can see. Too few, and a real improvement is hidden in the noise. The required size can be calculated before the test from four inputs.
+
+| Input | Meaning | Here |
+| --- | --- | --- |
+| **Baseline rate** | The metric today | 40% of trials invite a colleague |
+| **Smallest effect you want to detect** | The smallest change that matters | Depends, see the table below |
+| **Significance level** | How often you accept being fooled by chance when there is no effect | 5%, the usual choice |
+| **Power** | How often you want to detect an effect of that size when it really exists | 80%, the usual choice |
+
+With a baseline of 40%, the required number of trials in each group is as follows. These values come from the standard formula for comparing two rates.
+
+| To detect a rise from 40% to | Trials needed per group | In both groups | Duration at 150 trials a month |
+| --- | --- | --- | --- |
+| 45% | 1,534 | 3,068 | About 20 months |
+| 50% | 388 | 776 | About 5 months |
+| 55% | 173 | 346 | About 10 weeks |
+| 60% | 97 | 194 | About 6 weeks |
+
+This table contains the most important practical lesson about A/B tests.
+
+**Small effects need very many users.** Halving the effect you want to detect needs about four times as many users. Detecting five points needs nine times as many trials as detecting fifteen.
+
+**Your traffic sets the limit.** This product gets 150 new trials a month. A five-point improvement in the invitation rate would be valuable, and this company cannot detect it with an A/B test in any reasonable time. Twenty months is not a test. In that time the product, the market and the team will all have changed.
+
+So with 150 trials a month, the only A/B tests that make sense are tests of changes that you expect to have a large effect. Mei’s change is a bold one: a different moment and a much easier way to share. If she expects 15 points, the test needs about 10 weeks. That is long, and it is feasible. The plan in the earlier section says exactly this: 173 trials per group, about 10 weeks.
+
+Now look at the number the company cares about most, the share of trials that become paying customers. Today it is 12%.
+
+| To detect a rise from 12% to | Trials needed per group | Duration at 150 trials a month |
+| --- | --- | --- |
+| 15% | 2,036 | More than 2 years |
+| 17% | 778 | About 10 months |
+
+This is why the plan made the invitation rate the main metric and said honestly that the test would not settle the question of paying customers. The invitation rate is an early sign with a high baseline and room for a large change. It can be tested. The final result cannot, at this size.
+
+Three ways to make a test feasible when the numbers are tight.
+
+**Test bigger changes.** A different button color might move a rate by half a point, and you would never see it. A different moment, a different flow or a removed step can move it by ten.
+
+**Choose a metric closer to the change.** A metric that most users reach, and that the change affects directly, needs fewer users than a rare event far down the line.
+
+**Run it longer, within reason.** A few months is possible. But a test that runs for half a year blocks that part of the product from every other change.
+
+If none of these helps, an A/B test is the wrong tool, and a later section describes what to use.
+
+Do this calculation before every test. It takes two minutes with a free calculator, such as the one in the references. Skipping it is the most common cause of tests that end with “the result was inconclusive”.

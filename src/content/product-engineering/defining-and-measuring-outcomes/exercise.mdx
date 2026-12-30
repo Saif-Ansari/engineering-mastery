@@ -1,0 +1,25 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Two weeks after the improvements, Arun adds a small change of his own. Every project lead now sees a button at the top of the board: “Create this week’s report”. The next Monday he posts a chart in the team chat.
+
+> “Reports created are up 300% since the button went live! From about 50 a week to about 200.”
+
+Several people react with applause. You open the prepared view. Reports sent: 48 last week, 51 this week. Workspaces that send in three of four weeks: 24, unchanged.
+
+<ScenarioLab title="Choose your reply" prompt="How do you respond in the team chat?" options={[
+  {
+    "label": "Join the applause. A 300% increase is a great result",
+    "result": "The number is quoted in the monthly company update. A month later someone asks why reports sent have not moved, and nobody has an answer.",
+    "explanation": "“Reports created” is an activity count. It rose because a button now starts a report with one click. The outcome is that project leads send a report to their client, and that did not change. Celebrating the wrong number teaches the team to optimize for it."
+  },
+  {
+    "label": "Thank Arun, and look together at sent reports and repeat use",
+    "result": "You both see that 150 extra reports were created and almost none were sent. The button mostly produces drafts that people close. Arun changes it to appear only for workspaces that have sent a report before.",
+    "explanation": "The initiative was good, and the measure was wrong. Looking at the outcome metric together, without blame, turned a misleading success into a small real improvement. It also showed a side effect: 150 abandoned drafts a week, and a button shown to hundreds of users who do not need reports."
+  },
+  {
+    "label": "Tell Arun to remove the button, since it changed nothing",
+    "result": "Arun removes it and stops trying small improvements on his own.",
+    "explanation": "The conclusion about the number is right, and the reaction discourages initiative. You also do not yet know that the button is useless. For workspaces that already send reports, a quick start might save time. The useful step is to look at the evidence together and adjust."
+  }
+]} />

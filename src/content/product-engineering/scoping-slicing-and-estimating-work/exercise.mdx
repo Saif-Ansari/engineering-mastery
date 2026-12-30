@@ -1,0 +1,25 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A new request arrives. Daniel from sales wants customers to be able to copy a whole project with all its tasks, as a starting point for a similar project. He meets you at the coffee machine.
+
+> “Copying a project. That cannot be hard. I have a customer call in an hour. Just give me a date I can tell them.”
+
+You have not looked at the work at all. Your first feeling is “maybe two weeks”.
+
+<ScenarioLab title="Choose your answer" prompt="What do you say to Daniel?" options={[
+  {
+    "label": "“Two weeks should be fine.”",
+    "result": "Daniel tells the customer “two weeks”. The work includes attachments, comments, access rights and tasks that link to other projects. It takes six weeks. The customer complains in week three.",
+    "explanation": "A five-second feeling became a promise to a customer. The number was a best case for the part you imagined. You repeated the hallway estimate of the CSV import."
+  },
+  {
+    "label": "“I cannot estimate that without a full specification.”",
+    "result": "Daniel has nothing for his call. He tells the customer “soon” and stops asking engineering for estimates.",
+    "explanation": "It is true that you cannot give a good number yet. But the answer offers no help and no next step. Daniel had a real need: something honest to say in one hour."
+  },
+  {
+    "label": "“Not a date yet. Here is what you can tell them today.”",
+    "result": "Daniel tells the customer that the team is looking at it this week and that he will return with a plan by Friday. The customer is satisfied.",
+    "explanation": "You separated what Daniel needs now from what you can honestly give. You offered a rough size with a clear label, such as “weeks, not days, and not months”, and a time when a real range will exist. One day of scoping before Friday replaces a guess with an estimate."
+  }
+]} />

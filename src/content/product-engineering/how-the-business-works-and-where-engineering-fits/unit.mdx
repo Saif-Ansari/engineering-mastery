@@ -1,0 +1,47 @@
+To compare pieces of work, it helps to know what one customer is worth and what it costs to win one. These numbers are called **unit economics**, because they describe the business for one unit, a single customer.
+
+**What it costs to win a customer.** Add everything the company spends on finding and convincing new customers in a month. Divide by the number of new customers.
+
+```text
+Advertising per month               30,000
+Sales and marketing salaries        42,000
+Total                               72,000
+
+New customers per month                 18
+Cost per new customer   72,000 / 18 = 4,000 dollars
+```
+
+This is the **customer acquisition cost**, or **CAC**.
+
+**What a customer brings in.** An average customer pays 500 dollars per month. The gross margin is 80%, so 400 dollars remain after the direct cost of serving them.
+
+**How long a customer stays.** With a monthly churn of 2%, an average customer stays about 1 ÷ 0.02 = 50 months, a little over four years.
+
+```text
+Remaining per month       400 dollars
+Average stay              50 months
+Value over the whole stay 400 × 50 = 20,000 dollars
+```
+
+This is the **lifetime value**, or **LTV**: what an average customer is worth to the company over the whole time they stay.
+
+**How long until a customer has paid back the cost of winning them.**
+
+```text
+4,000 / 400 = 10 months
+```
+
+This is the **payback period**. For the first 10 months, a new customer has cost more than they have brought in.
+
+Now you can read several things from these four numbers.
+
+| Observation | What it means for engineering |
+| --- | --- |
+| A customer is worth about 20,000 dollars | Work that wins or saves a few customers a month is worth a lot |
+| A customer who leaves before month 10 is a loss | Early churn is especially expensive. The first weeks of use matter |
+| Lifetime depends on churn: at 1% churn the stay is 100 months and the value doubles | Lowering churn is one of the strongest things a company can do |
+| Winning a customer costs 4,000 dollars | A trial that fails for a technical reason wastes that money |
+
+These are averages, and averages hide differences. A customer with 1,200 seats pays 12,000 dollars per month and is worth far more than 24 customers with 50 seats each would suggest, because large customers also tend to stay longer. The numbers for small and large customers are often calculated separately.
+
+You do not need to calculate these numbers yourself at work. Someone in finance or in the leadership team already has them. You need to know that they exist, what they mean, and roughly how large they are.

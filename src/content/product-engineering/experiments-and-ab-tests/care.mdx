@@ -1,0 +1,46 @@
+An experiment is done on people, without asking each of them. That is accepted for ordinary improvements to a product. It still carries responsibilities.
+
+**Do not test something that you believe will harm users.** Both versions should be ones you would be willing to release. Testing whether a more confusing cancellation page reduces cancellations is a test designed to work against the user. A useful check is the same as for recording data: would you be comfortable explaining the test to the customers in it?
+
+**Be careful with prices and terms.** Showing different prices to different customers at the same time can be unfair, can break trust when customers compare notes, and is restricted by law in some places and industries. Customers under contract have agreed terms. Involve the people responsible for legal questions and for pricing before any such test.
+
+**Respect what customers were promised.** Companies that pay for the product may have contracts about how it behaves, or may need to approve changes for their employees. Many business products exclude large customers from experiments altogether, or let them opt out.
+
+**Stop for harm.** The guardrails exist for this. If a version clearly hurts users, the test ends, even if it was planned for ten weeks.
+
+**Treat the data with the usual care.** An experiment needs counts per group. It does not need a detailed profile of each person.
+
+After the test, two pieces of work remain, and both are often forgotten.
+
+**Clean up the code.** During the test, the product contains both versions and a switch between them. When the decision is made, remove the losing version and the switch.
+
+```text
+Before cleanup                           After cleanup
+
+if group(workspace) == "B":              show_invitation_prompt()
+    show_invitation_prompt()
+else:
+    show_settings_button()
+```
+
+This matters more than it looks. Each leftover switch doubles the number of paths through that part of the code. Ten forgotten experiments leave a product that behaves in a thousand possible combinations, most of which nobody has tested. Put the cleanup into the plan as a task with an owner and a date, on the day the test starts.
+
+**Record what was learned.** Write a short entry in a place where the next team will find it.
+
+```text
+Invitation step after the first task: result
+
+Period      10 weeks, 343 trials, split by trial workspace
+Result      Invited a colleague within 3 days: 40.7% (A) against 56.1% (B)
+            Difference 15.4 points (95% interval 5.0 to 25.9), p = 0.004
+Guardrails  Second task created: 61% against 63%. Complaints: 0 against 2
+Unclear     Paying customers: 12.2% against 17.0%, p = 0.21. Test too small to tell
+Decision    B released to all trials
+Follow-up   Check the invitation rate after 3 months and conversion after 6 months
+Learned     The moment of asking matters more than we thought.
+            The prompt did not drive users away, which some of us expected
+```
+
+Record the tests that showed nothing as carefully as the ones that won. Otherwise, in a year, someone has the same idea and spends ten weeks to learn the same thing.
+
+Over time, this record becomes valuable in a way that no single test is. It shows which kinds of changes tend to work for this product and which do not, and how often the team’s predictions were right. That improves the next round of ideas, before any test is run.

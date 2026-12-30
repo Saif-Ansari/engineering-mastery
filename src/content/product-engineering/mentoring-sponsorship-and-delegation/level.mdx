@@ -1,0 +1,57 @@
+How much guidance a person needs depends on two things: the person, and the particular task. The same engineer may need close guidance on one task and none on another. Supervising every task to the same degree is a mistake in both directions.
+
+A simple way to think about it is to ask how much experience the person has **with this kind of task**.
+
+| Experience with this kind of task | What they need from you | Your style |
+| --- | --- | --- |
+| **None.** First time | Clear steps, examples, frequent contact | **Show and tell.** “Here is how it is done. Let us do the first one together” |
+| **Some.** Has done it once or twice | The goal, the main risks, someone to check their plan | **Guide.** “Tell me your plan before you start. I will look at it” |
+| **Solid.** Has done it several times | The goal and the limits. Help when they ask | **Support.** “You know how. Come to me if something is unclear” |
+| **Expert.** May know it better than you | The goal, and to be left alone | **Trust.** “This is yours. Tell me what you need” |
+
+Apply this to the team.
+
+| Person | Task | Level | Right style |
+| --- | --- | --- | --- |
+| Arun, 1 year | A change to a screen he has worked on | Solid | Support |
+| Arun | His first database migration | None | Show and tell |
+| Mei, 4 years | A design inside the Tasks service | Expert | Trust |
+| Mei | Her first design that affects three teams | Some | Guide |
+
+A **migration** changes the structure of stored data, for example by adding a column to a table. A mistake can damage data, so it is a task where a beginner needs close guidance.
+
+Arun appears in two rows, and so does Mei. Years of experience do not settle the question. Mei is an expert in her service, and designing across teams is new to her.
+
+There are two typical errors.
+
+**Too much guidance for the level.** You tell Mei exactly how to structure code in the service that she knows better than you. This is called **micromanagement**: controlling the details of work that the person is able to do alone. It is insulting, it wastes your time, and it teaches the person to stop thinking, since you will decide anyway.
+
+**Too little guidance for the level.** You hand Arun his first migration with “you will figure it out”. He spends three days anxious and stuck, and may damage production data. Some engineers call this giving freedom. For someone who has never done the task, it is abandonment.
+
+Both errors are common, and the same person often commits both: too much control over the work that they find interesting, and too little attention to the work that they do not.
+
+How do you find the right level? **Ask, and observe.**
+
+> “Have you done a migration on a table of this size before?”
+
+> “How would you like to work on this? Should we go through your plan first, or do you prefer to start and show me a draft?”
+
+The second question hands part of the choice to the person, which most people appreciate. Then observe: if their plan is sound, step back further. If it has a serious gap, step closer for this task.
+
+The level should move over time. The goal of all guidance is to make itself unnecessary.
+
+```text
+Arun and database migrations
+
+First      You do it. He watches, and you explain each step.
+Second     He does it. You sit beside him.
+Third      He writes the plan alone. You review it. He runs it.
+Fourth     He does it and tells you afterward.
+Later      He shows the next new engineer.
+```
+
+The last line matters. Teaching others is the strongest proof of having learned something, and it removes you from the chain entirely.
+
+Say openly which style you are using and why. “This is your first migration, so I will stay close on this one. On the next, you will do more alone.” Without that sentence, close guidance can look like distrust. With it, Arun sees support that has a planned end.
+
+Finally, the stakes change the right level of guidance, even for experienced people. A change that could lose customer data deserves a second reviewer, whoever makes it. That check applies to everyone, including you.

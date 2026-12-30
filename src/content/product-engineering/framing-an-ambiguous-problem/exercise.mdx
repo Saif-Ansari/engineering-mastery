@@ -1,0 +1,27 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A week later, Daniel from the sales team writes to you.
+
+> “We keep losing deals because we have no single sign-on. We need SSO this quarter.”
+
+**Single sign-on (SSO)** lets employees log in to the task app with their company account, so that they do not need a separate password. Large companies often require it. Building it would take one engineer about 6 weeks.
+
+Daniel’s message is a request in the form of a solution. It may be exactly right. You do not know yet.
+
+<ScenarioLab title="Choose your first step" prompt="What do you do before you answer Daniel?" options={[
+  {
+    "label": "Start the technical design for SSO",
+    "result": "After 6 weeks SSO works. The number of lost deals stays almost the same.",
+    "explanation": "You accepted the solution without checking the problem. The sales notes later show that 2 of 14 lost deals mentioned SSO and 9 mentioned price. The work was done well, but it answered a small part of the real problem."
+  },
+  {
+    "label": "Ask which deals were lost and read the recorded reasons",
+    "result": "In 30 minutes you learn that 2 of 14 lost deals named SSO, and both were the largest deals of the quarter.",
+    "explanation": "Now you have a problem with a size. SSO does not explain most lost deals, but it blocks the biggest ones. That is a real reason to build it, and it is a different reason from the one in the message. You can write the frame, name a success measure such as winning deals with companies of more than 1,000 employees, and take it to the product manager."
+  },
+  {
+    "label": "Reply that the plan for the quarter is already full",
+    "result": "Daniel stops asking you. Next quarter the same request arrives from the head of sales, with less time and more pressure.",
+    "explanation": "The request may deserve a no, but you cannot know that yet. Refusing before you understand the problem is the same mistake as accepting before you understand it. A short look at the evidence makes either answer one that you can defend."
+  }
+]} />

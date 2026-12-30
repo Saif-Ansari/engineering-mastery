@@ -1,0 +1,54 @@
+Measurement is only worth its cost if it changes what you do. A result that everyone reads, agrees with and then ignores is wasted effort. So the last step is a decision, and there are only a few possible ones.
+
+| Result | Decision |
+| --- | --- |
+| **The outcome was reached** | Stop working on it. Record what worked. Move the team to the next problem |
+| **Partly reached, and you know why** | Improve the specific weak point, and measure again |
+| **Not reached, and you know why** | Change the approach, or decide that the problem is not worth more effort |
+| **Not reached, and nobody uses it** | Remove the feature |
+| **Unclear** | Find out what is missing in the measurement, with a time limit |
+
+The report page is in the second row. You write a short summary for Lena and the team.
+
+```text
+Report page: outcome review, 8 weeks after release
+
+Target     20 of about 40 workspaces send in 3 of 4 weeks, under 15 minutes, no wrong counts.
+Result     17 workspaces. 11 minutes on a computer, 24 on a phone. No wrong counts.
+           Not reached, and close.
+
+What works   Computer users send in 11 minutes, where the manual way took about 3 hours.
+             Support requests about reports fell from about 6 to 1.5 per week among users.
+
+What does not
+  1. Phone: 42% of started reports are abandoned, mostly at photo upload.
+  2. 14 workspaces stopped after one or two reports. Main reason: a second person
+     must approve before sending. Second reason: no customer logo.
+  3. Some customers need one report across several projects.
+
+Proposal   Fix photo upload on weak connections (1 week).
+           Add "send to a colleague for review first" (1 week).
+           Not now: logo, reports across projects. Recorded with customer names.
+
+Next check   6 weeks after these changes. Target: 24 workspaces, phone time under 15 minutes.
+```
+
+The proposal follows from the evidence, item by item. The two changes address the two largest measured losses. The logo and the reports across projects are real needs with fewer customers behind them, so they are recorded and not built now.
+
+Six weeks after the two changes, 24 workspaces send in three of four weeks, and the median time on a phone is 13 minutes. The outcome is reached. The team stops working on the report page.
+
+**Stopping is a decision too.** Once the outcome is reached, more work on the same feature usually returns less and less. There are always more ideas: charts, schedules, templates. The measurement gives you a reason to say “this is good enough, and the next problem is worth more”.
+
+**Removing a feature is the hardest decision.** Suppose the result had been 3 workspaces. The team would have been tempted to leave the feature in place, since it is already built. But every feature has a continuing cost. It must be tested with each release, it appears in the interface for everyone, it must be explained by support, and it constrains future changes. A feature that almost nobody uses costs all of that for nothing. Removing it, after telling the few users and offering them another way, is the responsible choice. It is rarely done, because it feels like admitting that the work was wasted. The work was not wasted if the team learned why it did not help.
+
+**Report the result, whatever it is.** Share the review with the same people who heard about the release. Many teams announce every release and never mention what happened afterward. If you report the outcome as plainly as the release, including “we missed the target by three, and here is why”, people learn that your successes are real.
+
+**Use the result to improve how you choose work.** Compare what you expected with what happened.
+
+| Expected before building | What happened | Lesson |
+| --- | --- | --- |
+| About 40 workspaces have this job | 44 created a report | The estimate from support messages and usage was good |
+| Approval can wait | It stopped the habit at several customers | A need mentioned once by a user deserves one more question before it is excluded |
+| It will be used on phones | Phone use was the weak point | Test the main situation of use, on the real device and connection, before release |
+
+Over several features, this comparison shows how good your team’s predictions are. A team that checks its predictions gets better at choosing what to build, and no planning method can give it that without the checking.

@@ -1,0 +1,34 @@
+The test is planned for ten weeks. During that time, the main rule is to leave it alone. Several checks at the start and during the run protect the result.
+
+**Before the start: test the test.**
+
+- Create trials on a test system and check that each lands in a group and stays there on another device.
+- Check that the events are recorded for both versions: trial started, first task created, prompt shown, colleague invited.
+- Check that version A is truly unchanged. A surprising number of tests accidentally slow down or alter the control.
+
+A strong check, if you have time, is an **A/A test**: run the whole setup for a week with both groups seeing the same version. If the groups differ by much more than chance, something in the assignment or the recording is broken.
+
+**In the first days: check the split.** After a week there are 37 trials: 18 in A and 19 in B. That is fine. If it were 9 and 28, something would be wrong, because a fair coin almost never gives that. A split that differs clearly from the planned one is a sign of a bug: perhaps version B fails to load for some users, so they are never counted. Until the cause is found, no result from the test can be trusted.
+
+**During the run: do not change the versions.** In week 3, Mei wants to improve the wording of the prompt in B. If she does, the test compares A with a mixture of two different B versions, and you cannot tell what caused the result. Collect ideas for a later test. The only acceptable change during a run is a fix for a real bug, and then you note the date and consider restarting.
+
+**Do not change anything else in that part of the product.** If another team redesigns the first-task screen in week 5, both groups are affected, but the prompt may now fit differently. Tell the other teams that this area is under test until a given date.
+
+**Run whole weeks.** People behave differently on Mondays and on Saturdays. A test that runs for ten and a half weeks counts some weekdays more often than others. Start and stop on the same day of the week.
+
+**Wait for the metric to complete.** The metric is “invited a colleague within three days”. A trial that started yesterday has not had its three days. Count only trials whose three days have passed, in both groups.
+
+**Watch the guardrails for harm.** There is one reason to stop early: clear damage. If trials in B stopped creating a second task at twice the rate, or the prompt crashed the app, you would stop at once. Looking for harm is different from looking for a win, which the next section explains. Decide in advance what counts as harm.
+
+**Keep a short log.** Note the start date, any incident, and anything unusual: a marketing campaign in week 4, an outage in week 6. When you read the result, this log explains oddities.
+
+```text
+Invitation step test: log
+
+Week 1   Started Monday. Split after 7 days: A 18, B 19. Events recorded for both.
+Week 4   Marketing campaign brought about 30 extra trials. Split among them: 16 and 14.
+Week 6   App unavailable for 40 minutes on Wednesday. Affected both groups.
+Week 10  Stopped Monday, as planned. A 172, B 171.
+```
+
+For ten weeks, the test asks very little work of you and a good deal of patience. Most damage to experiments is done by people who cannot leave them alone.

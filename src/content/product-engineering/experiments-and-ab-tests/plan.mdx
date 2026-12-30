@@ -1,0 +1,53 @@
+The previous lesson explained why success must be defined before the work. For an experiment this is even stricter. Once the data arrives, there are many ways to read it, and a person who wants a certain answer will find it. The protection is to write the plan first, with nothing left to decide afterward.
+
+A plan for a test fits on half a page.
+
+```text
+Experiment: invitation step after the first task
+
+Change        B shows the invitation prompt right after the user creates their
+              first task, and offers a link to copy. A keeps the button in settings.
+
+Hypothesis    More trials will invite a colleague, because the prompt comes at the
+              moment the user has something to show, and a link is easier to share
+              than typing addresses.
+
+Main metric   Share of trials in which at least one colleague is invited
+              within 3 days of the trial start.
+
+Expected      Today 40%. We hope for 55%. Smaller than 50% would not be worth
+              keeping the extra step.
+
+Must not get worse
+              Share of trials that create a second task (do people leave after the prompt?)
+              Complaints about the prompt to support
+
+Also watching Share of trials that become paying customers. We do not expect
+              enough trials to see a clear answer here.
+
+Who           All new trials, split 50/50, assigned per trial workspace.
+
+How long      Until 173 trials per group, about 10 weeks. Not before, whatever
+              the numbers show.
+
+Decision      If B is clearly higher on the main metric and the two guardrails hold:
+              release B to everyone. Otherwise keep A.
+```
+
+A **hypothesis** is a statement that you expect to be true and that the test can show to be false. The word “because” in it is useful. It forces you to say why you expect the effect. If the result is surprising, the reason tells you what you misunderstood.
+
+Several lines of this plan prevent specific mistakes.
+
+**One main metric.** If you look at twenty numbers, one of them will show a difference by chance alone. Then the temptation is to declare that one the result. Choose one in advance. The others are for understanding and for safety.
+
+**The smallest effect that matters.** “Smaller than 50% would not be worth it” states the smallest improvement that would justify the change. It matters for the sample size, as the section on that shows. It also keeps you from celebrating a real effect that is too small to matter.
+
+**What must not get worse.** Arun’s concern, that the prompt drives people away, becomes a guardrail that is measured. His objection is taken seriously and tested alongside the main question.
+
+**The honest line about paying customers.** Becoming a paying customer is what the company finally cares about. The plan says in advance that the test is too small to answer that. This prevents a later argument about a number that cannot be read.
+
+**A fixed length.** The stopping point is set before the first user sees anything. The section on peeking explains why this matters so much.
+
+**The decision.** Written down before the data, it cannot be bent toward what you hoped for.
+
+Show the plan to Lena, the **product manager**, who decides what the product should do next, and to Arun, who doubts the change. If the person who disagrees with you accepts the plan before the test, they will accept the result after it. That is one of the most practical uses of an experiment inside a team: a disagreement about opinions becomes a test whose rules both sides have agreed to.

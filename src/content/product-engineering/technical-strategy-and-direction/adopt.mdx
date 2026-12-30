@@ -1,0 +1,76 @@
+A strategy that exists only as a document has no effect. It becomes real when teams decide differently because of it. Getting there is mostly the work described in the lesson on leading without authority, applied at a larger scale.
+
+**Build it with the people who must follow it.**
+
+Do not write the strategy alone and present it. Involve the senior engineers of all six teams from the diagnosis onward.
+
+| Step | Who is involved |
+| --- | --- |
+| Inventory and incident count | You, with one engineer from each team |
+| Draft of the diagnosis | Reviewed individually by each team’s senior engineer and manager |
+| Candidate choices | Discussed in a working group of five or six people |
+| Full draft | Sent to all engineers for comments, for two weeks |
+| Decision | The head of engineering, with the working group’s recommendation |
+
+The working group must be small enough to write and broad enough to be trusted. Its members will later explain the strategy to their own teams, in their own words, which is far more effective than any announcement from you.
+
+**Get the support of those with authority.**
+
+A strategy for six teams needs a decision by someone who can bind all six, here the head of engineering. Keep them informed from the start, and ask early what they need in order to say yes. Strategy is one of the cases where borrowed authority is necessary. The teams should be convinced, and it must also be clear that the direction is decided.
+
+It also needs the product managers, because the actions take room in the plans. The argument for them is the one from the section on actions: this work is the foundation of what large customers require.
+
+**Make it easy to find and to read.**
+
+One page of choices, in the place where engineers look. Many strategies fail simply because nobody can find them six months later. Link it from the template for design documents.
+
+**Build it into the way work is done.**
+
+A rule that depends on people remembering it will fade. Attach each choice to something that happens anyway.
+
+| Choice | Where it is built in |
+| --- | --- |
+| One mechanism for background work | The code template for new jobs uses A. A check in the automated tests rejects new use of B and C |
+| Every record belongs to a company | The write layer refuses a write without a company. A test fails for a new table without the field |
+| Fewer moving parts | The design document template asks: “Does this add a service, a database or a bought component? If so, attach the case” |
+| Automated releases | The old procedures are removed |
+
+The strongest form of a strategy is one that is the default: the easy way and the right way are the same.
+
+**Provide a way to make exceptions.**
+
+Every strategy meets cases that it did not foresee. If there is no legitimate way to deviate, people deviate quietly, and the strategy loses its meaning. A clear procedure for exceptions makes the rule stronger.
+
+```text
+Exceptions
+
+A team that believes a guiding choice should not apply to its
+case writes one page: what it needs, why the standard way does
+not work, and what the exception will cost to operate.
+
+The working group answers within one week.
+
+Granted exceptions are recorded with their reason, and
+reviewed after a year.
+```
+
+Three properties matter here. The procedure is quick, so that teams use it and do not go around it. The reasons are written, so that the exception does not silently become a second standard. And the exceptions are reviewed: if the same exception is requested three times, the strategy itself is probably wrong at that point and should be changed.
+
+**Decide each exception on its merits.**
+
+There are two ways to get this wrong.
+
+| Error | Consequence |
+| --- | --- |
+| Never granting an exception | Teams with real needs are blocked. The strategy is seen as dogma and is resisted |
+| Granting every exception | After a year there are three mechanisms again |
+
+The working group’s question is always the same: does the benefit to this team outweigh the cost to the whole of one more different thing? Sometimes it clearly does.
+
+**Explain it more often than seems necessary.**
+
+One announcement reaches a fraction of the people, and they remember a fraction of it. Present the strategy in the engineering meeting. Refer to it in design reviews: “This follows choice 3” or “This conflicts with choice 1. What is the reason?” Explain it to every new engineer. When you are tired of repeating it, most people have just begun to remember it.
+
+**Apply it to yourself first.**
+
+If your own team’s next design asks for an exception, or your own code bypasses the write layer because of a deadline, the strategy loses its force. People notice what the authors of a rule do far more than what they write.

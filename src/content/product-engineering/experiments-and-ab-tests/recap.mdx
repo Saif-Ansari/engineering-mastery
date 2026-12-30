@@ -1,0 +1,13 @@
+An interviewer may ask: **“How would you test whether a change improves the product?”**
+
+“If we have enough users, I run an A/B test. New users are assigned at random to the current version or the new one, both run at the same time, and I compare one metric chosen in advance. Random assignment makes the groups alike in everything except the version, so a difference larger than chance is caused by the change. Before the test I write a short plan: the hypothesis with its reason, the main metric, the smallest effect that would matter, the guardrails that must not get worse, the unit of assignment, the sample size and the decision rule. I calculate the sample size first, because it tells me whether the test is possible at all. During the run I check that the split is healthy, I do not change the versions, and I do not stop when it looks good, because looking every day and stopping at the first significant result gives a false winner more than a quarter of the time. At the end I report the difference with its confidence interval, check the guardrails, and say clearly what the test could not show. Then I remove the switch from the code and record the result.”
+
+A short example makes the answer stronger:
+
+“For example, we had about 150 new trials a month, and 40% of them invited a colleague. We wanted to test a new invitation step. The calculation showed that detecting a five-point rise would need about 1,500 trials per group, which was impossible for us, but a fifteen-point rise needed 173 per group, about ten weeks. So we tested only because we expected a large effect. The result was 40.7% against 56.1%, with an interval from 5 to 26 points. Paying customers were also higher in the new version, 17% against 12%, but that difference was not significant, and I reported it as unproven.”
+
+Two follow-up questions are common.
+
+**“What do you do when you do not have enough users for an A/B test?”** “I say so, and I use a weaker design openly: a staged rollout with a comparison group, a pilot with a few customers, or direct observation of users. I test bigger changes and choose metrics that are frequent and close to the change. And I ask whether any result would change the decision. If not, I do not test.”
+
+**“The test shows no significant difference. What do you conclude?”** “Only that this test did not detect an effect. I state which size of effect it was able to detect. A smaller effect could still exist. Then the decision is a judgment about cost: if the change adds complexity and has no shown benefit, I would remove it.”

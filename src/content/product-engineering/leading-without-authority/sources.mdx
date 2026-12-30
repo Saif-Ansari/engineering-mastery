@@ -1,0 +1,35 @@
+If you cannot tell people what to do, why would they do what you suggest? The honest answer is that influence has sources, and you can build each of them deliberately.
+
+| Source | What it means | How it is built |
+| --- | --- | --- |
+| **Track record** | You have been right before, and your work has held up | Years of delivering, and of estimates and warnings that proved accurate |
+| **Expertise** | You know the subject deeply | Doing the work, and explaining it clearly to others |
+| **Relationships** | People know you and believe you mean well | Helping them, listening, being fair when you disagree |
+| **A clear argument** | The problem and the solution are easy to understand and hard to dismiss | Evidence, numbers, a well-written page |
+| **Doing the work** | You carry part of the cost yourself | Writing the library, the migration, the documentation |
+| **Shared goals** | What you propose serves something they already want | Finding out what they want, and connecting to it |
+| **Borrowed authority** | Someone with formal power supports the effort | Keeping your manager and theirs informed and in agreement |
+
+A **migration** is the work of moving existing code or data from an old form to a new one.
+
+Most successful cross-team efforts use several of these at once. Consider how each could apply to the error format.
+
+- **Track record.** If you led the last change that touched several teams and it went smoothly, people will give you their attention. If this is your first, start smaller.
+- **Expertise.** You have studied how well-known public APIs report errors, and you can explain the choices.
+- **Relationships.** You helped Ben’s team with a production problem in the spring. He will at least listen.
+- **A clear argument.** 38 of 210 API support requests, and a quotation from a paying customer.
+- **Doing the work.** You offer to write the shared code that produces the new format, so that each team only has to call it.
+- **Shared goals.** Sara’s team in Billing gets many support escalations about declined payments. A format with a clear code and a readable message would reduce exactly those.
+- **Borrowed authority.** Your manager, Omar, knows what you are doing and has mentioned it to the other managers.
+
+There is an important difference between the last source and the others. Borrowed authority is real, and sometimes necessary, and it is weak when used alone. A director’s instruction makes teams act. It does not make them care whether the result is good. Use it to get a first hearing and to settle what cannot be settled otherwise. Do not use it in place of convincing people.
+
+Two things are sometimes mistaken for influence and are not.
+
+**Volume.** Repeating an opinion more often, in more channels, with more force. People learn to ignore it.
+
+**Title.** “I am the staff engineer, so we do it this way.” A title gives you a hearing in the first conversation. If you rely on it beyond that, people comply in the room and do nothing afterward.
+
+Influence also has a cost that authority does not have. It takes time. Listening to four teams, writing a proposal, adjusting it and running a pilot may take a month before a line of code changes. That is normal. Plan for it, and tell your manager that this is where your time is going. The alternative is usually a standard that nobody follows, and that costs more.
+
+One more point concerns which problems to choose. Because influence is expensive, you can lead only one or two efforts of this kind at a time. Choose problems where the cost of doing nothing is clear and can be shown, as with the 38 support requests. An engineer who starts five cross-team initiatives and completes none loses track record, and track record is the source that the others depend on.

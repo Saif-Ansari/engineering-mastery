@@ -1,0 +1,69 @@
+The pressure in the first days is to start building. Resist it for two weeks. What you learn and write down in this time decides most of what happens later.
+
+**Week 1: listen.** Talk to everyone who has a stake, one at a time, for 30 minutes each.
+
+| Person | What you ask |
+| --- | --- |
+| The sponsor | “Why this project, and why now? What would make you call it a success? What worries you?” |
+| Lena, product manager | “What does Meridian need for the trial? What can wait?” |
+| Daniel, sales | “What have we promised, to whom, and for when?” |
+| Each engineering manager | “Who can work on this, how much, and what else is on their plate?” |
+| Each engineer | “What do you think is hard about this? What are you afraid nobody has thought of?” |
+| The security reviewer and the legal contact | “What do you need to see, and how long do you need?” |
+
+Two questions are worth asking everyone: “What does done look like to you?” and “What could make this fail?”. The answers will differ, and the differences are your first list of problems.
+
+In this case you learn three important things.
+
+- Sales has told Meridian that all three capabilities will be in the trial. Lena had planned the activity record for later.
+- The platform team has two engineers for this project, and one of them is on leave for three weeks in the middle.
+- The security review needs two weeks and must happen before any outside company logs in.
+
+None of these was in the meeting where you were asked to lead.
+
+**Week 2: write the brief.** A **project brief** is one page that says what the project is. Everyone who joins later reads it first.
+
+```text
+Company accounts: project brief
+
+Why
+  Large companies cannot buy the app without these capabilities.
+  The company goal this year is to win customers with 500 or more employees.
+
+Goal
+  A company's IT admin can connect the app to the company's login system
+  and manage all employee accounts from there.
+
+Done means
+  1. Meridian starts its trial in week 16 with sign-in and automatic accounts.
+  2. All customers can switch it on in week 20.
+  3. Two other large prospects have confirmed that it meets their requirements.
+
+In scope
+  Sign-in with a company account, on web and mobile
+  Automatic creation and removal of accounts
+  Activity record, with a simple list view
+  Admin screens to set it up
+
+Out of scope
+  Export of the activity record to other security tools
+  Detailed permission roles beyond today's three
+  Customers who host the app on their own servers
+
+People
+  Sponsor: head of engineering.  Product: Lena.  Technical lead: (you)
+  Web: Mei, Arun.  Mobile: Tomas and one more.  Platform: Sara, Ben.
+
+Dates
+  Week 3 first end-to-end sign-in.  Week 14 security review passed.
+  Week 16 Meridian trial.  Week 20 available to all.
+
+Top risks
+  Platform team is small, with three weeks of leave in the middle.
+  Security review needs two weeks and can find problems.
+  What sales promised and what is planned do not fully match yet.
+```
+
+Take this page back to the sponsor, to Lena and to the three managers, and ask each to confirm it. The differences that you found in week 1 must be settled now. Lena and Daniel agree that the activity record will be in the trial in a simple form, and that the export stays out.
+
+This step is tedious, and it is the most valuable work of the whole project. When the brief is confirmed, eight engineers and five other people have the same answer to “what are we doing, and when is it done?”. Without it, they have thirteen answers.

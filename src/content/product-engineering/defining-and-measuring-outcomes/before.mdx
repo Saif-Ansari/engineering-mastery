@@ -1,0 +1,37 @@
+The outcome must be written down before the work starts. Afterward is too late, for a human reason. Once a team has spent five weeks on something, everyone wants it to have worked. People look at whatever numbers exist and find the ones that look good. An outcome defined afterward is always “achieved”.
+
+An **outcome statement** has five parts.
+
+| Part | Question |
+| --- | --- |
+| **Who** | Which users, precisely? |
+| **Does what** | Which behavior changes? |
+| **Measured how** | Which number shows it? |
+| **From what to what** | Where is the number today, and where should it be? |
+| **By when** | When do we look? |
+
+For the report page, Lena and you write this before the first line of code.
+
+> **Outcome.** Of the about 40 workspaces that report to outside clients every week, at least 20 send their report from the app in three of every four weeks. The time from opening the report page to sending is under 15 minutes for the typical user. No customer reports a wrong count. We check eight weeks after the release to all customers.
+
+A **workspace** is one company’s private area in the app.
+
+Go through the five parts.
+
+**Who.** About 40 workspaces. An earlier look at support messages and usage had found roughly that many customers who send weekly status reports to someone outside their company. The feature is for them, and not for all 400 customers. This already tells you that a count across all customers would be misleading.
+
+**Does what.** They send the report from the app, repeatedly. Sending is the moment where the user’s job is done. Opening the page does not show that. Sending in three of four weeks shows that it has become their way of working, and that they did not just try it once.
+
+**Measured how.** Two numbers and one check: workspaces that send regularly, time from open to send, and reports of wrong counts.
+
+**From what to what.** Today zero workspaces send from the app, and the manual way takes about three hours. The target is 20 of 40, in under 15 minutes.
+
+**By when.** Eight weeks after release. That is long enough for a weekly habit to form and short enough to still remember what was built.
+
+Why 20 and not 40? A target should be ambitious and reachable. Some of the 40 will have special formats, clients who insist on their own template, or no interest in changing. Half is a serious result for a first version. If the result is 5, something is wrong. If it is 35, the estimate of 40 was probably too low.
+
+Writing the statement has an immediate benefit, before anything is measured. It exposes disagreement. When you first proposed “project leads use the report page”, Lena asked “use it how?”, and Arun asked “how many is enough?”. It took an hour to agree. Without that hour, each of you would have judged the release by a private standard.
+
+It also shapes the design. Once “sent from the app” is the measure, a report page with no send function is clearly not enough. And once “under 15 minutes” is written down, a page that takes ten minutes to load a large project is a failure, even if it is correct.
+
+Put the outcome statement at the top of the scope page or the design document. It is the answer to “how will we know that this worked?”, and if the document cannot answer that, the work is not ready to start.

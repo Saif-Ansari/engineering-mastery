@@ -1,0 +1,75 @@
+On Wednesday at 14:00, the people who were involved in the incident meet to understand what happened. This meeting and its written result are commonly called a **postmortem**, or an incident review. Its purpose is to learn. It is not there to judge anyone. The company wants to become less likely to have this incident, and others like it, again.
+
+The most important property of a good review is that it is **blameless**. This word is often misunderstood, so it needs a careful explanation.
+
+Blameless does not mean that nobody is responsible, or that causes are not named. It means that the review starts from a specific assumption: **the people involved acted reasonably, given what they knew and the situation they were in.** If a reasonable, competent engineer made this mistake, the next reasonable, competent engineer will make it too. So the question is what in the system made the mistake easy to make and hard to catch.
+
+Compare two ways of describing the same event.
+
+| With blame | Without blame |
+| --- | --- |
+| “Arun did not test custom roles” | “The test data contained no workspace with custom roles, and nothing in the process prompted the author or the reviewer to consider them” |
+| “The reviewer missed it” | “The review showed the changed lines. The effect on custom roles lay in code that was not changed and not displayed” |
+| “Nobody was monitoring” | “The request succeeded and returned an empty list, so no error was recorded, and no alert covers empty results” |
+
+The left column ends the investigation. Someone was careless, they are told to be more careful, and nothing changes. Next month a different engineer makes a similar change, with the same test data, and the same thing happens.
+
+The right column opens it. Each sentence points to something that can be changed: the test data, what a review shows, what is monitored.
+
+There is also a practical reason for blamelessness. A review depends on people telling everything that they know, including what they did wrong and what they were unsure about. People who fear consequences will leave out exactly those parts. An organization that punishes mistakes does not get fewer mistakes. It gets fewer reports of them.
+
+So when Arun says in the review, “I should have thought of custom roles”, the lead’s reply matters.
+
+> “Any of us would have written that change the same way with that test data. What interests me is why nothing between your editor and production caught it. That is what we can fix.”
+
+Blameless has a limit, and it should be stated. It covers honest mistakes made while doing the work. Deliberate harm, or repeated disregard of agreed safety rules, is a matter for a manager and outside the review.
+
+**How to prepare and hold the review.**
+
+**When.** Within a few days, while memories are fresh. Wednesday for a Monday incident is good.
+
+**Who.** Everyone who took part, and someone to lead the review who was preferably not the incident lead, so that the lead’s own decisions can be examined too.
+
+**Before the meeting.** One person assembles the timeline from the notes and the channel, and circulates it. The meeting should discuss it, not construct it.
+
+**The written document.** A typical structure:
+
+```text
+Incident review: empty task lists, Monday
+
+Summary        Two or three sentences.
+Impact         23 workspaces, about 2,600 users, 71 minutes.
+               No data lost or exposed.
+Timeline       What happened, with times.
+Detection      How we found out, and how long it took.
+Response       What we did. What helped. What slowed us.
+Contributing   What made the incident possible, and what made
+factors        it last as long as it did.
+What went well Things to keep.
+Actions        What we will change. Owner and date for each.
+```
+
+**The timeline** is the factual base.
+
+```text
+Friday 16:40  Change to permission checks approved in review.
+Monday 08:35  Release goes out. Fault begins.
+       09:12  First report, from a customer by phone. (+37 min)
+       09:17  Incident lead assigned.
+       09:22  Confirmed: no data lost.
+       09:25  First message to customers.
+       09:29  Scope known: 23 workspaces, all with custom roles.
+       09:31  Release identified as likely cause.
+       09:36  Decision to roll back.
+       09:38  Rollback started.
+       09:46  Rollback complete. Fault ends. (71 min)
+       09:52  Customers informed of resolution.
+```
+
+Keep the timeline to what happened and when. Interpretations come in the next part.
+
+**What went well** belongs in every review, and it is not a politeness. The rollback took eight minutes because the team had invested in fast rollbacks. The data question was answered within five minutes of the lead being assigned. These are practices to protect, and naming them makes it more likely that they survive the next reorganization or budget discussion.
+
+**Share the result widely.** A review that only the participants read teaches six people. Publish it to all of engineering. Other teams have similar test data and similar gaps. Some companies read notable reviews together once a month, and engineers learn from incidents that they were not part of.
+
+A team’s reviews show a great deal about its culture. If they are honest and specific, and if the author of a fault can describe it without fear, the team will probably improve. If every review concludes with “human error, engineer reminded to be careful”, the same incidents will return.

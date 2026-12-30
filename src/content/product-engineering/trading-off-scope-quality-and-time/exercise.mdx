@@ -1,0 +1,25 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Go back to two days before the conference. Everything in Option B is built. During final testing, Mei finds a problem.
+
+> “If a timer is still running at midnight, all of its time is recorded on the day it ended. A timer from 10:00 PM to 1:00 AM shows three hours on the second day and nothing on the first.”
+
+The total hours are correct. The split between the days is wrong. Customers who invoice by day would send a wrong invoice. A proper fix needs about three days, because it touches how entries are stored. Timers across midnight are rare: in Hourline’s own figures, about 1 in 200.
+
+<ScenarioLab title="Choose what to do" prompt="The conference is in two days. What do you recommend?" options={[
+  {
+    "label": "Ship as planned and fix it next week",
+    "result": "In the first week, 23 timers cross midnight. Two agencies send invoices with hours on the wrong day. One client disputes the invoice.",
+    "explanation": "Correct numbers where money depends on them are on the quality floor. The error is rare, but it is silent: the user cannot see that the split is wrong. A rare failure multiplied by thousands of new users happens every day."
+  },
+  {
+    "label": "Move the release until the fix is ready",
+    "result": "The connection is shown on stage as “coming next week”. Most visitors do not return to try it.",
+    "explanation": "This protects the floor, but it gives up the fixed date for a case that affects 1 timer in 200. There is a way to protect the floor without missing the date."
+  },
+  {
+    "label": "Ship on the date with a visible guard for this case",
+    "result": "A timer that reaches midnight stops and shows “Timer stopped at midnight. Start a new one to continue.” No hours land on the wrong day. The full fix ships a week later.",
+    "explanation": "The guard takes half a day. It turns a silent error into a visible limit: the user is interrupted, and every recorded hour is on the correct day. You add a shortcut note with an owner and a date, count how often the message appears, and tell Lena and Omar what you found and what you did."
+  }
+]} />

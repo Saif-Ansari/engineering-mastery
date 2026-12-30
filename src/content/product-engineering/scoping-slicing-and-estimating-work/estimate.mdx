@@ -1,0 +1,32 @@
+An **estimate** is a statement about how long something will probably take, made with incomplete knowledge. It always has uncertainty. A single number hides that uncertainty. Three numbers show it.
+
+For each slice, estimate three values in working days for one engineer.
+
+- **Best:** everything goes well. No surprises.
+- **Likely:** the normal amount of small problems.
+- **Worst:** the unknowns you can think of all turn out badly. Not a catastrophe, only bad luck.
+
+| Slice | Best | Likely | Worst | Why the range is wide or narrow |
+| --- | --- | --- | --- | --- |
+| 1. Counts | 3 | 3.5 | 5 | Well understood |
+| 2. Changes since last week | 3 | 5 | 6 | The spike removed the main unknown |
+| 4. Send as link or PDF | 2 | 4 | 7 | PDF creation is new. The security decision may add work |
+| 3. Comments | 1 | 2 | 3 | Similar to existing comment features |
+| **First version** | **9** | **14.5** | **21** | |
+| 5. Photos | 2 | 3 | 5 | Uploads on weak connections |
+| 6. Logo | 1 | 1 | 2 | |
+| **Everything** | **12** | **18.5** | **28** | |
+
+The width of a range carries information. Slice 1 runs from 3 to 5 days: you understand it. Slice 4 runs from 2 to 7: you do not. A wide range is a signal to investigate, to do a spike, or to do that slice early.
+
+Before the spike, slice 2 had a range of 3 to 10 days. The single day of investigation removed 4 days from the worst case. That is typical. A small investigation at the right place improves an estimate more than hours of discussion.
+
+Three techniques make each number better.
+
+**Compare with similar past work.** Do not ask only “how long should this take?”. Ask “how long did the last similar thing take?”. The team built comments on tasks last year in 2 days, and a CSV export in 6. Those real numbers are better guides than a feeling. People are consistently too optimistic about work they imagine. Past results already include the surprises.
+
+**Estimate separately, then compare.** Two engineers each write down their number before they speak. If one says 2 days and the other 6, they do not take the average. They ask each other why. One of them knows about a problem that the other has not seen. The discussion is where the value is.
+
+**Name your assumptions.** “4 days, if the PDF library we know works on our servers.” If the assumption fails, everyone understands why the estimate changed.
+
+A word about the sums. The best cases together, 9 days, will almost certainly not happen, because it would need every slice to go perfectly. The same is true for 21, where every slice would have to go badly. The real result will most likely be between the likely value and the worst value, because surprises more often add time than remove it. So for planning, think “about 15 days, and possibly up to 21”.

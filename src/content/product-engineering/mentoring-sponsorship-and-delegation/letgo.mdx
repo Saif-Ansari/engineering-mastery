@@ -1,0 +1,56 @@
+The handover is done. Now comes the part that experienced engineers find hardest: the work proceeds, and it is not done the way you would have done it.
+
+Mei shows you her plan on Thursday. You would have rewritten the part that formats the data. She wants to keep it and add a step in front that cleans the input. Her plan would work. You think that yours is more elegant.
+
+Before you say anything, sort your reaction into one of three kinds.
+
+| Kind | Example | What to do |
+| --- | --- | --- |
+| **Different, and equally good** | She names things differently. She structures the steps in another order | Say nothing. It is her work |
+| **Different, and somewhat worse in your view** | Her solution is less elegant, and it works and can be maintained | Mention it once as a thought, and leave the decision with her |
+| **Wrong in a way that matters** | Her plan would lose data if the job stops halfway | Say it clearly. This is what the plan review is for |
+
+Most reactions of experienced engineers fall into the first two kinds and are treated as if they belonged to the third. “I would have done it differently” feels like “this is wrong”. It is not the same.
+
+A useful rule: **if the result meets the outcome and the limits that you agreed, the method is theirs.** You delegated the outcome. If you now prescribe the method as well, you have taken the work back and left her with the typing.
+
+For the second kind, this is how to say it.
+
+> “One thought, and it is your decision: the formatting code has caused trouble before, and I wondered whether replacing it would be cleaner in the long run. You have looked at it more closely than I have now. What do you think?”
+
+Then accept her answer. She may say: “I considered that. Replacing it means retesting every customer’s file, and that does not fit into two weeks.” That is a good reason, and perhaps a better judgment than yours.
+
+For the third kind, be direct, and ask before you tell.
+
+> “What happens if the job stops after it has written half of the file?”
+
+If she sees the problem herself, she has learned more than if you had named it. If she does not, say it plainly: “I think the customer would receive half a file and no error. That needs to be handled before this is released.”
+
+**When to step in.** There are situations in which you must intervene, even in delegated work.
+
+| Step in when | Example |
+| --- | --- |
+| Customers or data are about to be harmed | A change that would send wrong invoices |
+| The damage could not be undone | Deleting data without a copy |
+| The person is working on the wrong problem and does not see it | A week spent on the wrong problem |
+| The person asks for help | Always |
+
+And do not step in merely because the work is slower than you would be, done differently, or imperfect in ways that can be corrected later.
+
+**How to step in** matters as much. Compare two ways.
+
+| Taking over | Supporting |
+| --- | --- |
+| “Let me do this part” | “Let us look at this part together” |
+| You write the fix | You sit beside her while she writes it |
+| The work becomes yours again | The work stays hers |
+
+If you take over each time something becomes difficult, the person learns that difficulty ends with your arrival. They will stop struggling productively, and that struggle is where the learning happens.
+
+**Allow small failures.** People learn a great deal from mistakes that they make and then repair. If Arun’s change has a fault that the automated tests will catch, you may let him find it there, and not point it out beforehand. Your responsibility is to make sure that failures happen where they are cheap: in review, in tests, on a test system, behind a switch that can turn the feature off. A failure that harms customers should be prevented.
+
+**Stay responsible.** Delegating the work does not delegate the accountability toward your manager and the customers. If Mei’s export still fails in a month, you do not say “that was Mei’s task”. You say “we have not solved it yet. Here is where it stands.” In private, you and Mei look at what happened. This is uncomfortable, and it is the reason why delegation takes courage.
+
+**Send questions to the new owner.** Once you have delegated, people will still come to you with questions about that work. “Ask Mei. She owns that now” is the right reply, even when you know the answer. If you answer in her place, you show everyone that the handover was not real.
+
+In the end, Mei’s export works. It is not built the way you would have built it. Three months later, when it needs a change, she makes it in a day, and you do not need to be involved.

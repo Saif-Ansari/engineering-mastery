@@ -1,0 +1,41 @@
+Every large project meets problems that nobody planned for. You cannot know which ones. You can still prepare for the likely ones before they happen.
+
+A useful exercise is the **premortem**. A postmortem examines a failure after it happened. A premortem does it in advance. You gather the people in the project for 45 minutes in week 2 and say:
+
+> “Imagine it is week 20. The project has failed badly. Meridian has cancelled the trial. Take five minutes, each alone, and write down why.”
+
+The wording matters. “What could go wrong?” makes people careful and polite. “It has failed, tell me why” gives them permission to say what they already fear. People who would not criticize a plan will explain a failure that has, in the exercise, already happened.
+
+The answers arrive quickly.
+
+- “Meridian’s login system behaved differently from the ones we tested.” (Sara, platform)
+- “The security review found a serious problem in week 14, and there was no time to fix it.” (Ben, platform)
+- “The app store took two weeks to approve the mobile release.” (Tomas, mobile)
+- “Sales promised Meridian something that was out of scope.” (Lena)
+- “Ben was away, and nobody else understood the automatic accounts.” (Sara)
+- “We switched it on, and existing customers could not log in.” (Arun, web)
+
+You sort them and keep the ones that are both likely and damaging. The result is the **risk list**. It has a few lines, and each has an owner and an action.
+
+| Risk | Likely? | Damage | Action | Owner |
+| --- | --- | --- | --- | --- |
+| Meridian’s login system differs from our tests | Medium | High | Ask Meridian’s IT for a test account in week 4, not in week 15 | You |
+| Security review finds a serious problem late | Medium | High | A one-hour early review of the design in week 5 | Sara |
+| Knowledge of automatic accounts is with one person | High | Medium | Sara reviews all of Ben’s changes and writes down how it works before his leave | Ben |
+| Existing customers cannot log in after the switch | Low | Very high | The new sign-in is off by default. Old sign-in stays untouched. Tested at milestone 2 with our own company | Arun |
+| App store approval is slow | Medium | Low for the trial | Meridian starts on the web. Mobile is submitted two weeks early | Tomas |
+| Sales promises more than the scope | Medium | Medium | Lena and Daniel go through the brief together. Daniel checks with Lena before any new promise | Lena |
+
+Each action is small, and most happen in the first weeks. This is the general pattern of risk work: find a cheap early step that turns a late surprise into an early fact.
+
+The first row is the best example. Asking for a test account costs one email in week 4. It moves the discovery “Meridian’s system is different” from week 15, where it would destroy the trial date, to week 5, where it is one more task.
+
+Three rules keep the risk list alive.
+
+**Keep it short.** Five to eight risks. A list of forty is read by nobody.
+
+**Every risk has an owner and an action.** A risk with neither is a worry that someone wrote down.
+
+**Look at it every week.** Some risks disappear, and you remove them. New ones appear, and you add them. A risk list that is written in week 2 and never opened again protects against nothing.
+
+When a risk does happen, it is no longer a risk. It is a problem, and it moves to the top of the weekly update with a plan.

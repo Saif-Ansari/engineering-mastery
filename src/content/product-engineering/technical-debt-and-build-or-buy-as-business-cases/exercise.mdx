@@ -1,0 +1,25 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Encouraged by the notification work, Tomas comes to you with a new proposal.
+
+> “The billing module is even worse than notifications were. It is one file of 3,000 lines, no tests, written by someone who left. I want four weeks to rewrite it.”
+
+You look at the records. The billing module creates the monthly invoices. Nobody has changed it in 18 months. It has caused no bugs and no incidents in that time. The plan for the next year contains no billing features.
+
+<ScenarioLab title="Choose your advice" prompt="What do you tell Tomas?" options={[
+  {
+    "label": "Support the rewrite. Bad code should be fixed before it causes trouble",
+    "result": "Four weeks later the new module is clean. In the second month it rounds one tax amount differently, and 60 customers receive wrong invoices.",
+    "explanation": "The old code had a large principal and almost no interest: no changes, no bugs, no incidents, no planned work. The rewrite spent four weeks to remove a cost of zero, and it lost small corrections that existed only in the old code. Wrong invoices are among the most damaging errors a product can make."
+  },
+  {
+    "label": "Ask where the interest is, and propose tests instead",
+    "result": "You agree that nobody touches the module for now. Tomas spends three days writing tests that record what the current code does for 200 real invoices.",
+    "explanation": "Ugly code that works and is never changed costs nothing today. The real risk is that someone must change it one day without knowing what it does. Tests that record today’s behavior make that future change safe, for three days in place of four weeks. If billing features enter the plan, the question of repair can be opened again with a safety net in place."
+  },
+  {
+    "label": "Reject it. The team just spent seven weeks on old code",
+    "result": "Tomas stops raising concerns about code quality. A year later a tax change requires billing work, and nobody dares to touch the module.",
+    "explanation": "The decision not to rewrite is right, but the reason is wrong and the risk is ignored. The answer should come from the evidence: no interest today. And the real exposure, a module nobody understands and no tests, deserved a small protective step."
+  }
+]} />

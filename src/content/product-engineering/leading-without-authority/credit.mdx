@@ -1,0 +1,49 @@
+An effort that crosses teams succeeds through the work of many people. How you handle credit and blame at the end decides whether those people will work with you again.
+
+**Give credit specifically, publicly and generously.**
+
+When the common format has been adopted and the results are in, you write the announcement. Compare two versions.
+
+> “I am happy to report that the error format initiative I have been leading is complete.”
+
+> “All four parts of our API now report errors in the same form. Error-related support requests went from 38 in the quarter before to 11 in the last one. This was the work of four teams. Ben’s team ran the first trial and converted the largest part. Mei found that errors needed to name the field that failed, which turned out to be the most useful change. Tomas designed the way to keep existing codes working, so that no customer’s program broke. Sara’s team converted Billing in two days, right after a hard tax deadline.”
+
+The second version costs nothing. It names what each person contributed, so the praise is believable. It is read by the managers of those people. And every person named in it will be easier to work with next time.
+
+Some engineers fear that giving credit away reduces their own. The opposite holds. Everyone who reads the second message understands who organized the effort. Leading a change across four teams is visible in the result, and you do not need to claim it.
+
+**Take responsibility when things go wrong.**
+
+During the rollout, the conversion in Projects breaks a customer’s program for two hours, because of an error in the shared library. Say so plainly.
+
+> “The outage for Projects customers this morning was caused by a fault in the shared error library, which my team wrote. Tomas’s team applied it correctly. The fix is released, and we have added a test for this case.”
+
+That statement protects Tomas’s team, who took a risk by adopting your work. If you let the blame fall on them, no team will adopt your next proposal.
+
+**See the work that nobody sees, and do your share of it.**
+
+Cross-team efforts depend on a great deal of unglamorous work: scheduling the conversations, writing the notes, reminding people, updating the documentation, checking that the last three addresses were really converted, answering the same question for the fifth time. This work holds a project together, and for that reason it is sometimes called **glue work**.
+
+Glue work has two properties that matter.
+
+| Property | Consequence |
+| --- | --- |
+| Without it, the effort fails | Someone must do it |
+| It is rarely recognized in reviews or promotions | The people who do it can fall behind those who only write code |
+
+Two conclusions follow.
+
+- **If you lead the effort, much of the glue is yours.** It is a real part of the work at a senior level. Make it visible to your manager, as an account of what the result required: “The conversion took eleven days of engineering. Getting four teams to agree took about fifteen days of conversations, drafts and follow-up.”
+- **Watch who else is doing it.** If Arun, a junior engineer, has quietly taken on all the note-taking and reminding, the project benefits and his own growth may suffer, because his promotion will be judged on technical work. Share these tasks around, and name them when you give credit. The lesson on mentoring returns to this.
+
+**Hand over ownership before you leave.**
+
+An initiative led by one person without authority has a weak point: when that person moves on, it decays. Before you declare the work finished, make sure of the following.
+
+- The shared library has an owning team, written down. Here, Integrations.
+- The format has a rule for changes: agreed by the four leads.
+- New code uses it by default, through the template.
+- A check in the automated tests fails when an address returns an error in another form.
+- The documentation for customers has an owner.
+
+The last test of leadership without authority is whether the change is still in place a year after you stopped paying attention to it. If it depends on your continued presence, the teams have not really adopted it.

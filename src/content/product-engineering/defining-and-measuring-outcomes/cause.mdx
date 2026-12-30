@@ -1,0 +1,40 @@
+Support requests about reports and exports fell from about 11.5 per week to about 6.5 after the release. It is tempting to write “the report page cut related support requests by 40%”. Before you do, ask whether the feature caused the change.
+
+Two things that happen together are **correlated**. That does not show that one **caused** the other. Several other explanations are always possible.
+
+| Other explanation | For the drop in support requests |
+| --- | --- |
+| **Something else changed at the same time** | The support team published a new help article about exports in the same month |
+| **The season** | The eight weeks after the release included a holiday period with less activity overall |
+| **The number was unusually high before** | The weeks before the release contained a spike caused by a bug in the old export |
+| **The group changed** | Two customers who wrote many such requests cancelled for unrelated reasons |
+| **Chance** | With around ten requests a week, a difference of a few is within normal variation |
+
+The third row describes a trap worth knowing. Teams often start work on a problem when it is at its worst. Numbers at their worst tend to move back toward normal without any action. The work then appears to have had an effect.
+
+You cannot remove all doubt without an experiment, which the next lesson covers. But several cheap checks make a claim much stronger.
+
+**Compare with a group that did not get the change.** Support requests about reports from workspaces that use the report page, against the same kind of requests from workspaces that do not.
+
+| | Before, per week | After, per week |
+| --- | --- | --- |
+| The 31 workspaces that sent a report | 6.0 | 1.5 |
+| All other workspaces | 5.5 | 5.0 |
+
+The drop is almost entirely in the workspaces that use the feature. The help article and the holiday period would have affected everyone. This comparison rules out most of the other explanations.
+
+**Check the timing.** Did the number change when the feature arrived for each customer? The report page was switched on for three pilot customers first and for everyone three weeks later. If the pilot customers’ requests fell three weeks before everyone else’s, that supports a causal link.
+
+**Look for the mechanism.** Read the remaining requests. Before the release, they were “how do I export tasks for a report?”. After it, that question has almost disappeared among users of the page. The kind of request that the feature should remove is the kind that went away.
+
+**Beware of self-selection.** There is a trap in the opposite direction. Suppose you find that workspaces that use the report page are more active overall and cancel less often. Did the report page cause that? Probably not. Customers who adopt new features quickly are usually the engaged ones, who were less likely to cancel in any case. The users chose themselves into the group. Comparing them with the others compares two different kinds of customer.
+
+The honest wording follows from how strong your evidence is.
+
+| What you can show | What you can say |
+| --- | --- |
+| The number changed after the release | “Support requests fell after the release” |
+| It changed only for users of the feature, with the right timing and mechanism | “The report page very likely reduced these requests, by about 4 per week” |
+| A proper experiment with a comparison group chosen at random | “The report page reduced these requests by about 4 per week” |
+
+Senior engineers are trusted partly because they do not overclaim. “It fell after the release, and here is why I believe we caused it” will be believed next time. “We cut support requests by 40%” will be believed until someone mentions the help article.

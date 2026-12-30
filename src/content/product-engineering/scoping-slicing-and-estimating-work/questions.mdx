@@ -1,0 +1,55 @@
+Try each question before revealing the explanation.
+
+**1. Why is the “out” list on the scope page more valuable than the “in” list?**
+
+<details>
+<summary>Answer</summary>
+
+The “in” list contains what everyone already expects. The “out” list contains things a reasonable person might assume are included, such as charts, scheduled sending or approval. If they are not written down, each reader fills the gap with their own assumption, and the differences appear late, as disappointment or as extra work. Written down, they produce a 15-minute discussion before any code exists.
+
+</details>
+
+**2. A colleague plans the report page as: week 1 database, week 2 server, week 3 screen. Name two concrete risks of this plan.**
+
+<details>
+<summary>Answer</summary>
+
+First, nothing can be used or shown to a customer until week 3, so wrong assumptions about what users need are found at the end. Second, if the database design does not fit what the screen needs, the team learns it only when the layers meet, and must rework finished parts. A third risk: if time runs short, there is nothing to drop, because every layer is needed for anything to work. Vertical slices remove all three.
+
+</details>
+
+**3. Slice 2 had a range of 3 to 10 days before the spike and 3 to 6 after it. The spike cost one day. Was it worth it, given that the likely value stayed at 5?**
+
+<details>
+<summary>Answer</summary>
+
+Yes. The spike removed 4 days from the worst case for the price of 1, and it answered a question that could have changed the scope: whether the app stores past states at all. It also allowed a scope decision, limiting the list to status and date changes. An estimate becomes useful when its range is narrow enough to plan with, and the spike narrowed it. If the answer had been “no history exists”, the team would have learned it on day 1 and not in week 2.
+
+</details>
+
+**4. The first version needs 14.5 days of effort. Why is “three weeks for one engineer” the wrong conclusion?**
+
+<details>
+<summary>Answer</summary>
+
+Three weeks contain 15 working days only if every day goes fully to this project. The team’s history shows about 65% of time on planned work. 14.5 divided by 0.65 is about 22 days, or four and a half weeks. Also, 14.5 is the likely value, which is missed about half of the time, and waiting time for the security review is not included. “Three weeks” is close to the best case.
+
+</details>
+
+**5. The first slice took 4.5 days against an estimate of 3.5. What do you do with this information, and when?**
+
+<details>
+<summary>Answer</summary>
+
+Apply the factor of about 1.3 to the remaining likely effort: 11 days become about 14. Update the forecast and tell the manager and the product manager in the same week, with what was delivered, the new forecast and the main risk. One slice is a small sample, so the factor is a direction and not an exact value. Telling people in week 1 leaves time to adjust scope or expectations. Waiting until week 3 leaves none.
+
+</details>
+
+**6. To keep the date, a colleague suggests skipping the automated tests for the counts. How do you respond?**
+
+<details>
+<summary>Answer</summary>
+
+The counts are the reason for the feature: a customer once sent a wrong number to a client. Skipping their tests reduces quality at the most sensitive point, and silently. A better way to keep the date is to move a whole slice, such as PDF sending, which the pilot customers accepted. If someone still wants to reduce testing, it must be an open decision by the product manager and the engineering manager, with the risk stated in plain words.
+
+</details>

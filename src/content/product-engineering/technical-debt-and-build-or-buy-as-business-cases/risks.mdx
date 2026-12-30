@@ -1,0 +1,38 @@
+The numbers favor buying. Money is only half of a build-or-buy decision. The other half is what you become dependent on. Go through the risks before you sign.
+
+| Risk | Question | For the delivery vendor |
+| --- | --- | --- |
+| **Outages** | If the vendor is down, what happens to us? | No notifications are sent. The vendor publishes its past outages: about 4 hours in the last year |
+| **Lock-in** | How hard would it be to leave? | Depends on how we connect. See below |
+| **Price changes** | Can the price rise sharply? | Yes. The contract fixes it for 12 months |
+| **Data** | What customer data goes to the vendor? | Email addresses and the content of notifications, which can include task titles |
+| **The vendor disappears** | Is it likely to exist in three years? | Founded 11 years ago, thousands of customers |
+| **Limits** | Is there something we need that it cannot do? | It delivers. It does not group events into summaries, which we planned to build ourselves |
+| **Support** | Who helps when something fails at night? | Answers within 4 hours on the plan we would buy |
+
+**Lock-in** means that leaving a vendor would be so expensive that you stay even when you are unhappy. It deserves special attention, because you control it with your own design.
+
+Suppose the app calls the vendor’s functions directly from thirty places in the code. Leaving would then mean changing thirty places, and nobody would ever do it. Suppose instead that the app has one small part of its own, with one function such as “send this message to this user”. Only that part knows the vendor. Replacing the vendor then means rewriting one part.
+
+```text
+Without a boundary          With a boundary
+
+feature A ──► vendor        feature A ──┐
+feature B ──► vendor        feature B ──┼──► our "send" part ──► vendor
+feature C ──► vendor        feature C ──┘         (one place to change)
+```
+
+That boundary costs perhaps one extra day. It is the cheapest protection against lock-in, and it also makes testing easier.
+
+**The data question may decide everything.** Notification text contains task titles, and task titles can contain confidential customer information. Before signing, three things must be checked with the person responsible for security and with the legal side: in which country the vendor stores data, what the vendor’s contract promises about it, and whether your own customers’ contracts allow you to pass their data to such a vendor. Some customers, for example in government or health care, forbid it. If your largest customers are of that kind, buying may not be possible, whatever the price. Ask this early. It is painful to learn it after the connection is built.
+
+Building has risks too, and they are easy to forget because they are quiet.
+
+| Risk of building | What it looks like |
+| --- | --- |
+| The one person who understands it leaves | Nobody can repair it |
+| Maintenance is never scheduled | It decays, like the current notification code did |
+| It distracts from the product | Engineers spend their best thinking on mail servers |
+| It is worse than what you could buy | A team of three cannot match a company of specialists |
+
+The current sending part is itself the proof. It was built in-house five years ago, it was never maintained, and it is the reason for this whole lesson.

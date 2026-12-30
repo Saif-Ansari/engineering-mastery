@@ -1,0 +1,47 @@
+Option B contains three deliberate shortcuts. A shortcut is acceptable when it is a decision that someone has recorded. It becomes a problem when it is forgotten. The usual fate of a shortcut is this: the date passes, the team moves on, and “temporary” becomes permanent.
+
+The term **technical debt** describes this well. It is the extra work that exists because something was built in a quick way. Like money that was borrowed, it is useful when taken on purpose and repaid on time. It is harmful when nobody remembers the loan.
+
+For each shortcut, write a short note with five parts.
+
+```text
+Shortcut: users must reconnect to Hourline every 30 days
+
+What we did       We do not renew the permission automatically.
+                  On day 30, the user sees "Connect again" on the next timer.
+
+Why               Automatic renewal needs about 5 days including tests.
+                  The conference date is fixed.
+
+What it costs     Every connected user is interrupted once a month.
+                  If a user ignores the message, no timer starts. No hours are lost.
+
+How we will know  We count how often "Connect again" is shown and how often it is completed.
+it hurts          Support marks requests about it.
+
+Repayment         Automatic renewal. Owner: Arun. Planned for weeks 5 and 6.
+                  Reviewed in the planning meeting on the Monday after the conference.
+```
+
+Each part answers a question that someone will ask later.
+
+| Part | Question it answers |
+| --- | --- |
+| What we did | What exactly is different from the proper solution? |
+| Why | Was this a decision or an accident? |
+| What it costs | Who is affected, and can it break the floor? |
+| How we will know it hurts | Which number tells us that it is worse than expected? |
+| Repayment | Who fixes it, and when is that decided? |
+
+The fourth part is often left out, and it is the most useful one. A shortcut is a bet that the cost will be small. The measurement tells you whether you are winning the bet. Without it, you learn about the cost from angry customers.
+
+The fifth part needs a name and a date. “We will clean it up later” with no owner and no date means it will not happen. Put the repayment into the plan for the following weeks before the release, while everyone still remembers that it was promised.
+
+You write three notes: reconnection, the size limit and the missing second tool. They go into the same place as the team’s other planning documents, and you link them from the release note.
+
+There is also a kind of shortcut that should not be written as a note, because it should not be taken. Compare two sentences.
+
+- “We ship without automatic renewal. Users reconnect by hand.” This is a visible limit, with a small cost.
+- “We ship automatic renewal without tests.” This is a hidden risk to recorded hours.
+
+The first is debt taken on purpose. The second is gambling with the floor. If you find yourself writing a note whose “what it costs” line says “hours may be lost”, stop. That shortcut is not available.

@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+It is Friday of week 3. The lost-edits fix is live for five pilot workspaces. The numbers look good. One thing has gone wrong: the app store has rejected mobile release 4.2 because of an unrelated screenshot rule. The mobile team expects a delay of one to two weeks.
+
+Omar asks every project for a short written update on Fridays. He reads about ten of them on his phone. Lena and Priya read yours too.
+
+<ScenarioLab title="Choose your update" prompt="Which update do you send?" options={[
+  {
+    "label": "A full account of the week, day by day",
+    "result": "Omar reads the first three lines about Monday’s database work and moves on. On Tuesday Priya tells Vesta that phones are protected from next week.",
+    "explanation": "Everything was in the message, including the mobile delay, in the sixth paragraph. A reader with one minute never reached it. A diary makes the reader search for the state of the project. The most important fact must be in the first lines."
+  },
+  {
+    "label": "“All good, pilot is live, on track.”",
+    "result": "Everyone is pleased. Two weeks later Omar learns from the mobile team that phones are still unprotected, and asks why your update said “on track”.",
+    "explanation": "The message was short and it left out the one thing that had changed. The web part is on track. The project as a whole is at risk. Hiding a risk to keep an update pleasant costs trust when it is discovered, and it removes the chance for others to help or to adjust what they tell customers."
+  },
+  {
+    "label": "Status first, then done, risk and need",
+    "result": "Omar asks the mobile lead the same day whether the store review can be sped up. Priya tells Vesta that the web app is protected now and phones follow in two to three weeks.",
+    "explanation": "The first line says “At risk: web on track, mobile delayed one to two weeks by the app store.” Then what is done, with the pilot numbers. Then the risk and its effect on customers. Then the need: “Priya, please do not promise phone protection before the release is approved.” Each reader found their part in under a minute and acted on it."
+  }
+]} />

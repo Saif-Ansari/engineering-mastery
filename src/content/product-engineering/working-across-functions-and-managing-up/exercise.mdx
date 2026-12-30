@@ -1,0 +1,25 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+It is the middle of February. Daniel from sales stops you after a meeting, clearly pleased.
+
+> “Good news! Brightway is ready to sign, 600 seats. They need the Clockhand connection, and I told them it will be ready in March. That works, right?”
+
+Clockhand is the second time tool that customers use. A connection to it is on the plan for the second quarter and has not been started. A realistic estimate is six weeks from the start. Nobody asked engineering before the promise was made. Six hundred seats would be one of the largest contracts of the year.
+
+<ScenarioLab title="Choose what to do" prompt="How do you respond to Daniel’s promise?" options={[
+  {
+    "label": "Write to Daniel’s manager and yours that sales is making promises without asking",
+    "result": "Daniel is criticized by his manager. He stops telling engineering what customers ask for. The Brightway situation is still unsolved.",
+    "explanation": "The complaint is justified, and it comes first where it should come last. The urgent matter is a customer who has been told something untrue. Going to the managers before speaking with Daniel also damages a relationship that you need, and it teaches him to keep engineering out of the picture."
+  },
+  {
+    "label": "Say nothing, and try to build the connection by March with long hours",
+    "result": "The team works evenings for five weeks. The connection is released in the first week of April with known gaps. The work that was planned for those weeks is late.",
+    "explanation": "You accepted a commitment that nobody with the authority to plan had made. The product manager did not decide that Brightway outweighs the planned work, and your manager did not agree to the overtime. Daniel also learned that a promise made without asking is honored, so the same thing will happen again."
+  },
+  {
+    "label": "Talk to Daniel now, then solve it with Lena, then fix how questions reach engineering",
+    "result": "You learn that Brightway needs to see hours from Clockhand on tasks by the end of April for an internal audit. Lena moves the connection forward, and a first version is committed for 2027-04-20. Daniel calls the customer with the corrected date, and they sign.",
+    "explanation": "You first asked what exactly was said and what the customer needs, and by when. The real date was later than March. You told Daniel plainly that March is not possible and why. Then you brought it to the product manager, who decided that a 600-seat contract justifies changing the plan. Afterward, in a calm moment, you and Daniel agreed on one channel where sales gets an answer within a day before promising anything."
+  }
+]} />

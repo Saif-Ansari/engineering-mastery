@@ -1,0 +1,26 @@
+You work on a task app that companies pay for. The app has a problem with lost edits. When two people open the same task and both change its description, the person who saves second overwrites the first person’s text. Nobody is warned. The first person’s words are gone.
+
+On Monday, Mei explains her plan for a fix in the team meeting. She talks for ten minutes and draws on the whiteboard. Everyone says that the plan sounds good. Nobody has questions.
+
+Three weeks later, this is the situation.
+
+| Person | What they understood | What they did |
+| --- | --- | --- |
+| Mei | The server rejects a save if the text changed in the meantime | Built the server part that way |
+| Arun | The first person to open a task locks it for the others | Built the screen with a lock symbol |
+| Tomas, from the mobile team | He was not in the meeting | Shipped a mobile update that saves in the old way |
+| Priya, in customer success | “It is being fixed” | Told the customer Vesta that lost edits would be impossible from next week |
+
+**Customer success** is the team that looks after existing customers.
+
+Mei’s part and Arun’s part do not fit together. The mobile app still overwrites text. The customer has been promised something that is not true. A week of work must be redone.
+
+Nobody was careless. Mei explained clearly. People listened. But a spoken explanation lives in each listener’s memory, and every memory keeps a slightly different version. People who were not in the room have no version at all. And nobody could check the details afterward, because the whiteboard was wiped on Tuesday.
+
+A written design would have prevented all four problems. Arun would have read “the server rejects the save” and seen that a lock was not the plan. Tomas would have read that the mobile app must send extra information. Priya would have read what the fix covers and what it does not.
+
+A **design document** is a short text that describes a problem, the proposed solution, the alternatives and the risks, written before the work is built, so that others can review it and agree.
+
+This lesson writes that document for the lost edits, part by part. It then covers the shorter texts that fill an engineer’s week: status updates, requests for a decision and questions. Writing matters more the more senior you are, because a senior engineer’s ideas have to work in places where the engineer is not present.
+
+The people, customers and numbers in this lesson are invented for the example.

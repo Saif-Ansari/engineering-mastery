@@ -1,0 +1,41 @@
+The interest so far describes the past. For a decision, the future matters more. Debt becomes expensive when the next months of work go through that area. It stays cheap when they go elsewhere.
+
+So look at the plan. Lena’s list for the next two quarters contains four features that depend on notifications.
+
+| Planned feature | What it needs from the notification code |
+| --- | --- |
+| Reminders before a deadline | A new kind of notification, sent at a planned time |
+| A daily summary email | Collecting many events into one message |
+| Notification settings per project | Rules about who gets what |
+| Push messages for mentions on the phone | Changes in the part that was copied from the email code |
+
+Arun and Mei estimate each feature twice: once with the code as it is, and once assuming the worst parts have been repaired.
+
+| Feature | With the current code | After repair |
+| --- | --- | --- |
+| Reminders | 4 weeks | 2 weeks |
+| Daily summary | 5 weeks | 2 weeks |
+| Settings per project | 4 weeks | 2.5 weeks |
+| Push for mentions | 3 weeks | 1.5 weeks |
+| **Total** | **16 weeks** | **8 weeks** |
+
+Eight weeks of difference, in the next six months alone, on work that is already planned.
+
+This table is the strongest argument in the whole case, for three reasons.
+
+**It uses the other person’s own plan.** Lena wants these four features. You do not ask her to care about code. You show that her features arrive eight weeks sooner.
+
+**It points forward.** Past cost is gone whatever is decided. Future cost can still be avoided.
+
+**It ties the repair to something visible.** “Six weeks for nothing” becomes “the four features you planned, eight weeks earlier in total”.
+
+It also tells you when not to pay debt down. Suppose the plan contained no notification work for the next year, and the incidents were solved. Then the future interest would be small, and the honest recommendation would be to leave the code alone. A senior engineer says that too. It is what makes the same person believable when they say “this one is worth it”.
+
+A simple way to sort all the debt a team knows about:
+
+| | We will change this area a lot | We will rarely touch it |
+| --- | --- | --- |
+| **High interest** (slow, buggy, fails) | Repair now. This is the notification code | Fix only what fails in production |
+| **Low interest** (ugly but works) | Tidy as you go, when you are there anyway | Leave it alone |
+
+Most disagreements about technical debt end when both sides look at this table and agree on which square a piece of code is in.

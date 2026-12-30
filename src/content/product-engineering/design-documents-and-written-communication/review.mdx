@@ -1,0 +1,46 @@
+A design document becomes useful when people read it, improve it and agree. That step needs as much care as the writing.
+
+**Choose the reviewers on purpose.** Three groups are needed.
+
+| Group | Who | Why |
+| --- | --- | --- |
+| People who must build or change something | Arun, Tomas | They find what does not work in practice |
+| People who must agree | Omar, Lena | They own the time and the product |
+| One person from outside | An engineer from another team, or the security reviewer | They see what the team no longer notices |
+
+Three to six reviewers are enough for most documents. With fifteen, nobody feels responsible, and you receive forty comments that contradict each other.
+
+**Ask specific questions.** “Please review” produces comments on spelling. Tell each reviewer what you need from them.
+
+> “Tomas: is release 4.2 realistic for sending the version, and is 8 weeks enough for most users to update?
+> Arun: does the conflict screen fit on a small phone?
+> Lena: are you comfortable with non-goal 2, that titles and dates are not covered?
+> Everyone: what did I miss in the risks?”
+
+**Give a deadline and a default.** “Comments by Thursday. If I hear nothing, I will take it as agreement.” Without a date, a review never ends. Two to five working days are usual.
+
+**Talk early to the people who will object.** If you expect that Arun prefers locking, speak with him before the document goes out. A disagreement in a private conversation is easy. The same disagreement in front of ten readers is hard, because people defend positions they have taken in public. Larger decisions are often agreed in such conversations beforehand, and the review then confirms them.
+
+**Answer every comment.** There are only three possible answers.
+
+| Answer | Example |
+| --- | --- |
+| Agreed, changed | “Good point. I added the case where the browser is closed.” |
+| Not changing, with a reason | “I am keeping the 8 weeks. The data shows 85% of users update within 6 weeks.” |
+| Needs a conversation | “Let us talk for 15 minutes. This is too large for comments.” |
+
+Thank people for comments that found a real problem. A reviewer who feels heard will review your next document carefully as well.
+
+**When comments conflict, bring the people together.** If Tomas wants 12 weeks and Lena wants 4, do not try to satisfy both in writing. Put them in a 20-minute call with the decision in front of them.
+
+**Know who decides.** Review collects views. It does not require that everyone agrees. If agreement does not come, one person decides. For a design inside one team, that is usually the author together with the engineering manager. Write the decision and the reason into the document. People accept a decision they disagreed with when they were heard and the reason is written down.
+
+**Close it.** When the review is finished:
+
+1. Change the status to “accepted” with the date.
+2. Add a short line on what changed because of the review.
+3. Tell everyone that it is decided and when work starts.
+
+**Keep it as the record.** When the design changes during building, which it will, add a dated note at the end. Do not rewrite history. A document that describes the plan and lists the later changes is a truthful record. A reader a year later can then see both what was intended and what was built.
+
+A design document is finished when the people who needed to agree have agreed and the people who needed to know have been told. In the story at the start of this lesson, that would have taken half a day of writing and three days of review.

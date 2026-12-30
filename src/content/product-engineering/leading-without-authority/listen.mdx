@@ -1,0 +1,55 @@
+Before you propose anything, talk to each team that would have to change. Go to learn. If you use the conversation to present your idea, you will not find out what you need to know.
+
+You already have a solution in mind, and that makes this step hard. Hold it back. If you open with “I think we should all use one error format”, the other person can only agree or defend. If you open with a question, you learn things that will change your proposal.
+
+Useful questions for these conversations:
+
+- “How did your error format come about?”
+- “What do your customers complain about when something fails?”
+- “If you could change how you report errors, what would you change?”
+- “What is your team working on this quarter? How full is the plan?”
+- “Who uses your errors today? What would break if they changed?”
+- “I am looking at how errors work across the API. What should I know?”
+
+Here is what you learn from the three teams.
+
+| Team | What they tell you |
+| --- | --- |
+| **Projects (Tomas)** | Their numeric codes are used by two large customers’ programs. Changing them would break those programs. Tomas actually likes the idea of one format, as long as the codes can stay |
+| **Billing (Sara)** | They return a list because a payment can fail for several reasons at once. Their plan for the quarter is full with a tax change that has a legal deadline. Sara is tired of other teams telling Billing what to do |
+| **Integrations (Ben)** | Their plain text errors are old and embarrassing. They want to replace them and have never had time. Ben would welcome help |
+
+Every one of these facts matters.
+
+- Your imagined format had a single error and a text code. It would have broken two customers of Projects and lost information that Billing needs.
+- Sara’s team cannot do anything before the tax deadline. A plan that needs all teams this quarter cannot work.
+- Ben is a likely first ally.
+- Tomas is in favor, on one condition.
+
+Without these conversations, you would have published a standard that was technically wrong for two of the three teams, and politically wrong for one.
+
+Write down what you learn in a simple map. It is for your own use.
+
+| Person | Position today | What they care about | What they need |
+| --- | --- | --- | --- |
+| Tomas | In favor, with a condition | Not breaking two large customers | Existing codes stay valid |
+| Sara | Against, for now | The tax deadline. Respect for the team’s autonomy | No work before the deadline. Several errors in one response |
+| Ben | In favor | Getting rid of an old problem | Help with the work |
+| Their managers | Unknown | Their teams’ plans | To hear about it early, from you or from Omar |
+| Priya, customer success | In favor | Fewer complaints | A date she can tell Kite |
+
+Several points about how to hold these conversations.
+
+**Go to them.** Ask for thirty minutes at a time that suits them. Do not summon three leads to a meeting you have called.
+
+**Listen for the constraint behind the position.** “We cannot change our format” is a position. “Two customers depend on our codes” is the constraint. A position leaves you nothing to work with. Once you know the constraint, you can design for it.
+
+**Listen for history.** Sara’s remark about being told what to do means that an earlier initiative went badly for her team. Ask about it. You will learn what to avoid.
+
+**Do not argue in this conversation.** If you hear something you believe is wrong, note it and ask more. There will be time to discuss.
+
+**Say what you will do next, and do it.** “I am talking to all four teams. I will write up what I heard and send it to you before anyone else sees it.” Then do exactly that. It is your first deposit.
+
+**Ask who else you should talk to.** There is often someone you did not know about: a team that reads these errors internally, or a person who tried the same thing two years ago.
+
+After these conversations, you know more about the problem than anyone else in the company, and three people have experienced that you take their situation seriously. Both will help in the next steps.

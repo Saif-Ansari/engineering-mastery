@@ -1,0 +1,40 @@
+A **designer** decides how the product looks and behaves: what the user sees, in which order, what happens when they act, and how the product responds when something goes wrong.
+
+The classic failure between design and engineering is the handover. The designer works alone for three weeks and delivers finished screens. The engineer then discovers that one screen needs data that does not exist, another would take a month to build, and nothing says what happens when the list is empty. The designer feels that their work is being cut apart. The engineer feels that the design ignores reality. Both are right.
+
+The cause is timing. Design and engineering were done one after the other, when they should have overlapped.
+
+**Take part early.** Look at the first rough sketches, before anything is polished. At that stage, a remark like “this needs a count across all projects, which is slow, but a count per project is cheap” changes a sketch in five minutes. Three weeks later it destroys finished work.
+
+**Explain cost in terms of what the user gets.** A designer does not need to know why something is hard. They need to know what the choices are.
+
+| Unhelpful | Helpful |
+| --- | --- |
+| “We cannot do that.” | “Live updates on this screen would take about four weeks. If it updates when the user opens it, plus a refresh button, it is three days. How important is the live part?” |
+| “That is not how the system works.” | “Today a task belongs to one project. Showing it in two would need a change to how we store tasks. What is the user trying to do?” |
+
+Often the designer answers: “The live part does not matter. I only wanted the user to see current numbers.” Then three and a half weeks are saved, and the intent of the design is kept.
+
+**Understand the intent before you change anything.** Every design decision has a reason, even when it is not written down. A button is placed where it is because users looked there in a test. A step that looks redundant prevents a common mistake. If you need to deviate, ask what the design is trying to achieve, and look for a cheaper way to achieve the same thing.
+
+**Never change the design silently.** While building, you will find cases where the design does not quite work. The quick way is to decide yourself. If you move a button, shorten a text or leave out an animation without a word, the designer discovers it after the release and concludes that engineering does not respect the work. A two-minute message avoids that: “The dialog does not fit on small phones. I would move the second button below the first. Fine with you?”
+
+**Ask about the states that are not in the picture.** Designs usually show the normal case with good data. Engineers know that most of the work lies elsewhere. Ask about these early, and offer to list them.
+
+| State | Question |
+| --- | --- |
+| Empty | What does the user see before there is any data? |
+| Loading | What appears while the data is coming? |
+| Error | What if the request fails? |
+| Partial | What if some items load and others do not? |
+| Very long or very many | A name of 200 characters. A list of 5,000 items |
+| No permission | What does a user see who is not allowed to do this? |
+| Small screen | How does it fit on a phone? |
+
+A designer who receives this list from an engineer at the sketch stage will regard that engineer as a partner.
+
+**Care about the details that the designer cares about.** Spacing, alignment, the exact wording, the behavior of the keyboard. To an engineer these can look like decoration. To users, they are the difference between a product that feels reliable and one that feels careless. Building a design precisely, and asking when something is unclear, earns a great deal of trust.
+
+**Give designers access to what is real.** Show them the feature while it is being built, on a test system, with real data. A design that looks right as a picture can feel wrong when used. The earlier they can try it, the cheaper the corrections.
+
+What engineering gains from this partnership is large. A designer who understands the technical costs will design things that are both good and affordable. A designer who has been surprised three times will start to defend every detail, because experience has taught them that anything they do not defend disappears.

@@ -1,0 +1,55 @@
+Try each question before revealing the explanation.
+
+**1. Arun’s request was rejected twice, and yours was accepted. The code and the engineering judgment were the same. What changed?**
+
+<details>
+<summary>Answer</summary>
+
+The request moved from a description of the code to a statement of cost and return. “A mess” became “about 26 engineer-weeks a year and two incidents”. “Six weeks for cleaner code” became “the four planned features in 8 weeks, where they would take 16”. One risky rewrite became small steps with a review. The product manager could now compare the proposal with other work in the same terms, and the comparison was favorable.
+
+</details>
+
+**2. A module is hard to read, has no tests and was written by someone who left. Under which conditions would you still recommend leaving it alone?**
+
+<details>
+<summary>Answer</summary>
+
+When it pays no interest: it works, it has caused no bugs or incidents, nobody needs to change it, and no planned work touches it. Then repairing it removes a cost of zero and risks new errors. The remaining exposure is that someone must change it one day without understanding it. A small step, such as tests that record its current behavior, protects against that for a fraction of the cost of a rewrite.
+
+</details>
+
+**3. Why did you count only 6 of the 9 notification bugs as interest?**
+
+<details>
+<summary>Answer</summary>
+
+The notification code is about 8% of all code. At the average rate it would have produced 2 or 3 of the 31 bugs. Only the bugs above that level are caused by its poor state. Counting all nine would overstate the cost. A conservative count makes the case weaker by a little and much more believable, and it survives when a skeptical reader checks it.
+
+</details>
+
+**4. A colleague says: “Building our own email delivery takes 6 weeks, about 18,000 dollars. The vendor costs 400 dollars a month forever. After four years, building is cheaper.” What is missing?**
+
+<details>
+<summary>Answer</summary>
+
+Maintenance on the build side: about 4 engineer-weeks a year, or 12,000 dollars a year, plus servers. That alone is more than the vendor’s yearly price. Over three years, building costs about 59,000 dollars and buying about 32,000, even with a growing vendor price. Also missing is the opportunity cost: buying frees four engineer-weeks at the start and stops the incidents a month earlier. The colleague compared a full ongoing price with a one-time cost.
+
+</details>
+
+**5. The team buys the delivery service and puts a small part of its own between the app and the vendor. What does that part protect against, and what does it not protect against?**
+
+<details>
+<summary>Answer</summary>
+
+It protects against lock-in. Only one place in the code knows the vendor, so replacing the vendor after a price rise or a decline in quality means rewriting one part. It also makes testing easier. It does not protect against an outage of the vendor, since notifications still stop while the vendor is down. It also does not solve the data question: customer data still goes to the vendor, and the contracts must allow that.
+
+</details>
+
+**6. Your product’s core feature is its search. A vendor offers a search service that is cheaper than building for the next three years. Why might you still build?**
+
+<details>
+<summary>Answer</summary>
+
+Because the first question in a build-or-buy decision is whether doing it better wins customers, and here it does. If search is why customers choose the product, depending on a vendor means that competitors can buy the same quality, the product’s main strength is limited by someone else’s plan, and the knowledge of how to improve it never grows inside the company. Cost is one input. For the part that makes the product different, control and learning usually weigh more.
+
+</details>

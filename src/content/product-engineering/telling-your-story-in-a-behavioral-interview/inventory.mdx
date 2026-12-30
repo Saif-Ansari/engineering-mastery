@@ -1,0 +1,97 @@
+The worst moment to search your memory for a good example is while an interviewer is waiting. Under pressure, people recall only the most recent project or nothing at all. Preparation solves this, and most of it can be done long before any interview.
+
+**Keep a running record of your work.**
+
+Julia Evans describes this practice in the article listed in the references. She calls the record a brag document. It is a simple list, updated regularly, of what you did and what came of it.
+
+```text
+2027, first quarter
+
+- Common error format for the public API
+    My part: measured the problem (38 of 210 requests), talked
+    to the 3 other leads, wrote the proposal and shared code,
+    ran the trial with the Integrations team.
+    Result: all 4 teams adopted. Requests 38 -> 11 a quarter.
+    Hard part: Billing lead refused at first (earlier forced
+    standard, legal deadline).
+    Learned: ask first, propose later.
+
+- Incident on Monday: empty task lists
+    My part: took the lead at 09:17, decided to roll back.
+    Result: 71 minutes total, 8 after the decision.
+    Learned: detection was the weak point (37 minutes).
+
+- Mei: handed over the invoice export as a problem.
+    Result: no fault since. She led the next project.
+```
+
+Ten minutes every two weeks are enough. Record the figures while you still have access to them. A year later, you will not remember that it was 38 and 11, and nobody will be able to tell you.
+
+This record serves several purposes: your yearly review, a case for promotion, your manager’s knowledge of your work, and interviews. People who keep one are regularly surprised by how much they had forgotten.
+
+**Choose eight to ten stories.**
+
+From the record, select the stories that you will prepare. A good set covers different kinds of situations.
+
+| Kind of story | Example |
+| --- | --- |
+| A project that you led from start to finish | A new export, delivered in stages over several weeks |
+| Influence across teams without authority | The common error format |
+| A disagreement with a manager or colleague | The release to all customers at once |
+| A failure or serious mistake of your own | The outage caused by your change |
+| An incident or crisis | The Monday incident |
+| An unclear problem that you had to define | “Onboarding is confusing” |
+| A decision with incomplete information | Roll back, or find the fault |
+| A difficult customer or stakeholder | The customer with three wrong exports |
+| Helping someone else to grow | Handing over the export. The engineer who was stuck |
+| A change of technical direction | One mechanism for background work |
+| Saying no, or cutting scope | Declining the feature that sales had promised |
+
+A **stakeholder** is a person who is affected by the work or has a say in it. **Onboarding** is the process by which a new user starts to use a product.
+
+Prefer recent stories, from the last two or three years. Prefer those with real difficulty, and those where your own part was large. One story from longer ago is acceptable if it is the best example of something.
+
+**Write each one down in the four parts.**
+
+For each story, make short notes. Do not write a full script.
+
+```text
+Story: common error format
+
+Situation   4 teams, 4 error formats in the public API.
+Task        Senior engineer in one team. No authority over
+            the others. Nobody owned the whole.
+Action      - Counted: 38 of 210 support requests.
+            - Talked to 3 leads separately. Design changed
+              (numeric codes, several errors).
+            - Problem statement, confirmed by each.
+            - Trial with willing team. I wrote shared code.
+            - Billing refused: earlier forced standard, legal
+              deadline. No work before deadline. Prepared
+              changes for review.
+Result      All 4 adopted in 2 quarters. 38 -> 11.
+Learned     Ask before proposing.
+Decisions   Trial vs. full proposal. Not escalating to the
+            director.
+Differently Ask about each team's plans in week 1.
+Shows       Influence, conflict, customer focus, judgment.
+```
+
+The last four lines are the ones that most people omit. The **decisions** are the material for the strongest part of the action. **Differently** is the answer to a certain follow-up question. **Shows** lists the qualities that the story gives evidence for, which is needed in the next section.
+
+**Notes, not a script.**
+
+Do not write out the full text and learn it by heart. Recited answers sound recited. They also fail when the question is phrased slightly differently, because you cannot adapt a memorized text. Remember the points and the figures, and form the sentences when you speak.
+
+**Check the set.**
+
+Look across the eight to ten stories and ask:
+
+- Is there at least one real failure?
+- Is there at least one conflict with a person?
+- Do several show work across teams?
+- Do they show different qualities, or the same one repeatedly?
+- Is there one where you helped someone else to succeed?
+- Do the largest ones match the level that you are aiming for?
+
+Gaps in this list show what is missing in your preparation. Sometimes they show what is missing in your experience, and that is useful to know when you choose your next project.

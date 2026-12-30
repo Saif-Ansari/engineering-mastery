@@ -1,0 +1,29 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+It is 09:31 on Monday. You are leading the incident. Task lists are empty for 23 workspaces, about 2,600 people, and have been since about 08:35. Tasks are confirmed to be intact in the database. Mei reports:
+
+> “There was a release at 08:35 with a change to the permission check for task lists. All affected workspaces use custom roles. I am not certain it is the cause.”
+
+Arun, who wrote the change, adds:
+
+> “I think I can find the exact fault in twenty minutes and release a correction. A rollback would also remove two other features that went out this morning.”
+
+Mei has checked that the release changed no stored data. A rollback takes about eight minutes.
+
+<ScenarioLab title="Choose what to do" prompt="What do you decide at 09:31?" options={[
+  {
+    "label": "Let Arun find the exact fault first, so that you are sure before changing anything",
+    "result": "Arun finds the fault at 09:55. Writing, reviewing and releasing the correction takes until 10:25. Customers were unable to work for 110 minutes. Northwind’s head of operations asks why it took so long when the cause was known at 09:31.",
+    "explanation": "You chose certainty about the cause over ending the harm. The timing and the pattern already pointed to the release, and a safe action that could be undone was available. Understanding the fault can wait until customers are working again. The extra 39 minutes added nothing that the rollback would not also have allowed."
+  },
+  {
+    "label": "Have Arun and Mei write a quick correction together and release it without the usual review, to save time",
+    "result": "The correction goes out at 09:52. It restores lists for custom roles and, in the haste, lets some users see tasks from projects that they have no access to. The incident becomes a data exposure, and legal has to be involved.",
+    "explanation": "A hurried change to permission code, written under pressure by the people closest to the fault and released without review, is among the riskiest actions available. It turned a problem of unavailability into one of exposure, which is far more serious. During an incident, prefer the action that returns to a known good state over one that creates a new, untested state."
+  },
+  {
+    "label": "Roll back the 08:35 release now, and investigate the fault afterward",
+    "result": "The rollback starts at 09:38 and completes at 09:46. Task lists return for all 23 workspaces. Priya confirms with Northwind at 09:49. Arun finds the fault calmly that afternoon, and the two other features are released again on Tuesday.",
+    "explanation": "The evidence was strong enough: a release 37 minutes before the first report, and every affected workspace shared the property that the release touched. The rollback was quick, safe because no stored data had changed, and could itself be undone. The cost was a delay of one day for two features, against 2,600 people who could not work. Had the rollback not helped, you would have lost eight minutes and excluded one cause."
+  }
+]} />

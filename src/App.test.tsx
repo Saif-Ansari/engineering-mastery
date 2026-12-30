@@ -106,6 +106,78 @@ it.each([
     "/library/deployment/estimating-capacity-and-managing-cloud-costs",
     "Estimating Capacity and Managing Cloud Costs",
   ],
+  [
+    "/library/product-engineering/framing-an-ambiguous-problem",
+    "Framing an Ambiguous Problem",
+  ],
+  [
+    "/library/product-engineering/understanding-the-customer-problem",
+    "Understanding the Customer Problem",
+  ],
+  [
+    "/library/product-engineering/discovery-interviews-and-evidence",
+    "Discovery Interviews and Evidence",
+  ],
+  [
+    "/library/product-engineering/how-the-business-works-and-where-engineering-fits",
+    "How the Business Works and Where Engineering Fits",
+  ],
+  [
+    "/library/product-engineering/prioritization-opportunity-cost-and-saying-no",
+    "Prioritization, Opportunity Cost and Saying No",
+  ],
+  [
+    "/library/product-engineering/scoping-slicing-and-estimating-work",
+    "Scoping, Slicing and Estimating Work",
+  ],
+  [
+    "/library/product-engineering/trading-off-scope-quality-and-time",
+    "Trading Off Scope, Quality and Time",
+  ],
+  [
+    "/library/product-engineering/technical-debt-and-build-or-buy-as-business-cases",
+    "Technical Debt and Build-or-Buy as Business Cases",
+  ],
+  [
+    "/library/product-engineering/design-documents-and-written-communication",
+    "Design Documents and Written Communication",
+  ],
+  [
+    "/library/product-engineering/leading-a-large-project-from-start-to-finish",
+    "Leading a Large Project from Start to Finish",
+  ],
+  [
+    "/library/product-engineering/defining-and-measuring-outcomes",
+    "Defining and Measuring Outcomes",
+  ],
+  [
+    "/library/product-engineering/experiments-and-ab-tests",
+    "Experiments and A/B Tests",
+  ],
+  [
+    "/library/product-engineering/working-across-functions-and-managing-up",
+    "Working Across Functions and Managing Up",
+  ],
+  [
+    "/library/product-engineering/leading-without-authority",
+    "Leading Without Authority",
+  ],
+  [
+    "/library/product-engineering/mentoring-sponsorship-and-delegation",
+    "Mentoring, Sponsorship and Delegation",
+  ],
+  [
+    "/library/product-engineering/technical-strategy-and-direction",
+    "Technical Strategy and Direction",
+  ],
+  [
+    "/library/product-engineering/customer-escalations-incidents-and-postmortems",
+    "Customer Escalations, Incidents and Postmortems",
+  ],
+  [
+    "/library/product-engineering/telling-your-story-in-a-behavioral-interview",
+    "Telling Your Story in a Behavioral Interview",
+  ],
   ["/progress", "Progress"],
   ["/missing", "Page not found"],
 ])("renders %s", (path, name) => {
@@ -209,7 +281,6 @@ it("lists planned topic titles in order without lesson links", () => {
   expect(planned.map((s) => s.name)).toEqual([
     "Distributed Systems and Backend System Design",
     "Advanced Python and TypeScript",
-    "Product Engineering, Leadership and Customer Problem-Solving",
   ]);
   for (const subject of planned) {
     render(
@@ -233,6 +304,54 @@ it("lists planned topic titles in order without lesson links", () => {
     expect(within(main).getAllByRole("link")).toHaveLength(1);
     cleanup();
   }
+});
+
+it("links the published product engineering lessons in order and lists the rest as planned", () => {
+  const subject = curriculum.find((s) => s.id === "product-engineering")!;
+  const productLessons = [
+    "framing-an-ambiguous-problem",
+    "understanding-the-customer-problem",
+    "discovery-interviews-and-evidence",
+    "how-the-business-works-and-where-engineering-fits",
+    "prioritization-opportunity-cost-and-saying-no",
+    "scoping-slicing-and-estimating-work",
+    "trading-off-scope-quality-and-time",
+    "technical-debt-and-build-or-buy-as-business-cases",
+    "design-documents-and-written-communication",
+    "leading-a-large-project-from-start-to-finish",
+    "defining-and-measuring-outcomes",
+    "experiments-and-ab-tests",
+    "working-across-functions-and-managing-up",
+    "leading-without-authority",
+    "mentoring-sponsorship-and-delegation",
+    "technical-strategy-and-direction",
+    "customer-escalations-incidents-and-postmortems",
+    "telling-your-story-in-a-behavioral-interview",
+  ];
+  render(
+    <MemoryRouter initialEntries={[subject.path]}>
+      <App />
+    </MemoryRouter>,
+  );
+  const main = screen.getByRole("main");
+  const done = productLessons.length;
+  expect(subject.outline).toHaveLength(18);
+  expect(subject.items).toHaveLength(done);
+  expect(
+    within(main).queryAllByText(done + " of 18 topics published."),
+  ).toHaveLength(done < 18 ? 1 : 0);
+  const rows = [...main.querySelectorAll(".row")];
+  expect(rows.map((row) => row.getAttribute("href"))).toEqual([
+    ...productLessons.map((id) => "/library/product-engineering/" + id),
+    ...subject.outline.slice(done).map(() => null),
+  ]);
+  expect(rows.slice(done).map((row) => row.textContent)).toEqual(
+    subject.outline
+      .slice(done)
+      .map(
+        (title, i) => String(i + done + 1).padStart(2, "0") + title + "Planned",
+      ),
+  );
 });
 
 it("links all twelve infrastructure lessons in order with none left planned", () => {
@@ -466,6 +585,96 @@ it.each([
     "deployment/estimating-capacity-and-managing-cloud-costs/exercise",
     "Move the app servers to a smaller size",
     "The bill drops by 40 dollars. Pages become slower at peak. The forecast is still 500 dollars.",
+  ],
+  [
+    "product-engineering/framing-an-ambiguous-problem/exercise",
+    "Start the technical design for SSO",
+    "After 6 weeks SSO works. The number of lost deals stays almost the same.",
+  ],
+  [
+    "product-engineering/understanding-the-customer-problem/exercise",
+    "Ask what happened the last time they needed this",
+    "An employee pasted a client’s password into a comment by mistake, and nobody could remove it for three days.",
+  ],
+  [
+    "product-engineering/discovery-interviews-and-evidence/exercise",
+    "Ask about the last deadline that was missed",
+    "Jonas describes last Tuesday. The deadline was known. The task was blocked by a client who had not sent a file, and nobody had told the project lead.",
+  ],
+  [
+    "product-engineering/how-the-business-works-and-where-engineering-fits/exercise",
+    "Build the audit log that the four large companies asked for",
+    "Two of the four companies sign within the quarter. Together they bring 1,400 seats, about 14,000 dollars per month.",
+  ],
+  [
+    "product-engineering/prioritization-opportunity-cost-and-saying-no/exercise",
+    "Show the trade and look for a smaller version",
+    "You learn that the goal is 200 trial sign-ups at the stand. A prepared demo account with sample data takes 3 days and fits the reserve.",
+  ],
+  [
+    "product-engineering/scoping-slicing-and-estimating-work/exercise",
+    "“Two weeks should be fine.”",
+    "Daniel tells the customer “two weeks”. The work includes attachments, comments, access rights and tasks that link to other projects. It takes six weeks. The customer complains in week three.",
+  ],
+  [
+    "product-engineering/trading-off-scope-quality-and-time/exercise",
+    "Ship on the date with a visible guard for this case",
+    "A timer that reaches midnight stops and shows “Timer stopped at midnight. Start a new one to continue.” No hours land on the wrong day. The full fix ships a week later.",
+  ],
+  [
+    "product-engineering/technical-debt-and-build-or-buy-as-business-cases/exercise",
+    "Ask where the interest is, and propose tests instead",
+    "You agree that nobody touches the module for now. Tomas spends three days writing tests that record what the current code does for 200 real invoices.",
+  ],
+  [
+    "product-engineering/design-documents-and-written-communication/exercise",
+    "Status first, then done, risk and need",
+    "Omar asks the mobile lead the same day whether the store review can be sped up. Priya tells Vesta that the web app is protected now and phones follow in two to three weeks.",
+  ],
+  [
+    "product-engineering/leading-a-large-project-from-start-to-finish/exercise",
+    "Accept it. Sara is reliable and knows her work",
+    "In week 11, stream B is still not complete. The security review starts late and ends in week 15. The Meridian trial moves by two weeks.",
+  ],
+  [
+    "product-engineering/defining-and-measuring-outcomes/exercise",
+    "Thank Arun, and look together at sent reports and repeat use",
+    "You both see that 150 extra reports were created and almost none were sent. The button mostly produces drafts that people close. Arun changes it to appear only for workspaces that have sent a report before.",
+  ],
+  [
+    "product-engineering/experiments-and-ab-tests/exercise",
+    "Continue to the planned 173 trials per group, and say when the answer comes",
+    "In week 10 the result is 40.7% against 56.1%, with an interval from 5 to 26 points. B is released with a result that people can rely on.",
+  ],
+  [
+    "product-engineering/working-across-functions-and-managing-up/exercise",
+    "Talk to Daniel now, then solve it with Lena, then fix how questions reach engineering",
+    "You learn that Brightway needs to see hours from Clockhand on tasks by the end of April for an internal audit. Lena moves the connection forward, and a first version is committed for 2027-04-20. Daniel calls the customer with the corrected date, and they sign.",
+  ],
+  [
+    "product-engineering/leading-without-authority/exercise",
+    "Accept the deadline, ask to talk for twenty minutes, and find out what would make it possible later",
+    "Sara tells you about a logging standard that was forced on her team two years ago. You agree that Billing does nothing before the deadline, that new Billing addresses use the format, and that you prepare the conversion for her review afterward. Billing converts in two days, eight weeks later.",
+  ],
+  [
+    "product-engineering/mentoring-sponsorship-and-delegation/exercise",
+    "Sit down with him, ask what he has tried, and guide him with questions to a way of measuring where the time goes",
+    "In thirty minutes, Arun measures the steps and sees that loading all tasks takes 90% of the time. He proposes filtering in the database himself. You agree to talk again the next morning. He finishes on Friday.",
+  ],
+  [
+    "product-engineering/technical-strategy-and-direction/exercise",
+    "Ask for the one-page case, and offer to help test the main database against the real need this week",
+    "The team measures. The largest customer has 8,000 tasks and about 12,000 dependencies. A recursive query on the main database answers the needed questions in under 50 milliseconds. Ben decides to stay with the main database, and the case is filed with a note on when to reconsider.",
+  ],
+  [
+    "product-engineering/customer-escalations-incidents-and-postmortems/exercise",
+    "Roll back the 08:35 release now, and investigate the fault afterward",
+    "The rollback starts at 09:38 and completes at 09:46. Task lists return for all 23 workspaces. Priya confirms with Northwind at 09:49. Arun finds the fault calmly that afternoon, and the two other features are released again on Tuesday.",
+  ],
+  [
+    "product-engineering/telling-your-story-in-a-behavioral-interview/exercise",
+    "Tell the import story: what happened, your own part, what you did at once, what you understood, what you changed",
+    "The interviewer asks two follow-up questions about the deadline you had set yourself and writes: “Real failure with customer impact. Clear about own part. Acted immediately and informed others. Specific, lasting change in practice. Proposed a system fix as well.”",
   ],
 ])("explores and resets the scenario in %s", async (route, choice, result) => {
   render(

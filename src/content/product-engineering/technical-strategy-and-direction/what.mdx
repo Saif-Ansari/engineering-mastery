@@ -1,0 +1,49 @@
+The word “strategy” is used loosely. Before writing one, it helps to be exact about what it is.
+
+A useful definition comes from Richard Rumelt’s book *Good Strategy Bad Strategy*. A strategy has three parts.
+
+| Part | Question it answers | In the example |
+| --- | --- | --- |
+| **Diagnosis** | What is the situation, and what is the central difficulty? | “Six teams make technical choices separately. The result cannot meet what large customers require” |
+| **Guiding policy** | What overall approach do we take to that difficulty? What do we choose, and what do we give up? | “One mechanism for background work. Every record belongs to a company. Reliability before new components” |
+| **Coherent actions** | What do we actually do, in a way that fits together? | “Move all background work to one mechanism by the third quarter. Add the company to the 14 tables” |
+
+A **policy**, in this sense, is a standing decision: a rule that settles a whole class of future questions in advance.
+
+All three parts are needed. A diagnosis without a policy is only a complaint. A policy without a diagnosis is an opinion, and without actions it is no more than a wish. A list of actions without a policy has nothing that holds it together.
+
+Many documents called “strategy” are something else.
+
+| Often called strategy | What it really is | What is missing |
+| --- | --- | --- |
+| “We will build a world-class, scalable, reliable platform” | A wish | A diagnosis, and any choice |
+| “Our goals: 99.9% availability, faster releases” | Goals | How to reach them, and what to give up |
+| “In the first quarter we build X, in the second Y” | A plan or roadmap | Why these, and what guides the next decision |
+| “We use this language, this database, this cloud” | A list of technology | The problem that these choices solve |
+| “Our principles: simplicity, quality, ownership” | Values | Anything that could be disagreed with |
+
+A simple test separates a real guiding policy from a slogan: **could a sensible person choose the opposite?**
+
+| Statement | Could one choose the opposite? | Verdict |
+| --- | --- | --- |
+| “We value quality” | Nobody chooses “we value poor quality” | A slogan |
+| “We write reliable software” | No | A slogan |
+| “We run all background work on one mechanism, even where another would fit a team better” | Yes. Many good companies let teams choose | A real choice |
+| “We add features to the existing application. We do not create new services without approval” | Yes. Many companies prefer many small services | A real choice |
+
+A real choice has a cost that can be named. The third row costs each team some local fitness for the benefit of the whole. That cost shows that something was decided.
+
+It also helps to see the relation between strategy and neighboring ideas.
+
+| | Time span | Content |
+| --- | --- | --- |
+| **Vision** | Two to three years | A description of the state you want to reach |
+| **Strategy** | About a year, revised regularly | Diagnosis, guiding choices, actions |
+| **Roadmap or plan** | A quarter or two | Who does what by when |
+| **Design document** | One project | How one thing will be built |
+
+The strategy connects the vision to the plans. Without it, teams make plans that are individually sensible and lead in different directions, as in the first section.
+
+One further distinction matters to an engineer. A **business strategy** says how the company intends to win: which customers, with which product, against which competitors. A **technical strategy** says how the technology must develop for that to be possible. The technical strategy serves the business strategy. An engineering strategy that is elegant and unconnected to where the company is going is a hobby.
+
+Finally, a strategy is not long. Two to four pages are enough for a company of this size. Its value lies in the few decisions that it contains, and in the fact that everyone knows them.

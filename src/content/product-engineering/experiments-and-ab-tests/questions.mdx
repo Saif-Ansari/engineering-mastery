@@ -1,0 +1,55 @@
+Try each question before revealing the explanation.
+
+**1. The team releases the new invitation step to everyone, and the invitation rate rises from 40% to 47% the next month. Why is this weaker evidence than an A/B test with the same numbers?**
+
+<details>
+<summary>Answer</summary>
+
+In a before-and-after comparison, everything that changed in that month is mixed into the result: different advertising, a holiday, more large companies, a bug that was fixed. Any of these can move the rate by several points. In an A/B test, both groups live through the same month, and chance spreads every kind of user evenly across them. The only systematic difference is the version, so a difference beyond chance can be attributed to it.
+
+</details>
+
+**2. Why is the test assigned per trial workspace and not per user?**
+
+<details>
+<summary>Answer</summary>
+
+The metric counts trials, and a trial belongs to a workspace, so the unit of assignment should match. If users were assigned individually, two colleagues in one new company could see different invitation steps. They would influence each other, for example by sharing the link from the new version, and a single trial would contain both versions. You could no longer say which version that trial experienced.
+
+</details>
+
+**3. With a baseline of 40%, detecting a rise to 45% needs about 1,534 trials per group, and detecting a rise to 55% needs about 173. What does this mean for a product with 150 trials a month?**
+
+<details>
+<summary>Answer</summary>
+
+Small effects are out of reach. A five-point test would need about 3,000 trials, or 20 months, in which the product and the market change. A fifteen-point test needs about 10 weeks. So this company should use A/B tests only for bold changes that might have a large effect, on a metric that is frequent and close to the change. For small improvements it needs other methods or must accept a decision without a test.
+
+</details>
+
+**4. On day 31 the dashboard shows p = 0.04 and Lena asks to stop. What do you tell her, and what would be a legitimate reason to stop early?**
+
+<details>
+<summary>Answer</summary>
+
+The 0.05 level promises a false winner only once in twenty tests if you look once, at the planned size. If you look every day and stop at the first crossing, the simulation shows a false winner in more than a quarter of tests where the versions are identical. Early effects are also overstated. So the test runs to 173 per group. A legitimate reason to stop early is clear harm on a guardrail, with a limit that was set in advance, or a broken test, such as a badly unequal split.
+
+</details>
+
+**5. Paying customers were 12.2% in A and 17.0% in B, with p = 0.21 and an interval from −2.7 to +12.2 points. Which of these statements is correct? (a) “B increased paying customers by 40%.” (b) “B has no effect on paying customers.” (c) “Paying customers were higher in B, and this test cannot show whether that is real.”**
+
+<details>
+<summary>Answer</summary>
+
+(c). The interval includes zero, and chance alone produces a difference like this about once in five tests, so (a) claims more than the data shows. But the interval also includes large positive values, and the test was known in advance to be too small for this question, so (b) is equally unsupported. The absence of significance in a small test is not evidence of no effect.
+
+</details>
+
+**6. Give two situations in which you would not run an A/B test even if you had enough users.**
+
+<details>
+<summary>Answer</summary>
+
+When the change is a clear fix, such as a bug that loses data or a security problem: nobody needs evidence, and half the users should not keep the broken version. When no result would change the decision, for example because a legal requirement or a company commitment means the change is released in any case. Other valid answers: when one version is designed to work against users, or when different prices would be shown to customers in a way that is unfair or not permitted.
+
+</details>

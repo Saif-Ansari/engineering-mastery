@@ -1,0 +1,57 @@
+Some functions are needed only at certain moments. When they are needed, they can stop a release. Legal, security, finance and the data team are the usual ones. Engineers tend to meet them late, under time pressure, as an obstacle. Almost all of that friction comes from timing.
+
+**Legal.**
+
+| When to involve them | What they need to know |
+| --- | --- |
+| Customer data goes to another company | Which data, to whom, where it is stored |
+| A new kind of personal data is collected | What, why, and for how long it is kept |
+| You use software or data made by others | Under which license |
+| Something changes in what customers were promised | Which contracts mention it |
+| A feature for a regulated industry | Which rules apply |
+
+The Hourline connection sends users’ names and task titles to another company. A customer asked whether that was allowed under their contract, and nobody could answer. If legal had been asked in the first week, there would have been an answer and, if needed, a setting to switch the connection off.
+
+**Security.**
+
+| When to involve them | What they need |
+| --- | --- |
+| A new way to log in, or new access rights | The design, before it is built |
+| A new outside service that receives data | What the service is and what it gets |
+| Anything that handles passwords, keys or payment data | Details of storage and access |
+| A new way for data to leave the product: exports, links, connections | Who can use it and how it is limited |
+
+An earlier lesson in this subject showed a security review that required links to expire after 30 days. That added three days in week 2. Found in the last week, it would have delayed the release.
+
+**Finance.**
+
+| When to involve them | What they need |
+| --- | --- |
+| A new paid service or a higher plan | Amount, per month or per use, and the reason |
+| Cloud costs that will rise noticeably | A forecast, even a rough one |
+| A feature that changes how customers are charged | How, and from when |
+
+Finance rarely objects to a cost that is announced with a reason. What they object to is an invoice that nobody planned for. A message of three lines before you sign up for a service is enough.
+
+**Data or analytics.**
+
+| When to involve them | What they need |
+| --- | --- |
+| A new feature whose success should be measured | Which events are recorded, and how they are named |
+| A change to data that their reports use | Notice before the change |
+
+If engineers rename a field that feeds the company’s revenue dashboard, the dashboard is silently wrong for weeks. One message beforehand prevents it.
+
+For all four, the same principles hold.
+
+**Ask early, with a specific question.** The first week of a project is the right time. “Could you look at this one page and tell me whether you see a problem?” takes them twenty minutes. The same question on the day before the release forces them to say no.
+
+**Ask how long they need.** Each of these functions has many requests and few people. A security review may need two weeks. A contract change may need four. Put that into the plan as a dependency, as the lesson on leading projects described.
+
+**Ask what they need to say yes.** “No” from legal or security is often the start of a conversation. “What would have to be different for this to be acceptable?” usually has an answer: a setting, a shorter storage period, an extra confirmation by the customer.
+
+**Give them the facts they ask for, completely.** These functions carry the blame when something goes wrong. If they sense that information is being held back to get a quick approval, they become stricter, with everyone, for a long time.
+
+**Treat their concerns as real.** A leak of customer data or a breach of contract can cost a company far more than a late feature. The engineer who says “thank you, we had not thought of that” after a security review has understood what the review is for.
+
+Experienced engineers keep a short personal list of these contacts: one name in legal, one in security, one in finance. They talk to them occasionally when nothing is urgent. When something is urgent, a person who already knows you answers faster and assumes good intent.

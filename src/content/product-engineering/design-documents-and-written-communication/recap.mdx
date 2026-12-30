@@ -1,0 +1,13 @@
+An interviewer may ask: **“How do you use writing in your work as a senior engineer?”**
+
+“For any work that takes more than about a week or touches more than one team, I write a design document before building. Writing forces me to think the idea through, it reaches people who were not in the room, and it keeps the reasons for later. I start by listing the readers and how much time each has, because most read only the first paragraph. So I put the conclusion first: the problem with its size, the proposal, the cost, the main limit and what is not included. Then the background with one concrete example, goals that can be checked and non-goals that exclude what people might assume. The proposal describes behavior and follows one example step by step. I always include the alternatives I considered, described fairly, with the weakness of my own choice, and a short part on risks, rollout, how to undo it and open questions. I write short sentences with numbers and names. For review, I choose three to six people, ask each a specific question, set a deadline, answer every comment and record the decision. The same rule applies to short messages: the first line must carry the most important thing.”
+
+A short example makes the answer stronger:
+
+“For example, we had a problem where two people editing the same text overwrote each other silently, about 170 times a month. The first attempt was explained in a meeting, and three people built three different things. I then wrote a three-page document. It proposed that the server refuses a save when the text has changed, and it explained why we rejected locking and why real-time editing was too large. The non-goals said clearly that phones on old releases were not yet protected, so customer success gave the customer the correct message. The review took three days, and the work took two weeks without rework.”
+
+Two follow-up questions are common.
+
+**“What do you do when reviewers disagree and the review does not end?”** “I bring the people who disagree into a short call with the decision in front of them. If they still disagree, the person who owns the decision decides, usually the author with the engineering manager. I write the decision and the reason into the document. People accept a decision more easily when they were heard and can read why.”
+
+**“How do you write a status update for a busy manager?”** “The first line says on track, at risk or late. Then what is done, what is next, the main risk and what I need. If something is at risk, I say it early, because then others can still help.”

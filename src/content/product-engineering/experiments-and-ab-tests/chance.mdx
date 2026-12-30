@@ -1,0 +1,32 @@
+Suppose you split new trials into two groups and show both groups exactly the same version. Will both groups have the same invitation rate? No. One group will, by chance, contain a few more users who like to invite colleagues.
+
+How large can this chance difference be? You can find out without any theory, by simulating it. A program creates two groups of 170 imaginary trials. In both groups, each trial invites a colleague with a probability of exactly 40%. The program notes the difference between the two groups and repeats this 20,000 times.
+
+| Difference between two identical groups of 170 | How often it happened |
+| --- | --- |
+| 5 percentage points or more, for example 38% against 43% | In 35% of runs |
+| 10 percentage points or more, for example 35% against 45% | In 7% of runs |
+
+Read the first row again. Two groups that are treated identically differ by five points or more in about one run of three. If you ran a real test with 170 trials per group and saw 40% against 45%, you would have learned almost nothing. Chance alone produces that regularly.
+
+This is the central fact behind all the statistics of A/B testing. Every result contains random variation, often called **noise**. A difference between A and B means something only if it is larger than the noise that groups of this size produce.
+
+Two standard terms express this.
+
+**The p-value.** It answers one question: if there were truly no difference between A and B, how often would chance alone produce a difference at least as large as the one observed? A p-value of 0.03 means that chance alone would do it in 3% of such tests.
+
+**Statistically significant.** By a widespread convention, a result is called significant when its p-value is below 0.05. In words: chance alone would produce such a difference in fewer than 1 of 20 tests.
+
+The simulation shows what this convention means in practice. Of the 20,000 runs with two identical groups, 5.3% produced a “significant” difference. That is the rule working as designed. If you accept results at the 0.05 level, about 1 in 20 tests of changes that do nothing will still look like a win.
+
+Three warnings about the p-value, because it is misread more often than it is read correctly.
+
+| It does not mean | What is true |
+| --- | --- |
+| “There is a 97% probability that B is better” | It only says how surprising the data would be if there were no difference |
+| “The effect is large” | A tiny effect can have a very small p-value if the groups are huge |
+| “Not significant, so there is no effect” | It may only mean that the test was too small to see it |
+
+**The confidence interval** is often more useful than the p-value. It is a range around the measured difference that would contain the true difference in most repetitions of the test. A 95% interval is the usual choice. “B is higher by 15 points, with an interval from 5 to 26 points” tells you both that the effect is very likely real and that its size is still uncertain.
+
+Noise shrinks as groups grow. With 170 trials per group, a five-point difference is ordinary noise. With 1,500 per group, it is a clear signal. The next section turns this into the practical question: how many do we need?

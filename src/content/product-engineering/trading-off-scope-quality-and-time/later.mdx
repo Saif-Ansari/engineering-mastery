@@ -1,0 +1,30 @@
+One more question sharpens every trade: if we leave this out or do it simply now, how expensive is it to do properly later?
+
+Some things cost the same later as now. Others become many times more expensive once customers depend on them. Shortcuts of the first kind are cheap loans. Shortcuts of the second kind are traps.
+
+| Cheap to improve later | Expensive to change later |
+| --- | --- |
+| Layout, wording, colors | The structure of stored data |
+| A missing setting | The meaning of data that customers already entered |
+| Speed, in most cases | The format other companies’ programs use to talk to yours |
+| Support for a second time tool | A promise made on a stage or in a contract |
+| Automatic renewal in place of a manual step | A security design |
+| More capacity, if the design allows it | A user habit you have taught thousands of people |
+
+The left side shares one property: the change stays inside your product, and nobody has built on the old behavior. The right side is expensive because other things now rest on it: stored data, other people’s software, or people’s expectations.
+
+Apply this to the connection.
+
+**How hours are stored is expensive to change.** Mei proposes the quickest design: store only the total hours per task. Arun objects. Customers will soon ask for hours per person and per day, for their invoices. If only totals are stored, that detail is gone for every hour recorded until then, and it can never be recovered. Storing each timer entry with person, start and end costs one extra day now. This shortcut is rejected.
+
+**Support for Clockhand is cheap to add later**, on one condition. The code must not assume in a hundred places that the time tool is always Hourline. Arun spends half a day putting the Hourline-specific parts behind one clear boundary. Clockhand can be added later without rewriting the rest.
+
+**Manual reconnection every 30 days is cheap to replace.** It affects only one small part, and users will be glad when it disappears.
+
+This gives a simple rule for a fixed date:
+
+> Take shortcuts where the repair is cheap. Spend your limited time where a wrong choice would be locked in.
+
+It also shows where a senior engineer’s experience pays off. Seeing which decisions will be expensive to reverse is hard for someone who has not lived through such a reversal. If you are unsure, ask: “Who or what will depend on this in six months?” If the answer is stored data, other systems or many customers, slow down. If the answer is only your own code, go ahead.
+
+Two half-days and one full day of careful work on the expensive decisions are a small price inside a four-week effort. They are also the part that nobody outside the team will ever notice, which is why it has to be defended by the engineers themselves.

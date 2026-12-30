@@ -1,0 +1,55 @@
+Try each question before revealing the explanation.
+
+**1. At 09:15, three engineers are investigating a customer report separately, and one suggests restarting a server. What is missing, and what is the first message you would write?**
+
+<details>
+<summary>Answer</summary>
+
+Nobody is coordinating, nobody has answered customer success, the facts are not collected, and a change is about to be made on a guess. The first message: “I am taking the lead. Treating this as an incident. Everyone who is investigating, say in this thread what you are looking at. Do not change or restart anything without saying so here first.” Then establish what is known and unknown, check whether data is affected, and give customer success a truthful statement with a time for the next update.
+
+</details>
+
+**2. One customer reports that they can see another company’s tasks. Everything else works normally. Which severity is it, and why?**
+
+<details>
+<summary>Answer</summary>
+
+Critical, the highest level, although only one customer has reported it and nothing is unavailable. Data exposed to the wrong people outweighs unavailability: it can end contracts and may carry legal duties to inform customers within a deadline. Legal and security are informed within minutes. Severity follows the effect on customers, and any loss, corruption or exposure of data raises it to the top.
+
+</details>
+
+**3. Why should the incident lead not investigate the fault personally, even when they know the system best?**
+
+<details>
+<summary>Answer</summary>
+
+Because the lead’s work is a different job: keeping the overall picture, deciding between options, giving each person one task, noticing what is not being done, and shielding the responders. A lead who goes deep into one hypothesis stops doing all of that within minutes, and the investigations run unconnected again. If the lead’s knowledge is needed for the repair, the lead role should be handed to someone else explicitly.
+
+</details>
+
+**4. Write the first message to an affected customer when the cause is unknown and tasks are confirmed to be intact.**
+
+<details>
+<summary>Answer</summary>
+
+For example: “We are investigating a problem that makes task lists appear empty for some customers. Your tasks are not lost. They are stored safely and will reappear. Our engineers are working on this as the top priority. Next update by 09:45.” It says that you know, what is affected in the customer’s words, that data is safe, what you are doing and when they will hear again. It names no cause and promises no repair time, since neither is known.
+
+</details>
+
+**5. A review concludes: “Cause: human error. The engineer did not test custom roles. Action: engineers reminded to test more carefully.” What is wrong, and what would a better review find?**
+
+<details>
+<summary>Answer</summary>
+
+It stops at a person and produces no change, so the next engineer with the same test data will do the same. A better review asks how it made sense at the time and follows the fault through each barrier. The test data had no custom roles, no test created one, the review showed only changed lines, the release went to everyone at once, and a successful request with an empty result raised no alert. Each of these is something that can be changed.
+
+</details>
+
+**6. The incident lasted 71 minutes: 37 until the company knew, 5 until someone led, 14 to find the likely cause, 5 to decide and 10 to roll back. Where would you invest first, and why?**
+
+<details>
+<summary>Answer</summary>
+
+In detection. More than half of the duration passed before anyone at the company knew, and the company learned it from a customer. An alert for lists that are unexpectedly empty would have reduced 37 minutes to a few. The rollback was already the strongest part and should be kept as it is. Without breaking the duration into phases, a team might spend effort on a faster rollback and leave the largest part untouched.
+
+</details>

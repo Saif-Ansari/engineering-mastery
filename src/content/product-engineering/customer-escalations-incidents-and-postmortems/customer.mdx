@@ -1,0 +1,68 @@
+While engineers search, customers wait. What they hear in that time shapes how they will remember the incident. A customer can forgive a fault. They forgive it much less readily when they do not know what is happening.
+
+Consider the position of Northwind’s head of operations. Nine hundred people cannot see their work. His own management is asking him what is wrong. He needs something that he can tell them. If he hears nothing from you, he has nothing to say, and he looks helpless inside his own company. Your silence becomes his problem.
+
+**What a customer needs to hear.**
+
+| Need | Example |
+| --- | --- |
+| That you know | “We have confirmed a problem” |
+| What is affected, in their terms | “Task lists appear empty” |
+| Whether their data is safe | “Your tasks are not lost. They are stored safely” |
+| What you are doing | “Our engineers are working on it as the top priority” |
+| What they can do meanwhile | “Tasks can still be reached through search” (if true) |
+| When they will hear from you next | “Next update by 09:45” |
+
+Here are the three messages of the Monday incident.
+
+```text
+09:25  We are investigating a problem that makes task lists
+       appear empty for some customers. Your tasks are not
+       lost. They are stored safely and will reappear. Our
+       engineers are working on this as the top priority.
+       Next update by 09:45.
+
+09:45  Update: we have identified a likely cause, a change
+       that we released this morning, and we are reversing it
+       now. We expect task lists to return within about
+       10 minutes. Next update by 10:00.
+
+09:52  Resolved: task lists are working again for all
+       customers. The problem lasted from 08:35 to 09:46. No
+       data was lost or changed. We are sorry for the
+       disruption to the start of your week. We will send a
+       full account of what happened and what we are changing
+       by Wednesday.
+```
+
+Several rules are visible in these messages.
+
+**Tell the truth, including what you do not know.** The first message does not name a cause, because none was known. It says what was certain.
+
+**Say when the next update comes, and keep to it.** This is the most valuable sentence in each message. It lets the customer stop checking and tell their own people when they will know more. If nothing new is known at the promised time, send an update anyway: “We are still working on it. No new information yet. Next update by 10:15.” A missed update costs more trust than the outage itself.
+
+**Do not promise a time of repair that you cannot be sure of.** “Fixed in ten minutes” that turns into forty is a second failure. “We expect, within about ten minutes” is honest. Before 09:36, no estimate was possible, and none was given.
+
+**Use the customer’s words.** “Task lists appear empty”. The customer’s message does not mention a fault in permission filtering for custom roles.
+
+**Do not speculate.** A guess that is passed to a customer becomes, in their company, a fact. If it then proves wrong, you have to correct it publicly.
+
+**Do not blame.** Not a colleague, not another team, not a supplier, and never the customer. “A change that we released” is the right subject: we.
+
+**Apologize plainly, once.** “We are sorry for the disruption to the start of your week” is specific and sincere. Avoid the formula “we apologize for any inconvenience this may have caused”, which sounds as if you doubted that there was any.
+
+**Do not minimize.** “A small number of customers experienced a brief issue” will be read by a person whose 900 colleagues could not work for an hour.
+
+**Who speaks to the customer?**
+
+Normally, customer success or support. They know the customer, and the engineers are occupied. The engineer’s part is to give them accurate words quickly. That is why communication has its own role in an incident. The lead and the communication lead agree on each message in a minute.
+
+For the largest customers, a personal call accompanies the written update. Priya calls Northwind at 09:45, as promised, and again at 09:52.
+
+Sometimes a customer asks to speak to an engineer directly. This can help, particularly after the incident, when a calm and competent explanation rebuilds confidence. During the incident, it usually takes a responder away from the repair. If it is necessary, send someone who is not repairing.
+
+**Where to publish.**
+
+Many companies keep a public **status page**, a web page that shows whether the service is working and lists current incidents. Posting there means that every affected customer finds the information without writing to support, which also protects the support team from hundreds of identical questions. Whether to post an incident that affects 6% of customers publicly, or to write to the affected customers directly, is a decision for the company. Either way, every affected customer must be told and not only those who complained.
+
+That last point is often missed. Twenty-three workspaces were affected. Three reported it. The other twenty also saw empty lists on Monday morning and drew their own conclusions. They should hear from you.

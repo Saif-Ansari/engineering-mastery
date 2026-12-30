@@ -1,0 +1,59 @@
+A strategy is written about the future, and the future is uncertain. You do not know whether large customers will arrive as quickly as sales expects, whether mechanism A can handle five times the load, or whether a competitor will change the market. Waiting for certainty is not possible. Several habits help to decide well without it.
+
+**1. Separate decisions that can be undone from those that cannot.**
+
+| | Example | How to decide |
+| --- | --- | --- |
+| **Easy to undo** | Which library formats dates. The layout of a dashboard | Quickly. Let the team decide. Correct later if needed |
+| **Hard to undo** | How data is divided between regions. The format of the public API. Which database holds customer data | Slowly and carefully. Write it down. Seek objections |
+
+Most decisions are of the first kind and are treated with too much ceremony. A few are of the second kind and are sometimes made in an afternoon. A strategy should concentrate its care on the second kind.
+
+In the example, the way data is assigned to a region is hard to undo. Once European customers’ data sits in a European location under contract, changing the scheme means moving every customer. That decision deserves weeks. Which of two similar libraries the write layer uses deserves an hour.
+
+**2. Keep options open where it is cheap.**
+
+Sometimes a small extra effort today avoids a large one later.
+
+| Decision | Cheap way to keep the option |
+| --- | --- |
+| Two regions now. Perhaps more later | Store the region as a field with each company, not as a fixed rule in the code |
+| Mechanism A might not handle the load | Put all job submission behind one small interface, so that the mechanism underneath could be replaced |
+
+An **interface** here is the fixed set of functions through which other code uses a component, so that the inside can change without affecting the callers.
+
+The word “cheap” is essential. Engineers are inclined to build flexibility for every imaginable future, and that flexibility is itself complexity. Keep an option open when the cost is small and the uncertainty is real. Otherwise build for what is known.
+
+**3. Find the assumption that matters most, and test it early.**
+
+Every strategy rests on assumptions. List them, and ask which one would be most damaging if it were false.
+
+| Assumption | If false | How to test, and when |
+| --- | --- | --- |
+| Mechanism A can carry all background work at five times the volume | Choice 1 fails | A load test with five times today’s jobs, in the first month |
+| The 14 tables can receive a company ID without long downtime | The schedule doubles | Try it on the smallest of the 14 first |
+| Large customers will buy once the four requirements are met | The whole direction is doubtful | Not ours to test. Ask sales how many have committed in writing |
+
+The first test costs a week. If it fails, you learn it in the first month, when changing the strategy costs little. Finding it out in the third quarter, with two teams already moved, would be expensive. This is the same principle that an earlier lesson applied to projects: do the riskiest part first.
+
+**4. State your confidence.**
+
+Not everything in a strategy is equally certain, and readers cannot tell unless you say so.
+
+> “We are confident about choices 1 and 4. They rest on a year of incident data. Choice 2 is the right direction, and its schedule is uncertain until we have converted the first tables. The estimate of five times the data volume comes from sales and could be off by a factor of two in either direction.”
+
+A statement like this increases trust. A strategy that presents everything as certain loses all credibility when the first item turns out differently.
+
+**5. Decide in advance what would change your mind.**
+
+> “We will reconsider choice 1 if the load test shows that A cannot handle three times today’s volume, or if moving the jobs from B takes more than twice the estimate.”
+
+Writing this down protects against two opposite errors. One is giving up a sound strategy at the first difficulty. The other is holding on to a failing one because much has been invested.
+
+**6. Accept that deciding is better than waiting.**
+
+An imperfect direction that everyone follows usually beats a perfect one that arrives a year late, and it certainly beats six teams each pursuing their own. If you have most of the information you could reasonably get, and the decision can be corrected, decide.
+
+The opposite failure also exists: a strategy that is never revised, because its authors confuse consistency with being right. A later section describes how to review it.
+
+A final point concerns your own position. A staff engineer who proposes a direction is staking some reputation on it. That can make it tempting to weaken every statement until the strategy says nothing. The honest way is different: state clearly what you recommend, how sure you are, what you have tested and what would make you change. If part of it turns out to be wrong, say so early and correct it. People do not lose trust in someone whose forecast was wrong. They lose it when the error was hidden.

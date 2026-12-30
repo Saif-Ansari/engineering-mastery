@@ -1,0 +1,58 @@
+Design documents look similar across companies, because the same questions always need answers. The names of the sections vary. Some companies call the document an **RFC**, a request for comments. The content is nearly the same everywhere.
+
+```text
+Title
+Author, date, status (draft / in review / accepted / replaced)
+Asking for: who must agree, by when
+
+1. Summary
+   Five sentences. Problem, proposal, cost, main risk, what is not covered.
+
+2. Background and problem
+   What happens today, who is affected, how often, with numbers.
+
+3. Goals and non-goals
+   What this work must achieve. What it deliberately leaves out.
+
+4. Proposal
+   What will be built and how it behaves, with one example followed step by step.
+
+5. Alternatives considered
+   Other ways to solve it, and why they were not chosen.
+
+6. Risks
+   What can go wrong, and what we do about each.
+
+7. Rollout
+   How it reaches customers, how we measure it, how we undo it.
+
+8. Open questions
+   What is not decided yet, and who will decide it.
+```
+
+Each section answers a question that some reader will ask.
+
+| Section | The reader’s question |
+| --- | --- |
+| Summary | What is this, in one minute? |
+| Background and problem | Why are we doing anything? |
+| Goals and non-goals | What will be true afterward, and what will not? |
+| Proposal | What exactly will you build? |
+| Alternatives | Why not the other way I am thinking of? |
+| Risks | What could go wrong? |
+| Rollout | How do customers get it safely? |
+| Open questions | What do you still need from me? |
+
+Three properties of this structure are worth noticing.
+
+**The problem comes before the solution.** Readers who do not agree on the problem will never agree on the solution. If section 2 is wrong, nothing after it matters, and it is better to learn that on page one.
+
+**The order goes from what everyone needs to what few need.** A manager can stop after section 3 with a correct picture. The builder reads all eight.
+
+**The status line matters.** A document without a status is dangerous a year later. A reader cannot tell whether it describes what was built, a proposal that was rejected, or an idea that was dropped. Update the status when the decision is made, and write “replaced by” with a link when a newer document takes over.
+
+You do not need every section every time. A small design may put risks and rollout into one paragraph. But do not leave out goals and non-goals or the alternatives. Those two are the sections where misunderstandings are found.
+
+How long should it be? For work of a few weeks, two to four pages. If you need more, the work probably contains two designs, or the detail belongs in an appendix.
+
+The next five sections fill in this skeleton for the lost edits.

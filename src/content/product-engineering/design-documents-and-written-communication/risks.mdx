@@ -1,0 +1,41 @@
+The last three sections are short. They show that you have thought about what happens when the design meets real use.
+
+**Risks.** For each risk, say how likely it is, what it would cause, and what you will do about it. A table keeps it compact.
+
+| Risk | How likely | Effect | What we do |
+| --- | --- | --- | --- |
+| Users on older mobile releases still overwrite text | Certain, until they update | Silent loss continues for those saves | The server counts saves without a version. From release 4.2 the app sends one. After 8 weeks we decide whether to require an update |
+| Users do not understand the conflict screen | Medium | They pick “keep mine” and overwrite on purpose, or they give up | Test the screen with five people before release. Count which choice is made |
+| Conflicts are more frequent than measured | Low | Users are interrupted often | The count per workspace shows it in the first week. If it is high, we look at alternative C for those customers |
+| The user closes the browser on the conflict screen | Medium | Their text is lost | The web app keeps unsaved text in the browser and offers it again when the task is opened |
+
+A risk section is not a list of everything that could ever go wrong. Choose the three to five that matter, and give each one a response. A risk with no response is only a worry. If you have no answer yet, say so and move it to the open questions.
+
+**Rollout.** Say how the change reaches customers and how it can be undone.
+
+> **Rollout**
+>
+> 1. Week 1: the database gets version numbers. The server accepts saves with and without a version. No visible change.
+> 2. Week 2: the web app sends versions and shows the conflict screen, behind a switch that is on for our own company only.
+> 3. Week 3: switched on for Vesta and four other workspaces with frequent conflicts. We watch the count of refused saves and the choices users make.
+> 4. Week 4: switched on for everyone. Mobile release 4.2 goes out.
+>
+> **Undo:** turning the switch off returns the web app to the old behavior within a minute. Version numbers stay in the database and cause no harm.
+>
+> **Success:** silent overwrites from the web app fall to zero. Fewer than 1 in 10 refused saves end with a message to support.
+
+The “undo” line is the one reviewers look for. A change that can be switched off in a minute can be approved more easily than one that cannot.
+
+**Open questions.** List what is not decided, and name who will decide and by when.
+
+| Question | Who decides | By |
+| --- | --- | --- |
+| After 8 weeks, do we force older mobile apps to update? | Lena and Tomas | When the 8 weeks end |
+| Should task titles get the same protection? | Lena | After 4 weeks of data |
+| Where does the conflict screen appear on a small phone? | Arun, with the designer | Thursday |
+
+Open questions are not a weakness of the document. They are the places where you need the reviewers most. A document that has no open questions usually has them hidden.
+
+This section also gives Priya what she needs. From week 3, Vesta is protected in the web app. Until mobile release 4.2 is installed, edits from phones are not. She can tell the customer exactly that.
+
+The full document is now about three pages: summary, problem, goals, proposal with one example, four alternatives, four risks, a rollout in four steps and three open questions.

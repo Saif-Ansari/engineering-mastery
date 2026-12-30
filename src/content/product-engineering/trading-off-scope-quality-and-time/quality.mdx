@@ -1,0 +1,26 @@
+People say “we may have to accept lower quality” as if quality were one dial. It is not. Quality is a group of different properties. Some can be reduced with little harm. Others cannot be reduced at all without hurting customers. You can only trade wisely if you take them apart.
+
+| Property | Question | Example for the Hourline connection |
+| --- | --- | --- |
+| **Correctness** | Does it do the right thing? | A timer of 2 hours appears as 2 hours, on the right task |
+| **Data safety** | Can data be lost or damaged? | Recorded hours never disappear |
+| **Security and privacy** | Can the wrong person see or do something? | One customer’s hours are never visible to another |
+| **Reliability** | Does it keep working? | It works when Hourline is slow or briefly unavailable |
+| **Performance** | Is it fast enough? | Starting a timer takes under a second |
+| **Capacity** | Does it work at large size? | A workspace with 800 people stays within Hourline’s request limit |
+| **Completeness of cases** | Are rare situations handled? | A task is deleted while its timer runs |
+| **Ease of use and polish** | Is it pleasant and clear? | Clear wording, a smooth layout, helpful messages |
+| **Internal quality** | Is the code easy to change? | Clean structure, tests, no duplicated logic |
+| **Operability** | Can the team see and fix problems? | Logs, alerts, a way to turn the feature off |
+
+A **workspace** is one company’s private area in the app.
+
+Two things follow from this table.
+
+**The properties differ in who notices and when.** A user sees polish in the first minute. A user meets a missing rare case in the third week. Nobody outside the team ever sees internal quality directly. They only feel that later changes take longer and break more often.
+
+**The properties differ in what failure costs.** A rough layout costs a little goodwill. A wrong number of hours leads to a wrong invoice, an argument between the customer and their client, and possibly a cancelled contract.
+
+A common belief is that low internal quality makes a team faster. It does, for a very short time. Untested and tangled code starts to slow the team down within weeks, because each change breaks something else and each bug takes longer to find. Over the life of a product, good internal quality is the faster way. A shortcut in the code can still be a sensible choice for a fixed date, but it is a loan that has to be repaid soon.
+
+The next two sections sort the table into two groups: what you protect in every case, and what you may reduce on purpose.

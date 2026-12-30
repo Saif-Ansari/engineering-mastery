@@ -1,0 +1,37 @@
+Engineers often describe their work by what they will do to the code. People outside engineering decide by what will change for customers and for the company. If you want your proposals to be chosen, describe them in the second way.
+
+| Engineering description | Business description |
+| --- | --- |
+| “Refactor the billing module.” | “Invoice errors cause about 40 support requests and 3 refunds per month. This work removes the three most common causes.” |
+| “Migrate to the new queue system.” | “Notifications are delayed by up to 20 minutes at busy times. Two large customers have complained. After this, delays stay under 1 minute.” |
+| “Add integration tests for the import.” | “The last three releases each broke the import for some customers. Each time cost us about two days of urgent fixes. These tests catch that before release.” |
+| “Reduce the size of the JavaScript files.” | “The first page of the trial takes 6 seconds on a phone. A third of trial sign-ups come from phones.” |
+
+Each sentence in the right column has the same three parts.
+
+1. **Who is affected**, and how many.
+2. **What it costs today**, in time, money, customers or risk.
+3. **What will be different** after the work.
+
+Not every piece of work produces revenue. Much valuable engineering work reduces **risk**: the chance that something bad happens. You can still give it a size. Multiply how likely the event is by what it would cost.
+
+```text
+Event            The database fails and the last backup cannot be restored
+Chance           Perhaps 5% in a year
+Cost if it happens
+                 Most customers lose data. Many leave. Assume 30% of revenue lost:
+                 720,000 dollars per year, plus the damage to the company's name
+Expected cost    5% × 720,000 = 36,000 dollars per year
+
+Work             Test the restore every month. 1 engineer-week to set up = 3,000 dollars
+```
+
+The result of probability times cost is called the **expected cost**. It is a rough guide. Nobody knows whether the chance is 5% or 2%. But even at 1%, the expected cost is higher than the cost of the work, and the comparison is now visible to a person who cannot judge the technical details.
+
+Two rules keep this honest.
+
+**Do not invent precision.** “About 40 support requests per month” from the support system is a fact. “This will increase revenue by 8.3%” is a guess that looks like a fact. Say “I estimate”, give a range, and say where the numbers come from.
+
+**Do not force a number onto everything.** Some work is simply necessary, such as a security update or a legal requirement. Say that plainly. A made-up revenue number for a security fix makes people trust your other numbers less.
+
+Speaking in business terms does not mean giving up engineering judgment. Your judgment is what tells the business which technical work has these effects. Without the translation, that judgment cannot influence the decision.

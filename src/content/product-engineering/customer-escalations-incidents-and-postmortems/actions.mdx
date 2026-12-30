@@ -1,0 +1,89 @@
+A review that produces understanding and no change has done only part of its work. The usual pattern is this. The meeting generates fifteen ideas, they are written at the end of the document, everyone feels that a great deal was learned, and three months later two have been done. Then a similar incident occurs.
+
+Getting follow-up actions done is a matter of choosing few, making them concrete, and tracking them.
+
+**Start from the contributing factors.**
+
+For each factor, ask what would have prevented the incident, detected it sooner, or reduced its effect.
+
+| Contributing factor | Possible action | Kind |
+| --- | --- | --- |
+| Test data has no custom roles | Add custom roles to the shared test data | Prevent |
+| Nothing prompts extending test data for new features | Add a question to the feature checklist | Prevent |
+| Review does not show effects on unchanged code | A test that runs each permission change against all role types | Prevent |
+| Release went to everyone at once | Release permission changes to a small group first | Reduce the effect |
+| No alert for unexpectedly empty lists | Add that alert | Detect |
+| “What changed?” took 14 minutes | Show recent releases on the incident dashboard | Respond faster |
+
+**Prefer actions that change the system over actions that ask people to try harder.**
+
+| Weak | Strong |
+| --- | --- |
+| “Engineers should test custom roles” | “The automated tests fail if a permission change is not tested with every role type” |
+| “Reviewers should look more carefully” | “The review tool lists which role types a change affects” |
+| “Remember to check the dashboards after a release” | “An alert fires when empty lists rise after a release” |
+| “Be more careful with permission code” | “Permission changes are released to 5% of workspaces first” |
+
+The left column depends on every person remembering, every time, including on a Friday afternoon. It will fail. The right column works when people are tired, new or distracted. A sound rule: an action that begins with “remember to”, “be careful” or “make sure” is not yet an action.
+
+**Choose few.**
+
+From the six candidates, select those with the best ratio of benefit to effort.
+
+| Action | Effort | Benefit | Decision |
+| --- | --- | --- | --- |
+| Custom roles in test data | 1 day | Would have prevented this incident | Do now |
+| Alert for empty lists | 3 days | Would have cut 37 minutes to a few | Do now |
+| Gradual release for permission changes | 2 weeks | Limits any future fault of this kind to 5% | Do this month |
+| Test every permission change against all role types | 1 week | Catches the dangerous opposite case, exposure | Do this month |
+| Recent releases on the dashboard | 2 days | Saves perhaps 10 minutes per incident | Next quarter |
+| Checklist question for test data | 1 hour | Small, relies on memory | Do, as a minor item |
+
+Four actions will be done within a month. That is a realistic number. A review with fifteen actions usually completes none of them properly.
+
+**Make each action concrete.**
+
+```text
+Action    Alert when task lists return empty for a workspace
+          that has tasks.
+Owner     Tomas
+Due       Friday of next week
+Done when The alert fires in a test where we deliberately
+          break the filter on the test system.
+Tracked   In the team's normal task board, marked "incident".
+```
+
+Each element counts. **One named owner**, not a team: a task owned by everyone is done by no one. **A date.** **A statement of what “done” means**, preferably something that can be demonstrated. And **the normal task board**: actions that live only in the review document are forgotten, because nobody plans their week from review documents.
+
+**Give the actions room.**
+
+Follow-up work competes with features. If it has to be argued for item by item, it loses. Two arrangements help.
+
+- **Agree in advance** that actions from incidents of level 1 and 2 are planned in the next two weeks, ahead of feature work. A product manager finds this easier to accept as a standing rule than as a negotiation after each incident.
+- **Use the customer report.** Three of these actions were promised to customers in writing, with dates. That is a commitment by the company, and Lena, the product manager, can see why it comes first.
+
+**Check that they were done.**
+
+The lead of the review, or the engineering manager, looks at the open actions every week until they are closed. Many teams also review all incident actions once a month. An action that has been open for three months should be either done or deliberately cancelled, with a reason. A silent backlog of old actions teaches the team that reviews have no consequences.
+
+**Verify that they work.**
+
+An alert that was added and never tested may not fire. Break the system deliberately on a test system and see whether the new protection reacts. This is the “done when” line above.
+
+**Look across incidents.**
+
+Once a quarter, read all the reviews together. Single reviews repair single causes. Patterns appear only in the collection.
+
+| Pattern across reviews | What it suggests |
+| --- | --- |
+| Four of seven incidents were first reported by a customer | Detection is the weak point of the whole system |
+| Three involved test data that did not match production | The test data needs an owner |
+| Two were prolonged because nobody took the lead for ten minutes | Train more people to lead |
+
+These patterns are the material from which a technical strategy is built, as the previous lesson described.
+
+**Tell the customer when the actions are done.**
+
+When the promised actions are complete, tell the affected customers: “The three changes that we described are now in place.” The customer was given an explanation on Wednesday. This message gives them evidence.
+
+For an incident review, success means that this incident, and others of its kind, become less likely or shorter. A well-written document does not show that. Six months later, a permission change contains a fault again. It reaches 5% of workspaces, the alert fires after four minutes, and it is rolled back before any customer calls. The review of Monday’s incident produced that outcome.

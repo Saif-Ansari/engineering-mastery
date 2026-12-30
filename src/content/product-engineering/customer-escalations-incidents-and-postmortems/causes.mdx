@@ -1,0 +1,70 @@
+The review’s central task is to understand why the incident happened and why it lasted as long as it did. This is harder than it appears, because the first answer is nearly always too shallow.
+
+The first answer on Wednesday is: “The change had a fault in the handling of custom roles.” That is true. It is also the least useful thing that can be said, because it leads only to “correct the fault”, and that part is already done.
+
+**Ask how, not who.**
+
+The productive question is: **how did it make sense at the time?** How was it possible for a competent engineer to write this, for a competent reviewer to approve it, and for the company to release it and not notice for 37 minutes?
+
+Follow the fault through each barrier that might have stopped it.
+
+| Barrier | Why it did not stop the fault |
+| --- | --- |
+| **The author’s own testing** | The local test data has only standard roles. Custom roles were added to the product a year ago, and the test data was never extended |
+| **Automated tests** | The same test data. No test creates a custom role |
+| **Code review** | The review showed 40 changed lines. The fault arose in the interaction with unchanged code for custom roles, which was not shown |
+| **Testing before release** | A manual check on a test system, with a standard account |
+| **Gradual release** | Not used. The release went to all customers at once |
+| **Monitoring** | The request succeeded and returned an empty list. Nothing counts “lists that are unexpectedly empty” |
+| **Detection** | A customer’s phone call |
+
+Each row is a place where the incident could have been prevented or shortened. No single barrier is the cause. Incidents in systems that have several layers of protection almost always need several of them to fail at once. That is why the modern term is **contributing factors**, in the plural. The older term “root cause” suggests one cause.
+
+A common technique is to ask “why?” repeatedly.
+
+```text
+Why were the lists empty?
+  The permission check returned no tasks for custom roles.
+Why was that not found before release?
+  No test covers custom roles.
+Why not?
+  The test data has no custom roles.
+Why not?
+  When custom roles were built a year ago, the shared test
+  data was not extended. Nothing in our process asks for that
+  when a feature is added.
+```
+
+The fourth answer is far more useful than the first. It points to a class of problems: every feature added in the last years may be missing from the test data. A quick check finds two more, and neither has caused an incident yet.
+
+The technique has limitations that you should know.
+
+- **It suggests a single chain.** Reality has several branches. Ask “why?” along each barrier in the table, not along one only.
+- **It can end at a person.** “Why? Because Arun did not think of it.” Stop there and you have learned nothing. Continue: “What would have reminded any engineer to think of it?”
+- **It depends on where you stop.** Stop when you reach something that the team can change and that would prevent a class of problems.
+
+**Examine the response as well as the cause.**
+
+The incident lasted 71 minutes. How was that time spent?
+
+| Phase | Duration | Question |
+| --- | --- | --- |
+| Until anyone at the company knew | 37 minutes | Why did we learn it from a customer? |
+| Until someone coordinated | 5 minutes | Acceptable. Could it be automatic? |
+| Until the likely cause was found | 14 minutes | What would have made “what changed?” faster to answer? |
+| Until the decision to roll back | 5 minutes | Reasonable |
+| Until the rollback was complete | 10 minutes | Good. Keep it |
+
+The table makes one thing plain. More than half of the duration passed before anyone knew. An investment in detection would have shortened the incident more than any improvement to the response. Without this breakdown, a team might spend its effort on a faster rollback, which was already the best part.
+
+**Beware of hindsight.**
+
+After the incident, the path to it looks obvious. “Of course custom roles should have been tested.” On Friday afternoon it was not obvious. The author saw a change to a filter, with passing tests. Knowing the outcome makes every earlier decision look careless. A good review deliberately places itself in the position of the people at that time, with what they could see then.
+
+**Beware of “human error” as a conclusion.**
+
+If a review ends with “human error”, it has stopped one step too early. People err constantly. That is the normal condition under which every system must work. The question that helps is why this error could reach customers.
+
+**Ask what almost went wrong.**
+
+A useful closing question: “What could have made this much worse, and why did it not?” In the Monday incident, the fault made people see too few tasks. A similar fault in the other direction would have shown people tasks that they were not allowed to see: a data exposure and a critical incident. Nothing in the tests would have caught that either. This case, which nearly happened, is perhaps the most important finding of the whole review, and it appears only when someone asks.

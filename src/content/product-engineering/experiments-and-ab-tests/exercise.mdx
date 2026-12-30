@@ -1,0 +1,30 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Go back to day 9 of the test. It is planned to run for 70 days, until 173 trials per group. So far there are 22 trials in A and 21 in B whose three days have passed.
+
+| | A | B |
+| --- | --- | --- |
+| Trials | 22 | 21 |
+| Invited a colleague | 7 (32%) | 14 (67%) |
+
+The dashboard shows a difference of 35 points with p = 0.02. Mei posts a screenshot in the team chat.
+
+> “It is significant after nine days, and B has twice the rate! Every week we wait, half of our trials get the worse version. Let us release B now.”
+
+<ScenarioLab title="Choose your answer" prompt="What do you recommend on day 9?" options={[
+  {
+    "label": "Release B now. The result is significant and the effect is huge",
+    "result": "B goes to all trials. The team announces that the invitation rate doubled. Three months later the rate is 54%, and people ask where the other 13 points went.",
+    "explanation": "With 21 trials per group, the measured effect swings wildly. Stopping at the first significant look is right far less often than the p-value suggests: with daily looks, more than one test in four “finds” an effect between identical versions. B really was better, so this time the direction was right. The size was greatly overstated, and the method would be wrong just as confidently the next time."
+  },
+  {
+    "label": "Continue to the planned 173 trials per group, and say when the answer comes",
+    "result": "In week 10 the result is 40.7% against 56.1%, with an interval from 5 to 26 points. B is released with a result that people can rely on.",
+    "explanation": "You explained that 43 trials are a quarter of one planned group, and that early leads usually shrink. You took Mei’s concern seriously: waiting does cost something if B is better. But nobody knows that yet, which is the reason for the test. The guardrails are checked daily for harm, and the team has a date for the answer."
+  },
+  {
+    "label": "Stop the test, improve B further, and start a new test",
+    "result": "The new test starts in week 3 with a third version. Its 70 days begin again. Nobody ever learns what the original B would have done.",
+    "explanation": "Changing the variant in the middle discards the trials collected so far and delays the answer by weeks. With 150 trials a month, each test is expensive, so it should be finished. Collect the ideas for improving B and test them after this result is in."
+  }
+]} />

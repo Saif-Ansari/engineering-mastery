@@ -1,0 +1,25 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+For this exercise, suppose that you skipped the early conversation with Billing. The pilot with Integrations is finished and went well. Projects has agreed to convert next quarter. You send the draft proposal to Sara, the lead of Billing, and receive this reply within ten minutes.
+
+> “We have no time for this. We have a tax change with a legal deadline in seven weeks. Please do not plan anything for Billing.”
+
+Billing causes 9 of the 38 error-related support requests. Without Billing, customers still have to handle two formats. Sara does not report to you, and her deadline is real.
+
+<ScenarioLab title="Choose what to do" prompt="How do you respond to Sara?" options={[
+  {
+    "label": "Ask the director of engineering to make the format mandatory for all teams this quarter",
+    "result": "The director asks whether you and Sara have talked. Billing is told to comply, converts the minimum under protest, and misses a week of the tax work. Sara stops answering your messages.",
+    "explanation": "You escalated before you had a conversation, and you asked for the other person to be overruled. The deadline was real, so the order caused real damage. You may have the format in Billing now. You have also lost a lead whose cooperation you will need for every later change."
+  },
+  {
+    "label": "Reply with the support numbers and explain again why a common format matters",
+    "result": "Sara answers that she has understood the benefit and still has no time. After two more messages, she stops replying.",
+    "explanation": "She did not say that the idea was wrong. She said she had no time. Repeating the argument answers an objection she did not raise, and it tells her that you have not listened. More force behind the same message produces more resistance."
+  },
+  {
+    "label": "Accept the deadline, ask to talk for twenty minutes, and find out what would make it possible later",
+    "result": "Sara tells you about a logging standard that was forced on her team two years ago. You agree that Billing does nothing before the deadline, that new Billing addresses use the format, and that you prepare the conversion for her review afterward. Billing converts in two days, eight weeks later.",
+    "explanation": "You treated the deadline as a fact and asked about the rest. The second conversation showed the real concern: an earlier initiative that cost her team six weeks and was then changed. You answered it with behavior. The date was hers, her requirement for several errors was in the design, and you carried the work. A late yes that is given freely is worth much more than an early one that was forced."
+  }
+]} />

@@ -1,0 +1,47 @@
+You have six slices. The order in which you build them matters. Two questions decide it.
+
+- **Value:** which slice helps the user most?
+- **Risk:** which slice contains the thing you understand least?
+
+Do valuable things early, so that the customer benefits soon. Do risky things early too, so that bad news arrives while there is still time to react.
+
+| Slice | Value | Risk | Note |
+| --- | --- | --- | --- |
+| 1. Counts | High | Low | Removes the manual counting and its errors |
+| 2. Changes since last week | High | **High** | Needs past states of tasks. Unknown whether the app has them |
+| 3. Comments on blocked tasks | Medium | Low | |
+| 4. Send as link or PDF | High | Medium | The public link needs a security decision. PDF creation is new for the team |
+| 5. Photos | Medium | Medium | Large uploads over weak phone connections |
+| 6. Logo | Low | Low | |
+
+Slice 2 has the highest risk. Everything about its size depends on one question: does the app know what a task looked like a week ago?
+
+When one question decides so much, answer it before you estimate. Use a **spike**: a short experiment with a fixed time limit, done only to answer a question. The code from a spike is thrown away.
+
+> **Spike:** Can we list what changed in a project in the last 7 days from data we already store? Time limit: one day.
+
+Mei takes the spike. At the end of the day she reports.
+
+> “We store a history entry every time a task changes its status or its due date. That has existed for two years. We do not store changes to the title or the description. So we can show ‘moved to done’, ‘became late’ and ‘became blocked’ without new storage. Text changes would need new work.”
+
+One day of work removed the largest unknown. The list of changes can be built from existing data if it is limited to status and date changes. You check with Lena. That is what a client wants to read. Text changes go on the “out” list.
+
+A spike must have three things, or it grows into a project of its own.
+
+1. **One question**, written down.
+2. **A time limit**, usually one or two days.
+3. **An answer at the end**, even if the answer is “we still do not know, and this is what we would need to find out”.
+
+The final order of work follows from the table.
+
+```text
+Slice 1   Counts                (high value, low risk: a quick, safe start)
+Slice 2   Changes               (high value, risk reduced by the spike)
+Slice 4   Send as link or PDF   (high value. Start the security decision now, because it needs other people)
+Slice 3   Comments
+---- first version is complete here ----
+Slice 5   Photos
+Slice 6   Logo
+```
+
+Notice the remark on slice 4. Some work is waiting time: a decision by a security reviewer, an account at an outside service, an answer from a customer. Start such things on the first day, long before the slice itself begins. They cost you little effort, but they can take weeks.

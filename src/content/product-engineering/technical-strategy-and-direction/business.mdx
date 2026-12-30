@@ -1,0 +1,58 @@
+The diagnosis describes where the technology stands. The second foundation is where the business is going. A technical strategy that ignores this may be excellent engineering and still solve the wrong problems.
+
+Start by finding out what the company intends. In many companies this is written down. In others, you have to ask.
+
+| Question | Whom to ask | In the example |
+| --- | --- | --- |
+| Which customers do we want in two years? | Head of the company, sales, product | Larger companies, 500 seats and more |
+| What must be true for them to buy? | Sales, customer success | Record of changes, company login, data in the EU, 99.9% |
+| How will we make money? | Finance, product | Higher price per seat for a plan with these features |
+| What do competitors offer? | Sales, product | Two of three competitors already meet all four |
+| How fast do we expect to grow? | Finance | From 400 to about 700 customers. Data volume five times larger, because large customers have far more tasks |
+| How much can we invest? | Head of engineering, finance | No growth in the number of engineers this year |
+
+Then translate each business fact into a technical consequence. This translation is the specific contribution of a senior engineer. Nobody else in the company can make it.
+
+| Business fact | Technical consequence |
+| --- | --- |
+| Large customers need a record of every change | Every write to the database must pass through one place that records it. Today there are dozens of places |
+| Data in the EU for European customers | Every record must be attributable to a company. The 14 tables without that must be changed. A second location must be operated |
+| A commitment of 99.9% | Incidents must fall to about a fifth. The two largest causes, background work and manual releases, must be removed |
+| Five times the data volume | The task list and search must work for workspaces of 50,000 tasks. Today the largest has 8,000 |
+| No additional engineers | Everything must be done by reducing other work. We cannot run more systems than today. We must run fewer |
+
+A **workspace** is one company’s private area in the app.
+
+The last row is as important as the others. A constraint is part of the situation. A strategy that would need 40 engineers is useless to a company with 28.
+
+This translation also reveals what does **not** matter. That is valuable, because it shows where to spend nothing.
+
+| Something engineers would like | Does the direction of the business require it? |
+| --- | --- |
+| Rewriting the oldest part of the application in a newer language | No. It works and is rarely changed |
+| Splitting the application into many small services | No. Nothing that large customers ask for depends on it |
+| Supporting ten times the number of users at the same moment | Not in two years. Growth comes from larger customers, not from many more |
+
+Each of these may be a reasonable wish. None serves the direction of the company in the next two years. A strategy gains much of its force from saying so explicitly.
+
+Two warnings.
+
+**Do not accept the business direction without thought.** If you see that a commitment of 99.9% within six months is not achievable, say so early, with reasons and with what would be achievable. The lesson on working across functions described how to bring that kind of news. A strategy built on a promise that engineering cannot keep will fail in front of the customer.
+
+**Check the facts yourself where you can.** “Large customers need data in the EU” came from sales. Ask how many prospects raised it. If the answer is 11 of the last 15 large prospects, it is a requirement. If it is one, it may not be.
+
+When the two foundations are placed side by side, the strategy becomes much easier to write.
+
+```text
+Where we stand                    Where the business is going
+- Decisions made per team         - Large customers
+- 3 job mechanisms, 9 incidents   - Record of changes, data
+- 14 tables without company ID      location, 99.9%
+- 99.5% availability              - 5 times the data
+- 28 engineers                    - No additional engineers
+
+The gap: four requirements that cut across all teams, and a
+way of working that produces only team-by-team answers.
+```
+
+The guiding choices in the next section exist to close this gap, and nothing in them should serve any other purpose.

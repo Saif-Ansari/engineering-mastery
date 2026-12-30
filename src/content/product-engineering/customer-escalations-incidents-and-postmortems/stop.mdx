@@ -1,0 +1,72 @@
+Engineers are trained to understand problems. In an incident, that instinct works against the customer. The goal of the first phase is to stop the harm. Understanding why it happened comes afterward, when nobody is waiting.
+
+The word for stopping the harm is **mitigation**: an action that ends or reduces the effect on customers, whether or not the underlying fault has been found. The **root cause**, the deeper reason for the fault, can be investigated later.
+
+Common mitigations:
+
+| Mitigation | When it applies |
+| --- | --- |
+| **Roll back the last release** | Something worked before a change and fails after it |
+| **Switch the feature off** | The fault is in one feature that has a switch |
+| **Move traffic away** | One server or location is unhealthy |
+| **Add capacity** | The system is overloaded |
+| **Restart** | A component is stuck. Use with care, because it destroys evidence |
+| **Block the trigger** | One customer’s request or one job causes the failure |
+| **Give customers a workaround** | Nothing else is quick |
+
+To **roll back** means to return the running product to the previous version.
+
+The first question in most incidents is therefore: **what changed?** Most failures follow a change: a release, a configuration change, a migration of data, or a change at a supplier. At 09:31, Mei reports.
+
+> “There was a release at 08:35 this morning. It contains a change to how task lists check permissions. All 23 affected workspaces use custom roles. I am not certain that this is the cause. Arun thinks he could find the exact fault in about twenty minutes.”
+
+Here is the decision that this section is about. There are two paths.
+
+| | Find the fault first, then repair it | Roll back now |
+| --- | --- | --- |
+| Time until customers can work | 20 minutes to find, plus time to write, review and release a correction. Perhaps 45 minutes | About 8 minutes |
+| Certainty that it helps | High, if the diagnosis is right | Likely. The timing and the pattern fit |
+| Risk | A hasty correction under pressure may add a new fault | Small, if the release contained no change to stored data |
+| What is lost | 2,600 people wait longer | The other changes in that release are delayed by a day |
+
+The answer is to roll back. The timing fits and the pattern fits. If the rollback does not help, that is itself useful knowledge, and you have lost eight minutes.
+
+Before giving the instruction, the lead asks one question, because one kind of release cannot be undone without care.
+
+> “Did the 08:35 release change any stored data or the structure of the database?”
+
+Mei checks: no. Then the rollback is safe.
+
+```text
+09:36  Lead  Decision: roll back the 08:35 release.
+             Mei, please go ahead and report when done.
+09:38  Mei   Rollback started.
+09:46  Mei   Rollback complete.
+09:47  Tomas Northwind's lists show tasks again. Checked two
+             other affected workspaces. Both fine.
+09:49  Priya Northwind confirms they can work.
+```
+
+The harm lasted from 08:35 to 09:46: 71 minutes. Of these, 37 minutes passed before anyone at the company knew, and 34 between the first report and the repair. At the moment when customers could work again, nobody yet knew what was wrong with the code.
+
+Several principles follow.
+
+**Prefer the action that is quick and can be undone.** A rollback can be reversed. A hurried change to the database often cannot.
+
+**Do not wait for certainty.** If an action is cheap, safe and has a reasonable chance of helping, take it. “Reasonable” may mean a little over one half.
+
+**One change at a time.** If Mei rolls back while Tomas restarts a server, and the problem disappears, nobody knows which action helped. Worse, two simultaneous changes can interact.
+
+**Preserve evidence where it costs little.** Before restarting or rolling back, save what will be needed later: the logs, the state of a failing request, a copy of the configuration. One minute is usually enough. Do not let this delay the mitigation when customers are suffering.
+
+**Verify with the customer’s eyes.** “The rollback is complete” is a statement about the system. “Northwind can see their tasks” is a statement about the outcome. Only the second ends the incident. Check with real affected accounts, and ask customer success to confirm with a customer.
+
+**Watch after the mitigation.** Stay attentive for a while. Problems sometimes return, or the mitigation has side effects.
+
+**Consider a workaround in parallel.** If no technical mitigation had been available, a workaround for customers would have been the next best thing. Here, an administrator could have switched users temporarily to a standard role. Even an awkward workaround lets some customers continue, and offering one shows that you are thinking about their work.
+
+At 09:50 you declare:
+
+> “The incident is mitigated. Task lists work for all 23 workspaces. The cause is not yet understood. The 08:35 release stays rolled back until it is. Thank you, everyone. The review will be on Wednesday.”
+
+“Mitigated” and “resolved” are different words on purpose. The harm has stopped. The fault is still in the code, waiting for the next release, and the work of understanding begins now, calmly.

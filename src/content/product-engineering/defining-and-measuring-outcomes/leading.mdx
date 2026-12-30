@@ -1,0 +1,48 @@
+The result the company wants most is that customers who need client reports stay and that more of them buy. That will be visible in renewal numbers in six to twelve months. A **renewal** is the moment when a customer decides whether to pay for another year. Nobody can steer a feature with a number that arrives a year later.
+
+Metrics differ in when they speak.
+
+- A **lagging indicator** shows the final result, late. It is what you ultimately care about, and it comes too late to act on.
+- A **leading indicator** moves early and points to the later result. You can act on it. It is only useful if the connection to the final result is real.
+
+For the report page, the chain from early to late looks like this.
+
+```text
+Week 1          Week 2 to 4        Week 4 to 8             Months 3 to 12
+Tried it    →   Sent a report  →   Sends every week    →   Renews, adds seats
+(adoption)      (activation)       (retention)             (impact)
+
+leading ───────────────────────────────────────────────────────────► lagging
+```
+
+Each step to the right is closer to what matters and takes longer to see. Each step to the left is quicker and proves less.
+
+The art is to choose a leading indicator that you have reason to trust. Why believe that “sends every week” leads to renewals?
+
+- An earlier lesson found that missing client reports were mentioned in cancellations.
+- A weekly habit means that the app has become part of a duty the customer has to its own client. Tools that sit inside such duties are hard to replace.
+
+These are reasons to believe it, and they do not prove it. So you write the belief down and plan to check it.
+
+> **Assumption:** workspaces that send reports weekly will renew at a higher rate than similar workspaces that do not. Check in nine months.
+
+Most teams never do this check, and so they never learn whether their leading indicators deserve trust.
+
+The same pattern appears in engineering work.
+
+| Final result (lagging) | Early sign (leading) |
+| --- | --- |
+| Fewer incidents per quarter | Share of changes released with automated tests. Number of alerts per week |
+| Faster delivery of features | Days from first code change to release, for each change |
+| Lower cloud bill at the end of the year | Cost per thousand requests this week |
+| A new engineer is productive after a month | Days until their first change is released |
+
+A leading indicator can mislead when it is easy to move without moving the final result. “Number of tests written” leads to fewer incidents only if the tests check something real. The moment people are judged on the count, they write tests that check nothing. The section on counter-metrics returns to this.
+
+Three practical rules:
+
+**Have both kinds.** The lagging indicator says where you want to arrive. The leading indicator says whether you are heading there this month.
+
+**Check the leading indicator weekly and the lagging one quarterly.** Looking at renewal numbers every Monday teaches nothing.
+
+**Revisit the link.** After some months, compare. If workspaces that send weekly do not renew more often than the others, your leading indicator was wrong, and that is one of the most valuable things you can learn.

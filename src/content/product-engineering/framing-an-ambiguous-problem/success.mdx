@@ -1,0 +1,27 @@
+A problem statement says what is wrong. It does not yet say when the work is finished. Without that, the work has no end. Someone can always say “it is still a bit slow”.
+
+A **success measure** is a number that everyone agrees to before the work starts. When the number is reached, the problem counts as solved.
+
+> **Success:** the board loads and responds to a filter change in under 2 seconds (p95) in workspaces with up to 50,000 tasks, measured in production for 2 weeks, by the end of week 7.
+
+Each part of that sentence is a decision.
+
+| Part | Why it is there |
+| --- | --- |
+| Under 2 seconds | Smaller workspaces already have this, and nobody there complains |
+| p95 | An average could look fine while Monday’s meeting still waits |
+| Up to 50,000 tasks | Northwind has 31,000 today and keeps growing. A target of 31,000 would fail again in a few months |
+| In production for 2 weeks | A fast result on a developer’s laptop proves little |
+| End of week 7 | Northwind must feel the change for 2 weeks before the renewal talk in week 9 |
+
+**Production** is the real system that customers use, as opposed to a test system.
+
+The second half of this step is as important as the first. **Non-goals** are things that you decide not to do in this piece of work. You write them down so that nobody expects them and nobody adds them quietly.
+
+> **Non-goals:** making other pages faster. Changing how the board looks. Supporting workspaces with more than 50,000 tasks. Fixing slow sync in the mobile app, which one small customer reported and which is a separate problem.
+
+The set of things that are inside the work is called the **scope**. Non-goals mark the edge of the scope.
+
+A non-goal is not a statement that something is unimportant. It says “not here, not now”. This protects the date. With 9 weeks until the renewal, every extra item makes the one important result less likely.
+
+A success measure also protects the team in a second way. If the board reaches 1.8 seconds and Northwind is still unhappy, you have learned that the frame was incomplete. That is far better than an argument about whether the board feels fast.

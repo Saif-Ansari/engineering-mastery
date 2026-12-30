@@ -1,0 +1,25 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Go back to week 9. The sign-in server, stream B, is on the critical path. It was due to be complete in week 8. Sara, its owner, says in the weekly sync:
+
+> “We are about a week and a half behind. An urgent database problem took most of last week. We will catch up.”
+
+You know that Sara’s manager has also asked her to help with a database upgrade this month. The security review is booked for weeks 12 and 13 and cannot easily be moved.
+
+<ScenarioLab title="Choose what to do" prompt="How do you respond to “we will catch up”?" options={[
+  {
+    "label": "Accept it. Sara is reliable and knows her work",
+    "result": "In week 11, stream B is still not complete. The security review starts late and ends in week 15. The Meridian trial moves by two weeks.",
+    "explanation": "Sara is reliable, and she is also overloaded. “We will catch up” is a hope, and on the critical path every lost day moves the end date. You had the information that her time was being claimed by other work, and you waited."
+  },
+  {
+    "label": "Write to Sara’s manager and the sponsor that platform is blocking the project",
+    "result": "Sara learns from her manager that you complained. She gets the time, and she stops telling you about problems early.",
+    "explanation": "You escalated before talking to the person, and you presented it as a team’s failure. The real issue is a conflict between two priorities, which Sara did not create. You solved this week’s problem and damaged your best source of early warnings."
+  },
+  {
+    "label": "Talk to Sara first, then take the priority conflict to her manager together",
+    "result": "Sara lists what is left: eight days of work. With the database upgrade, she has four days in the next two weeks. Her manager moves the upgrade by three weeks. Stream B is complete in week 10.",
+    "explanation": "You asked what exactly remains and how much time Sara really has. The numbers showed that catching up was impossible, through no fault of hers. Two pieces of work competed for the same weeks, and only her manager could decide between them. You brought that decision to the manager with Sara, with facts and options, within two days."
+  }
+]} />

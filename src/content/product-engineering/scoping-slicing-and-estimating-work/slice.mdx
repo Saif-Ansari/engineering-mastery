@@ -1,0 +1,59 @@
+The scope is clear. Now cut the work into parts. There are two ways to cut, and one is much better than the other.
+
+A feature like the report page touches several technical **layers**: the database, the server code and the screen. The natural way for engineers to divide work is along these layers.
+
+```text
+Cut by layer (horizontal)
+
+Week 1   database: store weekly states of tasks
+Week 2   server: calculate counts and changes
+Week 3   screen: the report page
+Week 4   sending: PDF and link
+
+Nothing can be shown or used until week 3 or 4.
+```
+
+With this plan, nobody can try anything for three weeks. If the database design turns out to be wrong for the screen, you learn it in week 3. If the project is stopped after week 2, the company has nothing.
+
+The other way is to cut **slices**. A slice is a thin piece of the feature that goes through all layers and that a person can actually use.
+
+```text
+Cut by slice (vertical)
+
+Slice 1   A page that shows the counts for one project        (database + server + screen)
+Slice 2   The page also lists what changed since last week    (database + server + screen)
+Slice 3   The project lead can comment on blocked tasks       (database + server + screen)
+Slice 4   The report can be sent as a link or a PDF           (server + screen)
+Slice 5   Photos
+Slice 6   Customer logo
+```
+
+After slice 1, a pilot customer can open a page and see correct counts. That alone removes the counting by hand, which was the source of a wrong number in a customer’s report. After slice 2, the longest manual step is gone.
+
+Compare the two ways.
+
+| | By layer | By slice |
+| --- | --- | --- |
+| First thing a user can try | Week 3 or 4 | After slice 1, in the first week |
+| When design errors appear | Late, when the layers meet | Early, in the first slice |
+| If the project is stopped halfway | Nothing usable | The finished slices are usable |
+| Progress you can show | “The database part is done” | “Customers can see their counts” |
+| If time runs short | Everything is late | Drop the last slices |
+
+A good slice passes three tests.
+
+1. **Someone can use it.** At least a pilot customer or a colleague can do something real with it.
+2. **It is small.** A few days, not a few weeks.
+3. **It teaches you something.** About the technology, or about what users do.
+
+Some ways to find slices when a feature looks like one large block:
+
+| Way to cut | Example |
+| --- | --- |
+| One case first | One project. Reports across several projects come later |
+| Read before write | Show the report. Editing comments comes later |
+| Manual before automatic | The project lead presses “send”. Scheduled sending comes later |
+| Simple before complete | A link first. PDF comes later |
+| A few users before all | Three pilot customers first |
+
+The first slice often feels too small to be worth releasing. That feeling is usually a good sign that the size is right.

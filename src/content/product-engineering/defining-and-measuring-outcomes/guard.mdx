@@ -1,0 +1,43 @@
+A team that works toward one number will find ways to move that number. Most of the ways are good. Some move the number while making something else worse. This is not dishonesty. It is what happens when people are given a single target.
+
+The effect has a name, **Goodhart’s law**: when a measure becomes a target, it stops being a good measure.
+
+Consider what could raise “workspaces that send a report” without any real improvement.
+
+| Way to raise the number | What it damages |
+| --- | --- |
+| Send the report automatically every Friday, without the project lead checking it | Clients receive reports with no comments, possibly with wrong or embarrassing content |
+| Show a large banner to all 400 customers | Hundreds of customers who do not need reports are interrupted |
+| Count a report as “sent” when the button is pressed, even if sending failed | The number rises and clients receive nothing |
+| Make the send button the easiest thing to hit on the page | Reports are sent by mistake |
+
+To protect against this, add **counter-metrics**. A counter-metric is a number that must not get worse while you improve the main one. They are also called guardrails.
+
+| Main metric | Counter-metric | Why |
+| --- | --- | --- |
+| Workspaces that send a report weekly | Reports of wrong counts stay at 0 | Speed must not cost correctness, which was the buyer’s main concern |
+| | Support requests about reports stay below 5 per week | More use should not mean more confusion |
+| | The board page stays as fast as before | The new feature must not slow down what everyone uses |
+| | Reports that a user deletes or sends again within an hour stay under 5% | A sign of reports sent by mistake or with errors |
+
+Write the counter-metrics into the outcome statement before the release, with their limits. If one is broken, the outcome is not achieved, however good the main number looks.
+
+The same idea applies to engineering metrics, where the temptation is just as strong.
+
+| If you target only | People may | So also watch |
+| --- | --- | --- |
+| Number of features released | Release small, unfinished things | Whether they are used. Bugs reported |
+| Speed of closing bugs | Close them without fixing the cause | Bugs that are reopened |
+| Share of code covered by tests | Write tests that check nothing | Bugs that reach customers |
+| Lower cloud cost | Remove capacity that is needed at peak times | Page speed and errors at busy hours |
+| Fewer incidents | Stop calling things incidents | Customer complaints. Time when the service was unavailable |
+
+Three habits keep metrics healthy.
+
+**Pair every speed or volume metric with a quality metric.** Faster and more are easy if quality may drop.
+
+**Look at the real thing regularly.** Open ten real sent reports. Read twenty support requests. Numbers summarize, and the summary can drift away from what is actually happening.
+
+**Be careful about attaching rewards to a single number.** As soon as bonuses or praise depend on one metric, the pressure to move it by any means becomes strong. Use metrics to learn and to decide. Judge people’s work more broadly.
+
+There is a deeper point. A metric stands for something you care about, and it is never the thing itself. You care that project leads can serve their clients well with less effort. “Sent in three of four weeks” is the best available sign of that. When the sign and the thing come apart, follow the thing.

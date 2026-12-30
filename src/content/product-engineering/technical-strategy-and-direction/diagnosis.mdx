@@ -1,0 +1,75 @@
+The diagnosis describes the present situation honestly and names the central difficulty. It is the foundation. If the diagnosis is wrong or vague, everything built on it will be wrong or vague as well.
+
+Most weak strategies skip this part. They begin with the solution: “we need to move to small services”, “we need a platform team”. The author already had an answer and never examined the question.
+
+A good diagnosis is built from facts, and collecting them takes most of the time.
+
+**1. Look at what exists.**
+
+Make an inventory. It is tedious, and nothing replaces it.
+
+```text
+Inventory (extract)
+
+Background work     3 mechanisms
+                    A: built by the Tasks team, 41 kinds of job
+                    B: a bought service, 12 kinds of job
+                    C: scheduled scripts, 9 kinds of job
+
+Data stores         Main database: 96 tables
+                      82 carry the company's ID, 14 do not
+                    Search database: used by 3 teams,
+                      one of them for purposes other than search
+
+Release procedures  4, of which 2 need manual steps
+
+Record of changes   2 of 6 teams record who changed what
+```
+
+**2. Look at what goes wrong.**
+
+Read the incident reports of the last year, and count.
+
+| Cause area | Incidents | Share of 22 |
+| --- | --- | --- |
+| Background work | 9 | 41% |
+| Releases with manual steps | 5 | 23% |
+| Database overload | 4 | 18% |
+| Other | 4 | 18% |
+
+Almost two thirds of all incidents come from two areas: background work and manual releases.
+
+**3. Ask the people who do the work.**
+
+Talk to engineers in every team. Three questions are enough.
+
+- “What slows you down most?”
+- “What are you afraid to touch?”
+- “If you could change one thing about how we build software here, what would it be?”
+
+You hear the same answers again and again: “I never know which job system to use.” “Nobody dares to change mechanism C.” “When I help another team, I have to learn everything from the start.”
+
+**4. Look at what was decided before, and why.**
+
+Each of the three mechanisms had a reason. A was built first. B was bought because A could not delay a job until a certain time. C exists because one engineer needed something on a Friday. Knowing this prevents you from repeating the cause: if A had been able to delay jobs, B would not exist.
+
+**5. Name the central difficulty.**
+
+From all this material, state in two or three sentences what the real problem is. This step needs the most thought.
+
+> “Each team makes technical choices for its own area, and no decision applies across teams. This worked while we sold to small companies, where each feature stood alone. The requirements of large customers, a record of changes, data location and high availability, each cut across all teams. Our way of deciding cannot produce them.”
+
+The diagnosis does not say “the system is a mess”, and it does not say “we have too many technologies”. Both are symptoms. It names the cause: the way decisions are made. And it explains why this became a problem now.
+
+A good diagnosis has four properties.
+
+| Property | Meaning |
+| --- | --- |
+| **Based on evidence** | Counts and examples that others can check |
+| **Simplifying** | It reduces a confusing situation to one or two central points |
+| **Fair** | It explains why the present state arose without blaming anyone |
+| **Uncomfortable** | It says something that people knew and had not said aloud |
+
+The last property deserves a note. A diagnosis that everyone finds pleasant has usually avoided the real difficulty. “Our way of deciding cannot produce what we need” is uncomfortable, because team autonomy is something the company is proud of.
+
+Test the diagnosis before you continue. Show it to several engineers and managers and ask: “Is this accurate? What is missing?” As in the lesson on leading without authority, agreement on the problem comes before any proposal. If people do not recognize their situation in the diagnosis, the policies that follow will have no support.

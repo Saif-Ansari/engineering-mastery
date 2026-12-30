@@ -1,0 +1,39 @@
+Every function has its own vocabulary and its own questions. If you explain your work in engineering terms, people outside engineering hear noise and stop listening. The work is the same. You have to describe it in the terms of the person in front of you.
+
+Take one piece of news: the connection to Hourline needs two more weeks, because Hourline limits how many requests it accepts per minute.
+
+| Listener | What they want to know | How to say it |
+| --- | --- | --- |
+| Another engineer | The technical cause | “Their API allows 60 requests a minute per account. We need to queue and batch the calls” |
+| Product manager | Effect on the plan and on customers | “The connection moves from week 4 to week 6. Small workspaces are unaffected. Without the change, large workspaces would see failures” |
+| Sales | What to tell prospects | “It will be available in the middle of March. You can show it in demonstrations from next week. It works with Hourline, not yet with other time tools” |
+| Support | What customers will ask | “When it is released, customers with more than 200 people will see a message that it is not yet available for them. Here is the wording for your answer” |
+| Finance | Money | “No change in cost. The fee to Hourline starts when we release, so two weeks later than planned” |
+| Your manager | Risk, and whether help is needed | “Two weeks later than planned, cause understood, no further risk that I know of. I do not need anything” |
+
+It is the same fact six times. Each version answers the listener’s real question and leaves out what they cannot use. None of them is less true than the technical version.
+
+Some rules for the translation.
+
+**Start from their question.** Before you speak or write, ask yourself: what will this person do with what I tell them? A salesperson will talk to a prospect. A supporter will answer a customer. Give them what they need for that.
+
+**Use their units.** Engineers think in requests, milliseconds and services. Others think in customers, dates, money and risk.
+
+| Engineering term | In their terms |
+| --- | --- |
+| “The response time at the 95th percentile is 9 seconds” | “For one in twenty page loads, users wait 9 seconds or more” |
+| “We have no test coverage in billing” | “A change to billing could produce wrong invoices, and we would not notice before customers do” |
+| “The service has a single point of failure” | “If this one server fails, nobody can log in until we repair it by hand” |
+| “We need to migrate the database” | “For about one hour on a Sunday, customers cannot save changes” |
+
+**Leave out the internal names.** “The notification service”, “the v2 endpoint”, “the sync worker” are words that only your team knows. Say what the thing does for a user.
+
+**Give an example.** “Some imports fail” is abstract. “If a customer uploads a file where the dates are written as 3/4/2027, we read it as 2027-03-04 and they may mean 2027-04-03” is understood at once.
+
+**Say what you are sure of and what you are not.** People outside engineering often cannot tell a firm statement from a guess unless you mark it. “This will be ready on 2027-03-15” and “I expect the middle of March, and I will know more on Friday” lead to very different actions by a salesperson.
+
+**Check that you were understood.** Ask the other person to say what they will pass on. “What will you tell the customer?” If their version is wrong, your explanation was unclear. That is easy to correct in the moment and very hard to correct after it has reached the customer.
+
+The opposite direction matters too. When someone from sales says “the customer needs it to be enterprise-ready”, or finance asks about “the run rate”, ask what they mean. Nobody thinks less of an engineer who asks. They think less of one who pretended to understand and then built the wrong thing.
+
+Being able to explain technical matters to non-technical colleagues, accurately and without talking down to them, is one of the clearest marks of a senior engineer. It also makes you the person whom other functions come to first, and that is how you learn early what the company needs.

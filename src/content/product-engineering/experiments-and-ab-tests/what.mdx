@@ -1,0 +1,38 @@
+An A/B test has four parts.
+
+1. **Two versions.** The current one is called the **control**, or A. The changed one is called the **variant**, or B.
+2. **Random assignment.** Each new trial is placed in A or B by chance, like a coin flip.
+3. **The same period.** Both groups run at the same time.
+4. **One comparison.** After enough trials, compare a number that was chosen in advance.
+
+```text
+                      ┌──► A: current invitation step ──► 40.7% invited a colleague
+New trials ──random──┤
+                      └──► B: new invitation step     ──► 56.1% invited a colleague
+```
+
+Parts 2 and 3 are what make the method work. Go back to the things that spoiled the before-and-after comparison.
+
+| Other explanation | Why it cannot explain a difference between A and B |
+| --- | --- |
+| Marketing changed its advertising | The new kind of visitor is split by chance between A and B. Both groups get the same mix |
+| A holiday week | Both groups ran through the same holiday week |
+| A bug elsewhere in the app | It affected both groups equally |
+| More large companies signed up that month | Chance puts about the same share of them in each group |
+
+Because assignment is random, the two groups are alike in every respect, including the ones you did not think of and cannot measure. The only systematic difference between them is the version they saw. So if the groups differ in the result by more than chance would produce, the version is the cause.
+
+That last condition, “more than chance would produce”, is where most of the difficulty lies, and two later sections deal with it.
+
+Random assignment must really be random. Here are some ways that look random and are not.
+
+| Assignment | Problem |
+| --- | --- |
+| Trials on weekdays get A, trials at the weekend get B | Weekend sign-ups are a different kind of user |
+| The first 170 trials get A, the next 170 get B | The groups run in different weeks. This is before-and-after again |
+| Users who click “try the new version” get B | Curious, engaged users choose themselves into B |
+| Sales decides which customers get B | People choose the customers they expect to do well |
+
+In each case the groups differ in something besides the version, and you can no longer tell what caused the result.
+
+An A/B test answers one narrow kind of question very well: “Does this specific change move this specific number, compared with not making the change?” It does not tell you why, what else might work better, or what users need. Those questions belong to interviews and observation, which earlier lessons covered. Use discovery to find out what to build, and an experiment to check whether the thing you built has the effect you expected.

@@ -1,0 +1,25 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+You are in an interview for a senior position. The interviewer asks:
+
+> “Tell me about a time you failed.”
+
+You have three possible answers in mind. A year ago, you released a change that broke file imports for two hours and affected forty customers. You had skipped testing unusual cases, because you wanted it released before a holiday. Since then, you have changed how you test and release.
+
+<ScenarioLab title="Choose what to do" prompt="Which answer do you give?" options={[
+  {
+    "label": "“My biggest failure is that I take on too much, because I care a lot about quality”",
+    "result": "The interviewer writes a short note, and asks: “Can you tell me about a specific time something went wrong because of you?” You now have to produce the real story anyway, with less time and a weaker start.",
+    "explanation": "This is a strength presented as a failure, and interviewers hear it many times a week. It avoids the question, and it signals that you either cannot see your own mistakes or will not speak about them. The interviewer was looking for ownership and learning, and the answer contains neither."
+  },
+  {
+    "label": "Tell the import story, and explain that the review was rushed and the test data was poor",
+    "result": "The interviewer asks: “And what was your part in that?” You repeat that the reviewer approved it. The note reads: “Describes a real incident. Attributes it to the reviewer and the tooling. Own responsibility unclear.”",
+    "explanation": "You chose a real failure, which is right, and then spent the answer on what others and the tools did wrong. Both things may be true. In a review at work, examining those barriers is correct. In an answer about your own failure, the interviewer needs to hear your part first: you skipped the unusual cases and asked for a quick review to meet a deadline that you had set yourself."
+  },
+  {
+    "label": "Tell the import story: what happened, your own part, what you did at once, what you understood, what you changed",
+    "result": "The interviewer asks two follow-up questions about the deadline you had set yourself and writes: “Real failure with customer impact. Clear about own part. Acted immediately and informed others. Specific, lasting change in practice. Proposed a system fix as well.”",
+    "explanation": "The failure took two sentences. Most of the answer went to what you did when you saw it, the honest reason, a deadline that nobody had asked for, and what you do differently now: noting the tested cases before review, and not releasing on the last afternoon before you are away. You also proposed a test with malformed files that has caught two faults since. The answer shows ownership, understanding and change."
+  }
+]} />

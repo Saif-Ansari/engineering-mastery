@@ -1,0 +1,35 @@
+While you write the case, a question appears about the first step. The sending part must be replaced. Arun starts sketching a better design. Mei interrupts.
+
+> “Why do we build this at all? There are companies that do nothing except deliver emails and push messages. We send them the message, they deliver it.”
+
+This is the **build-or-buy** question. For any capability a product needs, there are several ways to get it.
+
+| Way | Meaning | Example for sending notifications |
+| --- | --- | --- |
+| **Build** | The team writes and runs it | Our own sending queue, retry logic and handling of rejected emails |
+| **Buy** | Pay another company, a **vendor**, for a service | A delivery service with a monthly price |
+| **Adopt open source** | Use free software and run it yourself | An open source mail queue on our own servers |
+| **Do without** | Decide that the capability is not needed | Not an option here |
+
+Engineers lean toward building. Building is interesting, and it gives full control. “How hard can it be?” is a sincere question, and the honest answer is usually “harder than it looks, and forever”.
+
+Consider what “sending an email reliably” involves beyond the first working version.
+
+- Trying again when the receiving server is busy, without sending twice.
+- Handling addresses that no longer exist, so that mail providers do not mark you as a sender of unwanted mail.
+- Keeping a good reputation with the large mail providers, so that messages do not land in the spam folder.
+- Separate connections to Apple and Google for push messages, each with its own rules that change every year.
+- Slowing down correctly when a provider limits you.
+- Records of what was delivered, for the support team.
+
+The team’s own code does some of this badly and some not at all. That is where the stuck messages and the late invitations came from. A delivery vendor has dozens of engineers who work on exactly these points every day.
+
+One question sorts most build-or-buy decisions.
+
+> Does doing this better than others make customers choose our product?
+
+Nobody chooses a task app because of how it delivers email. Customers only notice delivery when it fails. Work like this is necessary and gives no advantage. It is a strong candidate for buying.
+
+Compare that with the rules for **which** notifications a user receives: who is told about what, when, how events are grouped into a summary, what each project’s settings are. Those rules are part of how the product feels. Customers do notice them, and no vendor knows your product well enough to decide them. That part should be built.
+
+So the likely answer has two parts. Buy the delivery. Build the decisions. The next sections check whether the numbers and the risks agree.

@@ -1,0 +1,49 @@
+With the problem agreed, the temptation is to design the complete standard and ask all teams to adopt it. That asks for the largest commitment at the moment of least proof. A better path is to begin with the team that is most willing, and to produce something real.
+
+Ben in Integrations is the natural first ally. His team’s errors cause the most support requests, 21 of the 38, and he wants to replace them.
+
+Propose a small, bounded piece of work.
+
+> “Ben, your team and mine could try a common format on a small scale. I would write the shared code. We would convert the five most used addresses of Integrations and all of Tasks. Two weeks of work, and a month later we look at whether support requests dropped and what was awkward. If it does not work, we have lost two weeks, and you still have better errors on five addresses.”
+
+A small first effort of this kind is often called a **pilot**: a trial on a limited scale, whose purpose is to learn whether an idea works before it is applied widely.
+
+A pilot has several advantages over a full proposal.
+
+| Advantage | Why it matters |
+| --- | --- |
+| It asks little | Two weeks and one team are easy to agree to |
+| It tests the design against reality | Problems appear that no document would have shown |
+| It produces evidence | Numbers from your own system convince more than arguments |
+| It creates a second voice | Ben can now speak for the idea, from experience |
+| It is reversible | If it fails, the damage is small, and people saw you stop |
+
+The pilot does reveal problems. When Mei converts the Tasks addresses, she finds that the format has no place for the name of the field that caused an error, such as “due date”. Ben’s team finds that customers want a link to documentation in each error. Both are added. A standard written without the pilot would have lacked both.
+
+The conversion takes two weeks. Four weeks later, you compare.
+
+```text
+Pilot: common error format, Tasks + 5 Integrations addresses
+
+Before (4 weeks)   Error-related support requests: 9
+After  (4 weeks)   Error-related support requests: 3
+
+Changes to the format during the pilot: 2
+  - added "field": which input caused the error
+  - added "docs": a link to the explanation
+
+Effort: Tasks 4 days, Integrations 3 days, shared code 5 days
+```
+
+Be honest about what this shows. Nine and three are small numbers, and four weeks is a short time. An earlier lesson in this subject explained why a difference this size can come from chance. Present it as an encouraging sign with small numbers, and say so. The more solid results are the two changes to the format and the measured effort: the teams now know what a conversion costs.
+
+The second voice is worth more than the numbers. When Ben says in a meeting of leads, “we converted five addresses in three days, and our support requests went down”, the other leads hear a colleague reporting an experience. When you say the same thing, they hear an advocate.
+
+Some guidance for choosing the first ally.
+
+- **Choose willingness over importance.** The team that matters most may be the hardest to convince. Begin where people are willing.
+- **Choose a team whose success will be visible.** Integrations had the worst errors, so the improvement is easy to see.
+- **Make the ally successful.** Do more than your share of the work. Be available. When it goes well, say that Ben’s team did it.
+- **Do not hide the pilot from the others.** Tell Tomas and Sara that it is happening and that it commits them to nothing. A pilot they first hear about at its conclusion looks like a decision made without them.
+
+A further benefit is that the pilot changes what you are asking of the remaining teams. Before, the request was “adopt my idea”. Now it is “join something that two teams already use and that works”. Most people find the second much easier to say yes to.

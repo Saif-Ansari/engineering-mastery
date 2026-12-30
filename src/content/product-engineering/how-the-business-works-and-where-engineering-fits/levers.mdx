@@ -1,0 +1,37 @@
+A subscription business has only a few ways to improve its result. Think of them as **levers**: things you can move to change the outcome.
+
+| Lever | What it means | In the example |
+| --- | --- | --- |
+| 1. More people start | More visitors and more trials | 150 trials per month |
+| 2. More of them become customers | Higher conversion | 12% of trials |
+| 3. Each customer pays more | More seats, higher price, more expensive plans | 500 dollars per month on average |
+| 4. Customers stay longer | Lower churn | 2% per month |
+| 5. Serving them costs less | Lower direct cost | Gross margin of 80% |
+
+Almost every piece of engineering work can be connected to one of these levers. If it cannot be connected to any of them, ask why the work is being done.
+
+| Engineering work | Lever it moves |
+| --- | --- |
+| A faster, clearer sign-up and first use | 2, conversion |
+| Reliable invitation emails | 2, conversion, and 3, more seats |
+| Features that larger companies require, such as single sign-on | 1 and 3, a new group of bigger customers |
+| Fewer errors, faster pages, no data loss | 4, churn |
+| A feature that makes a second department adopt the app | 3, expansion |
+| A cheaper notification service | 5, cost |
+| Faster tests and deployments | None directly. It makes all other work faster |
+| Paying back technical debt | None directly. It lowers the cost and risk of future work |
+
+**Technical debt** is the extra work that exists because earlier code was written in a quick way that now slows the team down.
+
+The last two rows are important. Some work has an indirect effect: it does not move a lever itself, but it changes how fast the team can move the levers later. Such work is real and valuable. It needs a different argument, which a later lesson in this subject covers in detail. The short version: say which future work becomes faster or safer, and by how much.
+
+The levers are not equally strong at every company. To see which lever matters most, change each one by the same share and see what happens. Here is the effect of improving each lever by one tenth, after 12 months.
+
+| Change | Effect on monthly revenue after 12 months |
+| --- | --- |
+| 10% more trials (165 per month) | About +10,000 dollars |
+| Conversion from 12% to 13.2% | About +10,000 dollars |
+| Churn from 2% to 1.8% | About +4,500 dollars, and growing every year |
+| Cloud bill 10% lower | Revenue unchanged. Cost falls by 2,400 dollars per month |
+
+The exact values matter less than the order. In this company, at this stage, the funnel and retention are worth several times more than the cloud bill. In a company with a low gross margin, the last row could be the largest.

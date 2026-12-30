@@ -1,0 +1,47 @@
+The proposal describes what will be built. Its purpose is to let reviewers judge the design. It should contain enough for that, and it should not be the code written in sentences.
+
+A proposal that works usually has four parts: the idea in one paragraph, one example followed step by step, what changes for each part of the system, and what the user sees.
+
+> **Proposal**
+>
+> Every description gets a version number that goes up by one each time it is saved. When a user opens the editor, the app remembers the version it loaded. When the user saves, the app sends the new text together with that version. The server stores the text only if the version it has is still the same. Otherwise it refuses the save and returns the current text.
+
+Engineers call this technique **optimistic concurrency control**. The name means that the app does not block anyone in advance. It assumes that conflicts are rare and checks at the moment of saving.
+
+Then the same example as in the problem section, now with the fix.
+
+```text
+10:02  Dana opens the task.            App loads text, version 7.
+10:05  Colleague opens the task.       App loads text, version 7.
+10:06  Colleague saves a new date.     Sent with version 7. Server has 7. Stored as version 8.
+10:15  Dana saves her notes.           Sent with version 7. Server has 8. Refused.
+       Dana sees a screen with her text and the current text side by side.
+       She adds the corrected date to her notes and saves again.
+                                       Sent with version 8. Server has 8. Stored as version 9.
+```
+
+A step-by-step example like this is the most useful part of a proposal. Reviewers find problems by following it. Someone will ask “what if Dana closes the browser at 10:15?”, and that is a question you want before the code exists.
+
+Next, say what changes where. A small table lets each reader find their part.
+
+| Part | Change |
+| --- | --- |
+| Database | A version number for each description, starting at 1 for existing tasks |
+| Server | Saving requires a version. If it does not match, the server answers “conflict” and returns the current text and version |
+| Web app | Sends the version. Shows the conflict screen. Keeps the user’s text in the browser until a save succeeds |
+| Mobile app | Sends the version from release 4.2. Older releases send none, and the server accepts their saves as before |
+| Support tools | A count of refused saves per workspace |
+
+Then what the user sees, because Lena and Priya will read this part and skip the table above.
+
+> **What the user sees.** In almost all saves, nothing changes. When a save is refused, a screen says: “Someone changed this description while you were editing.” It shows “Your version” and “Current version” next to each other, with the differences marked. The user can keep their own, keep the current one, or copy parts from one into the other. Their own text is never discarded without their action.
+
+Some rules for writing a proposal:
+
+**Describe behavior and boundaries, not every line.** What goes in, what comes out, what each part is responsible for. Function names and loops belong in the code.
+
+**Use a picture or a timeline for anything with several steps or several parties.** The timeline above replaces two paragraphs and is harder to misread.
+
+**State what you are unsure about.** “I have not yet checked how the mobile app stores text between sessions” is useful to a reviewer. Silence on the point is not.
+
+**Keep it changeable.** If the design is so detailed that changing it feels like a waste, reviewers will feel that the decision is already made, and they will stop giving real feedback.

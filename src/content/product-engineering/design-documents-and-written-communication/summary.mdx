@@ -1,0 +1,48 @@
+Most readers read only the summary. So the summary must contain the whole message in small form, and it stands at the top.
+
+Engineers often write in the order in which they discovered things: the history, the investigation, the options, and on page three, the conclusion. That order is natural for the author and wrong for the reader. A reader who stops after the first paragraph has learned only the history.
+
+Put the conclusion first. Then support it.
+
+Here is the summary for the lost edits.
+
+> **Summary**
+>
+> When two people edit the same task description, the second save silently replaces the first person’s text. This happens about 40 times a week across all customers, and one customer, Vesta, has reported it three times.
+>
+> I propose that the server refuses a save when the description has changed since the user opened it. The user then sees both versions and chooses what to keep. Nothing is lost silently any more.
+>
+> The work takes about two weeks for two engineers and needs a small change in the mobile app. Until users update their mobile app, edits made there can still overwrite others. I propose to accept this for eight weeks.
+>
+> This does not allow two people to type in the same text at the same time. That would take several months and is described under alternatives.
+
+A good summary answers five questions, usually in this order.
+
+| Question | In this summary |
+| --- | --- |
+| What is the problem, and how big? | Silent overwrite, about 40 times a week, one customer complaining |
+| What do you propose? | The server refuses the save. The user sees both versions |
+| What does it cost? | Two weeks for two engineers, plus a mobile change |
+| What is the main risk or limit? | Older mobile apps still overwrite, for eight weeks |
+| What is not included? | Typing together in real time |
+
+Now test it against the readers from the earlier section.
+
+- Omar learns the plan, the time and the risk.
+- Lena learns what changes for users and what is left out.
+- Tomas learns that the mobile app must change.
+- Priya learns what she can tell Vesta, and that she must not promise “impossible”.
+
+Each one could stop here and act correctly. That is the test of a summary.
+
+Some practical rules:
+
+**Write it twice.** Write a first version before the rest of the document, to force yourself to know your own message. Rewrite it at the end, because your understanding has changed while writing.
+
+**Use numbers.** “This happens sometimes” gives the reader nothing to weigh. “About 40 times a week” does.
+
+**Say the uncomfortable thing here.** The limit for older mobile apps is in the summary on purpose. If a reader finds an important weakness only on page three, they stop trusting the first page.
+
+**No words that only engineers know.** The summary does not say “optimistic concurrency control”. The proposal section may.
+
+The same rule applies to every message you write, down to a two-line chat message. Start with what the reader most needs to know or do. Background follows, for those who want it.

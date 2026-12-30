@@ -1,0 +1,33 @@
+A story tells you where to look. Numbers tell you whether the story is true and how big the problem is. You need both.
+
+The app records how long each page takes to load. You look at the board page for the last 30 days and group the workspaces by size.
+
+One term first. **p95** means the 95th percentile: 95 of 100 page loads were faster than this value, and 5 were slower. It describes a bad but normal experience. An average would hide the slow loads behind many fast ones.
+
+| Tasks in the workspace | Workspaces | Board load time (p95) |
+| --- | --- | --- |
+| Up to 2,000 | 371 | 0.9 s |
+| 2,000 to 20,000 | 24 | 1.8 s |
+| More than 20,000 | 5 | 9.4 s |
+
+You also check two other things.
+
+- **Other pages.** The task page and the search page load in under 1 second for every size of workspace.
+- **The complaints.** Northwind, Calder and Vesta are all in the group with more than 20,000 tasks. The other two workspaces in that group have not complained yet.
+
+Now the picture is much sharper.
+
+1. The app as a whole is fast. One page is slow.
+2. That page is slow only in the 5 largest workspaces.
+3. The load time grows with the number of tasks. This is a clue about the cause. Write it down, but do not follow it yet.
+4. The 5 workspaces are few, but they are the largest customers. They pay for many **seats**. A seat is one paid user account.
+
+The numbers also correct the story in two places.
+
+**“Big customers keep telling us” was 3 customers.** This is not a criticism of Priya. Three calls in two months feel like “everyone” to the person who takes them. The exact count still matters, because it changes how much work the problem deserves.
+
+**“Monday mornings are the worst” is not in the data.** The board is equally slow on every day. Monday is the day of Northwind’s planning meeting, so it is the day when the slowness hurts most. More servers for Monday traffic would have changed nothing.
+
+When a story and the data disagree, do not choose one of them. Ask why they disagree. The answer usually teaches you something about the problem.
+
+If you have no data, say so in the frame and make “collect the measurement” the first step. Do not replace a missing number with a confident guess.

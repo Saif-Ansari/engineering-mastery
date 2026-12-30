@@ -1,0 +1,62 @@
+Most failed delegations fail at the moment of handing over. The task is given in one sentence in a corridor: “Mei, could you look at the export problem?” Three weeks later, both sides are disappointed. She did something different from what you had in mind, because what you had in mind was never said.
+
+A good handover covers six things. It takes fifteen minutes, and it is worth writing down.
+
+**1. The outcome.** What should be true when the work is done? Describe the result, and leave the method open.
+
+| Vague | Clear |
+| --- | --- |
+| “Look at the export problem” | “The invoice export fails about once a week. I would like it to complete successfully for every customer, and when it fails, we should know before the customer does” |
+
+**2. The reason.** Why does it matter, and for whom? “Three customers complained last week. Finance uses this export for their monthly close.” A person who knows the reason can make sensible decisions in situations that you did not foresee.
+
+**3. The limits.** What must not change? How much time and money are available? “No changes to the file format, because customers read it with their own programs. About two weeks. If it looks much larger, come and talk.”
+
+**4. The authority.** What may the person decide alone, and what needs agreement? This is the part most often left out, and it causes the most friction.
+
+| Level | Meaning |
+| --- | --- |
+| “Investigate and report” | Find out what is wrong. I decide what to do |
+| “Recommend” | Propose a solution. We decide together |
+| “Decide, then tell me” | It is your decision. Keep me informed |
+| “Decide” | It is yours. I do not need to know the details |
+
+Say which level applies: “The design is yours to decide. Tell me your plan before you start building, so that I can mention anything I know about this code. If you need more than two weeks or want to change the file format, we talk first.”
+
+**5. The contact points.** When will you speak about it, and what should come to you immediately? “Let us look at your plan on Thursday, and then talk every Monday. If you find that customer data is wrong, tell me the same day.”
+
+Agreed contact points are the difference between support and control. A fixed Monday conversation gives the person a free week. Appearing at their desk every afternoon to ask how it is going tells them that they are not trusted.
+
+**6. The support.** What help is available? “I know this code and will answer questions the same day. Priya in customer success knows which customers are affected.”
+
+Written down, it looks like this.
+
+```text
+Handover: reliable invoice export          Owner: Mei
+
+Outcome     The export completes for every customer. A failure
+            raises an alert before a customer notices.
+Why         Three complaints last week. Finance depends on it
+            for the monthly close.
+Limits      No change to the file format. About two weeks.
+Authority   Design: Mei decides. Share the plan before building.
+            Talk first: more than two weeks, or format changes.
+Contact     Plan on Thursday. Then every Monday.
+            Same day: any sign of wrong customer data.
+Support     Questions on the code: me, same day.
+            Affected customers: Priya.
+```
+
+Then ask one question before you part.
+
+> “Could you tell me in your own words what you are going to do, and what you are not sure about yet?”
+
+This is not a test of the other person. It is a test of your explanation. If their version differs from yours, the misunderstanding costs two minutes now and would have cost two weeks later.
+
+Two further things belong to a good handover.
+
+**Tell the others.** “Mei owns the invoice export from now on. Questions about it go to her.” Without this announcement, people keep coming to you, and you are tempted to answer. Each time you do, you take the work back a little.
+
+**Hand over the context that lives in your head.** Before she starts, tell her what you know and have never written down: “The export runs at 02:00. It once failed because the disk was full. The part that formats dates is fragile.” Better still, write these things down while you explain. Then the next person will not need you either.
+
+A handover of this kind may feel heavy for a small task. Scale it. For a task of one day, three sentences are enough: the outcome, the limit and when you will talk. The six points are the full form for work that takes weeks.

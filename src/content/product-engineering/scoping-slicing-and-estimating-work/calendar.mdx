@@ -1,0 +1,37 @@
+The table says 14.5 working days for the first version. It is tempting to say “three weeks”, because three weeks have 15 working days. That would repeat the mistake of last spring.
+
+An estimate in working days assumes full days of undisturbed work on this one project. Such days are rare. In the lesson on prioritization, the team’s history showed that about 65% of an engineer’s time goes to planned project work. The rest goes to bugs, reviews of other people’s code, meetings, holidays and sickness.
+
+So convert.
+
+```text
+Calendar days = working days of effort / share of time on project work
+
+Likely:  14.5 / 0.65 ≈ 22 days ≈ 4.5 weeks
+Best:     9   / 0.65 ≈ 14 days ≈ 3 weeks
+Worst:   21   / 0.65 ≈ 32 days ≈ 6.5 weeks
+```
+
+For one engineer, the first version will likely take about four and a half weeks, with a range from three to six and a half. The “three weeks” in the quarterly plan was the best case.
+
+Use your own team’s real share, measured from past work. If you do not have it, compare the estimate and the actual duration of the last five pieces of work. If they took one and a half times as long as estimated, multiply new estimates by one and a half until you have better data.
+
+**What about adding a second engineer?** Two people do not make the work twice as fast. They need to agree on designs, wait for each other’s parts and review each other’s code. Some tasks cannot be divided at all. For this project, you judge that slices 1 and 2 depend on each other, while slice 4 can run in parallel.
+
+| Team | Likely duration | Note |
+| --- | --- | --- |
+| 1 engineer | 4.5 weeks | |
+| 2 engineers | About 3 weeks | Not 2.25. Coordination and work that cannot be divided |
+| 3 engineers | About 2.5 weeks | Little gain. The slices cannot be divided further |
+
+**Add the waiting time.** Some things take calendar time and no effort.
+
+- The security review of the public link: requested on day 1, answer in about a week.
+- Feedback from pilot customers after slice 1: a few days.
+- Code review by a colleague in another team: one or two days each time.
+
+These do not add to the 14.5 days of effort, but they can decide the end date. This is another reason to start them early.
+
+**Look at the calendar itself.** A public holiday, a planned vacation of the only person who knows PDF creation, or a company event in the same weeks all move the date. Check before you answer.
+
+The answer to Omar is now very different from a hallway guess. For two engineers, the first version will likely be ready in about three weeks and possibly five. The first usable slice, the counts, can be with pilot customers at the end of the first week.

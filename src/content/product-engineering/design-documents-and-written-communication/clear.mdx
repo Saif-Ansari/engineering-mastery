@@ -1,0 +1,48 @@
+Structure gets the right content into the right place. The sentences themselves decide whether a reader understands in one reading. Technical writing has one aim: the reader should understand correctly and quickly. Style that draws attention to itself works against that.
+
+**Use short sentences with one idea each.**
+
+| Before | After |
+| --- | --- |
+| “In the event that the version held by the server differs from the one which was transmitted by the client at the time of saving, the request will be rejected and the client will be informed accordingly.” | “The app sends the version it loaded. If the server has a newer one, it refuses the save and returns the current text.” |
+
+**Say who does what.** Sentences without an actor hide responsibility.
+
+| Before | After |
+| --- | --- |
+| “The mobile app will need to be updated.” | “Tomas’s team updates the mobile app in release 4.2.” |
+| “It was decided to use version numbers.” | “Mei, Arun and Omar decided to use version numbers.” |
+
+**Be specific.** Replace vague words with a number, a name or an example.
+
+| Vague | Specific |
+| --- | --- |
+| “This happens fairly often.” | “This happened about 170 times in 30 days.” |
+| “Performance may be affected.” | “Each save needs one extra database read, about 2 milliseconds.” |
+| “Soon” | “By Thursday” |
+| “Some customers” | “Vesta and four other workspaces” |
+
+**Use the same word for the same thing.** If you write “conflict” in one paragraph, “collision” in the next and “clash” in the third, the reader wonders whether these are three different things. In technical writing, repeating a word helps the reader.
+
+**Explain a term the first time it appears.** Many readers are not engineers, and many engineers are not from your team. One short sentence is enough.
+
+**Prefer lists and tables for parallel things.** Four risks in a paragraph are hard to compare. Four rows in a table are easy.
+
+**Remove what does not help the reader.**
+
+| Remove | Example |
+| --- | --- |
+| Announcements | “In this section I will describe…” |
+| Words that add no meaning | “basically”, “actually”, “very”, “in order to” |
+| Hedging that hides your view | “It might possibly be worth considering…” |
+| The history of your thinking | “First I tried… then I realized…” |
+
+Hedging deserves a second look. If you are unsure, say exactly what you are unsure about: “I have not tested this with descriptions longer than 10,000 characters.” That is information. “This should probably work in most cases” is not.
+
+**Read it once as the reader.** Before you send it, read the document from the top as Omar, with three minutes. Then as Tomas, looking only for the mobile part. You will find a sentence that only you could understand.
+
+**Let it rest.** If you can, wait a few hours before the final reading. Text that seemed clear in the evening often shows its gaps the next morning.
+
+A note for those who write in a second language. Plain writing is easier to write and easier to read. Short sentences, common words, concrete nouns and many examples work well for everyone, including readers whose first language is not English. You do not need an elegant style. You need a reader who understood.
+
+These rules apply equally to a code review comment, a chat message and an email. The form gets shorter, and the principle stays: one reading should be enough.

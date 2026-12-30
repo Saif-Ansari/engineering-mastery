@@ -1,0 +1,49 @@
+The next two sections make sure that all readers are solving the same problem and expecting the same result.
+
+**Background and problem.** Write it for a person who joined the company last week. Say what happens today, show one concrete example, and give the size.
+
+> **Background and problem**
+>
+> A task has a description that any member of the project can edit. When a user opens the editor, the app loads the current text. When the user saves, the app sends the whole new text, and the server stores it.
+>
+> If two users have the editor open at the same time, both start from the same text. Whoever saves second replaces everything the first person wrote, without a warning to either of them.
+>
+> Example from Vesta on Tuesday: at 10:02 AM Dana opened a task and began to write meeting notes. At 10:05 AM a colleague opened the same task, corrected a date and saved at 10:06 AM. At 10:15 AM Dana saved. The date correction was gone. Nobody noticed until the client asked about the wrong date.
+>
+> In the last 30 days this happened about 170 times across all customers, which is about 0.3% of all description saves. It is concentrated in workspaces that use tasks as shared meeting notes.
+
+A **workspace** is one company’s private area in the app.
+
+The example does more work than any general sentence. A reader who follows Dana from 10:02 to 10:15 understands the problem completely, including why nobody notices it when it happens.
+
+**Goals.** A goal says what will be true when the work is done. Write goals so that someone can check them.
+
+> **Goals**
+>
+> 1. A save never silently replaces text that the user has not seen.
+> 2. When a save is refused, the user’s own text is kept and shown, so that nothing they typed is lost.
+> 3. The fix works in the web app immediately and in the mobile app from its next version.
+> 4. We can measure how often saves are refused.
+
+**Non-goals.** A non-goal is something a reader might expect, which this work will deliberately not do.
+
+> **Non-goals**
+>
+> 1. Two people typing in the same description at the same time and seeing each other’s changes. See alternative C.
+> 2. Task titles, due dates and other fields. They are short, and a lost change there is noticed quickly. We will look at them after this work.
+> 3. Automatic merging of two versions of a text. The user decides.
+> 4. Editing without an internet connection in the mobile app.
+
+Compare these with the story at the beginning of this lesson. Priya told the customer that lost edits would be “impossible”. Goal 1 says what is actually promised: no silent replacement. Non-goal 2 says that titles and dates are not covered. With these two lists, the wrong promise would not have been made.
+
+Three tests for this part of the document.
+
+| Test | Weak | Strong |
+| --- | --- | --- |
+| Can a goal be checked? | “Improve the editing experience” | “A save never silently replaces text the user has not seen” |
+| Does the problem have a size? | “Users sometimes lose text” | “About 170 times in 30 days, 0.3% of saves” |
+| Does a non-goal exclude something that someone expects? | “We will not rewrite the app” | “Titles and due dates are not covered” |
+
+A non-goal that nobody would have expected is noise. A useful non-goal makes at least one reader say “oh, I assumed that was included”.
+
+If reviewers disagree with this part, stop and resolve it before going on. Agreement on the problem and the goals is worth more than any detail of the solution.

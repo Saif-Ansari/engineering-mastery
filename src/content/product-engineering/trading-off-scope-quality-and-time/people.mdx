@@ -1,0 +1,37 @@
+Omar’s first idea is the obvious one.
+
+> “What if I give you Tomas and one more engineer for the four weeks?”
+
+Four people where there were two. It sounds as if six weeks of work would become three. It will not, for three reasons.
+
+**New people must learn before they can help.** Tomas does not know the Hourline service, the design Mei and Arun chose, or the parts already built. He needs perhaps a week to become useful. The time comes out of the four weeks.
+
+**Someone has to teach them.** During that week, Mei and Arun explain, answer questions and review Tomas’s first changes. The two people who know the work best become slower exactly when time is shortest.
+
+**More people need more coordination.** Two people have one line of communication between them. Four people have six. Every design question now needs more conversations, and people wait for each other’s parts.
+
+```text
+2 people: 1 connection     A — B
+3 people: 3 connections
+4 people: 6 connections
+5 people: 10 connections
+```
+
+The combined effect has been known for a long time and has a name, **Brooks’s law**: adding people to a late software project makes it later. It is a rule from experience and has exceptions, but it describes the usual result well.
+
+Some work also cannot be divided at all. If a problem needs one person to think for three days, three people do not solve it in one day.
+
+Adding people helps under certain conditions.
+
+| Condition | Why it matters | Here |
+| --- | --- | --- |
+| The work has a separate part | The new person can work alone with little coordination | Clockhand is separate from Hourline |
+| The person already knows the area | Little learning time | Tomas built the login connection last year, which is similar |
+| It happens early | The learning time is a small share of the whole | Four weeks left. One week of learning is a quarter |
+| The help is of a different kind | It removes load without joining the core work | Someone else takes over the team’s bug duty |
+
+The last row is often the best use of extra people. Nobody new joins the project. Other engineers take the support duty, the code reviews for other teams and the meetings away from Mei and Arun for four weeks. The two people who know the work get more undisturbed time, and nobody has to learn anything.
+
+You suggest exactly that to Omar: keep the project team at two, free them from bug duty and outside reviews, and decide later whether Tomas starts Clockhand as a separate piece.
+
+In the earlier lesson on estimating, about 65% of an engineer’s time went to planned project work. Protecting Mei and Arun might raise that to 80% for a few weeks. Four weeks at 80% for two people is about 6.5 engineer-weeks of effort, against about 5 at the usual share. That helps. It does not close the whole gap, so scope still has to change.
