@@ -1,10 +1,12 @@
 import { RequestRace } from "../../../activities/RequestRace"
 
-Open task 43. Deliver its reply first, then deliver 42. Both panels receive the same messages. Only one checks whether the answer still belongs on screen.
+Now we can fix the bug from the first section. Open task 43. Deliver its reply first, then deliver the reply for 42. Both panels receive the same replies. Only one panel checks whether the reply is still needed.
 
 <RequestRace />
 
-The example uses buttons to deliver simulated replies and a real React Effect to decide when the previous request becomes irrelevant. Here is one way to apply that idea to a network request.
+The buttons deliver simulated replies. A real React Effect decides when the earlier request is no longer needed. This problem is called a **race condition**, because the result depends on which reply arrives first.
+
+### The same idea with a real request
 
 ```tsx
 useEffect(() => {
@@ -32,6 +34,19 @@ useEffect(() => {
 }, [taskId]);
 ```
 
-Each setup owns its own `ignore` flag. Leaving task 42 changes the flag that its old callback will read. Aborting also asks the browser to stop unnecessary work. It can’t undo work the server already finished.
+### What happens when you switch from 42 to 43
 
-Render a loading state when `result?.taskId !== taskId` so the old title doesn’t linger while the new task loads. Then handle the error or show the task. For an app that shares results across screens, consider a route loader or data cache to handle repeated requests and reuse.
+1. React runs the cleanup for 42. It sets that request’s `ignore` to `true`.
+2. React runs the setup for 43, which has its own `ignore`, set to `false`.
+3. If the reply for 42 arrives now, its code sees `ignore === true` and does nothing.
+4. The reply for 43 is shown.
+
+The code checks `ignore` for errors too. Otherwise, a late error from 42 could replace task 43.
+
+`controller.abort()` tells the browser to stop the request. It saves work, but it cannot undo anything the server has already done.
+
+### What should the screen show?
+
+If `result?.taskId !== taskId`, the result belongs to another task. Show a loading message, not the old title. When the result matches, show the task or the error.
+
+If many screens need the same data, consider a route loader or a data cache. They can share results and avoid repeated requests.

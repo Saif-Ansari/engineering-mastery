@@ -1,4 +1,4 @@
-Put the previous function in scope and import `useActionState` and `useState` from React. This version freezes the draft during a save so the result always refers to the visible words.
+Now use `rename` from the previous section in a form. `useActionState` runs the function and remembers its result.
 
 ```tsx
 function Editor() {
@@ -19,6 +19,23 @@ function Editor() {
 }
 ```
 
-Trace “ Review ” through it. The field contributes its value under `title`. The action trims it. React exposes the pending flag until the action finishes and renders the returned message.
+`useActionState` gives you three things:
 
-For a longer form return structured field errors. Connect each error to its field, clear obsolete feedback as someone edits and move focus to the first invalid field after a failed submit.
+- `message`: the last result. It starts as `""`.
+- `submit`: the function to pass to the form.
+- `pending`: `true` while the save is running.
+
+### Follow one save
+
+1. The user types “ Review ” and clicks **Save**.
+2. `pending` becomes `true`. The button shows “Saving…”, and the input cannot be changed. So the result always belongs to the text on the screen.
+3. `rename` removes the spaces and saves the title.
+4. `pending` becomes `false`, and the message appears.
+
+The title is in state, so it stays in the input even if the save fails.
+
+### For a longer form
+
+- Return one error for each field, and show it next to that field.
+- Remove an error when the user changes the field.
+- After a failed submit, move focus to the first field with an error.

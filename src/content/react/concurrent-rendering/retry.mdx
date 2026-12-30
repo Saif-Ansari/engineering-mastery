@@ -1,5 +1,14 @@
-Imagine trying to draw a report whose chart module is still arriving. A Suspense-enabled source signals that the result isn’t ready and gives React a pending Promise it can follow.
+How does React know that something is not ready?
 
-React can show the nearest fallback while the rest of the page is usable. When the pending work finishes, React tries rendering the affected part again. A component that suspended before its first successful mount can start over from scratch.
+1. React renders the report. The chart code has not arrived.
+2. The chart **suspends**. It gives React a Promise that means “I am still waiting.”
+3. React shows the closest fallback. The rest of the page still works.
+4. When the Promise finishes, React tries to render the chart again.
 
-Avoid creating a fresh uncached request on every render. Each retry might encounter another new wait. Use a supported resource or framework that reuses the same pending work.
+If a component suspends before it appears for the first time, React does not keep its state. It starts from the beginning.
+
+### Do not create a new request on every render
+
+Step 4 renders the component again. If each render starts a **new** request, it also creates a new Promise. React waits again, renders again and starts another request. The loading message may never disappear.
+
+The component must get the **same** Promise each time. A framework or library with Suspense support does this for you by storing the request.

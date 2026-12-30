@@ -1,5 +1,16 @@
-Imagine an editor that notices a calculation only depends on the tasks array. It could generate code that checks whether the array changed before repeating the calculation.
+Adding `useMemo`, `useCallback` and `memo` by hand is extra work, and it is easy to make mistakes. **React Compiler** can add this kind of optimization for you when you build the app.
 
-React Compiler performs this sort of analysis at build time for code it can safely optimize. It can reuse values, functions and pieces of the component output. It needs predictable rendering and correct handling of immutable data.
+It reads your code and finds out which values each result depends on. Then it creates code that reuses a result when those values are the same.
 
-Check whether your build actually enables the compiler. Installing React alone doesn’t establish that it runs. Measure before removing existing optimizations. A compiler can’t decide to load fewer records or fix a slow service.
+### What it needs from you
+
+It can optimize only code that follows React’s rules: components must be pure, and you must not change props or state directly.
+
+### Before you depend on it
+
+- **Check that it is enabled.** Installing React does not turn it on. It is part of your build setup.
+- **Measure before you remove existing optimizations.**
+
+### What it cannot do
+
+The compiler reduces repeated work. It cannot load fewer records, make a slow server fast or choose a better algorithm.

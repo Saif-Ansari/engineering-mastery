@@ -1,8 +1,18 @@
-Suppose you click Add while the count is 4.
+The count is 4 and you click **Add**. This is what happens:
 
-1. JavaScript evaluates `count + 1` right away. That gives 5.
-2. `setCount(5)` asks React to put “replace with 5” on a list of pending updates. This list is a **queue**.
-3. On the next render React works through the relevant updates and gives the component the new count.
-4. If the visible output changed, React updates the page.
+1. JavaScript calculates `count + 1` immediately. The result is 5.
+2. `setCount(5)` tells React: “replace the count with 5.” React adds this to a list of waiting updates. The list is called a **queue**.
+3. In the next render, React goes through the queue and gives the component the new count.
+4. If the result is different, React updates the page.
 
-The setter doesn’t return a Promise for the updated screen. Writing `await setCount(5)` won’t give the current handler a new snapshot. If you need 5 immediately, calculate it once in a local variable and use that variable in both places.
+### What if I need the new value immediately?
+
+Calculate it once and keep it in a variable:
+
+```js
+const next = count + 1;
+setCount(next);
+console.log(next); // 5
+```
+
+`await setCount(5)` does not help. The setter does not return a Promise, and the current handler keeps its old snapshot.

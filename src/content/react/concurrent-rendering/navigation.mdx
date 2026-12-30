@@ -1,5 +1,15 @@
-You’re reading January’s report. You select February and the entire report turns into a spinner. The new view isn’t ready yet, but the old report was still useful.
+You are reading the report for January. You select February, and the whole report is replaced by a spinner. But the January report was still useful. Why remove it before February is ready?
 
-When the month change runs in a transition, React can often keep already revealed content visible while the replacement suspends. Show “Loading February” while the visible report still says January.
+### Keep the old content while you wait
 
-This doesn’t prevent every fallback. Newly introduced boundaries can still show their own loading state. When switching to a different private account, clear the old content promptly and use an appropriate identity boundary. Showing the previous account while waiting would expose the wrong data.
+Change the month inside a transition. React can then keep the January report on the screen while it prepares February.
+
+Show a message such as “Loading February…”. The visible report must still say January, so the user knows what they are reading.
+
+### This does not hide every fallback
+
+A transition keeps content that is **already visible**. If the new page adds a new Suspense boundary, that boundary can still show its own loading message.
+
+### When you should not keep old content
+
+The user switches from one private account to another. Do not leave the first account’s data on the screen. Remove it immediately. For example, use the account ID as a `key` on the boundary, so that React treats it as new content.

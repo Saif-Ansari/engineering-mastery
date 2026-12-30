@@ -1,4 +1,6 @@
-Most visitors never open the Reports tab. You can delay loading the chart until its component is needed.
+Most visitors never open the **Reports** tab. But if its chart code is in the main bundle, everyone downloads it.
+
+You can load the code only when someone needs it:
 
 ```tsx
 const Reports = lazy(() => import("./Reports"));
@@ -12,4 +14,17 @@ function Panel({ show }) {
 }
 ```
 
-Declare the lazy component outside Panel. This example expects a default export. Put an error boundary around the feature for failed downloads. Compare the first page improvement against the extra wait the first time someone opens Reports.
+1. The user opens **Reports**.
+2. The browser starts to download the code.
+3. `Suspense` shows “Loading reports…”.
+4. When the code arrives, React shows the reports.
+
+### Three things to remember
+
+- Call `lazy` outside the component. Inside, it would create a new component on every render.
+- `./Reports` must use a default export in this example.
+- The download can fail. Put an error boundary around it.
+
+### Is it worth it?
+
+The first page loads less code, but the first person who opens **Reports** must wait. Compare both times before you decide.

@@ -1,5 +1,22 @@
-A scrolling area is 600 pixels tall. Each row is 30 pixels. Only about 20 rows fit at once. A technique called **virtualization** draws those rows plus a few extra above and below so scrolling feels smooth.
+A list has 5,000 rows, but the user can see only a few of them. The scrolling area is 600 pixels tall and each row is 30 pixels tall:
 
-At a scroll offset of 300 pixels, row index 10 starts at the top. Keep space for the full list so the scrollbar still reflects its real size.
+```text
+600 ÷ 30 = 20 visible rows
+```
 
-Variable row heights need measurement or estimates. Test what happens to keyboard focus, browser search and unsaved edits when a row leaves the visible area. Keep important drafts outside rows that can disappear.
+So render about 20 rows, plus a few extra above and below to keep scrolling smooth. This is called **virtualization**.
+
+### How does it know which rows to show?
+
+It uses the scroll position. If the user has scrolled 300 pixels, 300 ÷ 30 = 10. So the row with index 10 is at the top.
+
+The list must still take up the full height, 5,000 × 30 pixels. Otherwise, the scrollbar would have the wrong size.
+
+### What can go wrong?
+
+A row is removed from the page when it leaves the visible area. Test these cases:
+
+- **Unsaved text.** It is lost if it is stored in the row. Store drafts outside the rows.
+- **Keyboard focus.** The focused row may disappear.
+- **Browser search.** Ctrl+F or Cmd+F cannot find rows that are not on the page.
+- **Rows with different heights.** You must measure or estimate each height.

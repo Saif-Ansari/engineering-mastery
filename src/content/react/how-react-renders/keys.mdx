@@ -1,6 +1,6 @@
 import { KeyExperiment } from "../../../activities/ReactRendering"
 
-Each task below owns a local checkmark. Both lists use the same tasks and row component. Only the key differs.
+Each task row below keeps its own checkmark in local state. Both lists use the same tasks and the same row component. Only the key is different. Mark **Fix login** in both lists, then press **Reverse rows**.
 
 <KeyExperiment />
 
@@ -12,10 +12,21 @@ Each task below owns a local checkmark. Both lists use the same tasks and row co
 {tasks.map((task, i) => <TaskRow key={i} task={task} />)}
 ```
 
-In the first version, the login row keeps the key `"login"` even when it moves to second place. In the second version, key `0` always identifies the first slot. After reversing, React gives the first slot new props while preserving its local checkmark.
+**With `task.id`,** the login row always has the key `"login"`. When it moves to second place, React finds it by its key and moves its checkmark with it.
 
-Deleting or inserting a row at the top causes the same bug. A static list whose items never move can tolerate positional keys. For editable data, use an ID created when you add the item. Generating `Math.random()` or `crypto.randomUUID()` on every render discards the old identity each time.
+**With the index,** key `0` always means the first row, whichever task is there. After you reverse the list, React keeps the checkmark on the first row and gives that row a different task. The checkmark is now on the wrong task.
 
-Keys need to be unique among siblings. Put the key on the element returned directly by `map`. If a row needs its ID, pass it separately because React consumes `key` itself.
+The same bug happens when you insert or delete a row at the top.
 
-In a real task manager, completion usually belongs in the shared task data so the footer can count it. The experiment deliberately keeps it local to expose the same bug you might see with unsaved drafts or expanded rows.
+### How to choose a key
+
+- Use an ID that belongs to the item. Create it when the item is created.
+- Do not create a key during rendering with `Math.random()` or `crypto.randomUUID()`. The key would be different every time, so React would recreate every row and lose its state.
+- An index is acceptable only when the list never changes order and items are never inserted or removed.
+- Keys must be unique among siblings, not in the whole app.
+- Put the key on the element that `map` returns directly.
+- A component cannot read its own `key`. If the row needs the ID, pass it as a separate prop too.
+
+### A note about this example
+
+In a real task app, `done` belongs in the shared task data, because the footer needs to count it. This example keeps it in the row so that you can see the bug. You can get the same bug with unsaved text or expanded rows.

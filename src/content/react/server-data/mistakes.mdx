@@ -1,5 +1,5 @@
-**Copying fetched rows into local state.** Each extra copy needs a synchronization rule. Keep local state for deliberate differences such as unsaved edits.
+**Copying loaded data into local state.** Now you have two copies to keep the same. Use local state only for something different on purpose, such as unsaved text.
 
-**Retrying every error.** A temporary outage may recover. A permission denial needs a different action. A create request needs safe duplicate handling before a retry.
+**Retrying every error.** A short network problem may go away. “You do not have permission” will not. And if you retry a request that creates something, you can create it twice. The server must be able to detect the repeat.
 
-**Assuming a library is mandatory.** A route loader may be enough for one screen. Shared caching earns its complexity as views overlap and refresh rules multiply.
+**Always adding a library.** For one simple screen, a route loader may be enough. A shared cache is useful when many screens use the same data and must refresh it.

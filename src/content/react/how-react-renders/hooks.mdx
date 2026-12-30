@@ -1,4 +1,15 @@
-React must connect each `useState` call to the right piece of memory across renders. Think of stateful Hooks as numbered slots belonging to one mounted component. Variable names disappear from this matching process.
+A component calls `useState` twice. How does React know which stored value belongs to which call? It does not use your variable names. It uses the **order of the calls**.
+
+Imagine a numbered list of values for each component on the page:
+
+```text
+1st Hook call → value 1
+2nd Hook call → value 2
+```
+
+This works only if the component calls the same Hooks in the same order in every render.
+
+### What breaks the order?
 
 ```tsx
 function TaskCard({ archived }) {
@@ -9,8 +20,15 @@ function TaskCard({ archived }) {
 }
 ```
 
-The first render might visit slots 1 and 2. Archive the task and it visits only slot 1. React can report that the component rendered fewer Hooks than expected.
+In the first render, the task is not archived, so React sees two Hook calls. Then you archive the task. The component returns early, and React sees only one call. React can report that the component rendered fewer Hooks than expected.
 
-Move both calls above the early return to keep the draft. If archiving should discard the draft, put the draft state in a child that unmounts when archived.
+### How to fix it
 
-Call Hooks at the top level of a function component or custom Hook. Keep them out of conditions, loops, callbacks and event handlers. The special React `use` API allows conditions and loops, but still belongs inside a component or Hook and cannot be wrapped in `try/catch`.
+- **To keep the draft,** move both `useState` calls above the early `return`.
+- **To discard the draft when the task is archived,** put the draft state in a child component. The child is removed when the task is archived, and its state is removed with it.
+
+### The rule
+
+Call Hooks at the top level of a component or a custom Hook. Do not call them inside conditions, loops, callbacks or event handlers.
+
+There is one exception. React’s `use` can be called inside conditions and loops. It must still be inside a component or Hook, and you cannot put it in a `try/catch`.

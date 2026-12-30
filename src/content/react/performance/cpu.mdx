@@ -1,5 +1,12 @@
-Suppose every letter triggers a scan through 100,000 descriptions. Remembering the previous answer won’t help when the letter changes.
+Each letter starts a search through 100,000 descriptions. `useMemo` does not help, because the search text is different each time. The calculation itself must do less, or it must run somewhere else.
 
-Prepare searchable text when the records change rather than lowercasing everything on every keypress. For larger collections, compare an index, a Web Worker or server search. Include the cost of moving data to a worker.
+### Choose a solution
 
-A transition can let React prioritize the input between pieces of rendering work. It can’t interrupt one synchronous function that is already running.
+1. **Prepare the data once.** Do not convert every description to lowercase for each letter. Do it when the records load or change.
+2. **Use an index.** This is a structure that finds matches without reading every record.
+3. **Use a Web Worker.** It runs the search on another thread, so typing stays smooth. Sending a lot of data to the worker also takes time, so measure that too.
+4. **Search on the server.** This is useful when the data is too large for the browser.
+
+### Will a transition help?
+
+Only partly. A transition lets React handle typing between small pieces of rendering work. It cannot stop one long function that is already running.

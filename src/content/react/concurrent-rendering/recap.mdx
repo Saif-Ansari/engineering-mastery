@@ -1,1 +1,5 @@
-> I separate immediate feedback from slower work. If I control the setter, I can mark the slower update as a transition. If I receive a value, I can defer it at the expensive view. Suspense defines what to show while supported content is unavailable. React can restart unfinished work, so rendering must stay pure. I still measure expensive functions and control network requests separately.
+> I separate urgent updates, such as typing, from slower updates, such as a long list of results. If I control the state, I mark the slow update as a transition. If I only receive a value, I use `useDeferredValue`.
+>
+> Suspense shows a fallback while code or data is not ready. React can discard a render and start again, so my components must be pure.
+>
+> These tools change the order of the work. They do not make a slow function faster, and they do not reduce network requests.

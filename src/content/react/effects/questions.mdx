@@ -1,29 +1,29 @@
-Try each question before revealing the explanation.
+Try each question before you open the answer.
 
-**1. A room changes from 1 to 2. Which room does the old cleanup leave?**
+**1. The room changes from 1 to 2. Which room does the cleanup leave?**
 
 <details>
 <summary>Answer</summary>
 
-Room 1. It remembers the connection its own setup created. Then setup joins room 2.
+Room 1. The cleanup uses the connection that its own setup created. After that, the new setup joins room 2.
 
 </details>
 
-**2. Why can a filtered list usually skip an Effect?**
+**2. Why does a filtered list usually not need an Effect?**
 
 <details>
 <summary>Answer</summary>
 
-The current list and filter already contain the answer. Calculate it when rendering.
+You already have the list and the filter, so you can calculate the result during rendering.
 
 </details>
 
-**3. Does connect, disconnect, connect on first load prove a bug?**
+**3. On the first load, you see connect, disconnect, connect. Is this a bug?**
 
 <details>
 <summary>Answer</summary>
 
-No. Development Strict Mode can run that check. Verify one live connection remains and none survive removal.
+Not by itself. Strict Mode does this in development. Check that one connection is open at the end, and that none is open after the component is removed.
 
 </details>
 
@@ -32,24 +32,24 @@ No. Development Strict Mode can run that check. Verify one live connection remai
 <details>
 <summary>Answer</summary>
 
-React compares its identity. Build it inside the Effect and depend on the actual input values when possible.
+React checks whether it is the same object, not whether the contents are equal. Create the object inside the Effect and depend on the simple values it uses.
 
 </details>
 
-**5. Why can a measured tooltip jump?**
+**5. Why can a tooltip jump after it appears?**
 
 <details>
 <summary>Answer</summary>
 
-The browser may paint before the correction. A small layout Effect can measure and correct the position before paint.
+The browser may paint it before your code corrects its position. A small layout Effect can measure and correct it before the paint.
 
 </details>
 
-**6. What if the old request fails after the new request succeeds?**
+**6. The new request succeeds, and then the old request fails. What should happen?**
 
 <details>
 <summary>Answer</summary>
 
-Ignore the old failure too. Otherwise its error can replace the new task just as a late success could.
+Ignore the old error. If you do not, the error can replace the new task, just as a late success could.
 
 </details>

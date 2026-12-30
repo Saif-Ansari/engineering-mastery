@@ -1,28 +1,28 @@
-Try each question before revealing the explanation.
+Try each question before you open the answer.
 
-**1. Two lists call the same hook. Why does typing in one leave the other unchanged?**
+**1. Two lists call the same custom Hook. Why does typing in one not change the other?**
 
 <details>
 <summary>Answer</summary>
 
-Each call owns separate state. Call it in their shared parent if both should use the same query.
+Each call has its own state. If both lists should use the same search, call the Hook once in their parent.
 
 </details>
 
-**2. When would a boolean be simpler than a slot?**
+**2. When is a yes/no prop simpler than a slot?**
 
 <details>
 <summary>Answer</summary>
 
-When there are exactly two meaningful presentations, such as compact and standard spacing, and the component owns both.
+When there are only two choices, such as compact and normal spacing, and the component controls how both look.
 
 </details>
 
-**3. What would you test after extracting a picker?**
+**3. You moved a picker into its own component. What would you test?**
 
 <details>
 <summary>Answer</summary>
 
-Verify name and focus, keyboard and pointer selection, parent resets and whether independent instances stay independent.
+Test its label and focus, selection with the keyboard and the mouse, and reset from the parent. Also check that two pickers on the same page do not affect each other.
 
 </details>

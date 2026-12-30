@@ -1,6 +1,8 @@
 import { ScenarioLab } from "../../../activities/Foundations"
 
-React resets uncontrolled fields after a function action succeeds. Returning a normal result containing a business error can still count as a completed action. The user’s definition of success can differ.
+After a function action finishes without throwing, React resets the uncontrolled fields in the form.
+
+Suppose your action returns “This title is taken”. For the user, the save failed. For React, the action finished normally, because it returned a value and did not throw. So React can reset the field, and the user’s text is lost.
 
 <ScenarioLab title="Keep a rejected draft" prompt="A duplicate title returns a normal error result. The user needs to change just one word. Which approach protects the draft?" options={[
   {

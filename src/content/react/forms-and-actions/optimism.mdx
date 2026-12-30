@@ -1,5 +1,14 @@
-When a title changes, the board can show the draft with a small “Saving” label. `useOptimistic` can display that temporary value during an Action. The confirmed title remains the base.
+The user renames a task. The board can show the new title immediately with a small “Saving” label, before the server replies. This is an **optimistic update**, because you expect the save to work.
 
-If the save succeeds, update the base with the server’s returned title. If it fails, the temporary view falls away. Keep the rejected words in the editor so the user can correct them.
+`useOptimistic` shows a temporary value while the action runs. The confirmed title stays the same underneath.
 
-For a destructive operation or an uncertain payment, show progress and wait for confirmation. A disabled button reduces repeated clicks. The server still needs duplicate protection for requests repeated after a lost response.
+- **The save succeeds:** replace the confirmed title with the one the server returned.
+- **The save fails:** the temporary title disappears, and the board shows the old title again. Keep the user’s text in the editor so that they can correct it.
+
+### When not to do this
+
+Do not show success early for a payment or for something that is hard to undo, such as deleting data. Show progress and wait for the server.
+
+### Can a disabled button prevent a double save?
+
+It prevents most double clicks, but not every repeat. The server may save the change while its reply is lost, and then the request is sent again. The server must recognize the repeat.

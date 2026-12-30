@@ -1,4 +1,6 @@
-You type a note in a panel, switch to a chart and return. Should the draft still be there? Removing the panel from the tree normally removes its local state too.
+You type a note in a panel, switch to a chart, then come back. Is your note still there?
+
+Normally, no. When React removes the panel, it also removes the panel’s state. `Activity` hides the panel instead:
 
 ```tsx
 <Activity mode={tab === "notes" ? "visible" : "hidden"}>
@@ -6,6 +8,14 @@ You type a note in a panel, switch to a chart and return. Should the draft still
 </Activity>
 ```
 
-React’s Activity component can preserve state and hide the content. When hidden, its Effects are cleaned up. React can still prepare hidden content at lower priority. When visible again, Effects start again.
+### What happens when the panel is hidden?
 
-Make subscriptions safe to restart. Hidden panels still consume memory. If a draft must survive a page reload or closing the browser, it needs another form of storage.
+- **Its state stays,** so the note is still there when you come back.
+- **Its Effects are cleaned up.** For example, a chat connection closes. When the panel is visible again, its Effects run again.
+- **React can still update it,** but with lower priority.
+
+### Limits
+
+- Your Effects must be able to stop and start again safely.
+- Hidden panels still use memory.
+- The state is lost when the user reloads the page or closes the browser. To keep a draft longer, save it in browser storage or on the server.

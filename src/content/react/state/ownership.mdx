@@ -1,6 +1,6 @@
-A row opens its own help bubble. No other row cares. Keep that choice in the row.
+A row opens its own help bubble. No other row needs to know. Keep that state in the row.
 
-Now the rule changes. Only one row may be expanded. Two independent flags can both be true, so let the board remember one `expandedId`. Each row receives whether it is the expanded one and a way to request a change.
+Now the rule changes: only one row can be expanded at a time. If each row has its own flag, two rows can both be expanded. The rows need one shared answer, so the board stores a single `expandedId`.
 
 ```tsx
 <TaskRow
@@ -9,4 +9,12 @@ Now the rule changes. Only one row may be expanded. Two independent flags can bo
 />
 ```
 
-Moving shared state to the nearest parent that needs to coordinate the children is called **lifting state up**. For a filter people should be able to share with a link, the URL may be a better home.
+The board tells each row whether it is expanded. The row tells the board when the user clicks.
+
+Moving state to the closest parent of the components that share it is called **lifting state up**.
+
+### Where should state go?
+
+- **Only one component needs it:** keep it in that component.
+- **Several components must agree:** move it to their closest common parent.
+- **Users should be able to share it with a link,** such as a filter: put it in the URL.

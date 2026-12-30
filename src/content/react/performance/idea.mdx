@@ -1,5 +1,19 @@
-You type a letter into the search box. The letter takes half a second to appear. Nobody sent a request. What was the browser doing?
+You type a letter in the search box. It takes half a second to appear. There was no network request. So what was the browser doing?
 
-Suppose the board has 5,000 tasks. Your keystroke updates the board, which filters the tasks, sorts them and asks every visible card to draw again. The input is small. The amount of work attached to it is large.
+Suppose the board has 5,000 tasks. For each letter, the app does this:
 
-Start with a question you can test. Does typing still feel slow if the list is hidden? If it does, check whether the filtering still runs. Removing the visible rows and removing the calculation are two different experiments.
+1. It updates the board.
+2. It filters all the tasks.
+3. It sorts the results.
+4. It renders every visible card.
+
+You made a small change, but it caused a lot of work. The browser could not show your letter until that work finished.
+
+### Find the slow part first
+
+Do not guess. Test one part at a time:
+
+- **Hide the list, but keep the filtering.** If typing is now fast, showing the rows was slow.
+- **Remove the filtering, but keep the list.** If typing is now fast, the calculation was slow.
+
+These are two different problems, and they need different solutions.

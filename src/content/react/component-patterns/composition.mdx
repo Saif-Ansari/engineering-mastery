@@ -1,4 +1,4 @@
-A frame can own spacing and a heading while the caller supplies the contents. React calls the elements between the opening and closing tags `children`.
+A panel has a heading and some spacing. Each screen puts something different inside it.
 
 ```tsx
 function Panel({ children }: { children: React.ReactNode }) {
@@ -11,6 +11,15 @@ function Panel({ children }: { children: React.ReactNode }) {
 </Panel>
 ```
 
-This is **composition**. The panel can display a list or an empty state without learning the rules for either one. If the footer needs a fixed position, accept a named `footer` element as a separate slot.
+Everything between `<Panel>` and `</Panel>` arrives as the prop `children`. The panel does not need to know what it is. It can hold a list, a message or a form.
 
-Use a simple property for a stable choice like compact spacing. Use a slot when the caller needs to arrange actual elements.
+Building a component by putting other components inside it is called **composition**.
+
+### What if one part needs a fixed place?
+
+Suppose the footer must always be at the bottom. Accept it as a separate prop, such as `footer`. A place that the caller can fill like this is called a **slot**.
+
+### Simple prop or slot?
+
+- **Use a simple prop** for a small fixed choice, such as `compact`.
+- **Use a slot** when the caller needs to supply its own elements.

@@ -1,3 +1,5 @@
+Use two state values: one for the input and one for the results.
+
 ```tsx
 const [text, setText] = useState("");
 const [filter, setFilter] = useState("");
@@ -10,8 +12,16 @@ function change(event) {
 }
 ```
 
-Connect the input to `text` and the slower results to `filter`. The first setter stays urgent. The second requests a **transition**, an update React can interrupt. The Hook also gives you `pending` for feedback while the transition is unfinished.
+The input shows `text`. The slow list uses `filter`.
 
-The function you pass runs immediately. Doing a large calculation directly inside it still blocks the current call. Mark the state update and let the results render from it. Keep the controlled input’s own update outside the transition.
+1. `setText(next)` is urgent, so the letter appears immediately.
+2. `startTransition` marks the `setFilter` update as not urgent. This is a **transition**. React can interrupt it if the user types again.
+3. `pending` is `true` until the transition finishes. Use it to show “Updating…”.
 
-React also exports a standalone `startTransition` for places where you don’t need the pending indicator. For updates after an await, wrap the later setter in a transition too under the current API.
+### Common mistakes
+
+- **Do not put the input’s own update in the transition.** The input must update immediately.
+- **Do not put a slow calculation inside `startTransition`.** The function you pass runs immediately, so the calculation still blocks the page. Only set state there. The slow part should happen when the results render.
+- **After an `await`,** wrap the next state update in `startTransition` again. React currently requires this.
+
+If you do not need `pending`, you can import `startTransition` directly from React.

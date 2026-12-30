@@ -1,5 +1,21 @@
-Server rendering describes how HTML arrives. **React Server Components** answer a different question. Which component code needs to run in the browser?
+Two names sound similar but answer different questions:
 
-In a supporting framework, a server component can read a catalog and produce a description. Its database code stays on the server. A smaller client component can manage the interactive Save button. Its initial view can still be rendered into HTML on the server.
+- **Server rendering:** where is the first **HTML** created?
+- **React Server Components:** where does the **component code** run?
 
-Keep data crossing into client components serializable by React. A server function called from a button still receives untrusted arguments. Verify identity, access and the current price where the write happens.
+### Server and client components
+
+| | Server component | Client component |
+| --- | --- | --- |
+| Its code is sent to the browser | No | Yes |
+| Can read a database directly | Yes | No |
+| Can use state and click handlers | No | Yes |
+
+For example, a server component loads the products and creates the list. A small client component handles the **Save** button. You need a framework that supports server components.
+
+A client component is not rendered only in the browser. The server can still create its first HTML.
+
+### Two rules
+
+- **Data that you pass from a server component to a client component must be serializable.** This means that React can send it over the network. Text, numbers and plain objects are fine. A normal function is not.
+- **Do not trust what the browser sends.** A client component can call a function on the server, but a user can change the arguments. On the server, check who the user is, what they are allowed to do and the current price.

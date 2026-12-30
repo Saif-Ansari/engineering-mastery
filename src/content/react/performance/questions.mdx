@@ -1,46 +1,46 @@
-Try each question before revealing the explanation.
+Try each question before you open the answer.
 
-**1. A row has the same title but renders again. Why?**
+**1. A row shows the same title as before, but it renders again. Why?**
 
 <details>
 <summary>Answer</summary>
 
-Its task object or callback may be new. Check each prop, local state and context.
+Its task object or its callback may be new. Check each prop, then the row’s own state and the context it reads. If the row is not wrapped in `memo`, it renders whenever its parent renders.
 
 </details>
 
-**2. Does useMemo speed up every new search query?**
+**2. Does `useMemo` make every new search faster?**
 
 <details>
 <summary>Answer</summary>
 
-No. Changing the query requires another calculation. Improve the search itself if that dominates.
+No. When the search text changes, the calculation must run again. If the search is slow, improve the search itself.
 
 </details>
 
-**3. Why pass a selected boolean instead of the selected ID to every row?**
+**3. Why give each row `selected` as true or false, and not the selected ID?**
 
 <details>
 <summary>Answer</summary>
 
-Only the previous and new selections need a changed boolean. An ID prop would change for every row.
+When the selection changes, `selected` changes for only two rows. The selected ID would change for every row, so all of them would render.
 
 </details>
 
-**4. Why can a virtualized editor lose a draft?**
+**4. Why can a virtualized list lose a draft?**
 
 <details>
 <summary>Answer</summary>
 
-A row may unmount when it leaves the window. Keep drafts keyed by task ID in a longer-lived owner.
+A row is removed when it leaves the visible area, and its state is removed too. Store drafts by task ID in a component that stays on the page.
 
 </details>
 
-**5. How do you know a fix worked?**
+**5. How do you know that a fix worked?**
 
 <details>
 <summary>Answer</summary>
 
-Repeat the same interaction on similar data and hardware. Compare time to visible feedback and check for new costs.
+Repeat the same action with similar data on a similar device. Compare how long the user waits before and after. Also check that nothing else became slower.
 
 </details>

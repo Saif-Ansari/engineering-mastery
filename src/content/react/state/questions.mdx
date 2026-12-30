@@ -1,11 +1,11 @@
-Try each question before revealing the explanation.
+Try each question before you open the answer.
 
-**1. Starting at 4, you queue a replacement with 9, then an increment, then a replacement with 2. What appears?**
+**1. The count is 4. In one click, you replace it with 9, then use an updater to add 1, then replace it with 2. What appears on the screen?**
 
 <details>
 <summary>Answer</summary>
 
-2. The queue goes through 9 and 10 before the last replacement.
+2. React goes through the queue in order: 9, then 10, then 2. The last replacement decides the result.
 
 </details>
 
@@ -14,7 +14,7 @@ Try each question before revealing the explanation.
 <details>
 <summary>Answer</summary>
 
-Yes. React can batch them. The number of setter calls doesn’t tell you how many visible updates there will be.
+Yes. React can batch them into one render. The number of setter calls does not tell you how many times the screen updates.
 
 </details>
 
@@ -23,7 +23,7 @@ Yes. React can batch them. The number of setter calls doesn’t tell you how man
 <details>
 <summary>Answer</summary>
 
-It captured the title from the render that created it. Decide whether the callback needs that original value or the latest one.
+It uses the title from the render that created it. Decide whether the callback needs that original value or the latest one.
 
 </details>
 
@@ -32,15 +32,15 @@ It captured the title from the render that created it. Decide whether the callba
 <details>
 <summary>Answer</summary>
 
-It may have copied the initial prop into state. Read the current task by ID unless you intentionally need an independent draft.
+It may have copied the prop into state. React uses that starting value only once. Find the current task by its ID instead, unless you want a separate draft.
 
 </details>
 
-**5. When would you reach for a reducer?**
+**5. When would you use a reducer?**
 
 <details>
 <summary>Answer</summary>
 
-When several events change related fields according to shared rules. A reducer makes each transition easy to inspect and test.
+When several events change the same state and must follow the same rules. The reducer keeps the rules in one function, so they are easier to read and test.
 
 </details>

@@ -1,1 +1,5 @@
-> A click queues a state update. React uses work records called Fibers to prepare a draft of the next screen. It can skip unchanged work and interrupt some renders between units. The draft records which changes the live page needs. During commit React applies those changes and runs layout work before paint. That separation explains why rendering must be pure and why a transition can help with many small updates but cannot interrupt one long JavaScript call.
+> When I click, the handler puts a state update in a queue. React then prepares a draft of the next screen. It uses its own records, called Fibers, and marks what must change. The page is still the same at this point.
+>
+> During the commit, React applies all the changes to the page. It can pause or restart a render, but it does not pause a commit.
+>
+> This is why components must be pure: React may call them for a screen that never appears. It is also why a transition helps with many small pieces of work, but it cannot stop one long function.

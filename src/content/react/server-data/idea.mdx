@@ -1,5 +1,18 @@
-You rename a task in the editor. The new title appears there immediately. Close the editor and the board still shows the old title. Did the save work?
+You rename a task in the editor, and the new title appears there. You close the editor, but the board still shows the old title. Did the save work?
 
-Both panels fetched the same task and kept their own copies. Updating one copy left the other untouched. Even if you connect them, a teammate can change the task while you’re away.
+It probably did. The editor and the board each loaded the task and kept their **own copy**. You updated only one copy.
 
-The open panel is a decision this browser owns. The saved title is a fact the server owns. Your browser keeps a temporary copy called a **cache**. It needs a way to identify the copy, decide when to check it and tell every interested panel when it changes.
+A teammate can also change the task while your page is open. Then both of your copies are old.
+
+### Who owns the data?
+
+- **Your browser owns** the state of the screen, such as which panel is open.
+- **The server owns** the saved title. Your browser has only a temporary copy, called a **cache**.
+
+### What must a cache do?
+
+1. Know **which** data each copy contains.
+2. Know **when** to check for a newer version.
+3. **Tell** every component that uses the data when it changes.
+
+This chapter explains each of these.

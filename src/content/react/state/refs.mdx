@@ -1,9 +1,17 @@
-You are building a timer. You need the seconds on screen, the timer ID for the Stop button and a formatted label.
+You are building a timer. It has three values. Where should each one go?
 
-| Value | Where it fits | Why |
+| Value | Where it goes | Why |
 | --- | --- | --- |
-| Seconds elapsed | State | A change should redraw the timer |
-| Timer ID | Ref | Stop needs the ID later, but changing it needn’t redraw anything |
-| Formatted label | Local variable | You can calculate it again from seconds |
+| Seconds elapsed | State | The screen must update when it changes |
+| Timer ID | Ref | The Stop button needs it later, but the user never sees it |
+| Formatted label | Local variable | You can calculate it from the seconds |
 
-A **ref** is an object React keeps between renders. A handler can store the timer ID in `timer.current` and read it later to cancel the timer. Changing it won’t refresh the screen. Clean up the timer when its owner disappears.
+A **ref** is an object that React keeps between renders. Its value is in `.current`. Changing it does not update the screen.
+
+When the timer starts, store its ID in `timer.current`. When the user clicks **Stop**, read the ID and cancel the timer. Also cancel it when the component is removed from the page.
+
+### How to choose
+
+1. Can I calculate it from other values? Use a **local variable**.
+2. Must the screen update when it changes? Use **state**.
+3. Must I remember it, but the screen does not need it? Use a **ref**.

@@ -1,4 +1,10 @@
-Imagine the server sends a button saying “Save for later”. The browser displays it. React runs the component with the same initial product and connects its behavior to the existing page. This handoff is **hydration**.
+The server sends a page with a **Save for later** button. The browser shows it. But the HTML has no click handler. How does the button start to work?
+
+1. The JavaScript arrives.
+2. React runs your components in the browser with the same data.
+3. React connects the click handlers and state to the HTML that is already there. It does not create the page again.
+
+This is called **hydration**.
 
 ```tsx
 import { hydrateRoot } from "react-dom/client";
@@ -7,6 +13,12 @@ const root = document.getElementById("root");
 if (root) hydrateRoot(root, <ProductPage product={initialProduct} />);
 ```
 
-Here the framework supplies the page and the initial data. Hydrating with the same data avoids a second fetch producing a different first view. Only send data the visitor is allowed to read.
+### Use the same data
 
-A plain link can navigate before React loads. A button that depends entirely on a client handler has fewer guarantees. Test the page with a slow script download before promising an interaction works immediately.
+The server and the browser must start with the same product. So the page also contains the data that the server used. If the browser loaded it again, it could get a different price, and the first result would not match the HTML.
+
+This data is visible to the visitor. Send only what they are allowed to see.
+
+### Before hydration
+
+A normal link works without JavaScript. A button with only an `onClick` does not work yet. Test your page with a slow connection to see what happens when a user taps early.

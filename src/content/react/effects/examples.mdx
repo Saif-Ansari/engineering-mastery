@@ -1,4 +1,4 @@
-A task panel shows how many seconds it has been open. The browser provides a timer that keeps calling your function until you cancel it.
+A task panel shows how many seconds it has been open. `setInterval` calls your function again and again until you cancel it.
 
 ```tsx
 const [seconds, setSeconds] = useState(0);
@@ -11,6 +11,14 @@ useEffect(() => {
 }, []);
 ```
 
-The updater asks React for the pending count. It doesn’t read `seconds` from the first render. Cleanup cancels the same timer when the panel disappears.
+### Why `previous => previous + 1`?
 
-This counts timer callbacks. A busy or background tab can delay them. For a stopwatch, calculate elapsed time from a start time and use the timer only to refresh the display.
+The Effect runs once, so its callback always sees `seconds` from the first render, which is 0. With `setSeconds(seconds + 1)`, the timer would stay at 1. With an updater, React supplies the latest value.
+
+### Why the cleanup?
+
+When the panel closes, the cleanup cancels the timer. Without it, the timer would keep running.
+
+### Is this accurate?
+
+Not completely. It counts callbacks, not real time. The browser can delay callbacks when it is busy or the tab is in the background. For a stopwatch, store the start time and calculate the difference. Use the timer only to refresh the screen.

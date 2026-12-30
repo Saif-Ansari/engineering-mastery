@@ -1,4 +1,4 @@
-Suppose a provider returns this value every time its parent runs.
+A provider shares the cart items and a function to add an item:
 
 ```tsx
 <Cart value={{ items, addItem }}>
@@ -6,8 +6,19 @@ Suppose a provider returns this value every time its parent runs.
 </Cart>
 ```
 
-Open an unrelated help panel. The parent runs again. The items may be exactly the same, but the braces create a fresh object. React compares the old and new context values with `Object.is`. That comparison reports a change.
+You open a help panel. It has nothing to do with the cart, but components that read the cart run again. Why?
 
-Every component reading this context can now receive an update, including the one that only uses `addItem`. React doesn’t automatically subscribe that component to one field of the object.
+1. Opening the panel makes the provider’s parent render.
+2. The code `{ items, addItem }` runs again and creates a **new object**.
+3. React compares the old and new values with `Object.is`. They are two different objects, so React sees a change.
+4. React updates every component that reads this context.
 
-Use the React profiler to see which interaction creates expensive work. A few small updates can be perfectly fine.
+The items did not change. Only the object around them is new.
+
+### Readers cannot choose one field
+
+A component that uses only `addItem` also runs again when `items` changes. It reads the whole context value, and React does not track which field it uses.
+
+### Is this always a problem?
+
+No. A few small updates are fine. Use the React Profiler to check whether an action causes slow work before you change anything.

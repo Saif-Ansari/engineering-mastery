@@ -1,5 +1,5 @@
-- Logging state after a setter shows the current render’s value. Calculate the next value explicitly if the handler needs it.
-- Replacing a value three times differs from applying three updaters.
-- Copying an array leaves its nested task objects shared. Copy the record you edit.
-- Keeping both a selected object and the full list invites stale details. Keep the ID.
-- Storing visible data only in a ref can leave the screen behind.
+- **Logging state right after a setter.** The log shows the value from the current render. If you need the next value, calculate it first and store it in a variable.
+- **Calling `setCount(count + 1)` three times.** This is not the same as three updaters. All three calls use the same `count`.
+- **Copying only the array.** The task objects inside are still shared. Copy the task that you change too.
+- **Storing the selected task as well as the list.** The copy can become old. Store the ID and find the task in the list.
+- **Keeping visible data only in a ref.** The screen does not update when a ref changes.

@@ -1,5 +1,15 @@
-Imagine the sidebar stays open for an hour. During that hour you visit three projects. How many times did the sidebar appear? Once. How many room connections did you need? Three, one after another.
+A sidebar stays open for one hour. During that hour, you visit three projects.
 
-Think of each Effect as a pair of instructions. **Start** something for the current inputs. **Stop** that particular thing when those inputs stop applying.
+- How many times did the sidebar appear? **Once.**
+- How many room connections did you need? **Three,** one after another.
 
-Suppose the sidebar also listens for changes in browser connectivity. Changing rooms shouldn’t remove and add that listener. Give it a separate Effect. A useful test is to ask whether one task needs to restart when the other changes.
+So do not think only about when the component appears and disappears. Think about when the Effect’s work must start and stop:
+
+- **Start** the work for the current values.
+- **Stop** that work when the values change or the component is removed.
+
+### One Effect for each job
+
+The sidebar also listens for changes to the browser’s network connection. When the room changes, should that listener stop and start again? No. The two jobs are not related, so use two Effects.
+
+To decide, ask: “When job A restarts, must job B restart too?” If not, separate them.

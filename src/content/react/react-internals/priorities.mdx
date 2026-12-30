@@ -1,4 +1,6 @@
-You type “pa” into a search box. Showing the letters should be quick. Updating a long list of matches may take much longer.
+You type “pa” in a search box. The letters should appear immediately. The long list of results can appear a little later. How does React know which update is more important?
+
+You tell it with a **transition**:
 
 ```tsx
 const [text, setText] = useState("");
@@ -12,6 +14,12 @@ function onChange(event) {
 }
 ```
 
-The input reads `text`. The expensive results read `filter`. The text update stays urgent. Marking the filter update as a **transition** tells React that the results can wait. Use `pending` to let the reader know older results may still be visible.
+- The input uses `text`. This update is urgent.
+- The slow list uses `filter`. This update can wait.
+- `pending` is `true` while the list is not ready. Use it to tell the user that they may still see older results.
 
-Inside React, **lanes** are labels represented by bits. They help group pending updates and decide which work to include in a render. Work skipped at one priority can stay queued for a later render. There isn’t a separate JavaScript thread for each lane.
+### How React stores the priority
+
+Inside React, each update belongs to a **lane**. A lane is a label for its priority. React chooses which lanes to work on first. Updates in other lanes stay in the queue for a later render.
+
+A lane is not a thread. All of this work still runs on the main thread, one piece at a time.

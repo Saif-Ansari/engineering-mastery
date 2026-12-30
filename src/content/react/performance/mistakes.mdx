@@ -1,5 +1,5 @@
-- Counting renders without timing the interaction can send you after cheap work.
-- Rebuilding every record makes unchanged rows look different.
-- Leaving dependencies out to force reuse can show stale results.
-- A custom equality check can be more expensive than rendering the row.
-- Splitting code needed immediately can add another network wait.
+- **Counting renders without measuring time.** Many renders are fast. You could spend time on work that is not the problem.
+- **Creating new objects for all records.** Rows that did not change look different to React, so `memo` cannot skip them.
+- **Removing dependencies to avoid a new calculation.** The screen can show an old result.
+- **Writing a complex comparison for `memo`.** The comparison can take longer than rendering the row.
+- **Loading code later when the user needs it immediately.** It adds another network wait.

@@ -1,6 +1,9 @@
 import { ScenarioLab } from "../../../activities/Foundations"
 
-You can update every affected list yourself when the membership rules are simple. If the server ranks, filters or paginates the list, refreshing it is often easier to get right.
+After a change, the lists on the screen must be correct too. You have two choices:
+
+- **Update the list yourself.** This works when it is easy to know which tasks belong in the list.
+- **Load the list again.** This is safer when the server sorts, filters or splits the list into pages.
 
 <ScenarioLab title="Close task 42" prompt="The detail says Done. The Open list still includes 42. The Done list is sorted by a server score. Which repair respects that ordering?" options={[
   {

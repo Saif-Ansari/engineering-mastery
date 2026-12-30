@@ -1,5 +1,5 @@
-**Measuring only first paint.** Also measure when the main content appears and whether the first tap responds promptly.
+**Measuring only when something first appears.** Also measure when the main content appears, and how quickly the page responds to the first tap.
 
-**Hiding a mismatch warning.** Compare the server response, parsed markup and first client inputs. React may have to rebuild a mismatched subtree.
+**Hiding a hydration warning.** Find the difference. Compare the server’s HTML with the browser’s first render and the data that each one used. React may have to create that part of the page again.
 
-**Assuming streaming fixes sequential fetching.** Start independent work early. A boundary can reveal ready content, but it cannot recover time spent waiting to start the request.
+**Expecting streaming to fix slow requests.** If request B waits for request A without a reason, streaming does not help. Start both at the same time. Streaming can only show the finished parts earlier.

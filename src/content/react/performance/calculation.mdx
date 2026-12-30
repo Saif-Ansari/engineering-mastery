@@ -1,4 +1,6 @@
-You open the help panel. The task list and query stayed the same. Why sort the list again?
+You open the help panel, and the board renders again. The tasks and the search text did not change. Why filter and sort the list again?
+
+`useMemo` keeps the result of a calculation:
 
 ```tsx
 const visible = useMemo(() => {
@@ -7,6 +9,13 @@ const visible = useMemo(() => {
 }, [tasks, query]);
 ```
 
-`filter` gives us a new array, so sorting that array leaves the original order alone. React can reuse the result while both dependencies stay equal. Typing a new query still requires new work.
+- **`tasks` and `query` are the same as before:** React can reuse the last result.
+- **One of them changed:** React runs the calculation again.
 
-This is an optimization, not durable storage. The calculation should be pure and correct whenever React runs it again.
+So `useMemo` helps when you open the help panel. It does not help when you type a new letter, because `query` changes.
+
+`sort` changes the array it is called on. This is safe here, because `filter` has already created a new array.
+
+### Do not depend on it for correctness
+
+React can discard the saved result and calculate it again. Your code must still work without `useMemo`. Use it only to make the code faster.

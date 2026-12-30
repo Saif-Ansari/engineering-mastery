@@ -1,4 +1,4 @@
-Predict the two logs when the count starts at zero.
+The count is 0 and you click once. What do the two logs print?
 
 ```js
 function handleClick() {
@@ -8,8 +8,16 @@ function handleClick() {
 }
 ```
 
-Both print 0. The screen can still show 1 after the handler finishes. How?
+Both print 0. After the handler finishes, the screen shows 1. Why does the second log still print the old value?
 
-Think of a photo of the board. You can move a card on the real board, but the photo you took earlier still shows the old position. Each render gives your function a **snapshot** of state. The click handler created during that render reads that snapshot.
+### Each render has its own values
 
-Even `setTimeout(() => console.log(count), 1000)` inside this handler will read 0. Waiting changes when the callback runs. It doesn’t change which variable the callback captured.
+Think of a photo of the board. If you move a card on the real board, the photo does not change.
+
+State works in the same way. In each render, your function receives a **snapshot**, which is the state value for that render. The click handler was created in that render, so it uses that snapshot.
+
+`setCount(count + 1)` does not change the `count` variable. It asks React for a new render, and that render gets a new `count`.
+
+### Does waiting help?
+
+No. Put `setTimeout(() => console.log(count), 1000)` in the same handler and it also prints 0. The callback runs later, but it still uses the `count` from the render that created it.

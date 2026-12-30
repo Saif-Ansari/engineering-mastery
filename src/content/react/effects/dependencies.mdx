@@ -1,4 +1,4 @@
-You type one letter into the message box. The component runs again and creates a fresh object.
+You type one letter in the message box and the chat reconnects. The room did not change. Why?
 
 ```js
 const options = { roomId };
@@ -8,7 +8,14 @@ useEffect(() => {
 }, [options]);
 ```
 
-Even if the room number stays the same, the new object has a different identity. React sees a changed dependency. Move the object creation into the Effect.
+1. Typing updates state, so the component runs again.
+2. Each run creates a new `options` object.
+3. React compares the old and new objects. The contents are equal, but they are two different objects.
+4. React treats this as a change, so it disconnects and connects again.
+
+### The fix
+
+Create the object inside the Effect, and depend on the simple value:
 
 ```js
 useEffect(() => {
@@ -17,4 +24,10 @@ useEffect(() => {
 }, [roomId]);
 ```
 
-In this example the chat helper accepts an options object. If the server address can also change, include it too. Treat dependency warnings as clues about what the Effect reads. Removing a value just to silence a warning can leave the Effect using an old value.
+`roomId` is a number or a string. If its value is the same, React sees no change.
+
+### Do not remove a dependency to hide a warning
+
+The list must contain every changing value from the component that the Effect reads. If the server address can also change, add it too. If you leave a value out, the Effect can keep using an old one.
+
+If the Effect then runs too often, change the code, not only the list. Moving the object inside the Effect is one example.

@@ -1,10 +1,12 @@
-Use the symptom to choose what to inspect first.
+Start from what you see, then check the likely cause.
 
-- **A footer runs with identical props.** Check whether its parent rendered and created fresh child elements.
-- **Logs appear twice.** Check development Strict Mode and inspect commits before counting visible updates.
-- **A checked row changes after sorting.** Check whether the key identifies the slot or the task.
-- **An editor resets on every update.** Look for a fresh random key, a nested component definition or a changing ancestor type.
-- **A draft appears under the wrong task.** Decide whether switching tasks should reset the editor or restore a saved draft per task.
-- **A sibling’s order changes unexpectedly.** Look for in-place sorting of shared props during render.
-- **A Hook error appears only when an item is hidden.** Trace the calls on both sides of every early return.
-- **Typing feels slow.** Locate the owner of the input state. Measure rendering and browser layout separately before optimizing.
+| What you see | What to check |
+| --- | --- |
+| A footer runs again with the same props | Did its parent render? This is the default behavior. |
+| Logs appear twice | Is Strict Mode on in development? Check the commits before you count updates. |
+| A checkmark moves to another row after sorting | Does the key identify the task, or only the position? |
+| An editor resets on every update | Is there a random key, a component defined inside another component, or a parent element that changes type? |
+| A draft appears under the wrong task | Should the editor reset for each task, or should each task have a saved draft? |
+| The order changes in another panel | Does a component sort a shared array during rendering? |
+| A Hook error appears only when an item is hidden | Is there a Hook call after an early `return`? |
+| Typing feels slow | Which component owns the input state? Measure rendering and browser layout separately. |

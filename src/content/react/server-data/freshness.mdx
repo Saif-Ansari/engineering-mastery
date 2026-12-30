@@ -1,5 +1,23 @@
-Suppose the last successful read was at 10:00:00. We agree that a board can reuse its answer for 30 seconds. At 10:00:15 we can show it immediately. At 10:00:45 we can still show it while checking for changes.
+The board loaded its tasks at 10:00:00. You decide that the data is fresh for 30 seconds.
 
-In TanStack Query, `staleTime` describes that freshness window. Becoming stale makes the answer eligible for a refresh. A returning tab or a newly mounted reader can trigger one. A timer reaching 30 seconds alone doesn’t schedule a request.
+| Time | Data is | What the user sees |
+| --- | --- | --- |
+| 10:00:15 | Fresh | The saved data, with no new request |
+| 10:00:45 | Stale | The saved data immediately, while the app checks for changes |
 
-A separate setting, `gcTime`, controls how long an unused query stays around. Keeping a copy for five minutes says nothing about how current it is. Choose freshness by the cost of being wrong. A seat availability check deserves more caution than a list of countries.
+**Stale** means “it may be old”, not “it is wrong”. You can still show it.
+
+### Two settings in TanStack Query
+
+- **`staleTime`** is how long the data is fresh.
+- **`gcTime`** is how long the cache keeps data that no component is using.
+
+They are different. Keeping data for five minutes does not mean that it is correct for five minutes.
+
+### When does the new request start?
+
+Not when the 30 seconds end. Stale data is only **ready** to be refreshed. Something must start the refresh, for example when the user returns to the tab or a new component needs the data.
+
+### How long should data be fresh?
+
+Ask what happens if it is wrong. A list of countries can be fresh for a long time. The number of free seats on a flight cannot.

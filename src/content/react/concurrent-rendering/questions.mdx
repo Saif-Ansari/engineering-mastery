@@ -1,46 +1,46 @@
-Try each question before revealing the explanation.
+Try each question before you open the answer.
 
-**1. Which update stays outside a transition when typing?**
+**1. The user is typing. Which update must stay outside the transition?**
 
 <details>
 <summary>Answer</summary>
 
-The state controlling the input itself. Mark the slower results update separately.
+The update for the input itself. Only the slow results go in the transition.
 
 </details>
 
-**2. Can useDeferredValue replace request debouncing?**
+**2. Can `useDeferredValue` replace debouncing for requests?**
 
 <details>
 <summary>Answer</summary>
 
-No. Deferral changes rendering priority. Debouncing changes when you start work after a pause.
+No. `useDeferredValue` changes when React renders. Debouncing waits until the user stops typing before it sends a request.
 
 </details>
 
-**3. Why won’t an Effect fetch show a Suspense fallback automatically?**
+**3. You fetch data in an Effect. Why does the Suspense fallback not appear?**
 
 <details>
 <summary>Answer</summary>
 
-It starts after commit. The render didn’t encounter a supported source signaling it was waiting.
+The Effect runs after the component is already on the page. Nothing told React during rendering that the component was waiting.
 
 </details>
 
-**4. Why can an old report remain visible during a transition?**
+**4. Why can the old report stay on the screen during a transition?**
 
 <details>
 <summary>Answer</summary>
 
-React can keep already revealed content while preparing its replacement. Label which report is actually shown.
+React keeps the content that is already visible while it prepares the new content. Make sure the label says which report the user sees.
 
 </details>
 
-**5. What happens to an Effect inside a hidden Activity?**
+**5. What happens to an Effect inside a hidden `Activity`?**
 
 <details>
 <summary>Answer</summary>
 
-React cleans it up while hidden and restarts it when shown. The component’s state can survive.
+React cleans it up when the content is hidden and runs it again when the content is visible. The component keeps its state.
 
 </details>

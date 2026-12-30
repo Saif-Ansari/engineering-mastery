@@ -1,18 +1,28 @@
-Should switching from preview to edit discard a draft? The answer determines how to structure the tree.
+A user is writing a draft and switches from preview to edit. Should the draft stay or disappear? You decide this by how you place the component in the tree.
+
+### Keep the state
 
 ```tsx
 {isEditing ? <TaskForm mode="edit" /> : <TaskForm mode="view" />}
 ```
 
-Both branches put a `TaskForm` in the same slot. The mode changes and the draft survives. If selecting a different task should clear the form, use the task ID as its key.
+Both options put a `TaskForm` in the same position. React sees the same type in the same place, so it keeps the state. The mode changes and the draft stays.
+
+### Reset the state
+
+Now the user selects a different task. The form should start empty. Use the task ID as the key:
 
 ```tsx
 <TaskForm key={selectedTaskId} taskId={selectedTaskId} />
 ```
 
-This resets **all** local state in the subtree. Switching back creates a new form too. If drafts must survive switching, keep them above the form in a map indexed by task ID or persist them elsewhere.
+When the key changes, React removes the old form and creates a new one. This resets **all** the local state in the form and in its children.
+
+If the user goes back to the first task, that form is also new, so the old draft is gone. To keep a draft for each task, store the drafts outside the form. For example, the parent can keep an object that stores one draft for each task ID.
 
 ### The input that loses focus
+
+This search box loses focus after every letter. Why?
 
 ```tsx
 function Board() {
@@ -26,4 +36,11 @@ function Board() {
 }
 ```
 
-Typing updates `Board`. The next render creates a different `SearchBox` function. React replaces the old component and input, so focus disappears even though the text survives in the parent. Define `SearchBox` at module scope and pass the value and handler as props, or render the input directly.
+1. You type a letter, and `Board` renders again.
+2. `Board` creates a new `SearchBox` function.
+3. React compares the types. The new function is not the old one, so the type is different.
+4. React removes the old input and creates a new one. The new input does not have focus.
+
+The text stays because `query` is stored in `Board`.
+
+**The fix:** define `SearchBox` outside `Board` and pass the value and handler as props. You can also put the input directly in `Board`.

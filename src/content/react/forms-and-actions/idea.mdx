@@ -1,5 +1,11 @@
-You spend a minute rewriting a title. Save spins, the server rejects the change and the box clears. The error says “Try again.” You have to start from memory.
+You spend a minute writing a new title and click **Save**. The server rejects it, and the text box is now empty. The message says “Try again”, but your text is gone.
 
-A form has three different jobs. Hold the draft, track the attempt and display the result. Losing the draft often means we treated finishing a request as proof that the edit succeeded.
+### A form has three jobs
 
-We’ll follow one rename through React 19. Decide which values must survive failure before choosing a hook.
+1. **Keep the draft:** the text the user typed.
+2. **Follow the request:** is a save running now?
+3. **Show the result:** did it work, and if not, why?
+
+This bug mixes up jobs 2 and 3. The code cleared the text when the request **finished**. It should clear it only when the save **succeeded**.
+
+We will follow one rename through React 19. Before you choose a Hook, decide what must still be there after a failure.

@@ -1,5 +1,7 @@
-- Two messages arrive for every one sent. Check whether the previous subscription survived cleanup.
-- A keystroke reconnects the room. Look for a fresh object or function in the dependencies.
-- A timer stays at 1. Check whether its callback captured the initial count.
-- A late reply replaces the selected task. Guard both success and error paths.
-- An Effect keeps triggering itself. Check whether it writes a state value that changes its own dependencies.
+| What you see | What to check |
+| --- | --- |
+| Every message arrives twice | Is the previous connection still open? Check the cleanup. |
+| The room reconnects when you type | Is there a new object or function in the dependencies? |
+| A timer stays at 1 | Does the callback use the count from the first render? Use an updater. |
+| A late reply replaces the selected task | Do you ignore old replies, for both success and errors? |
+| An Effect runs again and again | Does it set a state value that changes its own dependencies? |

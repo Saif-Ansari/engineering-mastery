@@ -1,6 +1,6 @@
-Your board shows three tasks. One is done. You click **Show open tasks**. The finished row disappears and the count changes to two.
+Your board shows three tasks. One is done. You click **Show open tasks**. The finished row disappears, and the count changes to 2.
 
-You wrote one line, `setFilter("open")`. How did React know which row to remove, which rows to keep and when to change the number?
+You wrote only one line: `setFilter("open")`. How did React know which row to remove, which rows to keep and when to change the count?
 
 ```text
 Click → remember the requested change
@@ -9,6 +9,15 @@ Click → remember the requested change
       → browser draws the result
 ```
 
-The middle two steps have different jobs. During **render**, React figures out what the page should look like. During **commit**, it changes the live page. Keeping those jobs separate lets React reconsider unfinished work without showing a half-filtered list.
+The two middle steps are different jobs:
 
-We’ll follow this one click through React. Names such as Fiber and lanes describe how React currently does the work. Your application should rely on the public behavior, since these internal details can change.
+- **Render:** React works out what the page should look like.
+- **Commit:** React changes the page.
+
+Because they are separate, React can stop a render and start again. The user never sees a list that is only half filtered.
+
+### About this chapter
+
+We will follow this one click through React. You do not need these details to write React apps, but they explain many of its rules.
+
+Names such as Fiber and lanes describe how React works today. They can change, so your code should not depend on them.

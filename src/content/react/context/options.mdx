@@ -1,4 +1,8 @@
-First remove accidental changes. If the provider keeps creating a new function and object for the same inputs, you can stabilize them.
+The Profiler shows that a context causes too much work. Choose the solution that matches the cause.
+
+### 1. The value is a new object, but nothing changed
+
+Keep the same function and object while their inputs are the same:
 
 ```tsx
 const addItem = useCallback(item => {
@@ -7,6 +11,12 @@ const addItem = useCallback(item => {
 const value = useMemo(() => ({ items, addItem }), [items, addItem]);
 ```
 
-Here the callback uses the stable state setter and an updater, so it doesn’t need to capture the previous list. Include other changing values if the real function reads them.
+`useCallback` keeps the function, and `useMemo` keeps the object. `addItem` uses an updater, so it does not need to read the current `items`. If your function reads other changing values, add them to the dependencies.
 
-This helps when nothing meaningful changed. Adding an item still changes the value. If some components only send actions, split the actions and data into separate contexts. If hundreds of rows independently subscribe to frequently changing records, consider a store that supports reading a small selected value per row.
+### 2. Some components only send actions
+
+When an item is added, the value above does change, so all readers run. Put the data and the actions in **two separate contexts**. A button that only adds items then reads only the actions, and it does not update when the data changes.
+
+### 3. Hundreds of rows need frequent updates
+
+Context is not a good choice when each row needs its own small part of the data and that data changes often. Consider a store where each row can subscribe to only the value it needs.

@@ -1,5 +1,9 @@
-First ask what work can disappear. If typing a private draft redraws the board, keep the draft inside its editor. If an Effect copies filtered tasks into state, calculate them from the current filter instead.
+Try the solutions in this order. The first ones are simpler and often help more.
 
-Next ask how much must be visible. A list with thousands of rows might need only twenty on screen. Finally, check whether expensive work repeats with exactly the same inputs. That’s where remembering a previous result can help.
+1. **Remove the work.**
+   - Does typing a draft render the whole board? Keep the draft in its editor.
+   - Does an Effect copy the filtered tasks into state? Calculate them during rendering instead.
+2. **Show less.** A list may have thousands of rows, but only 20 fit on the screen. Render only those.
+3. **Reuse earlier results.** If slow work repeats with exactly the same inputs, keep the result. `memo`, `useMemo` and `useCallback` do this.
 
-Change one thing and record the original interaction again. Keep the change when the benefit justifies its complexity.
+Change one thing at a time and record the same action again. Keep the change only if the improvement is worth the extra code.

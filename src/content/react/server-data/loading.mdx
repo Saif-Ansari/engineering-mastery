@@ -1,5 +1,25 @@
-The board needs tasks and teammates. Both requests only need the workspace ID. If the teammate list starts after the task list renders, two 300 ms waits cost roughly 600 ms. Starting them together can bring that closer to 300 ms.
+### Start independent requests together
 
-A comments request genuinely needs a selected task ID. Wait until you know it. For the next page of tasks, keep the server’s continuation token with the filter that produced it. Changing filters starts a new sequence.
+The board needs tasks and teammates. Each request takes 300 ms, and both need only the workspace ID.
 
-First load has no useful rows yet. A background refresh already has rows. If that refresh fails, keep the rows visible, say when they were last checked and offer Retry. Reserve “No tasks” for a successful empty result.
+- **One after the other:** about 600 ms.
+- **At the same time:** about 300 ms.
+
+A request that waits for another one without a reason creates a **waterfall**. This often happens when a child component starts its request only after its parent has loaded.
+
+Sometimes you must wait. To load comments, you first need to know which task is selected.
+
+### Load the next page
+
+The server gives you a token for the next page. Keep it with the filter that you used. If the filter changes, start again from the first page.
+
+### First load and refresh are different
+
+| Situation | What to show |
+| --- | --- |
+| First load, no data yet | A loading message |
+| Refresh, data is on the screen | Keep the data and show a small “Updating” label |
+| Refresh failed | Keep the data, show when it was last updated and offer **Retry** |
+| Loaded, and the list is empty | “No tasks” |
+
+Do not show “No tasks” while the data is loading or after an error. The user would think that their tasks are gone.

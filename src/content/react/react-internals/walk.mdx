@@ -1,7 +1,23 @@
-Picture the Board component returning a Count followed by a List. The list returns two task rows.
+`Board` returns a `Count` and a `List`. The list has two rows. In which order does React visit them?
 
-React can start at Board, go down to Count, move across to List, then visit the rows. To navigate it keeps links to a first child, a next sibling and a parent. In the source the parent link is called `return`.
+```text
+Board → Count → List → Row A → Row C
+```
 
-Why bother with links when a function could just call its children? By keeping track of where the work is, React can pause some renders between units and come back later. It can also start over if a more urgent update makes the old plan useless.
+React goes **down** to the first child. When there are no more children, it goes **across** to the next sibling. When there are no more siblings, it goes back **up** to the parent.
 
-This traversal is a useful example of a [tree walk](/library/data-structures/trees/walk). React can skip branches that have no relevant work.
+Each Fiber has three links for this:
+
+- `child`: its first child
+- `sibling`: the next component at the same level
+- `return`: its parent
+
+### Why not just call each child?
+
+With normal nested function calls, JavaScript must finish all of them before it can do anything else. With links, React always knows where it stopped. So it can:
+
+- pause after one Fiber and continue later
+- start again if a more urgent update arrives
+- skip a branch that has no work
+
+This is an example of a [tree walk](/library/data-structures/trees/walk).

@@ -1,20 +1,20 @@
-Try each question before revealing the explanation.
+Try each question before you open the answer.
 
-**1. Why can a server-rendered page still ship a lot of JavaScript?**
+**1. The server sends complete HTML. Why might the page still need a lot of JavaScript?**
 
 <details>
 <summary>Answer</summary>
 
-Interactive client components still need their code and dependencies in the browser. Sending HTML first doesn’t remove those dependencies.
+Client components still need their code in the browser for clicks and state. Sending the HTML first does not remove that code.
 
 </details>
 
-**2. A visitor’s local date differs from the server date. What should the first render use?**
+**2. The date in the user’s time zone is different from the date on the server. What should the first render show?**
 
 <details>
 <summary>Answer</summary>
 
-Use the same supplied representation on both sides, then format locally after hydration or supply an agreed locale and time zone.
+The same text on both sides. Change it to local time after hydration. Or use the same agreed language and time zone on both sides.
 
 </details>
 
@@ -23,6 +23,6 @@ Use the same supplied representation on both sides, then format locally after hy
 <details>
 <summary>Answer</summary>
 
-The data might already be ready or the request might only start in a client effect. Check the data source and streaming setup.
+The data may already be ready, so there is nothing to wait for. Or the request starts in an Effect, which runs only in the browser. Check the data source and the streaming setup.
 
 </details>

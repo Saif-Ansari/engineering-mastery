@@ -1,4 +1,6 @@
-The title is ready in 100 ms. Reviews need two seconds. Waiting for everything makes the slowest section decide when the page appears.
+The product title is ready in 100 ms. The reviews need two seconds. If the server waits for everything, the user sees nothing for two seconds.
+
+With **streaming**, the server sends the page in parts:
 
 ```tsx
 <ProductSummary />
@@ -7,6 +9,19 @@ The title is ready in 100 ms. Reviews need two seconds. Waiting for everything m
 </Suspense>
 ```
 
-With a streaming renderer and a Suspense-enabled data source, the server can send the summary and fallback first. The reviews follow when ready. A fetch started inside an effect after mounting won’t trigger this server fallback.
+1. The server sends the summary and “Loading reviews…”.
+2. The user can already read the title and price.
+3. When the reviews are ready, the server sends them, and they replace the message.
 
-React can hydrate boundaries separately and prioritize work around an interaction. Keep the main purchase details together so a visitor sees a coherent first view. Test whether your hosting path buffers chunks and whether the fallback reserves enough space.
+React can also hydrate each part separately. If the user clicks one part, React can hydrate that part first.
+
+### What you need
+
+- A server renderer that supports streaming
+- A data source that works with Suspense. A `fetch` in an Effect runs only in the browser, so it does not show this fallback on the server.
+
+### Check these things
+
+- Keep important information together. The price and the **Buy** button should appear at the same time.
+- Give the fallback enough space, so that the page does not move when the reviews arrive.
+- Some servers and proxies collect the whole response before they send it. Then streaming has no effect. Test it on your real hosting.

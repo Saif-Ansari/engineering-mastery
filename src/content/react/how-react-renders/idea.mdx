@@ -1,6 +1,14 @@
-You check off a task. Its title gets crossed out, the open count falls by one, and the **Clear completed** button becomes available. How many separate instructions should your click handler give the browser?
+No tasks in your list are done yet. You check off the first one. Three things change on the screen:
 
-With React, the handler can change one fact — which task is done. Components describe how each part of the screen should look for that data. React works out which parts of the page need to change.
+- The task title is crossed out.
+- The number of open tasks goes down by one.
+- The **Clear completed** button becomes available.
+
+Do you need to write three separate instructions for the browser? With React, you do not. You change one fact: this task is done. React then updates the screen to match.
+
+### A component describes the screen
+
+A component is a function. It receives data and returns what the screen should look like for that data.
 
 ```tsx
 function Summary({ tasks }) {
@@ -14,6 +22,20 @@ function Summary({ tasks }) {
 }
 ```
 
-Here, `tasks` is a **prop**, an input from the parent. The parent might hold the list in **state**, React’s memory between renders. The count and disabled flag are calculated from the list. Storing both separately would give you two more values to keep in sync.
+Two words you will see often:
 
-Suppose you rename a task. The parent supplies a new list and React calls `Summary` again. The count and button can stay exactly as they were. That gap between **running a component** and **changing the page** is the key to this topic.
+- A **prop** is data that a parent component passes to a child. Here, `tasks` is a prop.
+- **State** is data that React remembers between renders. The parent may keep the task list in state.
+
+`Summary` calculates the open count from the list. It does not store the count separately. If you stored both, you would have to update both every time, and they could show different numbers.
+
+### Running a component is not the same as changing the page
+
+Suppose you have 3 tasks and 2 are open. You rename one task.
+
+1. The parent passes a new list to `Summary`.
+2. React calls `Summary` again.
+3. `Summary` still returns “2 open”, and the button is still available.
+4. React does not need to change the count or the button on the page.
+
+So a component can run again while its part of the page stays the same. Keep this in mind for the rest of this topic.

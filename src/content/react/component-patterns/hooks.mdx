@@ -1,4 +1,9 @@
-The sidebar and dialog need the same title filtering. Start with a plain function for matching. Add a custom hook when you also want to reuse the state that holds the typed text.
+The sidebar and the dialog both filter tasks by title. How do you share this code?
+
+- If you share only the **matching**, write a normal function.
+- If you also share the **state** that stores the typed text, write a custom Hook.
+
+A **custom Hook** is a function that starts with `use` and calls other Hooks.
 
 ```tsx
 function useTaskFilter(rows: { id: number; title: string }[]) {
@@ -11,4 +16,10 @@ function useTaskFilter(rows: { id: number; title: string }[]) {
 }
 ```
 
-Call it twice and you get two independent searches. To share one search, call it once in the parent and pass its result down. The filtered rows are calculated from current inputs, so there’s no second update to keep them synchronized.
+`visible` is calculated from the current text and rows, so it is never out of date.
+
+### A Hook shares code, not state
+
+If the sidebar and the dialog each call `useTaskFilter`, they have two separate searches. Typing in one does not change the other.
+
+To share **one** search, call the Hook once in their parent and pass the result to both.

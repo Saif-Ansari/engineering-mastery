@@ -1,1 +1,5 @@
-> A ref keeps a value between renders and can point at a browser element. I use it for actions like selecting text. A child can expose just that action through a handle. A portal changes where elements appear, but context and React events still follow the component tree. I isolate rendering failures with boundaries and handle expected request failures where the action happens.
+> A ref keeps a value between renders without updating the screen. It can also give me a real browser element, for example to focus an input. If a parent needs only one action from a child, the child can expose a small handle.
+>
+> A portal puts elements in a different place on the page. Context and React events still follow the React tree.
+>
+> An error boundary catches errors during rendering and shows other content. It does not catch errors in event handlers, so I handle a failed save where it happens.

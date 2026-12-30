@@ -1,6 +1,15 @@
-Your tooltip should appear above a button. You need to measure its height to know where to put it. But the browser can only measure it after it exists on the page.
+A tooltip should appear above a button. To place it, you need its height. But the browser can measure it only after it is on the page.
 
-If the browser paints the first position before your correction, the tooltip visibly jumps. A **layout Effect** lets you measure the committed element and correct its position before the browser repaints.
+With `useEffect`, this can happen:
+
+1. React adds the tooltip to the page.
+2. The browser paints it in the wrong place.
+3. Your Effect measures it and moves it.
+4. The user sees the tooltip jump.
+
+### Measure before the browser paints
+
+`useLayoutEffect` runs after React updates the page but **before** the browser paints:
 
 ```tsx
 useLayoutEffect(() => {
@@ -9,4 +18,12 @@ useLayoutEffect(() => {
 }, [buttonTop, text]);
 ```
 
-This sketch assumes a mounted tooltip and matching coordinates. A real tooltip also needs to handle screen edges, scrolling and size changes. Layout Effects delay painting, so keep this work small. A normal Effect often runs after paint, but interactions can make it run earlier.
+The user sees only the final position.
+
+This is a short example. It assumes that the tooltip is on the page and that both positions are measured from the same point. A real tooltip must also handle screen edges, scrolling and size changes.
+
+### Which one should I use?
+
+Use `useEffect` by default. The browser must wait for a layout Effect, so slow code there delays the screen. Use it only to measure or correct something before the user sees it.
+
+A normal Effect often runs after paint, but after an interaction it can run earlier. Do not depend on its exact timing.

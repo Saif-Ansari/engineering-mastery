@@ -1,7 +1,24 @@
-When ExportButton calls `useContext(Project)`, React records that the component reads that context. If the provider’s value changes, React can update the readers below it even when a component in between skips its own render.
+`ExportButton` calls `useContext(Project)`. React now knows that this component reads the project. When the provider’s value changes, React updates `ExportButton`.
 
-That’s why wrapping Toolbar in `memo` doesn’t freeze the project name inside ExportButton. The button has its own reason to update.
+### Can `memo` block the update?
 
-The reader looks upward. Calling `useContext` in Board won’t read a provider Board is about to return below itself. Move the reading code into a child if it should see that provider.
+`Toolbar` is between the provider and the button. Suppose you wrap `Toolbar` in `memo`, and React skips it. The button **still updates**, because it reads the context itself. It does not depend on `Toolbar` for the value.
 
-A provider that deliberately passes `undefined` still counts as a provider. The default applies when no matching provider exists.
+### A component can only read from above
+
+```tsx
+function Board() {
+  const project = useContext(Project); // Does not see the provider below
+  return (
+    <Project value="Shop">
+      <ExportButton />
+    </Project>
+  );
+}
+```
+
+`Board` returns the provider, so the provider is **below** `Board`. `Board` cannot read from it. `ExportButton` can. If you need the value, read it in a child component.
+
+### When is the default used?
+
+Only when there is no provider above. If a provider passes `undefined`, the reader gets `undefined`, not the default.

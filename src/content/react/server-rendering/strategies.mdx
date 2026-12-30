@@ -1,7 +1,26 @@
-**In the browser.** A client-rendered page might arrive with an empty container. The browser downloads JavaScript, starts React, requests the product and builds the view. This can suit a signed-in tool where most time is spent moving around after startup.
+Who creates the first HTML, and when?
 
-**For each request.** The server can read the product and send HTML with the price already in it. This is server-side rendering. The phone may show useful content sooner, though a slow product database can delay the first HTML.
+### 1. In the browser: client-side rendering
 
-**Ahead of time.** A build can produce the HTML once and reuse it. This is static generation. A public guide is a good fit. A changing price needs a refresh policy, and checkout must verify it again.
+The server sends an almost empty page. The browser downloads the JavaScript, starts React, loads the product and shows it.
 
-Pick per page or region. A public description and a private saved-items count have very different sharing rules.
+- **Good for:** a tool that people sign in to and use for a long time.
+- **Problem:** the user waits longer to see the first content.
+
+### 2. On the server, for each request: server-side rendering (SSR)
+
+The server loads the product and sends HTML that already contains the price.
+
+- **Good for:** pages that need current or personal data quickly.
+- **Problem:** if the database is slow, the first HTML is also slow.
+
+### 3. Before anyone asks: static generation
+
+The HTML is created once, when you build the site, and used for everyone.
+
+- **Good for:** public pages that rarely change, such as a guide.
+- **Problem:** the content can become old. If it shows a price, decide how to refresh it, and check the price again at checkout.
+
+### You can mix them
+
+Choose for each page, or for each part of a page. A product description is the same for everyone. The number of items you saved is private to you.

@@ -1,4 +1,7 @@
-A browser can report that its network connection changed even if your component didn’t handle a click. React needs two pieces of information. How can it read the current value? How will it hear about a change?
+The browser can go offline at any time, without a click in your app. React does not own this value. The browser does. To use it, React needs answers to two questions:
+
+1. **How do I read the current value?** This function is `getSnapshot`.
+2. **How do I know when it changes?** This function is `subscribe`.
 
 ```js
 function subscribe(notify) {
@@ -17,6 +20,13 @@ function useOnline() {
 }
 ```
 
-This browser-only example returns a boolean. If you return an object, reuse the same snapshot until the data changes. For server rendering, supply a matching initial server snapshot as the third argument.
+When the browser goes offline, it calls `notify`. React then calls `getSnapshot`. If the value is different, React renders the component again. The function that `subscribe` returns removes the listeners.
 
-The browser’s online flag is a hint. Your particular server might still be unreachable. Handle the actual request failure too.
+### Two details
+
+- This example returns `true` or `false`. If you return an object, return the **same** object until the data changes. A new object every time looks like a new value every time.
+- With server rendering, pass a third function that gives the starting value on the server.
+
+### “Online” does not mean your server works
+
+`navigator.onLine` is only a hint. The browser can be online while your server cannot be reached. You must still handle failed requests.

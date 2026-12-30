@@ -1,8 +1,10 @@
 import { ContextLab } from "../../../activities/ContextLab"
 
-Imagine a sample preview inside the real board. The board shows Shop, but the preview must always show Demo. Try switching projects, then turn off the preview override.
+A board shows the project **Shop**. Inside it, a sample preview must always show **Demo**. Switch projects below, then turn off the preview override.
 
 <ContextLab />
+
+### The three parts
 
 ```tsx
 const Project = createContext("No project");
@@ -24,4 +26,16 @@ function Board({ name }) {
 }
 ```
 
-The component supplying a value is the **provider**. A reader uses the closest matching provider above it. With no provider, it gets the default from `createContext`. In React 19 you can use `<Project>` directly. Older examples use `<Project.Provider>`.
+1. **Create it.** `createContext("No project")` creates the context and sets a default value.
+2. **Provide it.** `<Project value={name}>` gives the value to everything inside it. This is the **provider**.
+3. **Read it.** `useContext(Project)` returns the value.
+
+### Which value does a component get?
+
+It gets the value from the **closest** provider above it.
+
+- The first button is inside the outer provider only, so it shows the board’s project.
+- The second button is also inside the `Demo` provider. That one is closer, so it shows Demo.
+- With no provider above it, a component gets the default, “No project”.
+
+In React 19, you can write `<Project>`. Older code uses `<Project.Provider>`.

@@ -1,4 +1,6 @@
-Your code stores each visible input in a Map using a callback ref. During development the list appears to register inputs more than once. Before removing Strict Mode, ask what happens when an input disappears.
+An editor keeps a list of all its visible inputs, so that it can focus any of them. Each input adds itself to a `Map` with a **callback ref**. This is a function that React calls with the element.
+
+In development, the list seems to register each input more than once. Do not remove Strict Mode. First ask: what happens when an input is removed?
 
 ```tsx
 <input ref={node => {
@@ -8,6 +10,15 @@ Your code stores each visible input in a Map using a callback ref. During develo
 }} />
 ```
 
-React 19 supports cleanup returned by a callback ref. Here `fields` is a stable Map owned by the editor. The cleanup removes an old entry. Without it, removed fields could stay reachable.
+`fields` is one `Map` that the editor keeps between renders.
 
-Strict Mode can repeat ref setup and cleanup in development, as well as render and Effect checks. Test the lasting result. After removing one row, only the remaining inputs should be registered.
+1. When the input appears, React calls the function, and the input is added.
+2. When the input disappears, React calls the returned cleanup, and the input is removed.
+
+React 19 supports this cleanup function. Without it, the `Map` would keep inputs that are no longer on the page.
+
+### Why does it run twice?
+
+In development, Strict Mode runs the ref setup, then the cleanup, then the setup again. This helps you find a missing cleanup.
+
+Check the final result, not the number of calls. After you remove one row, only the inputs that are still on the page should be in the `Map`.

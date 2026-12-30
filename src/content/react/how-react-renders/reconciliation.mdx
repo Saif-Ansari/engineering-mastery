@@ -1,11 +1,24 @@
-**Reconciliation** is the work of matching a new description to the previous tree. Follow a task editor through three updates.
+Your components are inside each other, like folders. This structure is called a **tree**. While rendering, React has the previous tree and the new description. It must decide which old component matches which new one. This matching is called **reconciliation**.
 
-1. **Same parent, position and type.** Changing `<Editor mode="view" />` to `<Editor mode="edit" />` lets React preserve the editor’s state and supply new props.
-2. **Different type.** Replacing an enclosing `<div>` with a `<section>` replaces that subtree. Even an identical editor underneath mounts again and loses its draft.
-3. **Different sibling order.** An explicit key can identify an editor across a move within the same parent. Without keys React relies on sibling position. A key cannot carry state to a different parent.
+It matters because of state. If React finds a match, the component keeps its state. If not, React removes the old component and creates a new one with fresh state.
 
-Think of an unkeyed child as occupying a numbered slot. A keyed child has a named slot among its siblings. In either case the component type must still match.
+### What does React compare?
 
-### Where Fiber fits
+React looks at three things: the **parent**, the **component type**, and the **position or key** among the siblings. Follow a task editor through three updates.
 
-React’s implementation uses internal records called fibers to track work, state and links between parts of the tree. Breaking rendering into units lets React schedule work at different priorities. The records are implementation details. Use the parent, key and type to reason about identity in application code.
+1. **Everything matches.** `<Editor mode="view" />` becomes `<Editor mode="edit" />` in the same place. React keeps the editor’s state and gives it the new props.
+2. **The type of a parent changes.** A `<div>` around the editor becomes a `<section>`. React replaces everything inside it. The editor is the same component, but it is created again and loses its draft.
+3. **The order of siblings changes.** With a key, React can find the same editor in its new position. Without a key, React uses the position, so it can match the wrong one.
+
+### Position or key
+
+- **Without a key,** a child is identified by its position: first, second, third.
+- **With a key,** a child is identified by its key, even when it moves among its siblings.
+
+In both cases, the component type must also match. A key cannot move state to a different parent.
+
+### Where does Fiber fit?
+
+A **fiber** is React’s internal record for one part of the tree. It stores the state, the pending work and links to other fibers. These records let React split rendering into small pieces and do urgent work first.
+
+You do not need fibers to predict what happens to state. Use the parent, the type, and the key or position. React Internals explains fibers in detail.

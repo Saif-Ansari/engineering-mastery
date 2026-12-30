@@ -1,4 +1,4 @@
-You load the app and the console says:
+You load the app and the console shows this:
 
 ```text
 Join 1
@@ -6,6 +6,12 @@ Leave 1
 Join 1
 ```
 
-With Strict Mode at the root, React runs an extra setup and cleanup cycle in development to expose missing cleanup. Check how many rooms are still connected at the end. There should be one.
+This is normal in development. When Strict Mode wraps the app, React runs setup, then cleanup, then setup again. It does this to help you find a missing cleanup. It does not happen in production.
 
-If the log says “Join 1, Join 1” and messages arrive twice, check whether setup returns a cleanup that actually disconnects. A flag that prevents the second setup can hide the bug. Try leaving and reopening the sidebar as a user would.
+At the end, there should be exactly **one** connection.
+
+### When is it a bug?
+
+If the log shows “Join 1, Join 1” and every message arrives twice, the first connection is still open. Check that setup returns a cleanup function and that the cleanup really disconnects.
+
+Do not add a flag to stop the second setup. It hides the problem in development, but the connection still stays open when a user leaves the sidebar. To test the real case, close the sidebar and open it again.

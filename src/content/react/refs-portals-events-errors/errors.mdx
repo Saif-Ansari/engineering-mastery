@@ -1,6 +1,6 @@
-A chart tries to read a missing value while rendering and throws. Should that take away the task editor too?
+A chart reads a missing value while rendering and throws an error. By default, React removes the whole app from the screen, including the task editor that was working.
 
-Wrap the chart in an **error boundary**. It can show a fallback for a failed child while leaving the rest of the board usable.
+An **error boundary** limits the damage. If a component inside it fails while rendering, the boundary shows other content in its place. The rest of the board keeps working.
 
 ```tsx
 class ChartBoundary extends React.Component {
@@ -15,6 +15,15 @@ class ChartBoundary extends React.Component {
 }
 ```
 
-Use `<ChartBoundary><Chart /></ChartBoundary>` around the risky region. A production boundary can report a sanitized error with `componentDidCatch`. Give people a recovery action that fetches fresh data or remounts a fixed widget. Repeating the exact same broken render won’t help.
+Put it around the part that can fail: `<ChartBoundary><Chart /></ChartBoundary>`.
 
-A failed save inside an ordinary click handler needs its own error handling. Catch the rejected request, keep the draft and explain whether retrying is safe. The boundary also cannot catch a failure in its own fallback.
+### Help the user recover
+
+Offer a button that loads new data or creates the chart again. Rendering the same bad data again will fail in the same way.
+
+In production, use `componentDidCatch` to report the error. Remove private data from the report first.
+
+### What a boundary does not catch
+
+- **Errors in event handlers.** If a save fails in a click handler, catch the error there. Keep the draft and tell the user whether it is safe to try again.
+- **Errors in the boundary itself.** If its own fallback content fails, a boundary above it must handle the error.

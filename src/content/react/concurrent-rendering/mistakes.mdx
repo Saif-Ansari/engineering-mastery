@@ -1,5 +1,5 @@
-- A transition around the controlled input setter can make typing behave incorrectly.
-- A deferred query won’t automatically reduce network traffic.
-- A loading fallback around the entire app can hide navigation unnecessarily.
-- An older visible result needs an honest label.
-- Hidden state is not a durable draft, and its Effects may need to reconnect.
+- **Putting the input’s own update in a transition.** Typing can then behave incorrectly. Keep that update urgent.
+- **Expecting `useDeferredValue` to reduce requests.** It changes only when React renders.
+- **Using one loading message for the whole app.** It hides the navigation too. Put boundaries around smaller parts.
+- **Showing old results without saying so.** Tell the user that the list is updating.
+- **Treating a hidden panel as saved data.** Its state is lost on reload, and its Effects must connect again.

@@ -1,6 +1,15 @@
-The entire task card opens details when clicked. Inside it, a button saves a change. You click Save and the details panel opens too.
+A click on a task card opens its details. Inside the card, there is a **Save** button. You click **Save**, and the details open too. Why?
 
-Events can travel from an ancestor toward the target during **capture**, then back up during **bubbling**. React’s `onClickCapture` can observe the first part. The button’s `onClick` normally runs before an ancestor’s bubbling click handler.
+### An event travels through the parents
+
+A click on the button does not stay on the button:
+
+1. **Capture:** the event goes down from the outer elements to the button. `onClickCapture` runs in this phase.
+2. **Bubbling:** the event goes back up from the button to the outer elements. `onClick` runs in this phase.
+
+So the button’s `onClick` runs first, and then the card’s `onClick` runs.
+
+### Stop the event at the button
 
 ```tsx
 <button type="button" onClick={event => {
@@ -9,6 +18,17 @@ Events can travel from an ancestor toward the target during **capture**, then ba
 }}>Save</button>
 ```
 
-Stopping propagation prevents this click from continuing up the React tree. A portal can still send clicks up that tree. `preventDefault()` has another job, such as preventing a form’s normal page navigation.
+Two methods are easy to confuse:
 
-Prefer a clearly labeled link to open the task and a separate Save button. Avoid nesting one interactive control inside another. For a click on a backdrop, compare `event.target` with `event.currentTarget` to distinguish the backdrop itself from a child.
+- `stopPropagation()` stops the event from reaching the parents.
+- `preventDefault()` stops the browser’s normal behavior, such as loading a new page when a form is submitted.
+
+In React, a click inside a portal also bubbles to its **React** parents, even though the portal is in a different place on the page.
+
+### A better design
+
+Do not put a button inside another clickable element. Use a link that opens the task and a separate **Save** button next to it. This is also easier for keyboard and screen reader users.
+
+### Clicking outside a dialog
+
+To close a dialog when the user clicks its background, compare `event.target` (the element that was clicked) with `event.currentTarget` (the element with the handler). If they are the same, the user clicked the background and not something inside it.

@@ -1,3 +1,5 @@
+This example uses the last three ideas together:
+
 ```tsx
 const Row = memo(function Row({ task, selected, choose }) {
   return (
@@ -16,6 +18,18 @@ function Board({ tasks }) {
 }
 ```
 
-Select A, then B. A loses its selection and B gains it. The other rows still receive false. If the task objects stay stable, React can skip calling those other memoized rows.
+You select A, then B. Which rows render the second time?
 
-The parent still walks the array and creates row descriptions. If that part dominates, measure how much you gain by drawing a smaller window of rows.
+| Row | `selected` before | `selected` after | Renders? |
+| --- | --- | --- | --- |
+| A | `true` | `false` | Yes |
+| B | `false` | `true` | Yes |
+| All others | `false` | `false` | React can skip them |
+
+This works because the other two props do not change: `task` is the same object, and `choose` is a state setter.
+
+If each row received the selected `id` instead, that prop would change for every row, and all of them would render.
+
+### What work is left?
+
+`Board` still goes through the whole array and creates an element for each row. If this is the slow part, render fewer rows.

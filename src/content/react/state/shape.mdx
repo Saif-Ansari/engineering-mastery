@@ -1,6 +1,10 @@
-A save form has three flags. Can `isSaving`, `isSaved` and `hasError` all be true? JavaScript allows it. Your screen might show a spinner, a success message and a retry button together.
+A save form has three flags: `isSaving`, `isSaved` and `hasError`. Can all three be true at the same time?
 
-If exactly one phase makes sense, store one value.
+JavaScript allows it. The screen could then show a spinner, a success message and a Retry button together. That makes no sense to the user.
+
+### Store one value instead
+
+The form is always in exactly one phase, so store the phase:
 
 ```ts
 type SaveState =
@@ -10,4 +14,10 @@ type SaveState =
   | { phase: "failed"; message: string };
 ```
 
-Now the error message belongs to the failed phase. Add a separate uncertain phase if the connection can drop before confirmation. Keep independent things separate. The help panel can be open during any of these phases.
+Now the form cannot be saving and saved at the same time. The error message exists only in the `failed` phase.
+
+If the connection can drop before the server confirms the save, you do not know whether it worked. Add a separate phase for that case.
+
+### Keep unrelated things separate
+
+A help panel can be open during any phase. It does not depend on saving, so give it its own state.

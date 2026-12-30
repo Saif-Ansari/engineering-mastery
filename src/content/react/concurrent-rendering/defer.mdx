@@ -1,4 +1,6 @@
-A shared search bar already passes its current text to your panel. You can’t change the code that sets it. Instead, let the results use a copy that may lag behind.
+Sometimes you do not control the state. A shared search bar gives your panel the current text, and you cannot change its code. So you cannot use a transition there.
+
+Use a value that can be a little behind:
 
 ```tsx
 function SearchPanel({ query }) {
@@ -13,6 +15,16 @@ function SearchPanel({ query }) {
 }
 ```
 
-React can first render with the previous value, then try the newer value in the background. A memoized Results component can skip expensive work while its query is unchanged. If it still renders heavily on every urgent update, check its other props and context.
+1. `query` changes from “tr” to “tra”.
+2. React first renders with `deferred` still set to “tr”. This is quick if `Results` can be skipped.
+3. React then renders with “tra” in the background.
+4. While the two values are different, `stale` is `true` and the message appears.
 
-There’s no fixed waiting period. Deferring a value also doesn’t guarantee fewer network requests.
+### `Results` should use `memo`
+
+In step 2, `Results` receives the same `query` as before. With `memo`, React can skip it. Without `memo`, it renders anyway and typing stays slow.
+
+### What it does not do
+
+- It does not wait for a fixed time.
+- It does not reduce network requests. For that, use debouncing: wait until the user stops typing before you send a request.

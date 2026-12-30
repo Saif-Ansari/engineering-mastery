@@ -1,5 +1,23 @@
-Record one repeatable action, such as typing “pay” into the same board. Use the browser Performance panel to see whether the wait is mostly JavaScript, layout or painting. Use the React DevTools Profiler to see which components did work during an update.
+Choose one action that you can repeat, such as typing “pay” on the same board. Then record it with two tools:
 
-Imagine a 240 ms delay. React spends 20 ms rendering rows. A separate search function spends 180 ms comparing text. Even cutting row rendering in half would save only 10 ms.
+- **The browser’s Performance panel** shows whether the time goes to JavaScript, layout or painting.
+- **The React DevTools Profiler** shows which components rendered and how long they took.
 
-Use realistic data and repeat the test. Development checks can run code extra times. Confirm the user-visible improvement in a production build on a representative device.
+### Why measuring matters
+
+Suppose the delay is 240 ms:
+
+| Work | Time |
+| --- | --- |
+| The search function compares text | 180 ms |
+| React renders the rows | 20 ms |
+| Other work | 40 ms |
+
+If you make the rows render twice as fast, you save only 10 ms. The user will not notice. The search function is the real problem.
+
+### Measure in realistic conditions
+
+- Use as much data as real users have.
+- Repeat the test, because one result can be unusual.
+- Check the final result in a production build. Development builds do extra work.
+- Use a device similar to your users’ devices.

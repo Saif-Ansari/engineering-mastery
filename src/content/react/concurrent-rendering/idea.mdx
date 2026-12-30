@@ -1,5 +1,14 @@
-You search for “train.” You type all five letters before the screen shows the first two. The search box is waiting for a long list of results to update.
+You search for “train”. You have typed all five letters, but the screen shows only two. The search box is waiting because the app is busy updating a long list of results.
 
-There are two jobs here. Show the letters you just typed. Then show the matching rows. You would probably accept the previous rows for a moment if the letters appeared immediately and the screen made the delay clear.
+There are two jobs here:
 
-**Concurrent rendering** gives React room to prepare some updates in the background and interrupt them for more urgent work. Your JavaScript still runs on the main thread unless you explicitly move work elsewhere.
+1. **Show the letters.** This must happen immediately.
+2. **Show the matching rows.** This can happen a moment later.
+
+You would accept the old rows for a short time if your letters appeared immediately and the screen showed that it was updating.
+
+### What concurrent rendering does
+
+Normally, React finishes a render before it does anything else. With **concurrent rendering**, React can pause a less important render, handle something urgent and then continue or start again.
+
+This does not make the work faster, and it does not add another thread. Your JavaScript still runs on the main thread. React only chooses a better order.

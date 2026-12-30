@@ -1,4 +1,9 @@
-The chat should show a “Connected” notification in the current theme. Switching from light to dark should change the next notification. Should it also make you leave the room? No.
+When the chat connects, it shows a “Connected” notification in the current theme. The user switches from light to dark. What should happen?
+
+- The **next** notification should use the dark theme.
+- The chat should **not** leave the room and join again.
+
+If the Effect reads `theme` directly, `theme` must be a dependency, and every theme change reconnects the chat. An **Effect Event** solves this:
 
 ```tsx
 const onConnected = useEffectEvent(() => {
@@ -16,4 +21,11 @@ useEffect(() => {
 }, [roomId]);
 ```
 
-An **Effect Event** can read the latest committed theme when the connection fires its callback. The room ID still controls which room to join. Keep values that really should restart the connection in its dependencies. Use Effect Events for logic called from Effects, not as button handlers or props.
+When `onConnected` runs, it reads the latest theme that is on the screen. It is not a dependency, so a theme change does not restart the Effect.
+
+### Which values go where?
+
+- **A change should restart the work:** keep the value in the dependencies. `roomId` is one.
+- **The work only needs to read the latest value:** read it in an Effect Event. `theme` is one.
+
+Call an Effect Event only from Effects. Do not use it as a button handler or pass it as a prop.

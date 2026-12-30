@@ -1,5 +1,5 @@
-- A ref-backed click count changes in memory without updating the visible number. Use state.
-- Trying to focus immediately after requesting a new field can run before the element exists. Focus when the field is attached.
-- Moving content into a portal doesn’t stop React click propagation.
-- A single boundary around the entire dashboard can remove useful work when one widget crashes.
-- A network failure during Save needs a recovery path in the action itself.
+- **Showing a value from a ref.** The value changes in memory, but the screen does not update. Use state.
+- **Focusing a new field too early.** Right after you ask React to add a field, it does not exist yet. Focus it when it is attached to the page.
+- **Expecting a portal to stop clicks.** A click in a portal still reaches its React parents.
+- **Using one error boundary for the whole dashboard.** One broken chart then removes everything. Put a boundary around each part that can fail separately.
+- **Expecting a boundary to handle a failed save.** Handle it in the code that sends the request.

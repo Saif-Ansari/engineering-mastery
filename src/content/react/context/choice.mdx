@@ -1,5 +1,20 @@
-A theme, a language choice or the active workspace can be useful across a broad area. A draft title used inside one input usually belongs close to that input.
+Ask who needs the value and where it comes from.
 
-A list of tasks from the server comes with other questions. Is it fresh? Is a request already running? How do we handle retries, background updates and page boundaries? Context can distribute a value but won’t answer those questions for you.
+| Value | Good place |
+| --- | --- |
+| Theme, language or current workspace | Context, because many components need it |
+| Draft text used by one input | State near that input |
+| Tasks loaded from a server | A data library or route loader |
 
-You can share a stable data client through context and let individual components request the records they need. Keep the source of truth clear. Copying a query result into a second provider state creates another version to keep synchronized.
+### Why not put server data in context?
+
+Context only passes a value down. Server data brings more questions:
+
+- Is the data still up to date?
+- Is the same request already running?
+- What happens when a request fails?
+- How do we load the next page?
+
+Context does not answer any of these.
+
+You can use both together. Share the data library’s **client** through context, and let each component ask for the records it needs. Do not copy the loaded data into another provider’s state. You would have two versions, and they could show different things.

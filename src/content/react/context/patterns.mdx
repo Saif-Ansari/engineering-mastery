@@ -1,4 +1,8 @@
-Put a board provider around the board that needs it. A second board can then have its own filter and selection. If using the board outside this area would be a mistake, make it easy to spot.
+### Place the provider near the components that need it
+
+Put the board’s provider around the board, not around the whole app. A second board can then have its own provider, with its own filter and selection.
+
+### Show a clear error when the provider is missing
 
 ```tsx
 const BoardContext = createContext(null);
@@ -12,6 +16,10 @@ function useBoard() {
 }
 ```
 
-In this design null means “provider missing.” Use a different signal if null is a valid business value.
+If someone uses `useBoard` outside a board, they get a message that explains the problem. Without the check, the code would fail later with a less helpful error.
 
-For a reducer-based feature, one provider can supply the current board and another the stable dispatch function. An Add button that only dispatches doesn’t need to subscribe to every board record. Its parent can still render it normally.
+Here, `null` means “there is no provider.” If `null` is a real value in your app, use a different value for this check.
+
+### Separate the state from `dispatch`
+
+When a board uses a reducer, create two contexts: one for the board state and one for `dispatch`. React keeps the same `dispatch` function between renders. An **Add** button that reads only `dispatch` does not update when the board state changes. It can still render when its parent renders.

@@ -1,5 +1,16 @@
-A task picker starts with a list of titles. Then the board needs avatars, the archive needs dates and a dialog wants a footer. Soon you see `showAvatar`, `showDate` and `showFooter` everywhere.
+A task picker starts as a list of titles. Then each screen asks for something different:
 
-Now someone wants the date above the title in just one screen. Another flag doubles the combinations you might have to reason about.
+- The board needs avatars.
+- The archive needs dates.
+- A dialog needs a footer.
 
-Ask which behavior should stay the same. Every screen needs to choose a task. The information around the title varies. That suggests a useful boundary.
+You add `showAvatar`, `showDate` and `showFooter`. Next, one screen wants the date **above** the title, so you add another flag. Every new yes/no flag doubles the number of possible combinations. Soon nobody can test them all.
+
+### Ask a better question
+
+What stays the same, and what changes?
+
+- **Stays the same:** the user chooses a task.
+- **Changes:** the information around the title.
+
+Keep the part that stays the same inside the component. Let each screen supply the part that changes. This chapter shows several ways to do that.

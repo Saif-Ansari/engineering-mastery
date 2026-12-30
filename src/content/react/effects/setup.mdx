@@ -1,4 +1,4 @@
-Imagine a sidebar showing messages for the selected project. When you switch projects, you want messages from the new room only.
+A sidebar shows messages for the selected project. When you switch projects, you want messages only from the new room.
 
 ```tsx
 useEffect(() => {
@@ -7,10 +7,20 @@ useEffect(() => {
 }, [roomId]);
 ```
 
-Here `connect` is a helper from an imaginary chat service. It joins a room and returns a way to leave.
+`connect` belongs to an imaginary chat service. It joins a room and gives you a way to leave.
 
-- **Setup** joins the room. React runs it after the screen using that room has been committed.
-- **Cleanup** is the function you return. React calls it to leave the old room.
-- **Dependencies** tell React which values the connection depends on. Here the only one is `roomId`.
+### The three parts
 
-Open room 1, switch to room 2, then close the sidebar. The order is **join 1 → leave 1 → join 2 → leave 2**. Each cleanup remembers the particular room its own setup opened.
+- **Setup** is the function you pass to `useEffect`. Here, it joins the room. React runs it after the screen for that room is on the page.
+- **Cleanup** is the function that setup returns. Here, it leaves the room.
+- **Dependencies** are the values in the list at the end. When one of them changes, React runs the cleanup and then the setup again. Here, the only one is `roomId`.
+
+### Follow the order
+
+You open room 1, switch to room 2, then close the sidebar:
+
+1. Open room 1 → **join 1**
+2. Switch to room 2 → **leave 1**, then **join 2**
+3. Close the sidebar → **leave 2**
+
+The cleanup always leaves the room that its own setup joined. It remembers that `room` because of a closure.

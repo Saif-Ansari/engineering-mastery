@@ -1,12 +1,23 @@
-A board stores tasks and the number of open tasks. A developer adds a task and forgets to increase the number. How could you remove that bug entirely?
+A board stores the tasks and also the number of open tasks. A developer adds a task and forgets to increase the number. Now the two do not match.
+
+You can make this bug impossible. Do not store the number. Calculate it:
 
 ```js
 const openCount = tasks.filter(t => !t.done).length;
 const selected = tasks.find(t => t.id === selectedId);
 ```
 
-These answers can be calculated from existing data. We call them **derived values**. If the list is only one page, label the count accordingly or ask the server for the full total.
+These are **derived values**. They come from data you already have, so they are always correct for that data.
 
-### Why a copied title goes stale
+If the browser has only one page of tasks, `openCount` counts only that page. Say this in the label, or ask the server for the total.
 
-`useState(task.title)` uses the title when the editor first mounts. A later prop change won’t reset it. Read `task.title` directly for a display label. Keep a separate draft when you deliberately want unsaved typing to survive. Decide what happens if the saved title changes while someone is typing.
+### Why does a copied title become old?
+
+```js
+const [title, setTitle] = useState(task.title);
+```
+
+React uses `task.title` only when the component first appears. If the prop changes later, this state does not change.
+
+- **To show the title,** read `task.title` directly.
+- **To let the user edit it,** a separate draft is correct, because unsaved text should stay. Then decide what happens if the saved title changes while the user is typing.

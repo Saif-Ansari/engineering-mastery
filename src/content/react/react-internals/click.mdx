@@ -1,10 +1,16 @@
-Try explaining each step before reading the next one.
+Now put all the parts together. The board shows A, B and C. B is done. You click **Show open tasks**. Try to explain each step before you read it.
 
-1. **Click.** The browser reports the interaction. React finds the filter handler.
-2. **Request.** The handler calls `setFilter("open")`. React queues the update and marks pending work.
-3. **Choose.** React decides which pending work to process. This click needs prompt feedback.
-4. **Prepare.** The board calculates two remaining tasks. React matches their keys and records the removed row and changed count.
-5. **Commit.** The live page loses B and the count becomes 2. Layout Effects can measure the resulting page.
-6. **Paint.** The browser draws the new screen. If B had an active subscription, its Effect cleanup must also release that subscription.
+1. **Click.** The browser reports the click. React finds your handler and calls it.
+2. **Request.** The handler calls `setFilter("open")`. React puts the update in a queue.
+3. **Choose.** React chooses which work to do first. A click is urgent.
+4. **Render.** `Board` runs and returns A and C. React matches the rows by key. It marks B for removal and the count for an update. The page has not changed yet.
+5. **Commit.** React removes B from the page and changes the count to 2. Then layout Effects run.
+6. **Paint.** The browser draws the new screen.
 
-Now change one detail. B was being edited. Removing the row also removes its local state. If a draft must survive filtering, give it a longer-lived owner keyed by task ID. React can correctly remove a row and still surprise the user if we chose the wrong place for the draft.
+If B had an Effect, such as a chat connection, React also runs its cleanup.
+
+### What if B had unsaved text?
+
+Suppose the user was editing B. When React removes the row, it also removes the row’s state, so the text is lost.
+
+React did exactly what the code asked, but the user lost their work. If a draft must stay, store it outside the row, in a component that stays on the page. Use the task ID to find it again.

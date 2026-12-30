@@ -1,6 +1,10 @@
-Typing into a board’s private quick search feels slow. The profiler shows that every keystroke renders a large grid even though the grid doesn’t use the query.
+Typing in a board’s search box feels slow. The Profiler shows that every key press renders a large grid. The grid does not even use the search text.
 
-### Move state to its owner
+One option is **memoization**: keep an earlier result and use it again. `memo` does this for a component. But first, check where the state is. Two simple changes to the structure can remove the extra work.
+
+### 1. Move the state down
+
+Put the state in the component that uses it:
 
 ```tsx
 function QuickSearch() {
@@ -18,9 +22,13 @@ function Board() {
 }
 ```
 
-Typing updates `QuickSearch` alone. This works for an independent search control. If the query filters the grid, both components need access to it. Keep that state in their common parent and measure the actual filtering cost.
+`query` is now in `QuickSearch`, not in `Board`. When you type, only `QuickSearch` runs again.
 
-### Let the parent supply expensive children
+This works because the grid does not need the text. If the text filters the grid, both components need it. Then keep the state in their common parent and measure how long the filtering takes.
+
+### 2. Pass the slow component as children
+
+Here, a panel changes its own width:
 
 ```tsx
 function ResizablePanel({ children }) {
@@ -38,6 +46,14 @@ function Board() {
 }
 ```
 
-When you widen the panel, `Board` hasn't run again. The panel receives the same child element, so React can skip calling the grid. Its own state or context can still cause an update, and the browser may still need to lay out the resized grid.
+When you click **Widen**:
 
-Profile the interaction again before adding memoization. If layout dominates, skipping component calls alone won’t fix the delay.
+1. `ResizablePanel` runs again because its state changed.
+2. `Board` does not run, so it does not create a new `<HugeTaskGrid />` element.
+3. The panel receives the same `children` element as before. React can skip the grid.
+
+The grid can still render if its own state or context changes. The browser may also need to calculate the grid’s layout again, because the panel has a new width.
+
+### Then measure again
+
+Profile the same interaction before you add memoization. If most of the time is spent on layout, skipping component calls will not solve the problem.

@@ -1,46 +1,46 @@
-Try each question before revealing the explanation.
+Try each question before you open the answer.
 
-**1. Why does increasing ref.current leave the visible count unchanged?**
+**1. You increase `ref.current`, but the count on the screen does not change. Why?**
 
 <details>
 <summary>Answer</summary>
 
-React doesn’t schedule a render when a ref changes. Put the displayed count in state.
+Changing a ref does not ask React to render. Put a value that the user sees in state.
 
 </details>
 
-**2. How can a React 19 parent focus the field inside a TextField?**
+**2. In React 19, how can a parent focus the input inside a `TextField`?**
 
 <details>
 <summary>Answer</summary>
 
-Pass a ref that the child attaches to its input, or expose a focused method through an imperative handle.
+Pass a ref that `TextField` attaches to its input. Or let `TextField` expose a small handle with only a focus action.
 
 </details>
 
-**3. Why does clicking a portal dialog still trigger a board handler?**
+**3. A dialog is in a portal. Why does a click inside it still run the board’s click handler?**
 
 <details>
 <summary>Answer</summary>
 
-The dialog remains a descendant in the React tree. Review handler placement or stop that event at the intended boundary.
+The dialog is still inside the board in the React tree, and React events follow that tree. Move the handler to a more specific element, or stop the event at the dialog.
 
 </details>
 
-**4. A save handler throws. Why is the chart boundary silent?**
+**4. A save handler throws an error. Why does the chart’s error boundary do nothing?**
 
 <details>
 <summary>Answer</summary>
 
-Ordinary event handler errors fall outside its render recovery job. Handle the failed action explicitly.
+Error boundaries catch errors during rendering, not errors in ordinary event handlers. Catch this error in the handler.
 
 </details>
 
-**5. Where would you place a boundary for a chart on a busy dashboard?**
+**5. Where would you put an error boundary for a chart on a busy dashboard?**
 
 <details>
 <summary>Answer</summary>
 
-Around the chart or its independently recoverable panel. Keep editing and navigation available if the chart fails.
+Around the chart or its panel. If the chart fails, the user can still edit tasks and use the navigation.
 
 </details>

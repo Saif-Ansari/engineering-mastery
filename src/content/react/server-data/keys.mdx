@@ -1,4 +1,6 @@
-Imagine filing replies in envelopes. A label saying “tasks” is useless when you have two workspaces and three filters. A **query key** describes exactly which answer belongs inside.
+The cache needs a name for each piece of data. The name “tasks” is not enough. Which workspace? Which filter?
+
+A **query key** describes exactly which data you want:
 
 ```ts
 const detail = ["task", "shop", 42];
@@ -6,6 +8,16 @@ const open = ["tasks", "shop", { status: "open" }];
 const done = ["tasks", "shop", { status: "done" }];
 ```
 
-A shared query cache can let two readers of the same key use one in-flight request. When it settles, both readers get the result. The open list and task detail still occupy separate entries. Updating one doesn’t automatically rewrite the other.
+### Same key: shared data
 
-Include every input that changes the answer. Separate accounts and clear private data on sign-out. Keep access tokens out of keys and debugging tools.
+If two components use the same key at the same time, the cache can send **one** request and give the result to both.
+
+### Different key: separate data
+
+The open list and the details of task 42 have different keys. When you update the details, the list does **not** change automatically, even if it contains the same task.
+
+### Rules for keys
+
+- **Include everything that changes the answer,** such as the workspace, filter and page. If you leave out the workspace, one workspace can show another one’s tasks.
+- **Keep accounts separate,** and clear private data when the user signs out.
+- **Never put an access token in a key.** Keys can appear in logs and developer tools.

@@ -1,6 +1,8 @@
-The server prints a sale time in UTC. Your browser calculates the local time in Tokyo. Both times describe the same event, but the initial strings differ. Hydration expects the same output.
+A page shows when a sale starts. The server writes the time in UTC. A browser in Tokyo writes the local time. It is the same moment, but the text is different.
 
-Render one deterministic value first. Then enhance it on the client.
+During hydration, React expects the browser’s first result to match the server’s HTML. When it does not, this is a **hydration mismatch**.
+
+### The fix: start the same, then change
 
 ```tsx
 function SaleTime({ iso }: { iso: string }) {
@@ -12,4 +14,13 @@ function SaleTime({ iso }: { iso: string }) {
 }
 ```
 
-For a changing event, key this component by its ISO timestamp to avoid briefly showing an earlier event’s local time. Reserve space for the formatted label. Other common sources of mismatches include random IDs, invalid nesting and reading browser storage during the initial render.
+1. On the server and in the first browser render, `local` is `null`. Both show the same `iso` text.
+2. After hydration, the Effect runs in the browser and sets the local time.
+
+The text changes once, so leave enough space for the new text. If `iso` can change while the page is open, use it as the component’s `key`. Otherwise, the old local time stays for a moment.
+
+### Other common causes
+
+- `Math.random()` or a random ID during rendering
+- Reading browser storage in the first render
+- Invalid HTML, such as a `<div>` inside a `<p>`, because the browser changes it

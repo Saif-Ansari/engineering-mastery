@@ -1,4 +1,4 @@
-Try tracing the footer from the first section. Start with two open tasks and a disabled **Clear completed** button.
+A component can run without changing the page. Look at the footer from the first section. It starts with two open tasks and a disabled **Clear completed** button.
 
 | Action | Open count | Button |
 | --- | --- | --- |
@@ -6,10 +6,26 @@ Try tracing the footer from the first section. Start with two open tasks and a d
 | Finish one | Changes to 1 | Becomes enabled |
 | Finish both | Changes to 0 | Stays enabled |
 
-The footer function can run for all three actions. Only the middle action needs a change to the button’s disabled attribute.
+Read each row as a separate update, in order. `Summary` can run for all three. React changes only what is different:
 
-### Verify it in a browser
+- After the rename, nothing in the footer changes.
+- After you finish one task, the text and the button’s `disabled` attribute change.
+- After you finish both, only the text changes.
 
-In the Elements panel, select an existing button and store its DOM node with `const before = $0` in the console. Trigger an update, select the button again and evaluate `before === $0`. A result of `true` means the node survived. Its attributes might still have changed. An attribute modification breakpoint can tell you when.
+### Check it in the browser
 
-Use the React DevTools Profiler to investigate slow renders. Use the browser’s Performance panel to see whether time went into JavaScript, layout or paint. A slow filtering calculation can delay a keystroke even if the resulting DOM stays identical.
+You can prove that React kept the same button:
+
+1. In the Elements panel, select the button.
+2. In the console, run `const before = $0`. `$0` means the selected element.
+3. Trigger an update in the app.
+4. Select the button again and run `before === $0`.
+
+If the result is `true`, it is the same DOM button. Its attributes may still have changed. To see when they change, set a breakpoint on attribute modifications.
+
+### Which tool should you use?
+
+- **React DevTools Profiler** shows which components rendered and how long they took.
+- **The browser’s Performance panel** shows whether the time went to JavaScript, layout or paint. **Layout** is when the browser calculates sizes and positions.
+
+A render can be slow even when the DOM stays the same. For example, a slow filter calculation can delay the next letter you type.

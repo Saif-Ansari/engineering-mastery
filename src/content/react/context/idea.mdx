@@ -1,4 +1,4 @@
-A board shows the current project in its heading and again in a button inside the toolbar. The toolbar doesn’t display the name. It simply passes it on to the button.
+A board shows the current project name in its heading. A button deep inside the toolbar needs the name too. The components between them do not use it. They only pass it down.
 
 ```text
 Board knows the project
@@ -7,6 +7,12 @@ Board knows the project
       └─ ExportButton uses it
 ```
 
-Passing a prop through a few components is often the clearest option. But when many unrelated components pass the same value through several layers, moving one button can mean editing several files.
+Passing a prop through components that do not use it is called **prop drilling**.
 
-**Context** lets a component make a value available to the part of the tree below it. The button can ask for the project directly. The toolbar doesn’t have to know that the button uses it.
+### Is prop drilling bad?
+
+Not always. Through two or three components, props are often the clearest choice, because you can see where the value comes from. It becomes a problem when many components pass values they do not use. Then moving one button can mean editing several files.
+
+### What does context do?
+
+**Context** lets a component share a value with everything below it in the tree. `ExportButton` can read the project directly. `Toolbar` and `Actions` do not need to know about it.

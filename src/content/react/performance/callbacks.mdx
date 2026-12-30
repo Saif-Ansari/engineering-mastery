@@ -1,6 +1,17 @@
-A row receives the same task but a new `onSelect={() => select(task.id)}` on every parent render. That function is a different object each time.
+Each row is wrapped in `memo` and receives the same task as before. But all the rows still render. Look at this prop:
 
-Pass one stable function to all rows and let the row supply its own ID. A state setter such as `setSelectedId` already has a stable identity. For a custom operation you can use `useCallback`.
+```tsx
+<Row task={task} onSelect={() => select(task.id)} />
+```
+
+Each time the parent renders, this code creates a **new function**. React sees a different prop, so it cannot skip the row.
+
+### Give all rows the same function
+
+Pass one function to every row, and let the row call it with its own ID.
+
+- **A state setter** such as `setSelectedId` is already the same function in every render. You can pass it directly.
+- **For your own function,** use `useCallback`:
 
 ```tsx
 const toggle = useCallback(id => {
@@ -10,4 +21,8 @@ const toggle = useCallback(id => {
 }, []);
 ```
 
-The updater reads the pending list. If the callback also uses a changing project ID, include it in the dependencies. A fast callback that operates on the wrong project is a bug.
+The list is empty because `toggle` uses an updater, so it does not read `tasks`.
+
+### Do not leave out a dependency
+
+If the function also reads a project ID that can change, add the ID to the list. Without it, the function could change a task in the wrong project. That is worse than a slow render.

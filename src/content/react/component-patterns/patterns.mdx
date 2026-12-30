@@ -1,5 +1,23 @@
-A row can accept `renderDetails(task)`. The picker decides which task is being drawn. The caller decides how to display its extra details. A function that returns elements this way is a **render prop**.
+Here are three ways to give the caller more control. Start with the first one that solves your problem.
 
-If the caller needs to arrange an entire control, related pieces such as `Picker.Root`, `Picker.List` and `Picker.Item` can share selection through context. These are **compound components**. Document which pieces are required and what happens outside the root.
+### 1. Render prop: change part of each row
 
-A headless hook takes this further by providing behavior while the caller supplies markup. That freedom puts more responsibility on the caller. Test labels, focus and keyboard behavior in every layout. For a simple list of choices, a native select may already handle the hard parts.
+The picker accepts a function, such as `renderDetails(task)`. For each row, the picker calls it with the current task. The caller returns what to show. A function prop that returns elements is called a **render prop**.
+
+Use it when the caller needs data that only the component has, such as the current row.
+
+### 2. Compound components: change the arrangement
+
+The picker is split into parts: `Picker.Root`, `Picker.List` and `Picker.Item`. The parts share the selection through context. The caller decides where to place each one. These are **compound components**.
+
+Explain which parts are required and what happens when a part is used outside `Picker.Root`.
+
+### 3. Headless Hook: supply all the markup
+
+A **headless** Hook gives you the behavior, such as selection and keyboard support, but no elements. The caller writes all the markup.
+
+This gives the most freedom and the most responsibility. You must test labels, focus and keyboard use in every layout.
+
+### First, check the browser
+
+For a simple list of choices, a native `<select>` already handles the keyboard, focus and screen readers.

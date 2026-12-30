@@ -1,5 +1,14 @@
-Open a ticket search and type a destination. The input value should follow each keystroke. A large map of matching stations can catch up.
+How do you decide what is urgent? Ask: **if this is late, will the user think that their action did not work?**
 
-The browser should also respond promptly to direct actions like checking a box. The accompanying summary chart can often wait. Choose this distinction by asking which visible delay would make the person think their input was lost.
+| Update | Urgent? | Why |
+| --- | --- | --- |
+| Letters in an input | Yes | The user is looking at them |
+| A checkbox that was clicked | Yes | It is a direct response |
+| A long list of results | No | It can appear a moment later |
+| A summary chart | No | It can appear a moment later |
 
-Don’t silently leave old results actionable under a new heading. Label the older query or show a visible updating state, especially when a user might book the wrong result.
+### Be honest about old results
+
+While the new results are loading, the old ones may still be on the screen. The user searches for trains to Osaka, but the list still shows trains to Tokyo. They could book the wrong train.
+
+Show that the list is updating, or show which search the results belong to. If acting on old results is risky, disable the action until the new results arrive.

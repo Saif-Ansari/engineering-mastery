@@ -1,46 +1,46 @@
-Try each question before revealing the explanation.
+Try each question before you open the answer.
 
-**1. A memoized toolbar sits between the provider and a reader. Will the new project reach the reader?**
+**1. A toolbar wrapped in `memo` is between the provider and a component that reads the context. Does the reader get the new project?**
 
 <details>
 <summary>Answer</summary>
 
-Yes. The reader directly depends on that context. The intermediate memo boundary doesn’t block the update.
+Yes. The reader uses the context directly, so React updates it even when it skips the toolbar.
 
 </details>
 
-**2. Why can a provider trigger updates when its items stayed the same?**
+**2. The items did not change, but the readers updated. Why?**
 
 <details>
 <summary>Answer</summary>
 
-It may construct a fresh object or callback on every render. Compare the identity of the whole supplied value.
+The provider probably creates a new object or function on every render. React compares the whole value and sees a different object.
 
 </details>
 
-**3. Would you put a pointer position and board settings in the same context?**
+**3. Would you put the mouse position and the board settings in the same context?**
 
 <details>
 <summary>Answer</summary>
 
-Usually no. Keep the rapidly changing value close to the drag interaction or use a focused subscription.
+Usually not. The mouse position changes very often, so everything that reads the settings would update too. Keep the position near the drag code, or use a store that components can subscribe to separately.
 
 </details>
 
-**4. Should fetched tasks live in context?**
+**4. Should tasks loaded from a server live in context?**
 
 <details>
 <summary>Answer</summary>
 
-They can, but context supplies values and doesn’t manage freshness or request reuse. Choose an owner for those responsibilities first.
+They can, but context only passes the value down. It does not refresh old data or share requests. First decide what will do those jobs.
 
 </details>
 
-**5. What does a provider with an undefined value return to readers?**
+**5. A provider passes `undefined`. What does the reader get?**
 
 <details>
 <summary>Answer</summary>
 
-Undefined. React uses the default only in the absence of a matching provider.
+`undefined`. React uses the default value only when there is no provider above the reader.
 
 </details>

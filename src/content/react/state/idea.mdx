@@ -1,6 +1,13 @@
-Click **Show details** and a panel opens. Click again and it closes. The component needs to remember which state the panel is in.
+Click **Show details** and a panel opens. Click again and it closes. So the component must remember whether the panel is open.
 
-Try a plain variable first. Each time React calls the function, `let open = false` starts over. Changing the variable won’t ask React to draw the panel again either.
+### Why not use a plain variable?
+
+Suppose you write `let open = false` inside the component. There are two problems:
+
+1. React calls the function again for each render, so `open` goes back to `false` every time.
+2. Changing the variable does not tell React to update the screen.
+
+**State** solves both. React remembers the value between renders, and changing it asks React to render again.
 
 ```tsx
 function Task() {
@@ -16,4 +23,9 @@ function Task() {
 }
 ```
 
-React gives you two things. `open` tells you what to show this time. `setOpen` asks React to remember a value for the next render. Put two copies of Task on the page and each gets its own memory.
+`useState` gives you two things:
+
+- `open` is the value for this render.
+- `setOpen` asks React to use a new value in the next render. It is called a **setter**.
+
+If you put two `Task` components on the page, each one has its own state. Opening one does not open the other.

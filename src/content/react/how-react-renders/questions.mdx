@@ -1,47 +1,47 @@
-Predict the result and explain why before opening each answer.
+Predict the result and explain why before you open each answer.
 
-**1.** Board changes its filter. Does a plain `<Footer />` with no props run again?
+**1.** `Board` changes its filter. Does `<Footer />`, which has no props, run again?
 
 <details>
 <summary>Answer</summary>
 
-By default, yes, when Board creates a fresh footer element. If its output stays the same, React can reuse the existing DOM without changing it.
+Yes, by default. `Board` runs again and creates a new footer element, so React runs `Footer`. If the result is the same, React keeps the existing DOM and changes nothing.
 
 </details>
 
-**2.** You check the first row. A new task is inserted at the top. What happens with index keys and local checkmarks?
+**2.** Each row keeps its checkmark in local state and uses its index as the key. You check the first row. Then a new task is added at the top. What happens?
 
 <details>
 <summary>Answer</summary>
 
-The new task inherits the checked state for key 0. The original task now occupies slot 1. Use stable task IDs to preserve the association.
+The checkmark appears on the new task. The state belongs to key 0, and the new task now has key 0. The original task has moved to key 1. Use task IDs as keys to keep each checkmark with its task.
 
 </details>
 
-**3.** Switching tasks should discard the old draft. What would you change?
+**3.** When the user switches tasks, the old draft should be discarded. What would you change?
 
 <details>
 <summary>Answer</summary>
 
-Key the editor by task ID. If switching back should restore a draft, keep drafts outside the keyed subtree instead.
+Use the task ID as the editor’s key. If the user should find the draft again after switching back, store the drafts outside the editor instead.
 
 </details>
 
-**4.** Why might an input lose focus even though its controlled text survives?
+**4.** An input loses focus after each letter, but its text stays. Why might this happen?
 
 <details>
 <summary>Answer</summary>
 
-A component defined inside its parent gets a new function identity on each parent render. The input remounts while the parent still owns its value. Move the component definition outside the parent.
+The input may be in a component that is defined inside its parent. Each time the parent renders, it creates a new function, so React sees a different component type. It removes the old input and creates a new one. The text stays because the parent stores it. Move the component definition outside the parent.
 
 </details>
 
-**5.** A panel changes width locally. Must the grid passed as `children` render again?
+**5.** A panel changes its own width. Must the grid that it receives as `children` render again?
 
 <details>
 <summary>Answer</summary>
 
-React can reuse the same child element when the parent that created it hasn't rendered again. The browser may still recalculate layout. The grid’s own state or context can independently cause a render.
+No. The parent that created the grid element did not run, so the panel receives the same element, and React can skip the grid. The browser may still calculate the layout again. The grid can also render because of its own state or context.
 
 </details>
 
@@ -50,6 +50,6 @@ React can reuse the same child element when the parent that created it hasn't re
 <details>
 <summary>Answer</summary>
 
-No. The log occurred during render. React could discard the work before commit, and a commit itself doesn't guarantee a separate painted frame.
+No. The log ran during rendering, and React can discard a render before the commit. Even after a commit, another update can happen before the browser paints.
 
 </details>

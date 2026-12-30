@@ -1,5 +1,10 @@
-Open a product page on a slow train connection. The title and price appear. You tap “Save for later” and nothing visibly changes for a moment.
+You open a product page on a slow connection. The title and price appear. You tap **Save for later**, and nothing happens for a moment. Why?
 
-The browser already has enough HTML to draw the button. It may still be waiting for the JavaScript that handles your tap. Drawing the first view and making it interactive are separate jobs.
+A page needs two things:
 
-Follow the same page through three ways of getting that first view onto your phone.
+1. **HTML** to show the content. This has arrived, so you can see the button.
+2. **JavaScript** to handle your tap. This is still downloading.
+
+So a page can be **visible** before it is **interactive**. Server rendering makes the first part faster. It does not remove the second part.
+
+We will look at three ways to create the first HTML, and then at how React makes the page interactive.

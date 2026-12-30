@@ -1,1 +1,5 @@
-> I use an Effect when something outside React needs to follow the screen. Joining a room is setup. Leaving it is cleanup. React stops the old connection before starting the new one when the room changes. For requests I make sure a late reply can’t replace the current task. I keep calculations in render and actions like sending a message in the event that caused them.
+> I use an Effect when something outside React must match what is on the screen. For a chat room, setup joins the room and cleanup leaves it. When the room changes, React first leaves the old room and then joins the new one.
+>
+> The dependency list tells React when to run the Effect again, so I include every changing value that the Effect reads.
+>
+> For requests, I ignore a late reply so that it cannot replace the current task. I do not use an Effect to calculate a value or to handle a click. I calculate values during rendering, and I send a message in the click handler.

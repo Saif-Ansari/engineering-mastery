@@ -1,6 +1,16 @@
+React updates the screen in three steps: trigger, render and commit.
+
+The table uses one new word. The **DOM** is the browser’s live version of the page. When the DOM changes, the page changes.
+
+| Step | What happens | Does the DOM change? |
+| --- | --- | --- |
+| Trigger | Something asks React to update | No |
+| Render | React calls your components and compares the results | No |
+| Commit | React changes the DOM | Yes |
+
 ### 1. Trigger
 
-The first call to `createRoot(container).render(<App />)` asks React to show the app. Later, a click can queue a state update. React can batch several updates into one render.
+The first trigger is `createRoot(container).render(<App />)`. It asks React to show the app. After that, a state update is the usual trigger. For example, a click calls `toggle`:
 
 ```tsx
 function toggle(id) {
@@ -10,16 +20,25 @@ function toggle(id) {
 }
 ```
 
+React can group several state updates into one render. This is called **batching**.
+
 ### 2. Render
 
-React calls components to calculate the next UI. For the first completed task, `Summary` returns a smaller count and an enabled button. React compares this result with the previous tree while rendering. The visible page still shows the old count.
+**Rendering means calling your components.** It does not mean drawing on the screen.
 
-React can pause or discard some rendering work. A console log inside a component therefore cannot prove the user saw that version.
+After you complete the first task, React calls `Summary` again. It returns a smaller count and an enabled button. React compares this result with the previous one to find the differences. The page still shows the old count.
+
+React can pause a render or throw it away. So a `console.log` inside a component does not prove that the user saw that version.
 
 ### 3. Commit
 
-React applies the prepared changes to the live DOM. In our summary it updates the text and removes the disabled attribute. During the commit React also updates refs and runs layout effects before the browser repaints.
+React now applies the differences to the DOM. In `Summary`, it changes the text and removes the `disabled` attribute.
 
-### When do pixels change?
+### When does the user see the change?
 
-The browser handles painting. A normal `useEffect` often runs after paint, but an interaction can cause it to run earlier. Avoid relying on a fixed paint order for that effect. If measuring a tooltip and correcting its position must happen before paint, `useLayoutEffect` can do it, at the cost of delaying the frame.
+After the commit, the browser draws the new pixels. This is called **painting**.
+
+An **effect** is code that React runs after it changes the DOM. There are two kinds, and they run at different times:
+
+- `useEffect` often runs after paint. When a click or another user action causes the update, it can run before paint. Do not depend on the exact order.
+- `useLayoutEffect` runs before paint. Use it when you must measure something and correct it before the user sees it, such as the position of a tooltip. The browser has to wait for it, so slow work here delays the screen.

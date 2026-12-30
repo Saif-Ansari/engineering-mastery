@@ -1,4 +1,4 @@
-Imagine a task list that sorts its input. Another panel displays the same array in creation order. Why does opening the list change that panel?
+One panel shows tasks sorted by priority. Another panel shows the same tasks in the order they were created. When you open the first panel, the order in the second one changes. Why?
 
 ```tsx
 function TaskList({ tasks }) {
@@ -7,7 +7,20 @@ function TaskList({ tasks }) {
 }
 ```
 
-For the same props, state and context, a component should calculate the same output without changing anything outside the render. React may retry work, abandon an update or call components an extra time in development under Strict Mode.
+`sort` changes the original array. Both panels use that same array, so both are affected.
+
+### The rule
+
+A component must be **pure**. This means two things:
+
+- With the same props, state and context, it returns the same result.
+- While rendering, it does not change anything that existed before.
+
+React depends on this. It may repeat a render or throw one away. In development, Strict Mode calls components an extra time to help you find mistakes.
+
+### The fix
+
+Make a copy, then sort the copy:
 
 ```tsx
 function TaskList({ tasks }) {
@@ -16,12 +29,16 @@ function TaskList({ tasks }) {
 }
 ```
 
-Sorting a fresh array is safe here. Its task objects are still shared, so avoid mutating their fields.
+This is safe because the component created `sorted` itself. The copy is shallow: the array is new, but the task objects inside it are still shared. Do not change their fields.
 
-### Where should the work happen?
+### Where should each kind of work go?
 
-- **Render** can calculate a sorted list or an open count.
-- **An event handler** can send a save request because the user clicked Save.
-- **An effect** can keep a subscription in sync with the visible board. Return a cleanup function that unsubscribes when the board changes or disappears.
+| Work | Where |
+| --- | --- |
+| Calculate a sorted list or an open count | During rendering |
+| Send a save request because the user clicked Save | In the event handler |
+| Receive live updates for the board on the screen | In an effect |
 
-Starting a timer, writing to storage or sending analytics directly in the component body can leave traces of a screen the user never saw.
+The effect should return a cleanup function. It stops the live updates when the board changes or is removed.
+
+Do not start a timer, write to storage or send analytics in the component body. React may run the component and then discard the result. You would record something the user never saw.

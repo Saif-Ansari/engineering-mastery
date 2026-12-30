@@ -1,4 +1,4 @@
-When you select a task, you want to change the selection and open its panel together.
+When you select a task, two things should change together: the selected task and the panel.
 
 ```js
 function choose(id) {
@@ -7,6 +7,13 @@ function choose(id) {
 }
 ```
 
-React can collect both updates before refreshing the screen. This is called **batching**. It helps avoid showing a half-finished screen where the panel is open but the old task is selected.
+React waits until the handler finishes. Then it applies both updates in one render. This is called **batching**. Without it, the user could briefly see the panel open with the old task.
 
-Modern React can also batch updates inside timers and Promise callbacks. Separate deliberate clicks are handled separately. Code on opposite sides of an `await` can lead to separate updates. Avoid depending on an exact count of component calls. Check what the user sees after each interaction.
+### When does React batch?
+
+- **Updates in the same handler** are batched.
+- **Updates in timers and Promise callbacks** can also be batched in modern React.
+- **Separate clicks** are handled separately.
+- **Updates before and after an `await`** can cause separate renders.
+
+Do not write code that depends on an exact number of renders. Check what the user sees after each action.

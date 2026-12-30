@@ -1,5 +1,18 @@
-Imagine checking 500 rows. If each row takes a small amount of time, React can sometimes stop between units, give the browser a chance to handle input and continue later. Splitting work across these opportunities is called **time slicing**.
+React has to render 500 rows, and the user is typing. Can React let the browser handle the typing before all the rows are ready?
 
-Now imagine a single function that sorts and transforms a huge dataset for 300 milliseconds before it returns. React cannot reach into that running function and pause its loop. Wrapping the update in a transition won’t move that calculation to another thread.
+### Many small pieces: yes
 
-Use a performance recording to distinguish many small component calls from one long calculation. For the latter, reduce the amount of work, reuse a result when the inputs haven’t changed, break it up or consider a Web Worker for independent computation.
+Each row takes a short time. During a transition, React can stop between rows, let the browser handle input and then continue. This is called **time slicing**.
+
+### One long function: no
+
+Now suppose one function sorts a large list for 300 ms. JavaScript cannot stop a function in the middle, and React cannot either. The page is blocked until the function returns. A transition does not help, because it does not move the work to another thread.
+
+### Which problem do you have?
+
+Record the action in the Performance panel. Look for many small component calls or one long function. For one long function, you can:
+
+- do less work
+- reuse the result when the inputs are the same
+- split the work into smaller parts
+- move the calculation to a Web Worker

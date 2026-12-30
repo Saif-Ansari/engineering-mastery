@@ -1,46 +1,46 @@
-Try each question before revealing the explanation.
+Try each question before you open the answer.
 
-**1. How can React discard a half-finished render?**
+**1. How can React discard a render that is only half finished?**
 
 <details>
 <summary>Answer</summary>
 
-The current screen remains committed while React prepares a separate draft. A render that changes external state directly would break this guarantee.
+The render works on a separate draft, so the page still shows the current version. This is safe only if components do not change outside data while rendering.
 
 </details>
 
-**2. A user types while a transition is rendering results. What can happen?**
+**2. The user types while React is rendering results in a transition. What can happen?**
 
 <details>
 <summary>Answer</summary>
 
-React can interrupt the lower-priority render, show the urgent input and restart the results work with newer inputs.
+React can stop the results, show the new letter and then start the results again with the new text.
 
 </details>
 
-**3. Why does skipping a state Hook cause trouble?**
+**3. Why is it a problem to skip a `useState` call?**
 
 <details>
 <summary>Answer</summary>
 
-React matches stateful Hook records by call order. Skipping a call changes which record a later call would read.
+React matches Hooks by the order of the calls. If one call is skipped, the next call gets the wrong record.
 
 </details>
 
-**4. Will a transition prevent one 300 ms function from blocking the browser?**
+**4. One function takes 300 ms. Can a transition keep the page responsive while it runs?**
 
 <details>
 <summary>Answer</summary>
 
-No. React can yield between units of work but cannot interrupt an ordinary JavaScript function that is already running.
+No. React can pause between pieces of work, but it cannot stop a JavaScript function that is already running.
 
 </details>
 
-**5. Why can a portal click trigger the board handler?**
+**5. Why can a click in a portal run the board’s click handler?**
 
 <details>
 <summary>Answer</summary>
 
-React events follow the React parent chain even when the dialog is placed elsewhere in the browser document.
+React events follow the React parents. The dialog is still inside the board in React, even though its elements are in another place on the page.
 
 </details>

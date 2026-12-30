@@ -1,5 +1,5 @@
-- Creating a context inside a component makes a different context on later renders. Define it at module scope.
-- A provider returned below a reader can’t supply that same reader.
-- Passing a fresh object through a busy provider can trigger unrelated work.
-- Combining mouse position with theme and language forces unrelated readers to follow pointer updates.
-- A client-side role in context can guide the interface. The server still needs to enforce permission.
+- **Creating a context inside a component.** Each render creates a different context, so readers cannot find the right one. Create it outside the component.
+- **Reading a context in the component that provides it.** The provider is below that component. Read the value in a child.
+- **Passing a new object on every render.** All readers update, even when the data is the same.
+- **Putting everything in one context.** If the mouse position is in the same context as the theme, every theme reader updates each time the mouse moves.
+- **Using a role in context as security.** It can hide a button, but a user can change code in the browser. The server must check permission too.

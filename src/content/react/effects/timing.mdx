@@ -1,11 +1,19 @@
-While rendering, React is figuring out what the screen should look like. It may abandon that work. Opening a connection during render could leave you joined to a room that never appeared.
+Why not call `connect` directly in the component body? Because React can start a render and then discard it. You could join a room that never appears on the screen.
 
-When React applies the chosen screen to the page, it **commits** that render. React can then run the Effect. For an update, it compares each dependency with its previous value using `Object.is`.
+An Effect avoids this. React first puts the result on the page. This is the **commit**. Only then does it run the Effect.
+
+### The dependency list decides when setup runs again
 
 | What you write | When setup runs |
 | --- | --- |
-| No dependency list | After each committed render of this component |
-| `[]` | When this component mounts |
-| `[roomId]` | On mount and when the room changes |
+| No dependency list | After every committed render of this component |
+| `[]` | When the component is added to the page |
+| `[roomId]` | When the component is added, and each time `roomId` changes |
 
-An empty list doesn’t promise “once forever.” If the component is removed and added again, it starts fresh. Development checks can also repeat setup.
+To find out whether a dependency changed, React compares the old and new values with `Object.is`.
+
+### `[]` does not mean “only once”
+
+If the component is removed and added again, setup runs again. In development, Strict Mode can also repeat it.
+
+When you read an Effect, look at the dependency list first and ask: “When will this run again?”

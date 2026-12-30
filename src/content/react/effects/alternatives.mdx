@@ -1,7 +1,19 @@
-Ask why the work should happen.
+Before you write an Effect, ask: **why should this code run?**
 
-**Because the component needs a value to display.** Calculate it while rendering. For example, `const open = tasks.filter(t => !t.done)` already follows the current list. Saving the result in state with an Effect first shows an old answer and then asks for another render.
+### Because I need a value to show
 
-**Because someone clicked Send.** Send the message in the click handler. Merely reopening a conversation shouldn’t send anything.
+Calculate it during rendering:
 
-**Because this room is now on screen.** Join it in an Effect. The user could have arrived by typing a link, going back or selecting the room. Each path should connect the correct room.
+```js
+const open = tasks.filter(t => !t.done);
+```
+
+This always matches the current list. If you calculate it in an Effect and store it in state, React first shows the old result and then renders again.
+
+### Because the user did something
+
+Put it in the event handler. When the user clicks **Send**, send the message in the click handler. Opening the conversation again must not send anything.
+
+### Because this is on the screen
+
+Use an Effect. The chat room must connect whenever the room is visible. The user may have clicked it, opened a link or gone back. In every case, the app must join the correct room.

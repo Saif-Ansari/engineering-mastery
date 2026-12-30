@@ -1,7 +1,21 @@
-The filter changes. The board header still shows the same project name. Does React have to calculate the header again?
+The filter changes, so `Board` renders. Its header still shows the same project name. Does React have to run the header again?
 
-By default, rendering a parent can call its children again. React can sometimes reuse previous work when the inputs are unchanged and the component has no relevant state or context updates. The internal term for skipping that work is a **bailout**.
+By default, yes. When a parent renders, its children render too. But React can skip a component when:
 
-A memoized header receiving a stable project name is one example. Passing a brand-new object each time can defeat the comparison. Also, skipping a parent’s own calculation doesn’t mean all descendants are idle. React tracks pending work below it so an editor can still update its own state.
+- its props are the same
+- its own state did not change
+- the context it reads did not change
 
-Check the profiler before adding comparisons everywhere. Comparing two large props can cost more than rendering a small header.
+React’s name for skipping work is a **bailout**.
+
+### How to make a bailout possible
+
+Wrap the header in `memo` and pass a simple value, such as the project name. If you pass a new object each time, React sees a different prop and cannot skip the header.
+
+### Skipping a parent does not skip its children
+
+React may skip a parent while a component inside it has a waiting update. For example, an editor inside the header changes its own state. React records that there is work below the header, goes down to the editor and updates only that part.
+
+### Do not use `memo` everywhere
+
+Comparing props also takes time. For a small component, the comparison can cost more than the render. Check the Profiler first.

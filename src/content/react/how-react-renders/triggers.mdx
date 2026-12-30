@@ -1,4 +1,4 @@
-Start with a board that creates fresh child elements each time it runs.
+Here is a task board with a filter, a list and a footer.
 
 ```tsx
 function Board() {
@@ -13,17 +13,32 @@ function Board() {
 }
 ```
 
-When you switch to **Open**, `Board` updates its own state. By default React also calls `TaskList` and `Footer`. Even the footer with no props can run. New props arrive through parent rendering. A component wrapped in `memo` can often skip that work when its props stay equal.
+You switch the filter to **Open**. Which components run again?
 
-Other ways to get an update include a change to context the component reads or a new snapshot from an external store it subscribes to. A child updating its own local state doesn't by itself cause its parent to render.
+`Board` runs because its state changed. By default, React then runs its children too: `FilterBar`, `TaskList` and `Footer`. `Footer` runs even though it has no props.
+
+### Four reasons a component runs again
+
+1. **Its own state changed.**
+2. **Its parent rendered.** This is also how a component gets new props. If you wrap a component in `memo`, React can often skip it when its props have not changed.
+3. **A context it reads has changed.** Context lets a parent share a value with components far below it, without passing props through every level.
+4. **An external store it uses has new data.** An external store keeps data outside React, for example in a state library.
+
+Updates go down the tree, not up. When a child changes its own state, that alone does not make its parent render.
 
 ### Why did nothing happen?
 
-Changing a local variable or writing to `ref.current` doesn't request a render. A state setter can also skip work when the new value compares equal under `Object.is`.
+Sometimes you change a value and the screen stays the same. Check these three causes:
+
+- You changed an ordinary local variable. React does not know about it.
+- You changed `ref.current`. A ref stores a value between renders, but changing it does not ask React to render.
+- You gave the state setter the same value. React compares the old and new values with `Object.is`. For objects and arrays, this checks whether they are the same object, not whether the contents match. If the values are the same, React can skip the update.
+
+The third cause is common with arrays and objects:
 
 ```js
 tasks[0].done = true;
 setTasks(tasks); // Same array reference. The screen may stay stale.
 ```
 
-Create a new array and a new object for the changed task, as in the previous section. That preserves the previous snapshot too.
+The contents changed, but `tasks` is still the same array. Create a new array, and a new object for the task you changed, as `toggle` does in the previous section. This also keeps the old version unchanged.

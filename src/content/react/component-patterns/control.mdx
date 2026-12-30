@@ -1,10 +1,21 @@
-A dialog has a picker and a preview. Choosing a task should change both. Put the selected ID in their nearest shared parent and pass it down.
+A dialog has a task picker and a preview. When you choose a task, both must change. So where should the selected ID be stored?
+
+Put it in the closest parent of both, and pass it down:
 
 ```tsx
 const [selectedId, setSelectedId] = useState<number | null>(null);
 <Picker selectedId={selectedId} onSelect={setSelectedId} />
 ```
 
-The picker reports an intention. The parent decides whether to accept it. This makes a reset from the dialog straightforward.
+- The picker tells the parent what the user chose.
+- The parent stores the choice and gives it back to the picker.
 
-For an independent picker that never needs outside coordination, an initial `defaultSelectedId` and internal state can be simpler. Avoid mirroring a parent value into another state variable on every render. The copies can disagree while an edit is in progress.
+The picker is now **controlled** by its parent. The parent can also clear the selection when the dialog resets.
+
+### When the picker can keep its own state
+
+If no other component needs the selection, the picker can store it. The parent gives only a starting value, such as `defaultSelectedId`. This is an **uncontrolled** component.
+
+### Do not store the value twice
+
+Do not pass `selectedId` from the parent and also copy it into the picker’s state. The two values can become different, and the screen will show the wrong selection.

@@ -1,28 +1,28 @@
-Try each question before revealing the explanation.
+Try each question before you open the answer.
 
-**1. Why does the handler receive two arguments here?**
+**1. Why does the action receive two arguments in this example?**
 
 <details>
 <summary>Answer</summary>
 
-The hook supplies the previous result first. The form supplies the submitted fields second.
+`useActionState` passes the previous result first. The submitted fields are second.
 
 </details>
 
-**2. What breaks if editing stays enabled while a save runs?**
+**2. What can go wrong if the user can keep typing during a save?**
 
 <details>
 <summary>Answer</summary>
 
-A reply for the older draft may clear or label newer text. Track the submitted revision and preserve later edits.
+The reply belongs to the older text. It could clear the newer text or mark it as “Saved”. Remember which version was sent, and keep any later changes.
 
 </details>
 
-**3. Why does a nested button see the right pending flag?**
+**3. How does a button inside a form know that this form is saving?**
 
 <details>
 <summary>Answer</summary>
 
-It reads the nearest enclosing form’s status. Two separate forms can submit independently.
+`useFormStatus` reads the status of the closest form above the button. Two forms on the same page have separate statuses.
 
 </details>

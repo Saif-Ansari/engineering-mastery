@@ -1,28 +1,28 @@
-Try each question before revealing the explanation.
+Try each question before you open the answer.
 
-**1. Why can a cached answer be stale and still useful?**
+**1. Why can stale data still be useful?**
 
 <details>
 <summary>Answer</summary>
 
-The last successful result may help someone keep reading while the app checks for changes. Show its age when it affects decisions.
+The user can keep reading while the app checks for changes. If the age of the data matters for a decision, show when it was last updated.
 
 </details>
 
-**2. A user changes workspace and sees the previous board. What do you inspect?**
+**2. The user switches workspace and still sees the previous board. What do you check?**
 
 <details>
 <summary>Answer</summary>
 
-Check workspace and account scope in the key, retained placeholder data and whether old requests can write into the new view.
+Check that the key contains the workspace and the account. Check whether the app keeps the old data on the screen while the new data loads. Also check whether a late reply from the old workspace can appear in the new one.
 
 </details>
 
-**3. Why might a rename affect pagination?**
+**3. Why might a rename change which page a task is on?**
 
 <details>
 <summary>Answer</summary>
 
-A list sorted by title can move the record across a page boundary. Updating just its text leaves the order wrong.
+If the list is sorted by title, the new title can move the task to another page. If you change only the text, the task stays in the wrong place.
 
 </details>

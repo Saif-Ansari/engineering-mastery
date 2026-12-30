@@ -1,4 +1,6 @@
-Your team wraps the input in a TextField to keep labels consistent. The editor still needs to focus it. In React 19 a function component can receive `ref` as a prop.
+Your team puts every input inside a `TextField` component, so that all labels look the same. The editor still needs to focus the input inside it. How can the parent reach it?
+
+In React 19, a function component can receive `ref` as a prop and pass it to the input:
 
 ```tsx
 function TextField({ ref, label }) {
@@ -16,4 +18,12 @@ function Editor() {
 }
 ```
 
-The child decides where to attach the ref. Passing it through to the input gives the parent access to the entire browser element. Older React code often uses `forwardRef` to receive the same ref. Check the React version when maintaining a shared component.
+1. `Editor` creates the ref and passes it to `TextField`.
+2. `TextField` attaches it to its input.
+3. `field.current` in `Editor` is now the real input.
+
+The parent can now do anything with that input, not only focus it. The next section shows how to limit this.
+
+### Older React versions
+
+Before React 19, a function component needed `forwardRef` to receive a ref. You will see it in older code. Check the React version before you change a shared component.

@@ -1,1 +1,5 @@
-> I reproduce one slow action and separate calculation, React work and browser layout. I remove unnecessary updates first. Then I preserve unchanged records, reuse expensive results when the inputs match and draw fewer rows if the list is large. I repeat the original measurement before keeping an optimization.
+> First I repeat one slow action and measure it. I check whether the time goes to a calculation, React rendering or browser layout.
+>
+> Then I remove work that is not needed. If a list is long, I render only the visible rows. If slow work repeats with the same inputs, I reuse the result, and I keep unchanged objects the same so that `memo` can work.
+>
+> Finally, I measure the same action again. I keep the change only if it really helps.

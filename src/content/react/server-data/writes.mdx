@@ -1,8 +1,13 @@
-A read asks what exists. A write asks the server to change it. Query libraries often call a write a **mutation**.
+Reading asks the server for data. A **mutation** asks the server to change it. Follow one rename. The task is at version 7.
 
-1. Start from version 7. Keep the typed title in a draft.
-2. Show the draft as pending if the change is easy to undo. Pause or ignore older reads that could overwrite it.
-3. The server returns version 8 with the cleaned title. Put that record in the detail entry. Mark affected lists stale so they can fetch their new contents.
-4. A delayed version 7 reply arrives. Ignore it. Use a server version for ordering when available, or guard a request against being superseded.
+1. **The user types.** Keep the new title as a draft.
+2. **The user saves.** You can show the new title immediately with a “Saving” label, if the change is easy to undo. Cancel or ignore older reads, because they could replace it with the old title.
+3. **The server replies with version 8.** Store that record as the task’s details. Mark the lists that contain the task as stale, so that they load again.
+4. **An old reply with version 7 arrives late.** Ignore it. It is older than what you have.
 
-If a live event already delivered version 9, keep it. On rejection remove only this pending change. For a timeout, check the outcome before assuming the server rejected it.
+Version numbers from the server make step 4 easy: keep the higher version. If a live update has already given you version 9, keep 9, not 8.
+
+### What if the save fails?
+
+- **The server rejected it.** Remove only this change, and keep the user’s draft.
+- **The request timed out.** You do not know what happened. The server may have saved it. Check the current version before you try again.

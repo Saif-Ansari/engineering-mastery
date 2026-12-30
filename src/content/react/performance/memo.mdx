@@ -1,9 +1,20 @@
 import { PropsLab } from "../../../activities/PropsLab"
 
-You rename one task. Try both ways of building the new array. The titles end up identical. Which objects can React recognize from the old array?
+You rename one task in a list. There are two ways to create the new array. The titles look the same in both. But which task objects are still the old ones?
 
 <PropsLab />
 
-A row wrapped in `memo` can usually skip a parent-driven render when each prop compares equal using `Object.is`. If you copy every task, every row receives a different task object. Copying only task 2 keeps the other two objects available for reuse.
+### How `memo` decides
 
-The exercise compares real references. It doesn’t count renders. A row’s own state, context or another changed prop can still cause work.
+`memo` lets React skip a component when its parent renders. React compares each prop with its previous value, using `Object.is`. If all the props are the same, React can usually skip the component.
+
+- **You copy every task.** Every row receives a new object, so every row renders.
+- **You copy only task 2.** The other rows receive the same objects as before, so React can skip them.
+
+So `memo` works only if you keep the objects that did not change.
+
+### What `memo` does not stop
+
+A row still renders when its own state changes, when a context it reads changes, or when another prop changes.
+
+The exercise above compares the objects. It does not count renders.
