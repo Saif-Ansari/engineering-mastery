@@ -21,20 +21,12 @@ A lane is stored as one bit in a number, so React can combine and compare many l
 
 React must prevent that. If an update waits too long while other work keeps running, React treats it as expired and finishes it without pausing.
 
-### Example: a transition
+### Example
 
-```tsx
-const [text, setText] = useState("");
-const [filter, setFilter] = useState("");
-const [pending, startTransition] = useTransition();
+The user types in a search box while React prepares a long list in a transition.
 
-function onChange(event) {
-  const next = event.target.value;
-  setText(next);
-  startTransition(() => setFilter(next));
-}
-```
+1. The letter has a high-priority lane.
+2. The list has a low-priority lane.
+3. React processes the letter first, and then the list.
 
-- `setText` has a high priority, so the letter appears immediately.
-- `setFilter` has a low priority, so the long list can appear later. If you type again, React can stop and start the list with the new text.
-- `pending` is `true` while the list is not ready.
+The next section, Concurrent rendering, shows the code.

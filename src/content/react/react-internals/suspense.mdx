@@ -1,0 +1,41 @@
+**Suspense** shows a fallback, such as a loading message, while something inside it is not ready.
+
+```tsx
+const Chart = lazy(() => import("./Chart"));
+
+<Suspense fallback={<p>Loading chart…</p>}>
+  <Chart />
+</Suspense>
+```
+
+### How it works inside
+
+1. React renders `Chart`, but its code has not arrived.
+2. The component **suspends**. React receives a Promise that means “not ready yet”.
+3. React goes up the tree to the closest `Suspense` boundary and shows its fallback.
+4. When the Promise finishes, React renders the component again.
+5. The real content replaces the fallback.
+
+### What happens to state?
+
+- **The component suspends before it appears for the first time:** React does not keep its state. It starts again.
+- **The component is already visible and then suspends:** React hides it and shows the fallback. Its state is kept. React cleans up its layout Effects while it is hidden, and runs them again when it is visible.
+
+### Suspense and transitions
+
+If an update in a transition suspends, React can keep the old content on the screen. It does not have to show the fallback again. This is useful when the user moves from one page to another.
+
+### What can suspend?
+
+| Source | Works with Suspense? |
+| --- | --- |
+| Code loaded with `lazy` | Yes |
+| A Promise read with `use` | Yes, if you reuse the same Promise |
+| A library or framework that supports Suspense | Yes |
+| `fetch` in an Effect | No |
+
+An Effect runs after the commit, so React does not know during the render that data is missing.
+
+### What to remember
+
+Suspense handles **waiting**. An error boundary handles **errors**. You often need both.

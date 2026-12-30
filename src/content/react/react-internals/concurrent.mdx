@@ -1,0 +1,48 @@
+**Concurrent rendering** means that React can pause a render, do something more urgent, and then continue or start again. It keeps the page responsive while React prepares a large update.
+
+### It is not parallel
+
+JavaScript still runs on one main thread. React does one thing at a time, but it can switch between tasks. It does not make the work faster. It only does the urgent work first.
+
+### Which updates can be interrupted?
+
+By default, React finishes an update without stopping. You mark an update as less urgent with a **transition**:
+
+```tsx
+const [text, setText] = useState("");
+const [filter, setFilter] = useState("");
+const [pending, startTransition] = useTransition();
+
+function onChange(event) {
+  const next = event.target.value;
+  setText(next);
+  startTransition(() => setFilter(next));
+}
+```
+
+- `setText` is urgent, so the letter appears immediately.
+- `setFilter` is in a transition, so the long list can appear later.
+- `pending` is `true` while the list is not ready.
+
+### What happens when the user types again
+
+1. React is rendering the list for “tr”.
+2. The user types “a”. This update is more urgent.
+3. React stops the list and shows “tra” in the input.
+4. The work for “tr” is old, so React starts the list again with “tra”.
+5. React commits the finished list.
+
+The user may never see the list for “tr”.
+
+### `useTransition` or `useDeferredValue`?
+
+| | Use it when |
+| --- | --- |
+| `useTransition` | You control the code that sets the state |
+| `useDeferredValue` | You only receive the value, for example as a prop |
+
+### What to remember
+
+- Components must be pure, because React can run them and discard the result.
+- A transition cannot interrupt one long function.
+- A transition does not reduce network requests.

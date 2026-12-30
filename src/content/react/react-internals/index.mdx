@@ -1,6 +1,6 @@
 export const topic = {
   "subject": "React",
-  "order": 4,
+  "order": 9,
   "title": "React Internals",
   "summary": "Learn the core parts of React: the virtual DOM, Fiber, reconciliation, keys, Hooks, state updates, Effects and priorities."
 }
@@ -47,6 +47,10 @@ export const outline = [
     "title": "State and the update queue"
   },
   {
+    "id": "batching",
+    "title": "Batching"
+  },
+  {
     "id": "effects",
     "title": "Effects"
   },
@@ -55,16 +59,24 @@ export const outline = [
     "title": "Context"
   },
   {
+    "id": "skipping",
+    "title": "Bailouts and memo"
+  },
+  {
     "id": "priorities",
     "title": "Priorities and lanes"
+  },
+  {
+    "id": "concurrent",
+    "title": "Concurrent rendering and transitions"
   },
   {
     "id": "scheduler",
     "title": "Scheduler and time slicing"
   },
   {
-    "id": "skipping",
-    "title": "Bailouts and memo"
+    "id": "suspense",
+    "title": "Suspense"
   },
   {
     "id": "events",
@@ -96,6 +108,14 @@ export const references = [
   {
     "title": "Transitions",
     "url": "https://react.dev/reference/react/useTransition"
+  },
+  {
+    "title": "Suspense",
+    "url": "https://react.dev/reference/react/Suspense"
+  },
+  {
+    "title": "flushSync",
+    "url": "https://react.dev/reference/react-dom/flushSync"
   },
   {
     "title": "Portals and events",

@@ -9,7 +9,7 @@ State is stored in the component’s Hooks list. A setter does not change it dir
 
 This is why `count` does not change in the current handler. The new value exists only in the next render.
 
-### Batching
+### How React processes the queue
 
 ```tsx
 // count is 1
@@ -17,7 +17,7 @@ setCount(n => n + 1);
 setCount(n => n * 2);
 ```
 
-Both updates are in the same handler, so React processes them in one render: 1 + 1 = 2, then 2 × 2 = 4. This is called **batching**.
+React runs the updates in order: 1 + 1 = 2, then 2 × 2 = 4. It processes both in one render. The next section, Batching, explains this.
 
 ### Updates with different priorities
 

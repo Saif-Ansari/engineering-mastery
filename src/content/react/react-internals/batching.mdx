@@ -1,0 +1,52 @@
+**Batching** means that React processes several state updates in one render. This avoids extra work, and the user does not see a screen that is only partly updated.
+
+### Example
+
+```tsx
+function selectTask(id) {
+  setSelectedId(id);
+  setPanelOpen(true);
+  setError(null);
+}
+```
+
+There are three updates, but React renders once. It waits until the handler finishes and then processes all three.
+
+### When does React batch?
+
+| Where the updates are | Are they batched? |
+| --- | --- |
+| In the same event handler | Yes |
+| In the same timer or Promise callback | Yes, since React 18 |
+| Before and after an `await` | Normally in separate renders |
+| In two separate clicks | No |
+
+Before React 18, only updates in React event handlers were batched. The newer behavior is called **automatic batching**.
+
+### Batching and `await`
+
+```tsx
+async function save() {
+  setSaving(true);          // first render
+  await saveTask();
+  setSaving(false);         // these two share
+  setMessage("Saved");      // the second render
+}
+```
+
+The function pauses at `await`, so React can render before the function continues. That is why the user sees “Saving…”.
+
+### Can you turn it off?
+
+`flushSync` from `react-dom` makes React update the DOM immediately:
+
+```tsx
+flushSync(() => setItems(next));
+listRef.current.scrollTop = listRef.current.scrollHeight;
+```
+
+This is useful when the next line must read or scroll the updated DOM. Use it rarely, because it can make the app slower.
+
+### What to remember
+
+Batching does not change your variables. After `setCount(count + 1)`, `count` is still the old value in this handler.
