@@ -1,15 +1,11 @@
-On the way down, React has the previous Fibers and the new elements. It must decide what to keep, what to create and what to remove. This is called **reconciliation**, or diffing.
+**Reconciliation** is how React compares the new elements with the existing Fibers. It decides what to keep, what to create and what to remove. It is also called **diffing**. This is the step that compares the virtual DOM.
 
-### What is the virtual DOM?
-
-People often say “virtual DOM” for the descriptions that React keeps in memory. React compares descriptions first, and then changes only the necessary parts of the real DOM. In React’s code, there is no single object with this name. The work uses elements and Fibers.
-
-### Two rules keep it fast
+### The two rules
 
 Finding the smallest possible difference between any two trees is very slow. React uses two simple rules instead:
 
 1. **A different type means a different tree.** If a `<div>` becomes a `<section>`, React does not compare what is inside. It removes the old part and creates a new one.
-2. **Keys identify items in a list.** With a stable key, React can find the same item in a new position.
+2. **Keys identify children.** With a stable key, React can find the same child in a new position.
 
 ### What React decides for each child
 
@@ -19,8 +15,18 @@ Finding the smallest possible difference between any two trees is very slow. Rea
 | Type is different | Removes the old child and creates a new one | Lost |
 | Key is different | Removes the old child and creates a new one | Lost |
 
-A component without a key is matched by its position.
+A child without a key is matched by its position.
 
-### Reconciliation does not change the page
+### Example
 
-It only decides what must change. The page changes later, in the commit.
+```tsx
+{isEditing
+  ? <section><Editor /></section>
+  : <div><Editor /></div>}
+```
+
+`Editor` is the same component in both cases. But its parent changes from `<div>` to `<section>`, so React removes everything inside. The editor starts again and loses its state.
+
+### What to remember
+
+Reconciliation happens during the render. It does not change the page. The page changes later, in the commit.

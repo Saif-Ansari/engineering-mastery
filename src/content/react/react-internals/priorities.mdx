@@ -1,6 +1,27 @@
-You type “pa” in a search box. The letters should appear immediately. The long list of results can appear a little later. How does React know which update is more important?
+Not all updates are equally urgent. React gives each update a **lane**, which is a label for its priority. React works on the most urgent lanes first.
 
-You tell it with a **transition**:
+### Which updates are urgent?
+
+| Priority | Examples |
+| --- | --- |
+| High | Typing and clicking |
+| Normal | An update after a network response or in a timer |
+| Low | An update in a transition |
+
+### How lanes work
+
+1. An update receives a lane when you call the setter.
+2. React stores the lane on the Fiber. It also tells every parent that there is work below it.
+3. For each render, React chooses the lanes to process.
+4. Updates in other lanes stay in the queue for a later render.
+
+A lane is stored as one bit in a number, so React can combine and compare many lanes quickly. A lane is **not** a thread. All the work still runs on the main thread.
+
+### Will a low-priority update wait forever?
+
+React must prevent that. If an update waits too long while other work keeps running, React treats it as expired and finishes it without pausing.
+
+### Example: a transition
 
 ```tsx
 const [text, setText] = useState("");
@@ -14,12 +35,6 @@ function onChange(event) {
 }
 ```
 
-- The input uses `text`. This update is urgent.
-- The slow list uses `filter`. This update can wait.
-- `pending` is `true` while the list is not ready. Use it to tell the user that they may still see older results.
-
-### How React stores the priority
-
-Inside React, each update belongs to a **lane**. A lane is a label for its priority. React chooses which lanes to work on first. Updates in other lanes stay in the queue for a later render.
-
-A lane is not a thread. All of this work still runs on the main thread, one piece at a time.
+- `setText` has a high priority, so the letter appears immediately.
+- `setFilter` has a low priority, so the long list can appear later. If you type again, React can stop and start the list with the new text.
+- `pending` is `true` while the list is not ready.

@@ -1,8 +1,19 @@
-A board has 500 rows with a click handler on each one. React does not need to add 500 listeners to the page. For many events, it adds one listener at the root of the app and then finds which component handlers to call. This is called **event delegation**. Some events work differently.
+React does not usually add a listener to each button. For many events, it adds one listener to the **root** of the app. This is called **event delegation**.
 
-### What happens with a portal?
+### What happens on a click
 
-A dialog belongs to `Board`, but a **portal** puts its elements under `document.body`. The two trees are now different:
+1. The browser sends the click up to the root.
+2. React finds the Fiber of the element that was clicked.
+3. React goes up through the parent Fibers and collects their `onClick` handlers.
+4. React calls the handlers, from the inner one to the outer ones. `stopPropagation()` stops this.
+
+Your handler receives a **synthetic event**. This is React’s wrapper around the browser event. It works in the same way in all browsers. The original event is in `event.nativeEvent`.
+
+Some events, such as `scroll`, do not go up through the parents in this way.
+
+### Example: a click in a portal
+
+A dialog belongs to `Board`, but a **portal** puts its elements under `document.body`:
 
 ```text
 React parents           Browser parents
@@ -11,11 +22,6 @@ Board                   body
    └─ Save              └─ Dialog → Save
 ```
 
-You click **Save** in the dialog. Does the click handler on `Board` run?
+You click **Save**. The click handler on `Board` runs too, because React follows the **Fiber** parents, not the DOM parents.
 
-Yes. React follows the **React** parents, not the browser parents. `Board` is still a parent of the dialog in React.
-
-### If you do not want that
-
-- Put the board’s click handler on a more specific element, not around everything.
-- Or stop the event at the dialog with `stopPropagation()`.
+If you do not want this, put the board’s handler on a more specific element, or call `stopPropagation()` in the dialog.

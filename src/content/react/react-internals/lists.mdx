@@ -1,29 +1,29 @@
-You filter a list of tasks. React has the old rows and the new rows. How does it match them?
+A list needs special care because its items can be added, removed or moved. React uses **keys** to find out which new item matches which old item.
+
+### How React compares a list
+
+**Step 1: compare from the start.** React goes through both lists in order while the keys match. If only the data inside the rows changed, all the keys match and React finishes here.
+
+**Step 2: use a `Map`.** At the first different key, React stops step 1. It puts the remaining old rows in a `Map`, with their keys. For each remaining new row, it looks for the key in the `Map`:
+
+- **Found:** React keeps the Fiber and its state, if the type also matches.
+- **Not found:** React creates a new row.
+
+Old rows that no new row uses are removed.
+
+### Example: remove a row
 
 ```text
 Old: A  B  C
 New: A  C
 ```
 
-### Step 1: compare from the start
+1. A and A match, so React keeps A.
+2. B and C do not match, so React puts B and C in the `Map`.
+3. The next new row is C. It is in the `Map`, so React keeps it.
+4. Nothing uses B, so React marks it for removal.
 
-React compares the rows in order while the keys match.
-
-- A and A have the same key, so React keeps A.
-- B and C have different keys, so React stops this step.
-
-If only the text of some rows changed, all the keys match and React finishes here. This is the fast case.
-
-### Step 2: find the other rows by key
-
-React puts the remaining old rows, B and C, in a `Map` with the key as the lookup value. Then it goes through the remaining new rows.
-
-- C is in the `Map`, so React keeps its Fiber and its state.
-- B is not used by any new row, so React marks it for removal.
-
-The `Map` lets React find each row directly. It does not need to search the whole old list for every new row.
-
-### How does React know that a row moved?
+### How React knows that a row moved
 
 React goes through the new list from the start. It remembers the highest old position of the rows that can stay. If a row’s old position is lower than that, the row must move.
 
@@ -32,8 +32,10 @@ React goes through the new list from the start. It remembers the highest old pos
 | `A B C D` → `B C D A` | Only A |
 | `A B C D` → `D A B C` | A, B and C |
 
-In the second case, you moved only D. But React sees D first, with the old position 3. A, B and C had lower positions, so React moves them. The result on the screen is correct, but there is more work.
+In the second case, you moved only D. But React sees D first, with the old position 3. A, B and C had lower positions, so React moves them. The result is correct, but there is more work.
 
 ### Why index keys cause bugs
 
-With index keys, the new list has the keys 0 and 1. They match the old keys 0 and 1, which belonged to A and B. React gives B’s Fiber the props of C. The text is correct, but any state in that row, such as an open editor, belonged to B.
+Suppose the keys are indexes. After you remove B, the new list has the keys 0 and 1. React matches key 1 with the old row B and gives it C’s props. The text is correct, but the state in that row, such as an open editor, belonged to B.
+
+Use a stable ID from the data. An index is safe only if items are never inserted, removed or reordered.

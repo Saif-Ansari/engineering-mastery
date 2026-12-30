@@ -1,16 +1,27 @@
-React has to render 500 rows, and the user is typing. Can React let the browser handle the typing before all the rows are ready?
+The **Scheduler** decides when React does its work. It lets React split a long render into short parts, so that the browser can handle input and paint between them. This is called **time slicing**.
 
-### Many small pieces: yes
+### How it works
 
-Each row takes a short time. During a transition, React can stop between rows, let the browser handle input and then continue. This is called **time slicing**.
+1. React processes one Fiber.
+2. It checks whether it has used its short time limit, which is a few milliseconds.
+3. If there is time left, it continues with the next Fiber.
+4. If not, it stops and lets the browser work. Then it continues.
 
-### One long function: no
+React does this mainly for low-priority work, such as a transition. It normally finishes urgent updates without stopping.
 
-Now suppose one function sorts a large list for 300 ms. JavaScript cannot stop a function in the middle, and React cannot either. The page is blocked until the function returns. A transition does not help, because it does not move the work to another thread.
+### What React cannot interrupt
 
-### Which problem do you have?
+React can stop only **between** Fibers. It cannot stop inside a function. If one component sorts a large list for 300 ms, the page is blocked for 300 ms. A transition does not help, because the work still runs on the main thread.
 
-Record the action in the Performance panel. Look for many small component calls or one long function. For one long function, you can:
+| Work | Can React pause it? |
+| --- | --- |
+| 500 small rows | Yes, between rows |
+| One function that takes 300 ms | No |
+| The commit | No |
+
+### How to solve one long function
+
+Record the action in the Performance panel to find the function. Then:
 
 - do less work
 - reuse the result when the inputs are the same

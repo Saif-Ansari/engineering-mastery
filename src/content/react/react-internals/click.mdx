@@ -1,16 +1,21 @@
-Now put all the parts together. The board shows A, B and C. B is done. You click **Show open tasks**. Try to explain each step before you read it.
+This example connects all the parts. The board shows A, B and C. B is done. You click **Show open tasks**.
 
-1. **Click.** The browser reports the click. React finds your handler and calls it.
-2. **Request.** The handler calls `setFilter("open")`. React puts the update in a queue.
-3. **Choose.** React chooses which work to do first. A click is urgent.
-4. **Render.** `Board` runs and returns A and C. React matches the rows by key. It marks B for removal and the count for an update. The page has not changed yet.
-5. **Commit.** React removes B from the page and changes the count to 2. Then layout Effects run.
-6. **Paint.** The browser draws the new screen.
+| Step | What happens | Part |
+| --- | --- | --- |
+| 1 | React finds your click handler and calls it | Events |
+| 2 | `setFilter("open")` adds an update to a queue | Update queue |
+| 3 | The update gets a high priority because it came from a click | Lanes |
+| 4 | React starts a draft of the tree | Work-in-progress tree |
+| 5 | `Board` runs, and `useState` returns `"open"` | Render phase, Hooks |
+| 6 | React matches A and C by key and marks B for removal | Reconciliation |
+| 7 | React removes B from the page and changes the count to 2 | Commit phase |
+| 8 | React runs the cleanup of B’s Effects | Effects |
+| 9 | The browser draws the new screen | Paint |
 
-If B had an Effect, such as a chat connection, React also runs its cleanup.
+Before step 7, the user still sees three tasks.
 
 ### What if B had unsaved text?
 
-Suppose the user was editing B. When React removes the row, it also removes the row’s state, so the text is lost.
+Suppose the user was editing B. When React removes the row, it also removes its Fiber and its state, so the text is lost.
 
 React did exactly what the code asked, but the user lost their work. If a draft must stay, store it outside the row, in a component that stays on the page. Use the task ID to find it again.

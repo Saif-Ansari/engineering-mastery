@@ -1,23 +1,37 @@
-Your board shows three tasks. One is done. You click **Show open tasks**. The finished row disappears, and the count changes to 2.
-
-You wrote only one line: `setFilter("open")`. How did React know which row to remove, which rows to keep and when to change the count?
+React turns a state change into a screen update in four stages:
 
 ```text
-Click → remember the requested change
-      → work out the next list and count
-      → apply the changes to the page
-      → browser draws the result
+Trigger → a state update is added to a queue
+Render  → React calls components and finds what must change
+Commit  → React changes the DOM
+Paint   → the browser draws the new screen
 ```
 
-The two middle steps are different jobs:
+React Internals is about how React does this work.
 
-- **Render:** React works out what the page should look like.
-- **Commit:** React changes the page.
+### The main parts
 
-Because they are separate, React can stop a render and start again. The user never sees a list that is only half filtered.
+| Part | Its job |
+| --- | --- |
+| Virtual DOM | Describes the UI in memory |
+| Element | Describes one part of the UI in one render |
+| Fiber | Stores what React knows about one component |
+| Reconciliation | Compares the old and new UI |
+| Update queue | Stores state changes until React processes them |
+| Hooks list | Stores the state and Effects of a component |
+| Lanes | Give each update a priority |
+| Scheduler | Decides when React works and when it pauses |
 
-### About this chapter
+Each part has its own section in this chapter.
 
-We will follow this one click through React. You do not need these details to write React apps, but they explain many of its rules.
+### Why render and commit are separate
 
-Names such as Fiber and lanes describe how React works today. They can change, so your code should not depend on them.
+During the render, React only prepares the changes. The page stays the same. So React can pause, restart or discard a render, and the user never sees a page that is only partly updated.
+
+### The example in this chapter
+
+Many sections use the same example. A board shows tasks A, B and C. B is done. You click **Show open tasks**, which calls `setFilter("open")`. Row B disappears, and the count changes from 3 to 2.
+
+### How much should you know?
+
+You should be able to explain each part in the table. You do not need to know React’s source code. Names such as Fiber and lanes describe how React works today, and they can change. Your app must not depend on them.

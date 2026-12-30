@@ -1,22 +1,34 @@
-You are editing a document while other people read the published version. They do not see your changes until you publish.
-
-React works in the same way. It keeps two versions of the tree:
+React works with two versions of the Fiber tree:
 
 - The **current tree** describes what is on the page now.
-- The **work-in-progress tree** is the draft that React is preparing.
+- The **work-in-progress tree** is the draft that React prepares during a render.
+
+This technique is called **double buffering**.
+
+### How it works
+
+1. A state change starts a render.
+2. React creates the work-in-progress tree. It reuses the parts that did not change.
+3. When the render is finished, React commits the changes to the DOM.
+4. The work-in-progress tree becomes the current tree.
+
+The two versions of a Fiber are linked by the field `alternate`.
+
+### Why two trees?
+
+If React changed the current tree directly, it could not stop in the middle. With a separate draft, it can discard the draft at any time. The current tree and the page are not affected.
+
+### Does React copy the DOM?
+
+No. The trees contain Fibers, not DOM nodes. The two versions of a Fiber share the same DOM node.
+
+### Example
 
 ```text
-Current                      Draft
+Current                      Work in progress
 Board · All                  Board · Open
 ├─ Count 3                   ├─ Count 2
 └─ List A, B, C              └─ List A, C
 ```
 
-### What happens to the draft?
-
-- **React finishes it:** React commits the changes, and the draft becomes the current tree.
-- **React stops it:** the page still shows the current tree. The user sees no problem.
-
-### Is this slow?
-
-React does not copy the whole page. These trees contain React’s records, not DOM nodes. React also reuses the parts that did not change. The two versions of a Fiber are linked by a field called `alternate`.
+If a more urgent update arrives now, React can discard the right side. The user still sees three tasks.

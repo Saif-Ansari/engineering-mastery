@@ -1,0 +1,51 @@
+The **virtual DOM** is a description of the UI that React keeps in memory as JavaScript objects. React compares the new description with the previous one, and then changes only the necessary parts of the real DOM.
+
+### Virtual DOM and real DOM
+
+| | Virtual DOM | Real DOM |
+| --- | --- | --- |
+| What it is | JavaScript objects in memory | The browser’s live page |
+| Who creates it | React, from your JSX | The browser |
+| Changing it | Does not change the screen | Can cause layout and paint |
+
+### How it works
+
+1. Your components return elements. For example, `<p>3 open</p>` becomes roughly this object:
+
+```js
+{ type: "p", props: { children: "3 open" } }
+```
+
+2. State changes, and your components return new elements.
+3. React compares the new description with the previous one. This is **reconciliation**.
+4. React applies only the differences to the real DOM. This is the **commit**.
+
+### Example
+
+The count changes from 3 to 2:
+
+```tsx
+<div className="summary">
+  <h2>Tasks</h2>
+  <p>{count} open</p>
+</div>
+```
+
+React creates new elements for the `<div>`, `<h2>` and `<p>`. After the comparison, only the number is different. So React changes only that text in the real DOM. The `<div>` and `<h2>` stay as they are.
+
+### Is the virtual DOM faster than the real DOM?
+
+Not by itself. Creating and comparing descriptions is extra work. If you know exactly which text must change, changing it directly is faster.
+
+The main benefit is **simpler code**. You describe how the UI should look for the current state, and React finds the necessary DOM changes. This is fast enough for most apps.
+
+### Virtual DOM, elements and Fibers
+
+“Virtual DOM” is a general name for the idea. In React’s code, there is no single object with this name. React uses two things:
+
+- **Elements** describe what you want in this render.
+- **Fibers** store what React knows about each component between renders. The next section explains them.
+
+### In an interview
+
+> The virtual DOM is a description of the UI in memory. When state changes, React creates a new description, compares it with the previous one and updates only the parts of the real DOM that changed. Its main benefit is that I can describe the UI and let React handle the DOM updates.

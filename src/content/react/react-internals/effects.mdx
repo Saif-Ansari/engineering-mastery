@@ -1,0 +1,44 @@
+An **Effect** runs code after React has updated the page. During the render, React only records the Effect. It runs it after the commit.
+
+### What does React store?
+
+For each `useEffect`, React stores the setup function, the cleanup function and the dependencies.
+
+### How React decides whether to run it
+
+During each render, React compares every dependency with its previous value, using `Object.is`:
+
+- **All are the same:** React does not run the Effect this time.
+- **At least one is different:** React marks the Effect to run after the commit.
+- **There is no dependency list:** React runs the Effect after every commit of this component.
+
+This is why an object created during rendering restarts an Effect every time. It is a different object in each render.
+
+### The order after an update
+
+1. React changes the DOM.
+2. React runs **all** the cleanups that are needed, with the old values.
+3. React runs the new setups.
+
+Step 2 finishes for the whole tree before step 3 starts. Within step 3, the Effects of a child run before the Effects of its parent.
+
+### `useLayoutEffect` and `useEffect`
+
+| | `useLayoutEffect` | `useEffect` |
+| --- | --- | --- |
+| When | In the commit, before paint | After the commit, often after paint |
+| Blocks the paint | Yes | Usually no |
+| Use it for | Measuring and correcting the layout | Connections, timers and requests |
+
+### Example
+
+```tsx
+useEffect(() => {
+  const room = connect(roomId);
+  return () => room.disconnect();
+}, [roomId]);
+```
+
+`roomId` changes from 1 to 2. React renders and commits the new screen. Then it runs the old cleanup, which leaves room 1, and the new setup, which joins room 2.
+
+Why does the old cleanup know about room 1? It is a function from the earlier render, so it still has the values of that render. This is a closure.

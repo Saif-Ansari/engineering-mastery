@@ -1,24 +1,40 @@
-`Board` calls `useState` twice:
+React stores the Hooks of a component on its Fiber, as a **linked list**. Each Hook call has one record, and each record points to the next one.
+
+### How it works
 
 ```tsx
 const [filter, setFilter] = useState("all");
 const [query, setQuery] = useState("");
+const input = useRef(null);
 ```
-
-React does not know the names `filter` and `query`. It stores one record for each Hook call on the component’s Fiber, in the order of the calls:
 
 ```text
-Fiber → Hook 1 ("all") → Hook 2 ("")
+Fiber → useState ("all") → useState ("") → useRef (null)
 ```
 
-Each record points to the next one. This structure is called a **linked list**.
+- **First render:** React creates one record for each call, in order.
+- **Next renders:** React goes through the list in the same order. The first call gets the first record, the second call gets the second record, and so on.
 
-### Why the order must stay the same
+React does not know your variable names. It knows only the order.
 
-In the next render, React goes through the records in the same order. The first call gets the first record, and the second call gets the second record.
+### What does a record contain?
 
-Suppose the first `useState` is inside a condition, and one time it does not run. The second call now happens first, so it gets the record for `filter`. React can report an error about the order of Hooks.
+| Hook | What React stores |
+| --- | --- |
+| `useState`, `useReducer` | The current value and a queue of updates |
+| `useRef` | The ref object |
+| `useMemo`, `useCallback` | The saved value or function, and the dependencies |
+| `useEffect` | The setup function, the cleanup and the dependencies |
 
-### The rule
+### Why the rules of Hooks exist
 
-Call Hooks at the top level, before any early `return`, and not inside conditions or loops. `use` is the exception: it can be called in a condition. `useState` cannot.
+```tsx
+if (showFilter) {
+  const [filter, setFilter] = useState("all"); // Wrong
+}
+const [query, setQuery] = useState("");
+```
+
+If `showFilter` becomes `false`, the first call does not run. `query` is now the first call, so it gets the record that belonged to `filter`. React can report an error about the order of Hooks.
+
+So call Hooks at the top level, before any early `return`. Do not call them in conditions or loops. `use` is the exception: you can call it in a condition.

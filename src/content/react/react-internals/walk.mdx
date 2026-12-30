@@ -1,23 +1,40 @@
-`Board` returns a `Count` and a `List`. The list has two rows. In which order does React visit them?
+In the **render phase**, React calls your components and finds out what must change. It does not change the page.
+
+### How React goes through the tree
+
+React visits one Fiber at a time. It follows three links:
+
+1. **Down** to the first child (`child`)
+2. **Across** to the next sibling (`sibling`)
+3. **Up** to the parent (`return`) when there are no more siblings
+
+Because React always knows the next Fiber, it can stop and continue later. With normal nested function calls, it would have to finish all of them first. This is an example of a [tree walk](/library/data-structures/trees/walk).
+
+### Two steps for each Fiber
+
+- **`beginWork`, on the way down.** React calls the component, or skips it if nothing changed. It then compares the returned elements with the existing children. This is where reconciliation happens.
+- **`completeWork`, on the way up.** The children are finished. React prepares new DOM nodes and collects what changed below.
+
+### Flags: remembering what to change
+
+When React finds a change, it does not apply it. It puts a marker, called a **flag**, on the Fiber. For example: insert this node, update this text, or run this Effect.
+
+Each parent also records whether anything below it has a flag. In the commit, React uses this to skip branches without changes.
+
+### Example
 
 ```text
-Board → Count → List → Row A → Row C
+Begin Board
+  Begin Count → complete Count    (flag: update the text)
+  Begin List                      (flag: remove row B)
+    Begin A → complete A
+    Begin C → complete C
+  Complete List
+Complete Board
 ```
 
-React goes **down** to the first child. When there are no more children, it goes **across** to the next sibling. When there are no more siblings, it goes back **up** to the parent.
+Row B is marked for removal, but it is still on the page.
 
-Each Fiber has three links for this:
+### What to remember
 
-- `child`: its first child
-- `sibling`: the next component at the same level
-- `return`: its parent
-
-### Why not just call each child?
-
-With normal nested function calls, JavaScript must finish all of them before it can do anything else. With links, React always knows where it stopped. So it can:
-
-- pause after one Fiber and continue later
-- start again if a more urgent update arrives
-- skip a branch that has no work
-
-This is an example of a [tree walk](/library/data-structures/trees/walk).
+React can pause, restart or discard this phase, so your component may run more than once for one update. It must be pure: do not send requests or change outside data while rendering.

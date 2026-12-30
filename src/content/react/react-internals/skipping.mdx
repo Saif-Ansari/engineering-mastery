@@ -1,21 +1,29 @@
-The filter changes, so `Board` renders. Its header still shows the same project name. Does React have to run the header again?
+A **bailout** means that React skips a component because nothing important changed. The component’s function does not run.
 
-By default, yes. When a parent renders, its children render too. But React can skip a component when:
+### When can React skip a component?
 
-- its props are the same
+By default, when a parent renders, its children render too. React can skip a component when all of these are true:
+
+- its props did not change
 - its own state did not change
-- the context it reads did not change
+- the contexts it reads did not change
 
-React’s name for skipping work is a **bailout**.
+### How are props compared?
 
-### How to make a bailout possible
+- **Without `memo`,** React checks whether the props object is the same object. When the parent renders, it normally creates new elements with new props objects. So the child renders, even if the values inside are equal.
+- **With `memo`,** React compares each prop with `Object.is`. If all are the same, React skips the component.
 
-Wrap the header in `memo` and pass a simple value, such as the project name. If you pass a new object each time, React sees a different prop and cannot skip the header.
+This also explains the `children` pattern. If a component changes its own state but receives the same `children` element, the props object is the same, so React can skip that child without `memo`.
 
 ### Skipping a parent does not skip its children
 
-React may skip a parent while a component inside it has a waiting update. For example, an editor inside the header changes its own state. React records that there is work below the header, goes down to the editor and updates only that part.
+A component inside a skipped parent can have its own update. Each Fiber records whether there is work below it. React skips the parent’s function but still goes down to the child that needs an update. If there is no work below, React skips the whole branch.
 
-### Do not use `memo` everywhere
+### Example
 
-Comparing props also takes time. For a small component, the comparison can cost more than the render. Check the Profiler first.
+The filter on a board changes. Its header receives only the project name:
+
+- `<Header name={name} />` with `memo`: React can skip it.
+- `<Header project={{ name }} />` with `memo`: the object is new each time, so React cannot skip it.
+
+Do not add `memo` everywhere. Comparing props also takes time. Check the Profiler first.

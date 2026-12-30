@@ -2,73 +2,77 @@ export const topic = {
   "subject": "React",
   "order": 4,
   "title": "React Internals",
-  "summary": "Follow one click from a state update to the screen and see how React can abandon unfinished work."
+  "summary": "Learn the core parts of React: the virtual DOM, Fiber, reconciliation, keys, Hooks, state updates, Effects and priorities."
 }
 
 export const outline = [
   {
     "id": "idea",
-    "title": "What happens between a click and a new screen?"
+    "title": "Overview: how React works inside"
+  },
+  {
+    "id": "virtual-dom",
+    "title": "Virtual DOM"
   },
   {
     "id": "fiber",
-    "title": "What does React remember about a row?"
+    "title": "Fiber"
   },
   {
     "id": "trees",
-    "title": "Why keep a current version and a draft?"
+    "title": "Current and work-in-progress trees"
   },
   {
     "id": "walk",
-    "title": "How does React find its next job?"
-  },
-  {
-    "id": "begin-complete",
-    "title": "Going down and coming back up"
+    "title": "Render phase"
   },
   {
     "id": "reconciliation",
-    "title": "How does React compare the old and new UI?"
+    "title": "Reconciliation (diffing)"
   },
   {
     "id": "lists",
-    "title": "How does React match the rows of a list?"
-  },
-  {
-    "id": "flags",
-    "title": "How does React remember what to change?"
+    "title": "Lists and keys"
   },
   {
     "id": "commit",
-    "title": "When does the page change?"
+    "title": "Commit phase"
   },
   {
     "id": "hooks",
-    "title": "How does a Hook find its old value?"
+    "title": "Hooks storage"
   },
   {
     "id": "queue",
-    "title": "What happens to a state update?"
+    "title": "State and the update queue"
+  },
+  {
+    "id": "effects",
+    "title": "Effects"
+  },
+  {
+    "id": "context",
+    "title": "Context"
   },
   {
     "id": "priorities",
-    "title": "Why typing can go first"
+    "title": "Priorities and lanes"
   },
   {
     "id": "scheduler",
-    "title": "What React can and cannot interrupt"
+    "title": "Scheduler and time slicing"
   },
   {
     "id": "skipping",
-    "title": "How does React skip an unchanged branch?"
+    "title": "Bailouts and memo"
   },
   {
     "id": "events",
-    "title": "Why can a click escape a modal?"
+    "title": "Events and portals"
   },
   {
     "id": "click",
-    "title": "Follow one click from start to finish"
+    "title": "Example: one click from start to finish"
   },
   {
     "id": "mistakes",

@@ -1,21 +1,31 @@
 import { RenderTrace } from "../../../activities/RenderTrace"
 
+In the **commit phase**, React applies the prepared changes to the DOM. This is when the page changes.
+
+### The order of the steps
+
+1. **Before the changes.** React reads information from the old page if it needs it, such as the scroll position for a class component.
+2. **DOM changes.** React inserts, updates and removes DOM nodes. It also clears old refs and runs the cleanup of old layout Effects.
+3. **The trees switch.** The work-in-progress tree becomes the current tree.
+4. **After the changes.** React attaches new refs and runs `useLayoutEffect`. The browser has not painted yet, so you can still measure and correct the layout.
+5. **Later.** React runs `useEffect`. This is often after paint, but it can be earlier after an interaction.
+
+### Can a commit be paused?
+
+No. React can pause a render, but a commit runs from start to finish. Otherwise, the user could see a page that is only partly updated.
+
+### Render phase and commit phase
+
+| | Render phase | Commit phase |
+| --- | --- | --- |
+| What happens | Components run and React compares | The DOM changes |
+| Can be paused or discarded | Yes | No |
+| The user can see the result | No | Yes, after paint |
+
+### Example: try it
+
 Prepare the filtered list, then discard it. Start again and commit. Watch the live count both times.
 
 <RenderTrace />
 
-When you discard the draft, the live count does not change. It changes only when you commit.
-
-This is a simple model. A real app has no discard button. React decides whether to finish or restart the work.
-
-### The order inside a commit
-
-1. **Before the changes.** React reads information from the old page if it needs it, such as the scroll position for a class component.
-2. **The changes.** React updates the DOM and removes old rows. It also clears old refs and runs the cleanup of old layout Effects.
-3. **After the changes.** React attaches new refs and runs layout Effects. A tooltip can now measure its new size before the browser paints.
-
-Normal Effects (`useEffect`) run separately, after the commit. This is often after paint, but it can be earlier after an interaction.
-
-### Can React pause a commit?
-
-No. React can pause a render, but once it starts to change the page, it finishes. Otherwise, the user could see a page that is only partly updated.
+When you discard the draft, the live count does not change. It changes only when you commit. This is a simple model. In a real app, React decides whether to finish or restart the work.

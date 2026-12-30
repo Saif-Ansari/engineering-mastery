@@ -1,31 +1,31 @@
-The second task has an open editor. The row above it disappears. The editor should stay open on the same task. So React must remember something about each row.
+A **Fiber** is a JavaScript object that stores what React knows about one part of the UI. Each component and each DOM element, such as a `<button>`, has its own Fiber. Together, the Fibers form a tree.
 
-### An element is not enough
+### Why does React need Fibers?
 
-`<TaskRow key={task.id} task={task} />` creates an element. It only describes what you want in this render. Each render creates a new one.
+A component is only a function. After it returns, its local variables are gone. React needs a place to keep its state and Effects between renders.
 
-React also needs a record that lasts from one render to the next. This record is called a **Fiber**.
+Fibers also make rendering flexible. Each Fiber is one small **unit of work**. React can process one, stop, and continue later with the next one.
 
-### What is in a Fiber?
+### What does a Fiber store?
 
-Think of it as a card for each component. The card contains:
-
-- the component’s type and key
-- its previous props
-- its state
-- the work that is waiting
-- links to its parent, its first child and its next sibling
-
-### Three different things
-
-| Name | What it is |
+| Information | Purpose |
 | --- | --- |
-| Element | A description you create in each render |
-| Fiber | React’s own record, kept between renders |
-| DOM node | The real element on the page |
+| Type and key | Identify the component |
+| Props | The inputs from the last render |
+| Hooks | State, refs and Effects |
+| `child`, `sibling`, `return` | Links to the first child, next sibling and parent |
+| Lanes | Which updates are waiting, and their priority |
+| Flags | What must change in the commit |
+| `alternate` | The other version of this Fiber |
 
-One component can create many DOM nodes, or none.
+### Element, Fiber and DOM node
 
-### Why keys matter here
+| | What it is | How long it lives |
+| --- | --- | --- |
+| Element | A description that JSX creates | Created again when the component renders |
+| Fiber | React’s own record | Kept while the component is on the page |
+| DOM node | The real element in the browser | Kept while the element is on the page |
 
-React uses the key to match a row with its Fiber. If you use the index as the key, the open editor can move to a different task after filtering.
+### Example
+
+Row C has an open editor. You filter the list, and row B disappears. React finds the Fiber of row C by its key. The editor’s state is stored there, so the editor stays open.

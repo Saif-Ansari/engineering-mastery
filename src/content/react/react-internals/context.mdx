@@ -1,0 +1,25 @@
+Context lets a component read a value from a provider above it. Inside React, each Fiber remembers **which contexts it reads**.
+
+### How it works
+
+1. A component calls `useContext(Theme)`.
+2. React finds the value of the closest `Theme` provider above it.
+3. React records on the component’s Fiber: “this component reads `Theme`.”
+
+### What happens when the value changes?
+
+React compares the provider’s old and new values with `Object.is`. If they are different, React finds the components below that read this context and marks them for an update.
+
+### Why `memo` does not stop it
+
+`memo` compares only props. A component that reads the context is marked directly, so React renders it even if its props are the same. React can skip the components between the provider and the reader.
+
+### Example
+
+```tsx
+<Theme value={{ mode }}>
+  <Toolbar />
+</Theme>
+```
+
+This code creates a new object each time the parent renders. For `Object.is`, it is a different value, so every reader renders again, even if `mode` is the same. Use a simple value, or keep the object with `useMemo`.
