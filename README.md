@@ -2,9 +2,19 @@
 
 # Engineering Mastery
 
-A free learning platform for engineers who want to understand how software works, explore examples and practise technical decisions.
+[Open the library](https://engineering-mastery-three.vercel.app/library) · [Explore the architecture](docs/architecture.md) · [Run locally](#run-locally)
 
-**Engineering reader.** Start with values and references or choose any published subject in the Library. Compare data structures, follow a request through the network and backend, critique interface feedback or practice making engineering decisions. How to Run a Design Round follows a shared map editor through concurrent edits and save recovery. How React Renders includes an interactive comparison of list keys. Learn, Revise and Interview share the same lesson material. The Event Loop and Promises lessons include execution traces and interactive experiments. Progress, saved sections and notes stay in the current browser.
+Engineering Mastery is an interactive study app for software engineers. Predict what a program will do, step through the execution and test the same idea in an interview question. No sign-in is required.
+
+## Three ways to try it
+
+- [The JavaScript event loop](https://engineering-mastery-three.vercel.app/library/javascript/event-loop) — predict the log order, then step through the queue and call stack.
+- [How React renders](https://engineering-mastery-three.vercel.app/library/react/how-react-renders) — compare list keys and see how they affect component state.
+- [Frontend system design](https://engineering-mastery-three.vercel.app/library/frontend-system-design/design-round) — work through a shared map editor and decide how to handle conflicting edits and failed saves.
+
+## How it works
+
+React and TypeScript power a static Vite app. The [catalogue](src/catalogue.ts) turns lesson files into navigable subjects. The [reader](src/Reader.tsx) reuses the same material for learning, revision and interview practice. [Interactive activities](src/activities) sit alongside the lessons. [Progress and notes](src/progress.ts) stay in the current browser.
 
 ## Run locally
 
