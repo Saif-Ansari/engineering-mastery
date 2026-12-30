@@ -1,0 +1,63 @@
+A **canary deployment** sends a small share of real traffic to the new version and watches it. Only if the new version behaves well does the share grow.
+
+The name comes from coal mining. Miners carried a canary, a small bird, into the mine. The bird reacted to dangerous gas before people did, so it gave an early warning.
+
+```text
+step 1     v1 ████████████████████████████  95%
+           v2 █                              5%     watch for 10 minutes
+
+step 2     v1 ██████████████████████         75%
+           v2 ███████                        25%    watch
+
+step 3     v1 ██████████████                 50%
+           v2 ██████████████                 50%    watch
+
+step 4     v2 ████████████████████████████ 100%
+```
+
+At each step there is a decision: continue, or send all traffic back to version 1.
+
+Here is a canary in Nginx. The word `weight` sets the share. Of every 10 requests, 9 go to version 1 and 1 goes to version 2.
+
+```text
+upstream tasks {
+    server app-v1:3000 weight=9;
+    server app-v2:3000 weight=1;
+}
+```
+
+This configuration was run on a laptop with 200 requests. Version 2 had the same bug as before: one request in five fails.
+
+```text
+179 requests   answered by v1
+ 17 requests   answered by v2
+  4 requests   failed, all from v2
+```
+
+Compare this with the blue-green run in the previous section. The bug is the same. There, 47 of 235 requests failed, which is 20%. Here, 4 of 200 failed, which is 2%. The canary did not make the new version better. It limited how many users met it.
+
+The numbers also show how to detect the problem. Looking at all traffic together, the error rate is 2%, which is easy to miss. Looking at each version separately tells the truth.
+
+```text
+v1:   0 errors of 179 requests     0%
+v2:   4 errors of  21 requests    19%
+```
+
+So a canary needs measurements that are split by version. Without them it is only a slow rollout.
+
+| Question | Canary |
+| --- | --- |
+| Downtime | None |
+| Users who see a bad version | A small share, for example 5% |
+| Rollback | Set the share to 0. Seconds |
+| Extra cost | A few extra copies. More tooling and more time |
+
+Three practical points.
+
+**It needs enough traffic.** With 10 requests an hour, 5% is one request every two hours. That tells you nothing. A canary fits services with steady traffic.
+
+**It takes time.** Each step needs minutes of watching. A deploy may take an hour. Teams automate the steps so that nobody has to sit and watch.
+
+**Who gets the canary?** A simple split by request means one user can switch between versions from one click to the next. Many teams split by user instead, so that one user stays on one version. Some start with their own employees, then one region, then everyone.
+
+In practice the split is done by the load balancer, by a tool inside Kubernetes or by the cloud’s deployment service. The Nginx file above shows the mechanism in its smallest form.

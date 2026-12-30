@@ -1,0 +1,27 @@
+The task app now stores attachments in a bucket. A bucket is a named place in the cloud’s object storage, the service that stores whole files. You deploy it. The first upload fails, and the log shows this line.
+
+```text
+AccessDenied: User: arn:aws:sts::123456789012:assumed-role/tasks-app/3f2a
+is not authorized to perform: s3:PutObject on resource:
+"arn:aws:s3:::tasks-attachments/attachments/42/design.pdf"
+because no identity-based policy allows the s3:PutObject action
+```
+
+The bucket exists. The network is fine. The cloud refused because nobody has said that this app may write to this bucket.
+
+In the cloud, creating a server, reading a file and deleting a database are all requests to the provider’s API. An API is the set of operations that a service offers to programs. One wrong permission is the difference between an app that can save an attachment and an app that can delete every database in the account.
+
+The service that decides is **IAM**, which means identity and access management. It answers one question for every request: may this caller do this action on this thing?
+
+The Backend lesson on authentication and authorization made the same split inside your own app.
+
+| Question | In your app | In the cloud |
+| --- | --- | --- |
+| Who are you? | A user logs in | A person, a service or a pipeline proves its identity |
+| What may you do? | The app checks the user’s rights to a task | IAM checks the caller’s rights to a resource |
+
+Think of an office building with key cards. Every door has a reader. Your card opens your own floor and the kitchen. It does not open the server room. A visitor gets a card that stops working at 6:00 PM. When someone leaves the company, one card is switched off. Nobody shares a master key.
+
+This lesson uses AWS, where the ideas are named most explicitly. Other providers have the same three parts: identities, permissions and a rule for combining them.
+
+No cloud account was used for this lesson. The policies follow the format in the AWS documentation and were not tested against an account. Account numbers and names are invented.

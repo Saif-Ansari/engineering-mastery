@@ -1,0 +1,65 @@
+A **blue-green deployment** keeps two complete environments. An **environment** is a full set of servers that runs one version of the app. One environment is named blue and the other green. The names have no meaning beyond telling them apart.
+
+```text
+before the switch                     after the switch
+
+  users                                 users
+    │                                     │
+    ▼                                     ▼
+ load balancer                        load balancer
+    │                                     │
+    ▼                                     ▼
+  BLUE  (v1)  live                     BLUE  (v1)  idle, kept ready
+  GREEN (v2)  idle, being tested       GREEN (v2)  live
+```
+
+The steps are these.
+
+1. Blue runs version 1 and receives all traffic.
+2. You deploy version 2 to green. No user reaches green yet.
+3. You test green through a private address: open pages, run automated checks.
+4. You change the load balancer to send all traffic to green. This is the switch.
+5. Blue stays running for a while. If green is bad, you switch back.
+
+The switch is one change in one place. Here it is in **Nginx**, a web server that is also widely used as a **reverse proxy**. A reverse proxy is a server that stands in front of your app, receives each request and passes it to the app. A small load balancer is exactly that.
+
+```text
+upstream tasks {
+    server app-v1:3000;
+}
+```
+
+To switch, change `app-v1` to `app-v2` and reload Nginx.
+
+```text
+$ nginx -t
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ nginx -s reload
+```
+
+This switch was run on a laptop while a loop sent 300 requests, one after another. The result was as follows.
+
+```text
+ 65 requests   answered by v1    (before the switch)
+235 requests   answered by v2    (after the switch)
+  0 requests   without an answer
+```
+
+No request was lost. Nginx finishes the requests that are in progress with the old setting and uses the new setting for the next ones. The Linux service lesson showed the same behavior of `reload`.
+
+The same run also shows the limit of this strategy. Version 2 in the test had a bug that fails one request in five. After the switch, every user received version 2, and 47 of the 235 requests failed. Blue-green does not reduce how many users meet a bad version. It makes the way back very fast: change the name to `app-v1`, reload, and all traffic is on the old version again within a second.
+
+| Question | Blue-green |
+| --- | --- |
+| Downtime | None |
+| Users who see a bad version | All of them, until you switch back |
+| Rollback | One switch. About a second |
+| Extra cost | A second full environment while both run |
+
+Three practical points.
+
+**Cost.** For the time of the deploy you pay for double the servers. In the cloud you can create green for the deploy and delete blue an hour later, so the extra cost is small.
+
+**Warm-up.** Green has just started. Its caches are empty. A **cache** is a store of recently used results that makes repeated work fast. Sending full traffic to a cold environment can make it slow for the first minutes. Send some test traffic first.
+
+**The database is shared.** Blue and green usually use the same database. Switching the app back does not undo changes that version 2 already wrote. This is the hardest part of every strategy, and it has its own section.

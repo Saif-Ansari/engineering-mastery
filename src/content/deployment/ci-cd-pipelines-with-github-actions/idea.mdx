@@ -1,0 +1,25 @@
+A teammate opens a pull request on Friday afternoon. A pull request, from the Git lesson, is a request to merge a branch, which others review first. The diff looks fine. The reviewer approves and merges. On Monday nobody can start the task app. A file that the new code needs was never committed. It existed only on the author’s laptop, so everything worked there.
+
+Nobody was careless. The team had a rule: “run the tests before you merge”. A rule that depends on memory fails on busy days.
+
+The fix is to let a machine do the checks, for every change, in the same way each time. That is **CI/CD**.
+
+| Term | Meaning |
+| --- | --- |
+| **Continuous integration** (CI) | Every change is built and tested automatically before it joins `main` |
+| **Continuous delivery** (CD) | Every change that passes is packaged and ready to release, and releasing is one approved step |
+| **Continuous deployment** | Every change that passes goes to users with no manual step |
+
+The list of automatic steps is called a **pipeline**.
+
+Think of the check before a plane takes off. The pilots have flown thousands of times. They still read the same checklist before every flight, because one forgotten step is too expensive. A pipeline is that checklist, and the machine never skips a line.
+
+A pipeline gives a team three things.
+
+- **A clean test.** The pipeline starts from an empty machine and the repository. A file that exists only on a laptop is missing there, and the check fails before the merge.
+- **The same steps every time.** Building and releasing no longer depend on who does it or what they remember.
+- **Small, frequent releases.** When releasing is one automatic step, the team releases one small change at a time. A small change is easy to check and easy to undo.
+
+This lesson uses **GitHub Actions**, the pipeline service that is part of GitHub. Other services use the same ideas with different file formats.
+
+The two workflow files in this lesson passed a syntax checker. The local test output is real. The lesson describes the pages on GitHub in words, because no pipeline was run on GitHub for it.

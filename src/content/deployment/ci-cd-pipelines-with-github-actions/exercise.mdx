@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Your pull request adds `isOverdue`. `npm test` passes on your laptop in Tokyo. The CI check is red: the test “a task due on 8 January is overdue on 9 January” fails with `false == true`. The code builds today’s date from the local time of the machine. Try each next step below. This is a simulation.
+
+<ScenarioLab title="Explain the red check" prompt="The same commit passes locally and fails in CI. What do you do?" options={[
+  {
+    "label": "Run the test locally with TZ=UTC",
+    "result": "The test now fails on your laptop too.",
+    "explanation": "The runner uses UTC. At 16:30 UTC it is already 9 January in Tokyo and still 8 January in UTC, so the result depends on the machine. The pipeline found a real bug. Decide which time zone a due date belongs to and compute the date from that."
+  },
+  {
+    "label": "Re-run the job",
+    "result": "The check is red again.",
+    "explanation": "Nothing changed, so the result is the same. Re-running is useful only when the failure came from the runner itself, such as a download that timed out. A test that fails twice in the same way needs reading, not repeating."
+  },
+  {
+    "label": "Mark the test as skipped in CI",
+    "result": "The check turns green. Users outside your time zone get wrong overdue marks.",
+    "explanation": "The server also runs in UTC, so production behaves like the runner, not like your laptop. Skipping the test removes the only warning about that."
+  }
+]} />

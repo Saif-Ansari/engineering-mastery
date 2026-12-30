@@ -1,0 +1,24 @@
+Services are predictable. People are not. A developer needs to read logs today, change a setting next week and investigate a production problem at 3:00 AM once a year. Access for people needs a few extra rules.
+
+**One login for everything.** Larger teams do not create a user in each cloud account. People sign in once with the company’s central login, with MFA, and the cloud gives them a role for the session. When someone leaves the company, switching off that one login removes access to every account.
+
+**Permissions by job, not by person.** Define a small number of roles that match the work.
+
+| Role | Can do | Who |
+| --- | --- | --- |
+| `readonly` | See resources, read logs and metrics | Every engineer, in every environment |
+| `developer` | Change resources in the development account | Every engineer |
+| `operator` | Change resources in production | The people who are on call |
+| `admin` | Change permissions and billing | Two or three people |
+
+A new teammate receives the roles of their job on the first day. Nobody has to remember a list of individual permissions.
+
+**Separate accounts for separate environments.** Many teams put development and production in different cloud accounts. A mistake in the development account then cannot touch production data, whatever permissions the developer has there.
+
+**Read by default, write on purpose.** In production, people start with the read-only role. To change something, they switch to a stronger role for that task. The switch is logged. This one habit prevents many accidents, such as running a delete command in the wrong terminal window.
+
+**Changes go through the pipeline.** The safest production change is the one no person makes by hand. If the pipeline deploys and a later lesson’s infrastructure files describe the resources, most people need only read access to production.
+
+**Emergency access exists and is visible.** For a real incident, a small group can assume a powerful role. Every use sends a notification to the team. People should not be afraid to use it, and it should never be used without anyone noticing.
+
+For work on a laptop, such as running a command-line tool, the same idea applies. The tool logs in through the central login and receives temporary credentials for a few hours. A laptop should not hold a long-lived access key. Laptops are lost, and a key in a configuration file is easy to copy.

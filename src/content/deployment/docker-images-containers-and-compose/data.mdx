@@ -1,0 +1,34 @@
+A container can write files. Those files live in the container, not in the image. When you remove the container, they are gone.
+
+That is useful for the app. You can delete a container and start a fresh one from the image at any time, and you always know what is inside.
+
+It is a problem for data that must survive, such as a database. Suppose PostgreSQL runs in a container and stores the tasks there. You remove the container to upgrade it. The tasks are deleted with it.
+
+A **volume** is storage that Docker keeps outside the container. You attach it to a path inside the container. The program writes to that path as usual. The data stays when the container is removed.
+
+```text
+$ docker run -d --name db -v db-data:/var/lib/postgresql/data postgres:17
+```
+
+Read `-v db-data:/var/lib/postgresql/data` as the volume name, then the path inside the container. A new container that attaches the same volume finds the same data.
+
+```text
+Container (can be deleted)        Volume (stays)
+/var/lib/postgresql/data   ───▶   db-data
+```
+
+| What | Where it lives | Survives `docker rm`? |
+| --- | --- | --- |
+| Files from the image | The image | Yes, in the image |
+| Files the container wrote | The container | No |
+| Files under a volume path | The volume | Yes |
+
+A simple rule helps. Treat a container as something you can throw away. Put anything you would miss in a volume or in a database outside the container.
+
+Settings follow the same idea. Do not build a port number or a database address into the image. Pass them when the container starts, as environment variables. An environment variable is a named value that a program receives when it starts.
+
+```text
+$ docker run -d -e PORT=3000 -e DATABASE_URL=postgres://tasks:secret@db:5432/tasks tasks:1.4.0
+```
+
+One image can then run on your laptop, in tests and on the server. Only the settings differ. The password in this example is visible to anyone who can run `docker inspect`. The next lesson covers better ways to handle secrets.

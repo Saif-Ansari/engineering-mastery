@@ -1,0 +1,42 @@
+Your branch is on GitHub. You do not merge it into `main` yourself. You ask the team first.
+
+A **pull request** is that request. It is a page on GitHub that says: please merge this branch into `main`. People often shorten it to PR. GitLab calls the same thing a merge request. A pull request is a feature of the hosting service. It is not a Git command.
+
+The page shows four things.
+
+- The **description**, which you write.
+- The **commits** on your branch.
+- The **diff**, which is every line the branch adds or removes compared with `main`.
+- The **checks**, which are automatic jobs such as tests. A later lesson builds them.
+
+A teammate reads the diff and leaves comments on lines. This is a **review**. You answer and push more commits to the same branch. The pull request updates by itself. When the reviewer approves and the checks pass, someone presses Merge. GitHub then merges the branch into `main` on the remote.
+
+Write the description for someone who has 5 minutes.
+
+```text
+Add an overdue check
+
+Why: the board cannot show which tasks are late.
+
+What changed:
+- isOverdue(task, today) returns true when the due date has passed
+- a task with no due date is never overdue
+
+How to test: npm test, or open the board and look at task 42
+```
+
+Three habits make reviews quick.
+
+- Keep a pull request small. A reviewer can check 50 changed lines with care. With 2,000 lines, most reviewers stop reading closely.
+- Read your own diff on the page before you ask for a review. You will find leftover debug lines.
+- Mark the pull request as a draft while it is not ready.
+
+Teams usually protect `main` with a **branch protection rule**. GitHub then rejects direct pushes to `main` and allows a merge only after an approval and passing checks.
+
+After the merge, delete the branch and update your laptop.
+
+```text
+$ git switch main
+$ git pull
+$ git branch -d overdue-flag
+```

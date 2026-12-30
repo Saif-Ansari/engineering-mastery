@@ -1,0 +1,51 @@
+Capacity starts with one number: how many requests arrive per second. A **request** is one message from a browser or app to your server, such as “give me my task list”. Requests per second is often written **RPS**.
+
+You rarely know this number in advance. You estimate it from things you do know. This kind of rough calculation is called a **back-of-the-envelope estimate**, because it is short enough to do by hand.
+
+Here is the estimate for the task app.
+
+```text
+Registered users                         200,000
+Share that uses the app on a normal day  10%
+Active users per day                     20,000
+
+Requests per active user per day         50
+Requests per day                         20,000 x 50 = 1,000,000
+```
+
+A day has 86,400 seconds. A useful shortcut is to round it to 100,000.
+
+```text
+Average requests per second    1,000,000 / 86,400 = about 12
+```
+
+Twelve requests per second sounds small. It is also the wrong number to plan for, because traffic is not spread evenly. Nobody uses a work tool at 3:00 AM, and many people open it at 9:00 AM.
+
+```text
+requests
+per second
+   60 │            ▄▄
+      │           ████       ▄▄
+   40 │          ██████    ██████
+      │         ████████  ████████
+   20 │        ████████████████████
+      │      ████████████████████████
+    0 └────────────────────────────────────
+       0:00    6:00   12:00   18:00   24:00
+```
+
+The busiest moment is the **peak**. You plan for the peak, because that is when users are waiting. The ratio between peak and average is the **peak factor**. For a tool that people use during office hours in one time zone, a factor of 3 to 5 is a common starting point. A ticket sale or a television advertisement can produce far more.
+
+```text
+Peak requests per second    12 x 5 = 60
+```
+
+Write the assumptions next to the result. The value of this estimate is not the number 60. It is that anyone can see where it comes from and can correct one line. If someone says “active users open the app all day, more like 200 requests each”, you change one number and get a new result in seconds.
+
+Three habits keep such estimates honest.
+
+- **Round boldly.** The inputs are guesses. A result of 58.3 pretends to know more than you do. Say “about 60”.
+- **Find out whether it is 6, 60 or 600.** The estimate is good enough when you know the order of size. One server, a few servers and hundreds of servers are different designs.
+- **Replace guesses with measurements as soon as you can.** After one week in production, your own metrics show the real peak. Use them and throw the guess away.
+
+If the service already runs, skip the estimate. Read the peak from the last busy day and multiply by the growth you expect.

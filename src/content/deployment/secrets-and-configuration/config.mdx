@@ -1,0 +1,24 @@
+The task app runs in at least three places: on your laptop, in automatic tests and in production. The code should be the same in all three. You saw why in the Docker lesson: one image, built once, runs everywhere.
+
+What differs is a short list of values.
+
+| Setting | Laptop | Production | Secret? |
+| --- | --- | --- | --- |
+| `PORT` | 3000 | 3000 | No |
+| `LOG_LEVEL` | `debug` | `info` | No |
+| `DATABASE_URL` | Local test database | The real database | Yes, it contains a password |
+| `PAYMENT_API_KEY` | A test key | The live key | Yes |
+
+A useful test: could you publish the repository today without giving anyone access to anything? If yes, configuration and code are properly separated.
+
+Three places for a setting are wrong.
+
+**In the code.** `const apiKey = "pk_live_..."` puts the key in every copy of the repository, in every image and in the editor history of every developer.
+
+**In a file that is committed.** A `config.production.json` with the live password has the same problem. The file name does not protect it.
+
+**In the image.** An image that contains the production password can only be used in production. Anyone who can pull the image can read the password.
+
+The right place is outside the app. The app asks its surroundings for each value when it starts. The same image then works with test values on a laptop and with real values on the server.
+
+Not every value belongs outside. A number that is the same everywhere, such as the maximum length of a task title, is part of the program. Keep it in the code. Move a value out only when it differs between places or gives access.

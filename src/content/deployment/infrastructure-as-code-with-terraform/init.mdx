@@ -1,0 +1,31 @@
+Before anything else, run `terraform init` in the folder with the files. It downloads the providers that the files ask for.
+
+```text
+$ terraform init
+Initializing the backend...
+
+Initializing provider plugins...
+- Finding kreuzwerker/docker versions matching "~> 3.0"...
+- Installing kreuzwerker/docker v3.9.0...
+- Installed kreuzwerker/docker v3.9.0 (self-signed, key ID 0DCE698927DAF8EC)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+Terraform has been successfully initialized!
+```
+
+Two new things appear in the folder.
+
+| Name | What it is | In Git? |
+| --- | --- | --- |
+| `.terraform/` | The downloaded provider programs | No. Add it to `.gitignore` |
+| `.terraform.lock.hcl` | The exact provider versions that were chosen | Yes |
+
+The lock file does the same job as `package-lock.json` in a Node project. The file `main.tf` says “any 3.x version”. The lock file says “exactly 3.9.0”. Every teammate and the pipeline, the automatic steps that run after each change, then use the same version, and an upgrade is a deliberate change that appears in a pull request.
+
+Providers can be large. The AWS provider that was downloaded for a later section of this lesson used 777 MB on disk. This is one reason the `.terraform` folder does not belong in Git.
+
+Run `init` again when you add a provider, change a version rule or clone the project on a new machine. It is safe to run at any time. It does not create or change any real resource.

@@ -1,0 +1,73 @@
+Try each question before revealing the explanation.
+
+**1. Why does almost every job start with actions/checkout?**
+
+<details>
+<summary>Answer</summary>
+
+Each job runs on a new, empty machine. The repository is not there until a step downloads it. The same reason explains the Node setup and `npm ci`.
+
+</details>
+
+**2. How does the pipeline decide that the test step failed?**
+
+<details>
+<summary>Answer</summary>
+
+By the exit status of the command. `npm test` exits with 0 when all tests pass and with another number when one fails. Any other status marks the step red and skips the following steps.
+
+</details>
+
+**3. A pull request was green. After the merge, the run on main is red. No one changed anything in between. How is that possible?**
+
+<details>
+<summary>Answer</summary>
+
+The pull request was tested against an older `main`. Another change was merged first, and the two do not work together. The run on `main` is the first one that tests both changes at once.
+
+</details>
+
+**4. Your CI run downloads all packages on every run and takes 6 minutes. Which change helps first?**
+
+<details>
+<summary>Answer</summary>
+
+A dependency cache, such as `cache: npm` in the Node setup step. While the lock file is unchanged, the downloads are restored from the cache. After that, look at the step durations and split independent work into parallel jobs.
+
+</details>
+
+**5. Why tag the image with the commit ID and not with latest?**
+
+<details>
+<summary>Answer</summary>
+
+The commit ID names one build and never moves. You can see which code is running, deploy the tested image to every environment and return to an earlier image by its tag.
+
+</details>
+
+**6. A workflow prints a secret and the log shows three stars. Is the secret safe to print?**
+
+<details>
+<summary>Answer</summary>
+
+No. GitHub hides only exact matches of the stored value. A step that changes the value, for example by encoding it, prints it in readable form. The hiding is a safety net for accidents.
+
+</details>
+
+**7. Why do pull requests from forks get no access to secrets?**
+
+<details>
+<summary>Answer</summary>
+
+A fork is controlled by someone outside the team, and a workflow run executes the code in the pull request. With secrets available, a stranger could add a step that sends your deploy key to their own server.
+
+</details>
+
+**8. The deploy job is green and users report errors. What was missing from the pipeline, and what do you do first?**
+
+<details>
+<summary>Answer</summary>
+
+A check that calls the running service after the deploy. First deploy the earlier image again so that users have a working version. Then find the cause and fix it through a normal pull request.
+
+</details>

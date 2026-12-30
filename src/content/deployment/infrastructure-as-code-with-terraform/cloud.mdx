@@ -1,0 +1,74 @@
+A cloud project follows the same four steps: write, `init`, `plan`, `apply`. Only the provider and the resource types change.
+
+Here is the attachments bucket from the earlier lessons, with public access blocked.
+
+```text
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = "ap-northeast-1"
+}
+
+resource "aws_s3_bucket" "attachments" {
+  bucket = "tasks-attachments"
+
+  tags = {
+    app = "tasks"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "attachments" {
+  bucket = aws_s3_bucket.attachments.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+```
+
+The second resource refers to the first with `aws_s3_bucket.attachments.id`, so Terraform creates the bucket first. The plan looks familiar.
+
+```text
+  # aws_s3_bucket.attachments will be created
+  + resource "aws_s3_bucket" "attachments" {
+      + bucket                      = "tasks-attachments"
+      + force_destroy               = false
+      + region                      = "ap-northeast-1"
+      + tags                        = {
+          + "app" = "tasks"
+        }
+    }
+
+  # aws_s3_bucket_public_access_block.attachments will be created
+  + resource "aws_s3_bucket_public_access_block" "attachments" {
+      + block_public_acls       = true
+      + block_public_policy     = true
+      + ignore_public_acls      = true
+      + region                  = "ap-northeast-1"
+      + restrict_public_buckets = true
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+```
+
+This plan is real output from the AWS provider, version 6.75.0. It was produced with placeholder credentials and was never applied, so no bucket was created. Lines with `(known after apply)` are removed.
+
+The plan shows a useful default: `force_destroy = false`. With this value, Terraform refuses to delete a bucket that still contains objects.
+
+Three points are specific to the cloud.
+
+**Credentials.** Terraform calls the cloud API, so it needs an identity. Do not write access keys in the files. On a laptop, Terraform uses the temporary credentials from your central login. In the pipeline, it uses the role that the job assumes with a short-lived token. Both come from the IAM lesson.
+
+**Permissions.** Terraform can only do what its identity may do. The role that applies infrastructure is powerful by nature, because it creates and deletes resources. Protect it well: only the pipeline on the main branch may assume it, and people use a read-only role to run `plan`.
+
+**Speed and cost.** A container starts in one second. A managed database can take 10 minutes to create, and it costs money from the first minute. Read the plan before the apply. After an experiment, run `destroy`.
+
+The role, the policy and the trust policy from the IAM lesson are resources too, and so are the network, the database and the load balancer from the cloud lesson. When all of them are in files, a pull request can show a permission change next to the feature that needs it.

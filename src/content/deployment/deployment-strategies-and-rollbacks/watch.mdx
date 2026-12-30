@@ -1,0 +1,37 @@
+Rolling, blue-green and canary all include a moment where someone or something decides: is the new version healthy? The decision is only as good as the measurements behind it.
+
+A **metric** is a number that a system measures again and again over time. The Backend lesson on observability covers metrics in detail. For a deploy, four of them answer most questions.
+
+| Metric | Meaning | A bad sign after a deploy |
+| --- | --- | --- |
+| Error rate | The share of requests that fail, for example with status 500 | It rises |
+| Latency | How long a request takes | It rises. Watch the slow requests, not only the average |
+| Traffic | Requests per second | It drops suddenly. Users may be unable to reach a page |
+| Saturation | How full the servers are: CPU and memory | It climbs steadily. The new version may leak memory |
+
+For latency, teams often watch the **95th percentile**, written **p95**. It is the time under which 95 of 100 requests finish. An average can look fine while one user in 20 waits five seconds. The p95 shows that.
+
+Add one number from the product itself, such as tasks saved per minute or orders placed. A version can return status 200 on every request and still be broken, for example when the save button does nothing. Only a product number shows that.
+
+Three rules make the measurements useful.
+
+**Compare the new version with the old one at the same time.** Traffic at 9:00 AM is different from traffic at 3:00 AM. Comparing version 2 now with version 1 yesterday mixes two causes. In a canary, both versions run side by side under the same conditions, so the comparison is fair.
+
+**Decide the limits before the deploy.** Write them down, for example: stop if the error rate of the new version is above 1%, or if its p95 latency is more than 20% higher than the old version’s. During an incident people want to believe that the numbers will improve. A limit that was set earlier removes that discussion.
+
+**Wait long enough.** Some problems appear at once. Others take time: a memory leak, a job that runs once an hour, a cache that fills. The waiting time after a deploy is sometimes called **bake time**. Ten minutes catches most problems. A change to a critical service may bake for hours at a small share.
+
+When limits exist as numbers, a machine can check them. This is **automated rollback**: the deploy tool watches the metrics of the new version, and if a limit is crossed, it sends traffic back to the old version without asking anyone. A person reads the report afterwards.
+
+The pipeline from the CI/CD lesson is where this lives. A **pipeline** is the automated series of steps that builds, tests and deploys the code after each change. A mature pipeline ends like this.
+
+```text
+build ─▶ test ─▶ deploy to 5% ─▶ compare metrics for 10 minutes
+                                     │
+                    ┌────────────────┴───────────────┐
+                    ▼                                ▼
+            within the limits                 over a limit
+            continue to 100%                  back to 0% and report
+```
+
+Also mark each deploy on the dashboards. A vertical line on the graph at the time of the deploy answers the first question of every incident: what changed?

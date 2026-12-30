@@ -1,0 +1,23 @@
+**“The tests passed, so the deploy is safe.”** Tests lower the risk. Production has data and traffic that tests do not. Plan for the bad version that passes every test.
+
+**“Our health check returns 200 as soon as the process starts.”** Then the platform sends users to copies that cannot serve yet, and it cannot stop a rollout of a version that fails on real requests. A health check should say whether the copy can do its work.
+
+**“We run a canary, and we look at the total error rate.”** A 20% failure rate on 5% of traffic is 1% in the total. Split every metric by version.
+
+**“The canary looked fine after one minute.”** Memory leaks, hourly jobs and full caches need time to appear. Decide the waiting time before the deploy.
+
+**“We renamed the column and deployed the new code together.”** The old copies fail during the rollout, and a rollback has nothing to return to. Add first, move over in steps, remove last.
+
+**“We can always roll back.”** Deleted data, sent emails and incompatible writes do not come back with the old code. For these, the protection is a tested backup, a flag and a small first step.
+
+**“We have never needed a rollback, so we have not tried it.”** The first attempt will then happen during an incident. Practice it on a quiet day.
+
+**“To roll back, we check out the old commit and build it.”** That is slow, and the build may differ from the original. Keep the previous image and run it again.
+
+**“The feature flag is still in the code, in case we need it.”** Old flags multiply the paths that nobody tests. Remove a flag when the feature is fully released.
+
+**“Blue-green means the release is safe.”** It makes the way back fast. Every user still receives the new version at the switch.
+
+**“We collect changes and deploy once a month, to be careful.”** A large deploy has many possible causes for every problem. Small, frequent deploys are easier to check and easier to undo.
+
+**“Let me find the bug first, then we roll back.”** Users are affected while you search. Roll back first.

@@ -1,0 +1,37 @@
+Most services run as several identical copies behind a load balancer. Each copy is often called an **instance** or a **replica**. A **rolling deployment** replaces the copies one at a time.
+
+```text
+start     v1  v1  v1  v1
+step 1    v2  v1  v1  v1      one new copy starts and passes its health check
+step 2    v2  v2  v1  v1      one old copy is removed, the next new one starts
+step 3    v2  v2  v2  v1
+done      v2  v2  v2  v2
+```
+
+At every step, most copies are running and can answer. Users notice no gap.
+
+The step that makes this safe is the **health check**. A health check is a small request that the platform sends to a copy, again and again, to ask: can you serve? A new copy receives user traffic only after it answers this check. If it never answers, the rollout stops and the old copies keep working.
+
+The Kubernetes lesson showed this on a real cluster. Kubernetes is a system that runs containers across several machines. A **container** is a packaged program together with everything it needs to run, and **Docker** is the most common tool for building and running containers. In that lesson, a new version with a broken image never became ready. The update stopped, three old copies kept serving and one command went back.
+
+Rolling is the default on most platforms because it needs almost no extra servers. Two settings control its speed.
+
+| Setting | Meaning | Kubernetes name |
+| --- | --- | --- |
+| How many extra copies may run during the update | More means faster and needs more capacity | `maxSurge` |
+| How many copies may be missing during the update | 0 means capacity never drops | `maxUnavailable` |
+
+A rolling deployment has two limits that you should know.
+
+**Old and new run together.** For the length of the rollout, some requests reach version 1 and some reach version 2. One user can load a page from the new version and send the next request to the old one. Both versions must therefore understand the same database and the same API. The section on the database returns to this.
+
+**A health check sees only some failures.** It catches a copy that cannot start. It does not catch a copy that starts well and then returns wrong answers for one request in five. Such a version passes every check, and the rollout continues until every copy is bad. This is the Friday incident from the first section, only slower.
+
+**The rollback is another rollout.** Going back replaces the copies again, one at a time. On a large service this takes minutes, and during those minutes users still reach the bad version.
+
+| Question | Rolling |
+| --- | --- |
+| Downtime | None |
+| Users who see a bad version | A growing share, up to everyone |
+| Rollback | A second rollout. Seconds to minutes |
+| Extra cost | One or two extra copies for a short time |

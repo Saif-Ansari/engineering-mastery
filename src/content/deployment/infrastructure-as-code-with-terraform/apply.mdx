@@ -1,0 +1,66 @@
+`terraform apply` computes the plan again, shows it and asks one question.
+
+```text
+Plan: 2 to add, 0 to change, 0 to destroy.
+
+Do you want to perform these actions?
+  Terraform will perform the actions described above.
+  Only 'yes' will be accepted to approve.
+
+  Enter a value:
+```
+
+Only the full word `yes` continues. Anything else cancels, and Terraform prints `Apply cancelled.`
+
+After `yes`, Terraform works in the order that the references require. The image comes first.
+
+```text
+docker_image.web: Creating...
+docker_image.web: Creation complete after 8s [id=sha256:a8b39bd9cf0f...nginx:1.28-alpine]
+docker_container.web: Creating...
+docker_container.web: Creation complete after 0s [id=291102a37ef9...]
+
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+```
+
+The container is real. A request to `http://127.0.0.1:8080/` returned status 200.
+
+Now run `plan` again without changing anything.
+
+```text
+$ terraform plan
+docker_image.web: Refreshing state... [id=sha256:a8b39bd9cf0f...nginx:1.28-alpine]
+docker_container.web: Refreshing state... [id=291102a37ef9...]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+```
+
+This is idempotence in practice. The files and the real world agree, so there is nothing to do. “No changes” is the normal, healthy state of a project.
+
+One detail matters for a team. A plan is calculated at one moment. If a teammate changes something between your plan and your apply, the apply could do something different from what you reviewed. Terraform warns about this at the end of every plan. To close the gap, save the plan to a file and apply exactly that file.
+
+```text
+$ terraform plan -out=tfplan
+Saved the plan to: tfplan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "tfplan"
+```
+
+A pipeline works this way: it saves the plan, a person approves it, and the pipeline applies the saved file.
+
+When you no longer need the resources, `terraform destroy` removes everything the project manages. It shows a plan and asks for `yes` in the same way.
+
+```text
+docker_container.web: Destroying... [id=192d4f956f90...]
+docker_container.web: Destruction complete after 0s
+docker_image.web: Destroying... [id=sha256:a8b39bd9cf0f...nginx:1.28-alpine]
+docker_image.web: Destruction complete after 1s
+
+Destroy complete! Resources: 2 destroyed.
+```
+
+Notice the order. The container is removed before the image, the reverse of creation. `destroy` is useful for a test environment that you build in the morning and remove in the evening. In production you almost never run it.

@@ -1,0 +1,30 @@
+The task database runs on the same server as the app. You installed PostgreSQL yourself. That makes you responsible for a long list.
+
+- Take backups, and test that a backup can be restored.
+- Install security updates.
+- Watch the disk and enlarge it before it is full.
+- Bring the database back after a hardware failure.
+- Set up a second copy on another machine and switch to it when the first one fails.
+
+Each item is possible. Together they are a job for a specialist, and a mistake can lose all customer data.
+
+A **managed database** is a database that the provider operates. You choose the engine, such as PostgreSQL, a size and a region. You receive an address, a user and a password. Your app connects to it as it connected to the database on the server. The same SQL works.
+
+| Task | Your own database on a server | Managed database |
+| --- | --- | --- |
+| Install and update the database software | You | Provider |
+| Daily backups | You | Provider, automatically |
+| Restore to a point in time | You, if you prepared it | A built-in feature |
+| Replace failed hardware | You | Provider |
+| A standby copy in another zone | You build it | An option you switch on |
+| Tables, indexes and queries | You | You |
+| Who may connect | You | You |
+| The bill | You | You |
+
+With the standby option, the provider keeps a second copy of the database in another availability zone and updates it with every write. If the main copy fails, the provider switches to the standby. The address your app uses stays the same. The app sees a short interruption and must be able to connect again.
+
+That answers the customer’s question. If one machine or one whole zone is lost, the data still exists in another zone, and backups allow a restore to an earlier moment.
+
+The lower half of the table matters as much. The provider does not know your application. A slow query stays slow. A missing index stays missing. A `DELETE` without a `WHERE` is copied faithfully to the standby. Everything from the Backend lessons on SQL, indexes and transactions still applies.
+
+A managed database costs more than the same machine without the service. For data you cannot afford to lose, it is usually the first managed service a team adopts.

@@ -1,0 +1,26 @@
+A **commit** is a saved state of the whole project, with a message, an author and a time. `git add` chooses what goes into the next commit. `git commit` saves it.
+
+Each commit also remembers the commit that came before it. That earlier commit is its **parent**. The parents link the commits into a history.
+
+```text
+$ git log --oneline
+b27f9c2 Show the task number
+3f96718 Add task list
+```
+
+The newest commit is at the top. `b27f9c2` is a short form of the commit’s ID. Git calculates the ID from the content, the message, the author, the time and the parent. If any of these changes, the ID changes too. This fact matters later in the lesson.
+
+Picture the history as a chain. Each commit points back to its parent.
+
+```text
+3f96718  ◀──  b27f9c2
+Add task list  Show the task number
+```
+
+Git never edits a commit after it is made. Commands that seem to change history really create new commits and stop using the old ones.
+
+Good commits make everything else in this lesson easier.
+
+- Put one idea in one commit. “Add a due date to task 42” is one idea. “Add due dates and fix the login page” is two.
+- Write the message for a reader who was not there. Say what the commit does.
+- Commit work that runs. Other people will start from your commits.

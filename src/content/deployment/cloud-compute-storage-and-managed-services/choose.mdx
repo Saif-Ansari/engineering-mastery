@@ -1,0 +1,29 @@
+A provider lists more than 200 services. You need a way to choose without reading about all of them. Start from the job, and ask five questions.
+
+**1. Is there a managed service for exactly this job?** For a relational database, file storage, a load balancer, a message queue (a service that holds messages until a program is ready to process them) and sending email, the answer is yes. Use it unless you have a clear reason not to.
+
+**2. Does the team already know the simpler option?** A team that knows Docker can run containers on a managed container service next week. The same team would need months to run its own Kubernetes cluster well. Kubernetes is a powerful system for running containers across many machines, and a later lesson covers it.
+
+**3. What happens when it fails at 3:00 AM?** With a managed database, the provider replaces the broken machine. With your own, someone on your team wakes up. Count that person’s time as part of the price.
+
+**4. How does the cost grow?** Some services cost a fixed amount per hour. Others cost per request or per gigabyte. A per-request price is excellent for small traffic and can become expensive at large traffic. Estimate both a quiet month and a busy month.
+
+**5. How hard is it to leave?** A standard interface, such as PostgreSQL or a container image, keeps the way out open. A special database that exists at only one provider does not.
+
+Here are the choices for the task app, with what would change each answer.
+
+| Job | Choice | What would change it |
+| --- | --- | --- |
+| Run the API | Container service | A need for special system software would point to virtual machines |
+| Store tasks and users | Managed PostgreSQL | A very small hobby budget might keep the database on the one server |
+| Store attachments | Object storage | Nothing common. This is almost always right. |
+| Deliver the frontend | Bucket and CDN, or a frontend hosting service | Server rendering needs something that runs code |
+| Create thumbnails | A function that runs on upload | Heavy, constant image processing would justify dedicated containers |
+
+Two habits prevent most regret.
+
+**Start with less.** It is easier to add a service when a real need appears than to remove one that the whole app depends on. A common mistake is to build for a million users before the first hundred arrive.
+
+**Write the reason down.** One paragraph is enough: what you chose, what you rejected and why. The lessons on engineering decisions describe this habit. In a year, the person who asks “why do we use this?” may be you.
+
+The names of services change and new ones appear every year. The building blocks do not: compute, storage, a database, a network and access rules. If you can place a new service into one of these, you can understand what it is for.

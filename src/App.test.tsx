@@ -62,6 +62,50 @@ it.each([
     "/library/python/debugging-python-and-testing-with-pytest",
     "Debugging Python and Testing with pytest",
   ],
+  [
+    "/library/deployment/running-a-linux-service",
+    "Running a Linux Service with SSH, systemd and Nginx",
+  ],
+  [
+    "/library/deployment/git-branching-merging-and-pull-requests",
+    "Git Branching, Merging and Pull Requests",
+  ],
+  [
+    "/library/deployment/docker-images-containers-and-compose",
+    "Docker Images, Containers and Docker Compose",
+  ],
+  [
+    "/library/deployment/secrets-and-configuration",
+    "Secrets and Configuration",
+  ],
+  [
+    "/library/deployment/ci-cd-pipelines-with-github-actions",
+    "CI/CD Pipelines with GitHub Actions",
+  ],
+  [
+    "/library/deployment/cloud-compute-storage-and-managed-services",
+    "Cloud Compute, Storage and Managed Services",
+  ],
+  [
+    "/library/deployment/cloud-iam-roles-policies-and-least-privilege",
+    "Cloud IAM Roles, Policies and Least Privilege",
+  ],
+  [
+    "/library/deployment/infrastructure-as-code-with-terraform",
+    "Infrastructure as Code with Terraform",
+  ],
+  [
+    "/library/deployment/container-orchestration-with-kubernetes",
+    "Container Orchestration with Kubernetes",
+  ],
+  [
+    "/library/deployment/deployment-strategies-and-rollbacks",
+    "Rolling, Blue-Green and Canary Deployments and Rollbacks",
+  ],
+  [
+    "/library/deployment/estimating-capacity-and-managing-cloud-costs",
+    "Estimating Capacity and Managing Cloud Costs",
+  ],
   ["/progress", "Progress"],
   ["/missing", "Page not found"],
 ])("renders %s", (path, name) => {
@@ -191,8 +235,22 @@ it("lists planned topic titles in order without lesson links", () => {
   }
 });
 
-it("keeps Linux Essentials linked ahead of the planned infrastructure titles", () => {
+it("links all twelve infrastructure lessons in order with none left planned", () => {
   const subject = curriculum.find((s) => s.id === "deployment")!;
+  const published = [
+    "linux-essentials",
+    "running-a-linux-service",
+    "git-branching-merging-and-pull-requests",
+    "docker-images-containers-and-compose",
+    "secrets-and-configuration",
+    "ci-cd-pipelines-with-github-actions",
+    "cloud-compute-storage-and-managed-services",
+    "cloud-iam-roles-policies-and-least-privilege",
+    "infrastructure-as-code-with-terraform",
+    "container-orchestration-with-kubernetes",
+    "deployment-strategies-and-rollbacks",
+    "estimating-capacity-and-managing-cloud-costs",
+  ];
   expect(subject.name).toBe("Infrastructure, Cloud and DevOps");
   expect(curriculum.some((s) => s.id === "infrastructure")).toBe(false);
   render(
@@ -201,19 +259,12 @@ it("keeps Linux Essentials linked ahead of the planned infrastructure titles", (
     </MemoryRouter>,
   );
   const main = screen.getByRole("main");
-  expect(within(main).getByText("1 of 12 topics published.")).toBeDefined();
+  expect(published).toHaveLength(subject.outline.length);
+  expect(within(main).queryByText(/topics published\./)).toBeNull();
+  expect(within(main).queryByText("Planned")).toBeNull();
   const rows = [...main.querySelectorAll(".row")];
-  expect(rows.map((row) => row.tagName)).toEqual([
-    "A",
-    ...subject.outline.slice(1).map(() => "DIV"),
-  ]);
-  expect(rows[0].getAttribute("href")).toBe(
-    "/library/deployment/linux-essentials",
-  );
-  expect(rows.slice(1).map((row) => row.textContent)).toEqual(
-    subject.outline
-      .slice(1)
-      .map((title, i) => String(i + 2).padStart(2, "0") + title + "Planned"),
+  expect(rows.map((row) => row.getAttribute("href"))).toEqual(
+    published.map((id) => "/library/deployment/" + id),
   );
 });
 
@@ -360,6 +411,61 @@ it.each([
     "python/debugging-python-and-testing-with-pytest/exercise",
     "It passes alone and fails in the full run",
     "An earlier test changed a list that both tests share.",
+  ],
+  [
+    "deployment/running-a-linux-service/exercise",
+    "Read the service status",
+    "tasks.service is failed. The log says: Cannot find module './routes'.",
+  ],
+  [
+    "deployment/git-branching-merging-and-pull-requests/exercise",
+    "Keep your version of the file",
+    "The conflict is gone. So is your teammate’s change.",
+  ],
+  [
+    "deployment/docker-images-containers-and-compose/exercise",
+    "List stopped containers and read the logs",
+    "Status: Exited (1). The log says: getaddrinfo ENOTFOUND db.",
+  ],
+  [
+    "deployment/secrets-and-configuration/exercise",
+    "Delete the key from config.js and commit",
+    "The file is clean. The key still works and is still in the history.",
+  ],
+  [
+    "deployment/ci-cd-pipelines-with-github-actions/exercise",
+    "Run the test locally with TZ=UTC",
+    "The test now fails on your laptop too.",
+  ],
+  [
+    "deployment/cloud-compute-storage-and-managed-services/exercise",
+    "Save uploads to object storage",
+    "Both containers read the same files, and a deploy no longer deletes them.",
+  ],
+  [
+    "deployment/cloud-iam-roles-policies-and-least-privilege/exercise",
+    "Attach AdministratorAccess to the role",
+    "The upload works. The app can now also delete every database in the account.",
+  ],
+  [
+    "deployment/infrastructure-as-code-with-terraform/exercise",
+    "Approve, it is one line",
+    "The pipeline deletes the database and creates an empty one. The app starts with no tasks.",
+  ],
+  [
+    "deployment/container-orchestration-with-kubernetes/exercise",
+    "Delete the pod so it starts fresh",
+    "A new pod appears and reaches CrashLoopBackOff 20 seconds later.",
+  ],
+  [
+    "deployment/deployment-strategies-and-rollbacks/exercise",
+    "Continue to 25% and watch more closely",
+    "Five times more users now see errors. The cause is still unknown.",
+  ],
+  [
+    "deployment/estimating-capacity-and-managing-cloud-costs/exercise",
+    "Move the app servers to a smaller size",
+    "The bill drops by 40 dollars. Pages become slower at peak. The forecast is still 500 dollars.",
   ],
 ])("explores and resets the scenario in %s", async (route, choice, result) => {
   render(

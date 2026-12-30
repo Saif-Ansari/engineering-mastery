@@ -1,0 +1,49 @@
+A container has no terminal of its own. Docker gives you commands to look inside.
+
+Everything the app prints is collected by Docker, the same way systemd collected it in the journal.
+
+```text
+$ docker logs tasks
+Listening on 0.0.0.0:3000
+GET /tasks
+```
+
+`docker logs -f tasks` stays open and shows new lines.
+
+You can run a command inside the running container.
+
+```text
+$ docker exec tasks whoami
+node
+$ docker exec tasks node --version
+v22.24.0
+$ docker exec tasks ls /app
+node_modules
+package-lock.json
+package.json
+server.js
+```
+
+The laptop used for this lesson has Node 24. The container reports Node 22, because the image brought its own. `docker exec -it tasks sh` opens a shell inside the container for a longer look.
+
+| Command | Meaning |
+| --- | --- |
+| `docker logs tasks` | Show what the app printed |
+| `docker exec tasks ...` | Run a command inside the container |
+| `docker stop tasks` | Ask the app to stop |
+| `docker start tasks` | Start a stopped container again |
+| `docker rm tasks` | Delete a stopped container |
+
+A stopped container still exists until you remove it. The status shows how the main process ended.
+
+```text
+$ docker ps -a
+NAMES   STATUS
+tasks   Exited (137) Less than a second ago
+```
+
+The number in brackets is the exit status. 0 means a clean end. 1 usually means the app ended with an error. 137 means the process was killed.
+
+That 137 came from an ordinary `docker stop`, and the command took 10 seconds. Docker first sends the signal SIGTERM and waits. Our Node app ignored it because of how the first process in a container treats signals. After 10 seconds Docker killed it. Two fixes exist. Start the container with `docker run --init`, or handle SIGTERM in the app and close the server. With `--init`, the same stop took 0.1 seconds.
+
+Docker can also restart a container after a crash or a reboot, with `--restart unless-stopped`. This does the job of `Restart=` in systemd.

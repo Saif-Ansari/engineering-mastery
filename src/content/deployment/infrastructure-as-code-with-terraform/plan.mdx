@@ -1,0 +1,57 @@
+`terraform plan` compares the files with the real world and prints what it would do. It changes nothing. This is the most important habit in the whole tool: read the plan before every change.
+
+Here is the first plan for the web server. Lines that say `(known after apply)` and some default settings are removed to keep it short.
+
+```text
+$ terraform plan
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # docker_container.web will be created
+  + resource "docker_container" "web" {
+      + name                                        = "tasks-web"
+      + network_mode                                = "bridge"
+      + restart                                     = "no"
+
+      + ports {
+          + external = 8080
+          + internal = 80
+          + ip       = "0.0.0.0"
+          + protocol = "tcp"
+        }
+    }
+
+  # docker_image.web will be created
+  + resource "docker_image" "web" {
+      + name        = "nginx:1.28-alpine"
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.
+```
+
+Read a plan from the bottom. The last line is the summary.
+
+```text
+Plan: 2 to add, 0 to change, 0 to destroy.
+```
+
+For a new project, two to add and nothing to destroy is what you expect. In an existing project, any number other than 0 after “to destroy” is a reason to stop and read every line above.
+
+Each resource is marked with a symbol.
+
+| Symbol | Meaning | Risk |
+| --- | --- | --- |
+| `+` | Create | Low |
+| `~` | Update in place. The resource keeps running | Usually low |
+| `-` | Destroy | High |
+| `-/+` | Destroy, then create a replacement | High. The old resource and its data are gone |
+
+Some values are shown as `(known after apply)`. The container’s ID is one of them. Terraform cannot know it yet, because Docker creates the ID. The full plan for these two resources contained 23 such lines.
+
+The plan also shows settings you did not write, such as `network_mode = "bridge"`. These are the provider’s defaults. They are useful to read once, because they tell you what you are accepting without knowing.
+
+In a team, the plan is part of the review. The pipeline runs `terraform plan` on every pull request and posts the output. The reviewer then sees two things next to each other: the change to the file, and what that change will do to the real system.

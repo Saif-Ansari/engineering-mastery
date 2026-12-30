@@ -1,0 +1,17 @@
+**“A container is a small virtual machine.”** A container is a process on the host with a private view of files, network and processes. It stops when its main process ends.
+
+**“I published the port, so the app is reachable.”** The app must also listen on `0.0.0.0` inside the container. An app that listens on `127.0.0.1` there cannot receive published traffic.
+
+**“I will save the uploads inside the container.”** Files written in a container are deleted with it. Use a volume or storage outside the container.
+
+**“COPY . . first is fine.”** Then every code change runs the package install again. Copy the package files, install, then copy the code.
+
+**“I deleted the secret in the next line of the Dockerfile.”** The earlier layer still contains it. Anyone with the image can read it. Pass secrets when the container starts.
+
+**“depends_on makes the app wait for the database.”** The short form waits for the container to start. Add a health check and `condition: service_healthy`, and let the app try again after a failed connection.
+
+**“We deploy tasks:latest.”** Nobody can tell which code is running, and going back to the earlier version is not possible. Use a version or a commit ID as the tag.
+
+**“docker compose down -v is how I stop it.”** The `-v` option deletes the volumes and the database with them. Use `docker compose down`.
+
+**“The container is isolated, so root inside is harmless.”** A mistake in the container setup can give that root account access to the host. Add a `USER` line.

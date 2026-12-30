@@ -1,0 +1,44 @@
+Build the image from the folder that holds the Dockerfile.
+
+```text
+$ docker build -t tasks:1.4.0 .
+ [1/5] FROM docker.io/library/node:22-alpine
+ [2/5] WORKDIR /app
+ [3/5] COPY package.json package-lock.json ./
+ [4/5] RUN npm ci --omit=dev
+       added 14 packages, and audited 15 packages in 438ms
+ [5/5] COPY server.js ./
+ naming to docker.io/library/tasks:1.4.0 done
+```
+
+`-t tasks:1.4.0` gives the image a name and a **tag**. The tag is the part after the colon. The dot at the end is the folder Docker may copy files from.
+
+Docker ran the instructions in order. The first build downloads the Node image, so it takes longer.
+
+```text
+$ docker images
+REPOSITORY   TAG         IMAGE ID       SIZE
+tasks        1.4.0       ff989dffb841   244MB
+node         22-alpine   83d923b3c744   240MB
+```
+
+The app adds about 4 MB to the Node image.
+
+Start a container from the image.
+
+```text
+$ docker run -d --name tasks tasks:1.4.0
+fc556101354e
+$ docker ps
+CONTAINER ID   IMAGE         COMMAND                  STATUS        PORTS      NAMES
+fc556101354e   tasks:1.4.0   "docker-entrypoint.s…"   Up 1 second   3000/tcp   tasks
+```
+
+| Part | Meaning |
+| --- | --- |
+| `docker run` | Create a container from an image and start it |
+| `-d` | Run in the background and return to the prompt |
+| `--name tasks` | A name you choose, so you do not need the ID |
+| `docker ps` | List running containers. `docker ps -a` also lists stopped ones. |
+
+The status says `Up`. The app is running. Now try to reach it.

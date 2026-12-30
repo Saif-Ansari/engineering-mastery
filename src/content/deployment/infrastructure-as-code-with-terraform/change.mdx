@@ -1,0 +1,71 @@
+To change infrastructure, edit the file and run `plan`. What happens next depends on the setting you changed.
+
+Some settings can change while the resource runs. Add a memory limit to the container.
+
+```text
+resource "docker_container" "web" {
+  name   = "tasks-web"
+  memory = 256
+  ...
+```
+
+```text
+  # docker_container.web will be updated in-place
+  ~ resource "docker_container" "web" {
+      ~ memory                                      = 0 -> 256
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+```
+
+The symbol is `~`. The container keeps running and receives the new limit.
+
+Other settings cannot change on a running resource. A published port is one of them. Change `external = 8080` to `external = 8081`.
+
+```text
+  # docker_container.web must be replaced
+-/+ resource "docker_container" "web" {
+      ...
+          ~ external = 8080 -> 8081 # forces replacement
+      ...
+    }
+
+Plan: 1 to add, 0 to change, 1 to destroy.
+```
+
+Read this plan carefully. The comment `# forces replacement` names the setting that causes it. The summary says one to add and one to destroy. Terraform will delete the container and create a new one.
+
+```text
+docker_container.web: Destroying... [id=ac49326c410c...]
+docker_container.web: Destruction complete after 1s
+docker_container.web: Creating...
+docker_container.web: Creation complete after 1s [id=192d4f956f90...]
+
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+```
+
+For a web container with no data, a replacement costs one second without service. For a database, the same symbol means that the data is deleted. A small edit, such as a new name or a different storage type, can force a replacement on some resources. The files do not tell you which settings do this. Only the plan does.
+
+For resources that must never be deleted by accident, add a guard.
+
+```text
+  lifecycle {
+    prevent_destroy = true
+  }
+```
+
+With this block in place, a plan that would destroy the resource stops with an error.
+
+```text
+Error: Instance cannot be destroyed
+
+  on main.tf line 16:
+  16: resource "docker_container" "web" {
+
+Resource docker_container.web has lifecycle.prevent_destroy set, but the plan
+calls for this resource to be destroyed. To avoid this error and continue
+with the plan, either disable lifecycle.prevent_destroy or reduce the scope
+of the plan using the -target option.
+```
+
+Put this guard on databases and on buckets that hold user data. Also turn on the provider’s own deletion protection where it exists. Two guards are better than one.

@@ -1,0 +1,61 @@
+The files so far describe exactly one environment. The team wants the same setup for testing and for production, with a few differences. Copying the files would work for a week. Then someone would fix one copy and forget the other.
+
+A **variable** is a named input. Declare it in a file named `variables.tf`.
+
+```text
+variable "external_port" {
+  type        = number
+  description = "Port on the host that reaches the web container."
+  default     = 8081
+}
+```
+
+Use it in `main.tf` with the prefix `var.`
+
+```text
+  ports {
+    internal = 80
+    external = var.external_port
+  }
+```
+
+Give the value on the command line or, better, in a small file per environment.
+
+```text
+$ terraform plan -var external_port=9090
+```
+
+```text
+# production.tfvars
+external_port = 80
+```
+
+```text
+$ terraform plan -var-file=production.tfvars
+```
+
+The description stays in one place. Only the values that really differ between environments are written twice: sizes, names, counts, addresses.
+
+An **output** goes the other way. It prints a value after the apply, so that people and other tools can use it.
+
+```text
+output "url" {
+  value = "http://localhost:${var.external_port}"
+}
+```
+
+```text
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+
+Outputs:
+
+url = "http://localhost:8081"
+```
+
+In a cloud project, typical outputs are the database address and the load balancer’s host name. The pipeline reads them and passes them to the app as configuration.
+
+Each environment needs its own state. The testing environment and production must not share one state file, or a plan for testing would propose changes to production. The usual layout is one folder per environment, each with its own state and its own values, and each calling the same shared description.
+
+That shared description is a **module**. A module is a folder of Terraform files with variables as its inputs and outputs as its results, like a function. You write “a web service with a database” once and call it for testing and for production with different values. Public modules exist for common setups. Read a public module before you use it, as you would read any dependency.
+
+Variables are not a safe place for secrets. A value marked `sensitive = true` is hidden in the plan output, but it is still stored in the state in plain text. Keep secrets in the secret manager from the Secrets and Configuration lesson, and let the files refer to the secret by name.

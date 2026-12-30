@@ -1,0 +1,33 @@
+Start with the cost report and the three largest lines. Then go through these actions, roughly in order of effort. The first ones are nearly free.
+
+**1. Delete what nobody uses.** Disks that are attached to no server, old backups, a load balancer in front of nothing, last year’s test database. Every account that is more than a year old has some. This step has no downside.
+
+**2. Turn off what is not needed at night.** A test environment that runs only during working hours, 50 hours of 168 in a week, costs about 70% less. A scheduled job can stop it at 8:00 PM and start it at 8:00 AM.
+
+**3. Choose the right size.** This is called **right-sizing**. Look at the real use of each server over two weeks. A server whose CPU never passes 10% and whose memory is half empty can be one size smaller, and one size smaller usually costs half. Do the same for the database. Keep the headroom from the capacity sections: the goal is a server that is comfortably used at peak, not one that is full.
+
+**4. Let autoscaling remove copies at night.** The earlier section showed how. Three copies all day become two at night and five at the peak.
+
+**5. Move old data to cheaper storage.** A lifecycle rule can move attachments that nobody opened for 90 days to a cheaper storage class, and delete temporary files after a week.
+
+**6. Reduce data transfer.** A **CDN**, or content delivery network, is a service that keeps copies of your files on servers near the users and delivers them from there. Images, scripts and downloads served from a CDN are faster for users, and the price per gigabyte is often lower. Compressing responses and resizing images reduces the amount itself.
+
+**7. Keep fewer logs.** Lower the detail level in production, and keep logs searchable for 14 or 30 days and not forever. Logs that are needed for legal reasons can go to cheap archive storage.
+
+**8. Commit to what you always use.** Providers have three ways to pay for the same server.
+
+| Way to pay | Meaning | Price | Fits |
+| --- | --- | --- | --- |
+| On demand | Pay per hour. Stop at any time | Full price | New systems, changing load |
+| Commitment | Promise to use a certain amount for one or three years | Clearly lower | The part of your load that never goes away |
+| Spot | Spare capacity that the provider may take back with a few minutes of warning | Much lower | Work that can be interrupted: batch jobs, test runs, extra stateless copies |
+
+A commitment is a promise to pay whether you use the capacity or not. Make it only for the steady base that you have measured for some months, and after right-sizing. Committing to oversized servers locks the waste in for a year.
+
+**9. Change the design.** If one part dominates the bill, the cause is often in the code: a query that runs on every page view, an image that is processed again on every request, a job that reads a whole table every minute. A cache or one changed query can save more than all the steps above. This is where performance work and cost work are the same thing.
+
+Two warnings belong to this list.
+
+**Do not save money on the things that protect you.** Backups, the second copy in another zone and monitoring look like waste until the day they are needed. Removing them makes the bill smaller and one bad day much more expensive.
+
+**Count the engineer’s time.** Two days of work to save 10 dollars a month do not pay for themselves. Start with the largest line.

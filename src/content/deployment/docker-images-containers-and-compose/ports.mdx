@@ -1,0 +1,40 @@
+The container is running and the app listens on port 3000.
+
+```text
+$ curl localhost:3000/tasks
+curl: (7) Failed to connect to localhost port 3000 after 0 ms: Couldn't connect to server
+```
+
+Nothing answers. A container has its own network. Port 3000 inside the container is not port 3000 on your computer. Remember the building with reception desks from Linux Essentials. The container is a second building.
+
+You must **publish** the port. That connects a port on the host to a port in the container.
+
+```text
+$ docker run -d --name tasks -p 3000:3000 tasks:1.4.0
+$ docker ps
+CONTAINER ID   IMAGE         STATUS        PORTS                    NAMES
+d7829725001d   tasks:1.4.0   Up 1 second   0.0.0.0:3000->3000/tcp   tasks
+$ curl localhost:3000/tasks
+[{"id":42,"title":"Review checkout"}]
+```
+
+Read `-p 3000:3000` as host port, then container port. `-p 8080:3000` would make the app reachable on port 8080 of the host.
+
+```text
+Your computer                Container
+localhost:3000   ──────▶     0.0.0.0:3000  (the app)
+```
+
+There is a second trap. On the server, the app listened on `127.0.0.1`. Inside a container that address means the container itself. A published port arrives from outside the container, so the app never sees it.
+
+```text
+$ docker run -d -p 3001:3000 -e HOST=127.0.0.1 tasks:1.4.0
+$ docker logs ...
+Listening on 127.0.0.1:3000
+$ curl localhost:3001/tasks
+curl: (56) Recv failure: Connection reset by peer
+```
+
+Inside a container, the app must listen on `0.0.0.0`, which means every address the container has.
+
+The `PORTS` column showed `0.0.0.0:3000` on the host side too. Docker publishes on every address of the host by default. On a server, publish on the loopback address with `-p 127.0.0.1:3000:3000` and let Nginx stay the only public entrance. Nginx is the web server from the previous lessons that receives the requests from browsers and passes them to the app.

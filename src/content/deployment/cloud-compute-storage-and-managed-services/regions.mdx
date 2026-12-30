@@ -1,0 +1,32 @@
+“The cloud” sounds like no place at all. In fact your server runs in a real building, and you choose which one.
+
+A **region** is a geographic area where the provider has data centres, for example Tokyo, Frankfurt or Northern Virginia. Each region is independent of the others.
+
+Inside a region there are several **availability zones**. An availability zone is one or more data centres with its own power and network, at some distance from the other zones. On AWS, each region has at least three.
+
+```text
+Region: Tokyo
+┌────────────────┐  ┌────────────────┐  ┌────────────────┐
+│ Zone A         │  │ Zone B         │  │ Zone C         │
+│ data centres   │  │ data centres   │  │ data centres   │
+└────────────────┘  └────────────────┘  └────────────────┘
+        fast private connections between the zones
+```
+
+You choose a region with three questions.
+
+1. **Where are the users?** The Networking lessons showed that distance adds delay to every request. Choose a region near most of your users.
+2. **Where must the data stay?** Some laws and some customer contracts require that data is stored in a certain country or area.
+3. **Is the service offered there, and at what price?** Not every service exists in every region, and prices differ.
+
+Zones answer the customer’s question from the opening. A fire or a power failure usually affects one zone. If the app runs in two zones, it keeps working when one is lost.
+
+| Setup | Survives the loss of one machine | Survives the loss of one zone |
+| --- | --- | --- |
+| One server | No | No |
+| Two servers in the same zone | Yes | No |
+| Two servers in two zones | Yes | Yes |
+
+Running in two zones costs about twice as much for the servers. Whether that is worth it depends on what an hour of downtime costs you. A hobby project can accept one server. A product that customers pay for usually cannot.
+
+Running in several regions protects against the loss of a whole region. It is much harder, because the data must be kept the same in places that are far apart. Most products start with several zones in one region.

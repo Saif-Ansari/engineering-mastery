@@ -1,0 +1,39 @@
+Every request to the cloud carries the same three pieces of information. IAM looks at all three.
+
+```text
+        WHO                    WHAT ACTION              ON WHICH RESOURCE
+the role tasks-app      ──▶    s3:PutObject     ──▶     the object design.pdf
+                                                        in the bucket tasks-attachments
+                                     │
+                                     ▼
+                         IAM: is there a rule that allows this?
+                              yes ──▶ the request is carried out
+                              no  ──▶ AccessDenied
+```
+
+Each piece has a name.
+
+| Term | Meaning | Example |
+| --- | --- | --- |
+| **Principal** | The identity that makes the request | The role `tasks-app` |
+| **Action** | One operation of one service, written as service, colon, operation | `s3:PutObject` |
+| **Resource** | The thing the action applies to | One object in one bucket |
+
+Read the error from the opening again. It contains exactly these three: the principal after `User:`, the action after `perform:` and the resource after `on resource:`. The end of the message gives the reason. An access error is one of the most complete error messages you will meet. Read all of it before you change anything.
+
+Resources have a long, unique name called an **ARN**, an Amazon Resource Name.
+
+```text
+arn:aws:s3:::tasks-attachments/attachments/42/design.pdf
+│   │   │    │                 └─ the object
+│   │   │    └─ the bucket
+│   │   └─ the service
+│   └─ the provider
+└─ always "arn"
+```
+
+For most services the ARN also contains the region and the account number, between the service and the name.
+
+The most important rule comes first: **everything is denied unless a rule allows it**. A new identity can do nothing. You add permissions one by one. Access never exists by accident.
+
+The check happens on every single request. There is no login at the door after which everything inside is open. An identity that may read a bucket still gets `AccessDenied` when it tries to delete from it.

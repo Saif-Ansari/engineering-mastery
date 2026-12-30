@@ -1,0 +1,36 @@
+One request can be covered by several policies at once. An identity can have three policies of its own, belong to two groups, and the resource can have a policy too. IAM combines them with three rules, applied in this order.
+
+1. **Start with deny.** If no statement mentions the request, it is denied. This is called an implicit deny.
+2. **An allow permits the request.** At least one statement must allow the action on the resource.
+3. **An explicit deny always wins.** If any statement denies the request, it is denied, no matter how many others allow it.
+
+```text
+Is there a statement with "Effect": "Deny" that matches?
+        yes ──▶ DENIED
+        no
+        ▼
+Is there a statement with "Effect": "Allow" that matches?
+        yes ──▶ ALLOWED
+        no  ──▶ DENIED
+```
+
+Try the rules on the app’s role. It has the policy from the previous section, which allows `s3:PutObject` and `s3:GetObject` under `attachments/`.
+
+| Request | Matching statements | Result |
+| --- | --- | --- |
+| Put `attachments/42/design.pdf` | Allow | Allowed |
+| Get `attachments/42/design.pdf` | Allow | Allowed |
+| Delete `attachments/42/design.pdf` | None | Denied. Nothing allows it. |
+| Put `backups/db.dump` | None. The resource does not match. | Denied |
+| Get `attachments/42/design.pdf` over plain HTTP | Allow, and the Deny with the HTTPS condition | Denied. The deny wins. |
+
+The third rule makes a deny a safety barrier. A company can place one deny at the top of all its accounts, for example “nobody may switch off the audit log”. No administrator of a single account can undo it with an allow.
+
+Because of the first rule, a missing permission and a forbidden action look almost the same: both return `AccessDenied`. The end of the error message tells them apart.
+
+| End of the message | Meaning | What to do |
+| --- | --- | --- |
+| `because no identity-based policy allows the ... action` | Nothing allows it | Add a narrow allow, if the action is really needed |
+| `with an explicit deny in ...` | A deny statement matched | Find that statement. It was written on purpose. Ask before you change it. |
+
+When an access error appears, compare the three parts of the message with your policy, character by character. A common mistake is a resource that almost matches: the bucket ARN without `/*` covers the bucket itself and not the objects in it.

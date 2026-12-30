@@ -1,0 +1,44 @@
+You commit on your local `main` and push. A teammate pushed to `main` a few minutes earlier.
+
+```text
+$ git push
+To github.com:example/tasks.git
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to 'github.com:example/tasks.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+```
+
+The remote has a commit that you do not have. If Git accepted your push, your teammate’s commit would disappear from `main`. Git refuses so that nobody loses work.
+
+Look before you combine.
+
+```text
+$ git fetch
+From github.com:example/tasks
+   91a8ec7..95c121b  main       -> origin/main
+$ git status
+On branch main
+Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+```
+
+`git fetch` downloaded the new commit and moved `origin/main`. Your own `main` did not move. `git status` then compares the two names.
+
+`git log --oneline main..origin/main` lists the commits that the remote has and you do not.
+
+Now bring your branch up to date.
+
+```text
+$ git pull
+Updating 91a8ec7..95c121b
+Fast-forward
+ README.md | 2 ++
+ 1 file changed, 2 insertions(+)
+```
+
+This pull was a fast-forward because your `main` had no commits of its own. If you had local commits, the pull would create a merge commit or stop with a conflict, the same as any merge.
+
+Most teams avoid this situation on `main`. Nobody commits to `main` directly. Each change goes onto a branch and reaches `main` through a pull request. Your local `main` then only ever fast-forwards.

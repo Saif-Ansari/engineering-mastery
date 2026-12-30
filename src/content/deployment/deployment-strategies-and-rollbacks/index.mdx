@@ -1,0 +1,100 @@
+export const topic = {
+  "subject": "Infrastructure, Cloud and DevOps",
+  "order": 11,
+  "title": "Rolling, Blue-Green and Canary Deployments and Rollbacks",
+  "summary": "Replace a running version with a new one without stopping the service, limit who sees a bad version and go back quickly."
+}
+
+export const outline = [
+  {
+    "id": "idea",
+    "title": "The deploy that broke checkout for everyone"
+  },
+  {
+    "id": "recreate",
+    "title": "Stop the old one, start the new one"
+  },
+  {
+    "id": "rolling",
+    "title": "Replace the copies one at a time"
+  },
+  {
+    "id": "bluegreen",
+    "title": "Two full environments and one switch"
+  },
+  {
+    "id": "canary",
+    "title": "Try it on a few users first"
+  },
+  {
+    "id": "watch",
+    "title": "How do you know the new version is bad?"
+  },
+  {
+    "id": "flags",
+    "title": "Ship the code now, turn it on later"
+  },
+  {
+    "id": "database",
+    "title": "The database has only one version"
+  },
+  {
+    "id": "rollback",
+    "title": "Go back, or fix forward?"
+  },
+  {
+    "id": "choose",
+    "title": "Which strategy when?"
+  },
+  {
+    "id": "exercise",
+    "title": "The canary shows errors"
+  },
+  {
+    "id": "mistakes",
+    "title": "Common mistakes"
+  },
+  {
+    "id": "recap",
+    "title": "Explain it in 1 minute"
+  },
+  {
+    "id": "questions",
+    "title": "Check your reasoning"
+  }
+]
+
+export const references = [
+  {
+    "title": "Kubernetes: Deployment strategy",
+    "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy"
+  },
+  {
+    "title": "Martin Fowler: Blue Green Deployment",
+    "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html"
+  },
+  {
+    "title": "Martin Fowler: Canary Release",
+    "url": "https://martinfowler.com/bliki/CanaryRelease.html"
+  },
+  {
+    "title": "Google SRE Workbook: Canarying Releases",
+    "url": "https://sre.google/workbook/canarying-releases/"
+  },
+  {
+    "title": "Pete Hodgson: Feature Toggles",
+    "url": "https://martinfowler.com/articles/feature-toggles.html"
+  },
+  {
+    "title": "Martin Fowler: Parallel Change",
+    "url": "https://martinfowler.com/bliki/ParallelChange.html"
+  },
+  {
+    "title": "AWS: Deployment strategies",
+    "url": "https://docs.aws.amazon.com/whitepapers/latest/overview-deployment-options/deployment-strategies.html"
+  },
+  {
+    "title": "Nginx: The upstream module",
+    "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html"
+  }
+]

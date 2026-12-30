@@ -1,0 +1,53 @@
+The pipeline from the CI/CD lesson needs cloud access too. The pipeline is the automatic series of steps that tests, builds and deploys the code after each change. It pushes images, the packaged form of the app, and tells the container service to deploy. The common first solution is to create a user, generate an access key and store it as a secret in the repository.
+
+That key is long-lived and powerful, and it sits in a system that runs code from many sources. The CI/CD lesson mentioned a better way. Here it is.
+
+GitHub can give each job a short-lived, signed token that states facts about the run: which repository, which branch, which workflow. The cloud can be told to trust tokens from GitHub and to hand out a role in exchange. The standard behind this is called **OpenID Connect**, or OIDC.
+
+```text
+1. The job asks GitHub for a token.
+2. GitHub signs a token that says:
+   "repository example/tasks, branch main".
+3. The job sends the token to the cloud and asks for the role tasks-deploy.
+4. The cloud checks the signature and the role's trust policy.
+5. The cloud returns temporary credentials. The job uses them and ends.
+```
+
+The trust policy of the role decides which runs may use it.
+
+```json
+{
+  "Effect": "Allow",
+  "Principal": {
+    "Federated": "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+  },
+  "Action": "sts:AssumeRoleWithWebIdentity",
+  "Condition": {
+    "StringEquals": {
+      "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+      "token.actions.githubusercontent.com:sub": "repo:example/tasks:ref:refs/heads/main"
+    }
+  }
+}
+```
+
+The last condition is the important one. Only runs from the repository `example/tasks` on the branch `main` may assume the role. A pull request from a fork, or a run in any other repository, is refused.
+
+In the workflow, the job asks for the token and names the role.
+
+```text
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/tasks-deploy
+          aws-region: ap-northeast-1
+```
+
+No cloud key is stored on GitHub at all. There is nothing to leak and nothing to rotate.
+
+The role `tasks-deploy` follows least privilege like every other. It may push to the one image repository and update the one service. It may not create users, read the database or delete buckets.
+
+Without the condition on the repository, any GitHub repository in the world could assume the role. Check that condition first when you review such a trust policy.

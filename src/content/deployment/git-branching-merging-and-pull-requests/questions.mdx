@@ -1,0 +1,73 @@
+Try each question before revealing the explanation.
+
+**1. You create a branch in a project with 40,000 files. Why does it take no time?**
+
+<details>
+<summary>Answer</summary>
+
+Git does not copy any file. It writes one new name that points to the current commit. The files in your folder already match that commit.
+
+</details>
+
+**2. git merge prints “Fast-forward”. Was a merge commit created? Why?**
+
+<details>
+<summary>Answer</summary>
+
+No. The receiving branch had no commits that the other branch lacked. Git only moved the branch name forward. A merge commit is needed only when both branches have new commits.
+
+</details>
+
+**3. In a conflict, some lines sit between the marker that ends in HEAD and the line of equals signs. Whose version is that?**
+
+<details>
+<summary>Answer</summary>
+
+The version on the branch you are on, which is the branch that receives the merge. The lines after `=======` come from the branch you are merging in.
+
+</details>
+
+**4. git status says your branch is up to date with origin/main. A teammate pushed 10 minutes ago. Can both be true?**
+
+<details>
+<summary>Answer</summary>
+
+Yes. `origin/main` is what your laptop saw the last time it contacted the remote. Run `git fetch` to update it. Then `git status` reports that you are behind.
+
+</details>
+
+**5. Your team uses squash and merge. Your branch had six commits, and one was “fix typo”. What does main contain after the merge?**
+
+<details>
+<summary>Answer</summary>
+
+One new commit that contains all the changes of the branch. The six separate commits are not on `main`. They remain visible on the pull request page.
+
+</details>
+
+**6. After a rebase, the commits on your branch have new IDs. Why, when the code changes are the same?**
+
+<details>
+<summary>Answer</summary>
+
+A commit ID is calculated from the content and from the parent. The rebase gave each commit a new parent, so each one is a new commit. That is also why the next push needs `--force-with-lease`.
+
+</details>
+
+**7. A teammate has pushed to your branch. You rebase and run git push --force-with-lease. What happens?**
+
+<details>
+<summary>Answer</summary>
+
+The push fails. The remote branch is no longer where your laptop last saw it. Fetch, bring in their commits and push again. A plain `--force` would have removed their commits.
+
+</details>
+
+**8. A change that was merged yesterday breaks the board. Three teammates have pulled main since then. How do you undo it?**
+
+<details>
+<summary>Answer</summary>
+
+With `git revert`, through a pull request. The revert adds a commit that does the opposite, and everyone gets it with a normal pull. Removing the commit from `main` would leave three laptops with a history that no longer matches.
+
+</details>

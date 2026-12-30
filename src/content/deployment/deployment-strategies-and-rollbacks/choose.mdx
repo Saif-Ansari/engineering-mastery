@@ -1,0 +1,34 @@
+Here are the strategies side by side.
+
+| Strategy | Downtime | Who sees a bad version | Rollback | Extra cost | Effort |
+| --- | --- | --- | --- | --- | --- |
+| Recreate | Yes | Everyone | Slow, with a second gap | None | Lowest |
+| Rolling | No | A growing share, up to everyone | A second rollout | Small | Low. Usually the default |
+| Blue-green | No | Everyone, for a short time | One switch | A second environment for a while | Medium |
+| Canary | No | A small share | Set the share to 0 | Small | High. Needs metrics by version |
+| Feature flag | No | Chosen users | Turn the flag off | None | Flag code to write and later remove |
+
+No strategy is the best in general. Choose by what a failure would cost and by what your team can operate.
+
+| Situation | A reasonable choice |
+| --- | --- |
+| An internal tool, or a worker that must not run twice | Recreate, at a quiet hour |
+| A normal web service with a few copies | Rolling, with a good health check |
+| A release where the way back must be instant | Blue-green |
+| A high-traffic service where an hour of errors is very expensive | Canary, with automated checks |
+| A large new feature that is built over weeks | Feature flag, on top of any of the above |
+
+Teams often combine them. A typical setup is a rolling deployment for every change, a feature flag for each larger feature and a canary step for the few services where a mistake costs the most.
+
+Start simple. A rolling deployment with these four things is already better than what many teams have.
+
+1. A health check that really tells whether the copy can serve.
+2. Database changes that the previous version can live with.
+3. A rollback that is one command and has been practiced.
+4. An alarm on the error rate, so that a machine notices before a user reports it.
+
+Add blue-green or canary when you can name the incident they would have prevented. They bring more parts to maintain, and more parts can fail too.
+
+One habit matters more than the choice of strategy: **deploy small changes often**. A deploy with one change is easy to review, quick to watch and obvious to roll back. If it breaks, you know which change did it. A deploy with three weeks of work contains 40 changes, and any of them may be the cause.
+
+The opening story mentioned Friday at 4:00 PM. The problem there was not the day. The team had no safe way to deploy at any time. A team with a small blast radius and a fast rollback can deploy on a Friday. A team without them should fix that first. Avoiding Fridays only hides it.

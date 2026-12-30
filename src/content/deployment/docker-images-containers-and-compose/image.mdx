@@ -1,0 +1,31 @@
+In Linux Essentials you separated a program on disk from a running process. Docker has the same two ideas.
+
+An **image** is a package on disk. It contains a small file system with your app, the Node program and the packages. It also records which command starts the app. An image never changes after it is built.
+
+A **container** is a running process that was started from an image. Docker gives it a private view of the system: its own files, its own network address and its own list of processes.
+
+| | Image | Container |
+| --- | --- | --- |
+| What it is | A package on disk | A running process |
+| Can it change? | No | Yes, while it runs |
+| How many? | One build | Many containers from the same image |
+| Like | The file `server.js` | The process with a PID |
+
+A container is not a full virtual machine. A virtual machine starts a whole operating system, which takes time and memory. A container is an ordinary process on the host. It uses the Linux of the host and is only separated from the other processes. That is why a container starts in about a second.
+
+```text
+One server
+┌───────────────────────────────────────────┐
+│ Linux of the host                         │
+│  ┌──────────────┐   ┌──────────────┐      │
+│  │ container    │   │ container    │      │
+│  │ Node 22      │   │ PostgreSQL   │      │
+│  │ task app     │   │ database     │      │
+│  └──────────────┘   └──────────────┘      │
+└───────────────────────────────────────────┘
+```
+
+Two consequences follow from “a container is a process”.
+
+- When the main process ends, the container stops. A container does not stay alive without its program.
+- A container can only do what the host allows. Separation makes mistakes less harmful. It does not make unsafe code safe.

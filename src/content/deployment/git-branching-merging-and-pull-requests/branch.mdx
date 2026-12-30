@@ -1,0 +1,43 @@
+You want to add due dates without touching `main`. Create a branch and move to it.
+
+```text
+$ git switch -c add-due-dates
+Switched to a new branch 'add-due-dates'
+$ git branch
+* add-due-dates
+  main
+```
+
+`git switch -c` creates a branch and switches to it. `git branch` lists the branches. The star marks the one you are on.
+
+A branch is not a copy of the project. A **branch** is a name that points to one commit. Creating a branch only writes that name, so it is instant, also in a very large project.
+
+Right now both names point to the same commit.
+
+```text
+3f96718  ◀──  b27f9c2
+                 ▲
+                 main, add-due-dates
+```
+
+Now change `tasks.js` and commit.
+
+```text
+$ git commit -m "Add a due date to task 42"
+[add-due-dates 912fbfd] Add a due date to task 42
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+```
+
+The new commit has `b27f9c2` as its parent. The name `add-due-dates` moves forward to the new commit. The name `main` stays where it was.
+
+```text
+3f96718  ◀──  b27f9c2  ◀──  912fbfd
+                 ▲             ▲
+                 main          add-due-dates
+```
+
+Git also needs to know which branch you are on. It keeps that in a special name called `HEAD`. A new commit always goes onto the branch that `HEAD` names.
+
+When you run `git switch main`, Git changes the files in your folder to match the commit that `main` points to. Your due date disappears from the file. It is safe in the commit `912fbfd`. Switch back and it returns.
+
+Use short branch names that say what the change is, such as `add-due-dates` or `fix-login-redirect`. Make one branch for one change.

@@ -1,0 +1,35 @@
+The deploy job turned green. That only proves that the commands ran. It does not prove that users can load their tasks.
+
+Add a check after the deploy.
+
+```text
+      - name: Check that the service answers
+        run: curl --fail --retry 5 --retry-delay 3 https://tasks.example.com/health
+```
+
+`curl --fail` exits with an error when the server answers with a status of 400 or higher. With `--retry`, curl tries again while the new container starts. If the service still does not answer, the step fails and the run turns red. The team learns about a broken release from the pipeline, not from a customer.
+
+The address `/health` is a **health endpoint**. It is a small route in the app that reports whether the app can do its work. A useful one also tries the things the app depends on, such as a simple database query. A route that always answers “ok” only proves that the process is running.
+
+When the check fails, go back to the version that worked. This is a **rollback**.
+
+Because every image is tagged with its commit ID, the earlier version still exists in the registry. A rollback is a deploy of the earlier tag.
+
+```text
+ghcr.io/example/tasks:912fbfd   ◀── running before, known to work
+ghcr.io/example/tasks:b27f9c2   ◀── new, failing
+```
+
+Give the deploy workflow a `workflow_dispatch` trigger with an input for the tag. A person can then start a deploy of any earlier image from the Actions page. Fixing the code comes afterwards, through a normal pull request, without time pressure.
+
+A rollback of the app does not undo changes to the database. If a release changed a table, the earlier code may not work with the new table. The lesson on deployment strategies covers how to plan for that.
+
+Three numbers show whether a pipeline is doing its job.
+
+| Measure | What it shows |
+| --- | --- |
+| Time from merge to production | How quickly a fix reaches users |
+| Share of deploys that need a rollback | How well the checks catch problems |
+| Time to recover after a bad deploy | How quickly the team can go back |
+
+Practise a rollback before you need one. A procedure that has never been run usually has a missing step.

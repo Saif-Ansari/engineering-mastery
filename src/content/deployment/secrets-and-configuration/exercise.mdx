@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A scanner sends you an alert. A commit from three weeks ago contains the live key of the payment service in `config.js`. The repository is public. Try each next step below. This is a simulation.
+
+<ScenarioLab title="Respond to the leaked key" prompt="The key has been public for three weeks. What do you do first?" options={[
+  {
+    "label": "Create a new key and revoke the old one",
+    "result": "The leaked key stops working. Payments continue with the new key.",
+    "explanation": "This is the only step that removes the danger. Then read the payment service’s log for calls made with the old key, move the value out of the code and turn on push protection."
+  },
+  {
+    "label": "Delete the key from config.js and commit",
+    "result": "The file is clean. The key still works and is still in the history.",
+    "explanation": "Anyone can read the earlier commit, and copies were made long ago. The clean file gives a false sense of safety while the key stays valid."
+  },
+  {
+    "label": "Rewrite the Git history and force-push",
+    "result": "The commit is gone from GitHub. The key still works.",
+    "explanation": "Three weeks of clones, forks and scanners already have the key. Rewriting history also breaks every teammate’s copy. Do this last, if at all, and only after the old key is revoked."
+  }
+]} />

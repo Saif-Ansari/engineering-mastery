@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+The task app now runs as two containers behind a load balancer. Users report two things. Some attachments open only on every second try. After yesterday’s deploy, all attachments uploaded last week are gone. The code saves each upload to the folder `/app/uploads`. Try each next step below. This is a simulation.
+
+<ScenarioLab title="Find the lost attachments" prompt="Uploads are saved on the container’s own disk. What do you change?" options={[
+  {
+    "label": "Save uploads to object storage",
+    "result": "Both containers read the same files, and a deploy no longer deletes them.",
+    "explanation": "Each container had its own folder, so a file existed in only one of them. The deploy replaced both containers and their disks. A bucket is outside the containers, shared by all copies and kept in several zones. Store only the object key with the task."
+  },
+  {
+    "label": "Run only one container",
+    "result": "Every attachment opens again until the next deploy deletes them all.",
+    "explanation": "One copy hides the first symptom. The files still live on a disk that is replaced with the container, and the app has lost its protection against a failed machine."
+  },
+  {
+    "label": "Give the containers larger disks",
+    "result": "Nothing changes. Files are still missing on every second try.",
+    "explanation": "The problem is where the files live, not how much space there is. Two separate disks never share their content, and both are deleted when the containers are replaced."
+  }
+]} />

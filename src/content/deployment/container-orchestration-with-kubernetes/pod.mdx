@@ -1,0 +1,31 @@
+Kubernetes does not run containers directly. The smallest unit it runs is a **pod**.
+
+A pod is a wrapper around one container, or sometimes a few containers that must run together. The containers in one pod share an IP address and can share files. In most cases a pod holds exactly one container, and you can read “pod” as “one running copy of my app”.
+
+```text
+$ kubectl get pods -o wide
+NAME                         READY   STATUS    RESTARTS   AGE   IP          NODE
+tasks-web-7cf9478c64-8fpfq   1/1     Running   0          12s   10.42.0.5   node-1
+tasks-web-7cf9478c64-dhp7f   1/1     Running   0          12s   10.42.0.4   node-1
+tasks-web-7cf9478c64-mmt9t   1/1     Running   0          12s   10.42.0.6   node-1
+```
+
+Each column answers a question.
+
+| Column | Meaning |
+| --- | --- |
+| `READY` | How many containers in the pod are ready, out of how many |
+| `STATUS` | Where the pod is in its life: `Pending`, `Running` and others |
+| `RESTARTS` | How often the container was started again after it stopped |
+| `IP` | The pod’s own address inside the cluster |
+| `NODE` | The machine it runs on |
+
+The most important fact about pods is that they are **disposable**. A pod is never repaired or moved. When a node fails, or you deploy a new version, the old pod is deleted and a new pod is created. The new pod has a new name and a new IP address.
+
+Two rules follow, and they shape everything else in Kubernetes.
+
+**Do not store data in a pod.** Files written inside the container disappear with the pod. This is the same rule as in the Docker lesson. Data belongs in a database, in object storage or on a volume that the cluster attaches to the pod.
+
+**Do not use a pod’s IP address.** It changes whenever the pod is replaced. The Service, two sections from now, gives a stable address.
+
+You almost never create a pod yourself. A pod that you create by hand is not watched by any control loop. If it is deleted, it stays deleted. You create a higher-level object that creates the pods for you and keeps them alive.

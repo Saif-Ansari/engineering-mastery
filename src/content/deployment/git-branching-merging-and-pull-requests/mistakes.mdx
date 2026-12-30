@@ -1,0 +1,15 @@
+**“A branch is a copy of the project.”** A branch is a name that points to a commit. Creating one costs nothing. Deleting one removes the name and keeps every merged commit.
+
+**“I committed, so my team has it.”** A commit stays on your laptop until you push. Check with `git status`. It reports how many commits you are ahead of the remote.
+
+**“A conflict means I broke something.”** A conflict means two people changed the same lines and Git needs a decision. Read both sides. `git merge --abort` returns to the state before the merge.
+
+**“I will open the pull request when everything is finished.”** A branch that lives for weeks collects conflicts and becomes a diff that nobody can review well. Split the work into small pull requests.
+
+**“My push was rejected, so I will force it.”** A rejected push means the remote has commits you do not have. Forcing removes them. Fetch, look and merge. Use `--force-with-lease` only on your own branch after a rebase.
+
+**“Rebase is the clean way to update any branch.”** A rebase creates new commits with new IDs. On a branch that other people use, their work now sits on commits that no longer exist. Rebase only your own branch.
+
+**“I will delete the bad commit from main.”** Other people already have it. Removing it breaks their copies. Add a `git revert` commit.
+
+**“git pull is always safe.”** `git pull` merges into the branch you are on. Check which branch that is first. Use `git fetch` when you only want to look.

@@ -1,0 +1,17 @@
+**“The cloud is someone else’s computer, so they keep my data safe.”** The provider protects the hardware and the service. Backups of a database on your own virtual machine, access rules and correct data are your responsibility.
+
+**“We run two servers, so we are safe.”** Two servers in the same availability zone fail together when that zone fails. Put them in different zones.
+
+**“I will save uploads on the server’s disk for now.”** With more than one copy of the app, each copy has different files, and a replaced copy loses them. Use object storage from the start.
+
+**“I made the bucket public to make the images load.”** Everything in it can then be read by anyone with the address. Keep user files private and hand out presigned URLs.
+
+**“The database needs a public address so that I can connect from home.”** That exposes it to every password-guessing program on the internet. Keep it in a private subnet and use a controlled entrance.
+
+**“Managed means I do not have to think about it.”** The provider does not fix slow queries, wrong permissions or a growing bill. Those stay with you.
+
+**“Serverless is always cheaper.”** Paying per request is cheap at low traffic and can cost more than a fixed machine at high, steady traffic. Estimate both.
+
+**“We should avoid every provider-specific service because of lock-in.”** Then you rebuild by hand what the provider already offers. Use managed services with standard interfaces and keep provider code in a few places.
+
+**“We will set it up by clicking in the console.”** Nobody can later say exactly what was created or repeat it. A later lesson describes infrastructure in files.

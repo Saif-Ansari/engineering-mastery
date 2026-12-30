@@ -1,0 +1,29 @@
+On your laptop, `console.log` prints in the terminal. A service has no terminal. systemd collects everything the program prints and stores it in a log called the **journal**.
+
+```text
+$ journalctl -u tasks -n 3
+Dec 30 11:14:13 tasks systemd[1]: Started tasks.service - Task service.
+Dec 30 11:14:13 tasks node[2714]: Listening on 127.0.0.1:3000
+Dec 30 11:14:14 tasks node[2714]: GET /tasks
+```
+
+Each line has four parts: the time, the name of the server, the program with its PID in brackets, and the message. Lines from `systemd` describe what systemd did to the service. Lines from `node` are what the app printed.
+
+A few options cover most needs.
+
+| Option | Meaning |
+| --- | --- |
+| `-u tasks` | Show only this service |
+| `-n 50` | Show the last 50 lines |
+| `-f` | Stay open and show new lines as they arrive |
+| `--since "10 minutes ago"` | Start from a time |
+| `-b` | Show only lines since the last boot |
+
+Combine them. `journalctl -u tasks -f` is useful while you send a test request from a second terminal.
+
+Your account may need administrator rights to read the logs of a system service. If the output is empty or incomplete, try the command with `sudo`.
+
+Two habits make these logs more useful.
+
+- Print one line for each request, with the method, the path and the result. You can then match a user’s report to a line.
+- Never print passwords, tokens or full personal data. Other people can read the logs, and they are often kept for a long time.

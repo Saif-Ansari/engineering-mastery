@@ -146,6 +146,12 @@ small + h1 {
   max-width: 40ch;
   font-size: clamp(16px, 2vw, 18px);
   line-height: 1.6;
+  /* Long topic summaries must not stretch the banner. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
 }
 .primary {
   background: var(--accent);

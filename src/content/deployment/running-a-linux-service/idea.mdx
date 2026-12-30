@@ -1,0 +1,19 @@
+You rent a server and copy the task app to it. You type `node server.js` and see “Listening on 127.0.0.1:3000”. You close your laptop and go home. The next morning the board is empty.
+
+Two things went wrong.
+
+First, the program belonged to your terminal session. When the session ended, the program ended with it. Nobody was there to start it again.
+
+Second, even while it ran, the app listened on `127.0.0.1`. Only the server itself can use that address. A browser on another computer never had a way in.
+
+A real service needs three jobs done.
+
+| Job | Tool in this lesson |
+| --- | --- |
+| Let you work on a server that is far away | **SSH** |
+| Start the app, keep it running and record its output | **systemd** |
+| Accept requests from browsers and pass them to the app | **Nginx** |
+
+Think of a small shop. You need a key to get in. Someone must open the shop every morning, also on the days you are away. A front desk on the street sends each visitor to the right room. SSH is your key, systemd opens the shop and Nginx is the front desk.
+
+We continue with the task service from Linux Essentials. It lives in `/srv/tasks` and runs as the account `taskapp`. You can read everything here without a server. The outputs come from real runs. Names, addresses and process numbers were changed to match our example.

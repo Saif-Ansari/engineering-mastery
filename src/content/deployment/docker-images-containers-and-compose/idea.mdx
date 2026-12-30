@@ -1,0 +1,19 @@
+The task service runs well on the server you set up by hand. Now the team needs a second server. You try to repeat the steps from memory.
+
+The new server has a different Node version. A package is missing. The app starts and then fails on a line that works on the first server. Your teammate’s laptop shows a third result. Each machine is a little different, and the differences are invisible until something breaks.
+
+The steps you did by hand were never written down in a form a computer can repeat.
+
+A **container** solves this. You pack the app together with everything it needs to run: the right Node version, the installed packages and the start command. That package is called an **image**. Any machine with a container runtime can run the image, and it runs the same way everywhere.
+
+**Docker** is the most common tool for building images and running containers.
+
+Think of a frozen ready meal. The kitchen that made it chose the ingredients and cooked it. Every microwave heats the same meal. You no longer send a recipe and hope that each kitchen has the same ingredients.
+
+| Without containers | With containers |
+| --- | --- |
+| Install Node and packages on each server by hand | Build one image |
+| “It works on my machine” | The same image runs on the laptop, in tests and on the server |
+| Two apps need two different Node versions on one server | Each container brings its own |
+
+You can read this lesson without Docker installed. Every output comes from a real run with Docker 29 and Docker Compose 5. Container IDs and names were shortened.

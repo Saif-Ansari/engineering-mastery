@@ -1,0 +1,73 @@
+Try each question before revealing the explanation.
+
+**1. You delete one of three pods that belong to a Deployment. A second later there are three again. Which mechanism did this?**
+
+<details>
+<summary>Answer</summary>
+
+A control loop. The Deployment’s controller compares the desired number, three, with the number of pods that carry the label. It counted two and created one. Nobody ran a command.
+
+</details>
+
+**2. Why should another service never use a pod’s IP address? What should it use?**
+
+<details>
+<summary>Answer</summary>
+
+A pod is replaced on every deploy and every failure, and the new pod has a new address. A Service has a stable name and address and keeps the list of ready pods behind it.
+
+</details>
+
+**3. During a rolling update, the new pods never become ready. What happens to the old pods and to the users?**
+
+<details>
+<summary>Answer</summary>
+
+The Deployment removes an old pod only after a new one is ready, so the rollout stops. The old pods keep running and serving. Users notice nothing, and `kubectl rollout undo` returns to the previous version.
+
+</details>
+
+**4. What is the difference between a readiness probe and a liveness probe when each one fails?**
+
+<details>
+<summary>Answer</summary>
+
+A failed readiness probe removes the pod from the Service, and the container keeps running. A failed liveness probe restarts the container. Readiness says “do not send me traffic now”. Liveness says “I am stuck”.
+
+</details>
+
+**5. A pod stays in Pending. Where do you look, and what is a likely cause?**
+
+<details>
+<summary>Answer</summary>
+
+In the events at the end of `kubectl describe pod`. A common cause is that no node has enough free CPU or memory for the pod’s requests. The event says, for example, “Insufficient cpu”.
+
+</details>
+
+**6. A pod shows CrashLoopBackOff. Why does deleting it not help, and what does?**
+
+<details>
+<summary>Answer</summary>
+
+The container starts and exits by itself, and the cluster has already restarted it several times. A new pod from the same image and settings fails the same way. The logs, with `--previous` if needed, show the app’s own error.
+
+</details>
+
+**7. A teammate says the Secret is safe to commit because its value is unreadable. What is wrong?**
+
+<details>
+<summary>Answer</summary>
+
+The value is base64, which is an encoding. Anyone can decode it. The protection of a Secret comes from access rules and encryption inside the cluster, and neither applies to a file in Git.
+
+</details>
+
+**8. A container has a memory limit of 128Mi and tries to use 200Mi. What happens? What would happen with CPU instead?**
+
+<details>
+<summary>Answer</summary>
+
+The container is killed, shows `OOMKilled` and is restarted. With CPU, a container over its limit is only slowed down.
+
+</details>

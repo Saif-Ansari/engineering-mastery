@@ -1,0 +1,73 @@
+Try each question before revealing the explanation.
+
+**1. You run terraform apply twice without changing a file. What does the second run do, and what is this property called?**
+
+<details>
+<summary>Answer</summary>
+
+Nothing. It reports that the infrastructure matches the configuration. The property is idempotence: Terraform acts only on the difference between the files and the real world.
+
+</details>
+
+**2. The file never says which resource to create first. How does Terraform know?**
+
+<details>
+<summary>Answer</summary>
+
+From references. When one resource uses a value of another, such as the image ID, Terraform creates the other one first. Resources that do not depend on each other are created at the same time.
+
+</details>
+
+**3. A plan ends with “1 to add, 0 to change, 1 to destroy” after you edited one setting. What happened?**
+
+<details>
+<summary>Answer</summary>
+
+The setting cannot be changed on a running resource, so Terraform will destroy the resource and create a replacement. The plan marks it with `-/+` and the comment “forces replacement”. For a resource that holds data, the data would be lost.
+
+</details>
+
+**4. What does the state file hold, and why can Terraform not work without it?**
+
+<details>
+<summary>Answer</summary>
+
+It links each block in the files to the ID of the real resource. Without it, Terraform cannot tell which real resources belong to the project and would try to create everything again.
+
+</details>
+
+**5. Give two reasons why the state file does not belong in Git.**
+
+<details>
+<summary>Answer</summary>
+
+It stores all attributes in plain text, including passwords. And Git has no locking, so two people could apply at the same time and commit conflicting states. Remote state with locking solves both.
+
+</details>
+
+**6. During an incident, someone raises a limit in the console. The next plan proposes to lower it again. Why, and what are the two correct responses?**
+
+<details>
+<summary>Answer</summary>
+
+The files still hold the old value, and Terraform makes the real world match the files. If the manual change was a real fix, update the file so that the plan shows no changes. If it was a mistake, apply and let Terraform restore the value.
+
+</details>
+
+**7. You remove a resource block from a file and run apply. What happens to the real resource?**
+
+<details>
+<summary>Answer</summary>
+
+Terraform destroys it. A resource that is in the state and no longer in the files should not exist. The plan shows this with the `-` symbol before anything is deleted.
+
+</details>
+
+**8. How do you build a testing environment and a production environment without copying the files?**
+
+<details>
+<summary>Answer</summary>
+
+Write the shared description once, as a module with variables. Call it from one folder per environment with different values. Each environment has its own state, so a plan for testing cannot touch production.
+
+</details>

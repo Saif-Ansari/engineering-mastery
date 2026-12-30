@@ -1,0 +1,26 @@
+**Compute** means the machines that run your code. Providers offer it at three levels. They differ in how much you manage yourself.
+
+**A virtual machine.** A virtual machine is a complete computer that exists only as software on one of the provider’s large physical machines. You rent one and get a Linux system with SSH access, which means you can log in and run commands from your own computer. This is what you have used so far. Everything from the earlier lessons applies: systemd to keep the app running, Nginx to receive the requests from browsers, Docker to package the app. You choose the size by the number of processor cores and the amount of memory.
+
+**A container service.** In the Docker lesson you packaged the app as an image, and a running copy of an image is a container. Here you give the provider your image and say how many copies should run. The provider finds the machines, starts the containers, replaces a container that fails and connects them to a load balancer. You never log in to a server.
+
+**Functions.** You upload one function. The provider runs it when an event arrives, such as an HTTP request or a new file. When nothing happens, nothing runs and you pay nothing. The first request after a quiet period is slower, because the function must start first. People call this model **serverless**. Servers still exist. You just do not see or manage them.
+
+| | Virtual machine | Container service | Functions |
+| --- | --- | --- | --- |
+| You provide | A whole system that you set up | An image | One function |
+| You manage | Operating system updates, Docker, restarts | The image and its settings | The code |
+| Scaling | You add machines | You change a number, or set a rule | Automatic |
+| Paying when idle | Yes | Yes, for running containers | No |
+| Good for | Special software, full control, learning | Most web apps and APIs | Small tasks that run now and then |
+
+The task app is a normal web API that receives requests all day. Its image already exists from the Docker lesson. A container service fits well: the team keeps the image it knows and stops looking after servers.
+
+A function would fit a small side job, for example “create a thumbnail whenever an image is uploaded”.
+
+**Scaling** has two directions.
+
+- **Up**: replace the machine with a larger one. This is simple and has a limit, because the largest machine is only so big.
+- **Out**: run more copies of the app behind a load balancer. This has no fixed limit and also survives the loss of one copy.
+
+Scaling out only works if any copy can answer any request. A copy must not keep anything that only it knows, such as uploaded files on its own disk or login sessions in its own memory. An app that keeps nothing between requests is called **stateless**. The next sections move the files and the data out of the app so that it becomes stateless.

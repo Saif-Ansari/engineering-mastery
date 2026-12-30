@@ -1,0 +1,46 @@
+You know roughly how many requests arrive. The second number you need is how many requests one copy of your app can handle. You cannot calculate this reliably. You measure it.
+
+A **load test** sends artificial requests to a system at a chosen rate and records how it responds. Two results matter.
+
+- **Throughput** is the number of requests the system actually completes per second.
+- **Latency** is how long one request takes. The **p95** latency is the time under which 95 of 100 requests finish. It shows what the slower requests feel like, which an average hides.
+
+For this lesson, a small test server was measured on a laptop. Each request needs about 20 milliseconds of CPU work, and the server was limited to one CPU core. The **CPU** is the part of a computer that executes the program’s instructions. A script sent requests at a fixed rate for 10 seconds, then at a higher rate.
+
+| Requests sent per second | Typical latency (p50) | Slow requests (p95) | Result |
+| --- | --- | --- | --- |
+| 10 | 21 ms | 22 ms | Comfortable |
+| 25 | 21 ms | 21 ms | Comfortable |
+| 40 | 21 ms | 21 ms | Comfortable |
+| 45 | 20 ms | 21 ms | Comfortable |
+| 50 | 41 ms | 103 ms | At the limit |
+| 60 | 475 ms | 5,683 ms | Overloaded |
+
+Read the table from top to bottom. Up to 45 requests per second, nothing changes. The server has spare time, and every request takes its 20 milliseconds.
+
+At 50 the latency doubles. One request needs 20 milliseconds of CPU, so one core can finish at most 1,000 / 20 = 50 requests per second. The server is now busy all the time, and some requests wait for the one before them.
+
+At 60 the server receives more than it can finish. The extra requests wait in a line, and the line gets longer every second. The slow requests took more than 5 seconds. No request failed in this short test. In a longer one, the line would keep growing until requests time out.
+
+```text
+latency
+   ▲
+   │                                  ╱
+   │                                 ╱
+   │                                ╱
+   │                              ╱
+   │─────────────────────────────
+   └──────────────────────────────────▶ requests per second
+                                 ▲
+                              the limit
+```
+
+This shape is typical, and it is the most important picture in capacity planning. A system does not slow down gradually as load rises. It stays fast for a long time and then becomes very slow within a small step. The point where that happens is called **saturation**.
+
+Two conclusions follow.
+
+**The limit of this copy is 50 requests per second.** That number is true for this code on this size of server. Your own app has its own number, and it changes when the code changes.
+
+**Do not plan to run at the limit.** At 45 the server is fine, and at 50 it struggles. A small burst of traffic would push it over. The next section leaves room for that.
+
+When you run your own load test, three things make the result trustworthy. Use requests that look like real use, including the slow pages. Test a copy with the same size and settings as production. And never test against production without a plan, because a load test is, by design, an attempt to overload something.

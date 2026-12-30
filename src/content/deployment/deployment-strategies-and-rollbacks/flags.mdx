@@ -1,0 +1,39 @@
+The strategies so far control which version of the whole app a user reaches. A **feature flag** controls one feature inside a version.
+
+A feature flag is a setting that code checks while it runs, to decide whether a feature is on. It is also called a **feature toggle**.
+
+```js
+if (flags.isEnabled("new-editor", user)) {
+  return renderNewEditor(task);
+}
+return renderOldEditor(task);
+```
+
+The value of the flag is stored outside the code, in a configuration service or a database. Changing it needs no deploy. It takes effect within seconds.
+
+This separates two events that people often treat as one.
+
+| Event | Meaning | Who decides |
+| --- | --- | --- |
+| Deploy | The new code runs on the servers | Engineers, many times a day |
+| Release | Users can see and use the feature | The product team, when it is ready |
+
+With a flag, the code of a half-finished feature can be deployed while the flag is off. Nobody sees it. This lets the team merge small changes every day, which the Git lesson recommended, even when a feature needs three weeks.
+
+A flag can do what the earlier strategies do, at a smaller scale.
+
+- **Test in production.** Turn the feature on for the team only.
+- **Release gradually.** Turn it on for 1% of users, then 10%, then everyone. This is a canary for one feature.
+- **Turn it off quickly.** If the feature causes trouble, set the flag to off. No rollback and no deploy is needed. A flag used this way is called a **kill switch**.
+
+To keep one user on one side, the flag system usually decides from the user’s ID. The same user then gets the same answer on every request.
+
+Flags are powerful, and they have a cost.
+
+**Every flag is a branch in the code.** Two flags give four combinations, and 10 flags give 1,024. Nobody tests them all. Old flags are a known cause of real incidents, where a forgotten flag was turned on years later and ran code that nobody remembered.
+
+**Remove a flag when its job is done.** Once a feature is on for everyone and stable, delete the flag and the old code path. Many teams create the cleanup task on the day they create the flag.
+
+**A flag does not protect against everything.** It guards the code inside the `if`. A change to the database or to a shared library affects every user, whatever the flag says.
+
+Flags do not replace a deployment strategy. They work together. The deployment strategy protects against a version that is broken as a whole, such as one that crashes at startup. The flag controls who sees one new behavior.

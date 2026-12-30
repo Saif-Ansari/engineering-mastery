@@ -1,0 +1,22 @@
+The task app runs in the cloud. Over six months, the team created its parts by clicking in the provider’s web console: a network, a bucket for files, a database, a role that gives the app its permissions, and a load balancer that spreads requests over the copies of the app.
+
+Now the team needs a second copy for testing. Three questions come up, and nobody can answer them.
+
+- Which settings did we choose for the database? Someone has to open every page of the console and copy the values by hand.
+- Who opened port 5432 last month, and why? The console shows the current setting. It does not show the reason.
+- If the region fails, how long would it take to build everything again? Nobody knows, because nobody has done it twice.
+
+The app’s code does not have these problems. It lives in Git. Every change has an author, a reason and a review. Anyone can build the same app from the same commit.
+
+**Infrastructure as code** gives the infrastructure the same treatment. You describe the servers, buckets and databases in text files. A tool reads the files and makes the cloud account match them.
+
+| Clicking in the console | Infrastructure as code |
+| --- | --- |
+| The settings live in the account and in people’s memory | The settings live in files in Git |
+| A change happens immediately, with no review | A change is a pull request that shows exactly what will happen |
+| A second environment means repeating every click | A second environment means running the same files again |
+| Nobody knows what changed last month | `git log` knows |
+
+The most widely used tool is **Terraform**. It works with every large cloud provider and many other services. **OpenTofu** is an open-source tool that started as a copy of Terraform and uses the same files and commands. Each provider also has its own tool, such as AWS CloudFormation. The ideas in this lesson apply to all of them.
+
+The commands in this lesson were run with Terraform 1.17.3. To make the lesson reproducible without a cloud account, the first example manages a Docker container on a laptop. Docker is the tool that packages a program into an image and runs it as a container, an isolated process with its own files. Terraform treats it exactly like a cloud resource. A later section shows the same steps for a cloud bucket.

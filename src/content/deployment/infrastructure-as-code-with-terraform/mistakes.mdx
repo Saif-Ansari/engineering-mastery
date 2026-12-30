@@ -1,0 +1,19 @@
+**“I applied without reading the plan.”** The plan is the only place that shows a deletion before it happens. Read the summary line first, then every resource marked `-` or `-/+`.
+
+**“It is only a rename.”** On many resources a new name forces a replacement. The file cannot tell you that. The plan can.
+
+**“The state file is in Git, so the team can share it.”** The state contains secrets in plain text, and two people can commit conflicting versions. Use remote state with locking.
+
+**“I deleted the state to start clean.”** The real resources still exist and still cost money. Terraform has only forgotten them. To remove resources, run `destroy`. To stop managing one, use `terraform state rm`.
+
+**“I fixed it in the console, it was faster.”** The next apply will undo the fix or report drift at a bad moment. Copy every manual change into the files on the same day.
+
+**“I removed the block because we do not use it anymore.”** Removing a block deletes the real resource. Check that nothing still depends on it, and read the plan.
+
+**“I put the database password in a variable.”** The value ends in the state in plain text and often in the shell history. Keep it in a secret manager.
+
+**“Testing and production share one state.”** Then a plan for testing can change production. Give each environment its own state.
+
+**“The lock file changes, so I ignore it in Git.”** Without `.terraform.lock.hcl`, each machine may choose a different provider version. Commit it. Ignore the `.terraform` folder.
+
+**“One project holds everything.”** Plans become slow, reviews become impossible and one mistake can reach every system. Split the state by environment and by system.

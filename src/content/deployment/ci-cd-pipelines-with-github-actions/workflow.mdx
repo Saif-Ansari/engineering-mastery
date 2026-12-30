@@ -1,0 +1,59 @@
+In GitHub Actions, a pipeline is called a **workflow**. You describe it in a YAML file. YAML is a text format for settings that shows structure through indentation. The file lives in the folder `.github/workflows` of the repository. The pipeline is part of the code. It is reviewed in pull requests and has a history like any other file.
+
+Here is a CI workflow for the task app.
+
+```text
+# .github/workflows/ci.yml
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+```
+
+| Key | Meaning |
+| --- | --- |
+| `name` | The label shown on GitHub |
+| `on` | The events that start the workflow |
+| `permissions` | What the workflow may do in the repository. Here it may only read the code. |
+| `jobs` | One or more jobs. This file has one, named `test`. |
+| `runs-on` | The kind of machine for the job |
+| `steps` | The commands of the job, in order |
+
+A step is one of two kinds.
+
+- `run:` executes a shell command, the same one you would type in a terminal.
+- `uses:` runs an **action**. An action is a packaged step that someone else wrote. `actions/checkout` downloads your repository. `actions/setup-node` installs Node. The part after `@` is the version of the action.
+
+The names are worth learning in order: a **workflow** contains **jobs**, and a job contains **steps**.
+
+```text
+workflow: CI
+└── job: test
+    ├── step: check out the code
+    ├── step: install Node 22
+    ├── step: npm ci
+    ├── step: npm run lint
+    └── step: npm test
+```
+
+Indentation matters in YAML. Use spaces, never tabs, and keep items of the same level in the same column. A workflow file with a syntax error does not run at all, and GitHub shows the error on the Actions page.
+
+Notice `npm ci` and not `npm install`. `npm ci` installs exactly the versions in the lock file and fails if the lock file does not match `package.json`. The pipeline then tests the same versions that will run in production.

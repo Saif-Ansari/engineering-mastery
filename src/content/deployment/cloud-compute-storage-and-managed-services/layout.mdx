@@ -1,0 +1,49 @@
+Put the pieces together. Here is the task app after the move, with the earlier single server beside it.
+
+```text
+Before                              After
+
+Browser                             Browser
+   │                                   │  HTTPS
+   ▼                                   ▼
+One server                          Load balancer (public)
+  Nginx                                │
+  Node app                     ┌───────┴────────┐
+  PostgreSQL                   ▼                ▼
+  uploaded files          App container    App container     ──▶ Bucket
+  secrets file            (zone A)         (zone B)              (attachments)
+                               └───────┬────────┘
+                                       ▼
+                               Managed PostgreSQL
+                               main copy in zone A,
+                               standby in zone B
+```
+
+Follow one request. A user opens the board.
+
+1. The browser looks up `tasks.example.com`. The name points to the load balancer.
+2. The load balancer accepts the HTTPS connection and picks a healthy app container.
+3. The app container reads the tasks from the managed database over the private network.
+4. The response returns the same way.
+5. For an attachment, the app returns a presigned URL and the browser loads the file directly from the bucket.
+
+Now check the three problems from the opening story.
+
+| Problem | What changed |
+| --- | --- |
+| The disk filled up with attachments | Attachments are in a bucket. The app containers store nothing. |
+| An update caused 6 minutes of downtime | Two copies run. One is replaced while the other serves requests. |
+| “What if that machine breaks?” | Each part exists in two zones. The database has a standby and automatic backups. |
+
+Each earlier lesson has its place in this picture.
+
+| Earlier lesson | Where it appears |
+| --- | --- |
+| Docker | The image that the container service runs |
+| Secrets and configuration | The database address and password come from a secret manager at start |
+| CI/CD | The pipeline builds the image and tells the container service to use it |
+| Running a Linux service | The same jobs still exist. The provider now does the restarts, the logs and the proxy. |
+
+The new setup is not free of work. There are more parts, a larger bill and more settings that can be wrong. What you gain is that no single failure stops the service or loses data.
+
+Not every project needs all of this on the first day. A sensible order for a growing product is: first move the database to a managed service, then move the files to a bucket, then run a second copy of the app behind a load balancer. Each step removes one way to lose data or availability.

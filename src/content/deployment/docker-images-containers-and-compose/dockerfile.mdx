@@ -1,0 +1,43 @@
+You describe an image in a text file named `Dockerfile`. It lists the steps you used to do by hand. Put it next to `package.json`.
+
+```text
+FROM node:22-alpine
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY server.js ./
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]
+```
+
+Read it from top to bottom. Each line is one instruction.
+
+| Instruction | Meaning |
+| --- | --- |
+| `FROM node:22-alpine` | Start from an existing image that already has Node 22. Alpine is a very small Linux. |
+| `WORKDIR /app` | Use `/app` inside the image as the working directory |
+| `COPY package.json package-lock.json ./` | Copy these two files from your project into the image |
+| `RUN npm ci --omit=dev` | Run a command while building. Here it installs the packages. |
+| `COPY server.js ./` | Copy the app code |
+| `USER node` | Run the app as the account `node`, not as `root` |
+| `EXPOSE 3000` | Note that the app listens on port 3000. This line is information only. |
+| `CMD ["node", "server.js"]` | The command that starts when a container starts |
+
+Three lines connect to earlier lessons.
+
+- `WORKDIR` answers “where do relative paths start?”.
+- `USER node` answers “which account runs the program?”. Without it the app runs as `root` inside the container.
+- `CMD` is the same start command you wrote in `ExecStart` for systemd, the Linux program that starts services and keeps them running.
+
+`RUN` and `CMD` are easy to mix up. `RUN` happens once, when you build the image. `CMD` happens every time a container starts.
+
+Add a file named `.dockerignore` next to the Dockerfile. Docker skips the paths listed in it.
+
+```text
+node_modules
+.git
+.env
+```
+
+The packages are installed inside the image, so your local `node_modules` is not needed. The `.env` line keeps local secrets out of the image.

@@ -1,0 +1,48 @@
+You need something on the server that starts the app without you. On most Linux servers that job belongs to **systemd**. It is the first program Linux starts. It starts the other services and watches them.
+
+You describe your service in a small text file called a **unit file**.
+
+```text
+# /etc/systemd/system/tasks.service
+[Unit]
+Description=Task service
+After=network.target
+
+[Service]
+User=taskapp
+WorkingDirectory=/srv/tasks
+ExecStart=/usr/bin/node server.js
+Environment=PORT=3000
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Each line answers a question you met in Linux Essentials.
+
+| Line | Question it answers |
+| --- | --- |
+| `User=taskapp` | Which account runs the program? This decides which files it can read. |
+| `WorkingDirectory=/srv/tasks` | Where do relative paths start? |
+| `ExecStart=/usr/bin/node server.js` | Which command starts the program? |
+| `Environment=PORT=3000` | Which settings does the program receive? |
+| `Restart=on-failure` | What happens if the program stops with an error? |
+| `RestartSec=2` | How long does systemd wait before it starts the program again? |
+| `After=network.target` | What should be started first? |
+| `WantedBy=multi-user.target` | When should the service start during boot? This value means a normal boot. |
+
+Give the full path to the program in `ExecStart`. systemd does not read the `PATH` from your shell. Run `command -v node` to find the path.
+
+Without `User=`, the service runs as `root`, the administrator account. A bug in the app could then change any file on the server. Use an account that can do only what the app needs.
+
+Check the file before you use it.
+
+```text
+$ systemd-analyze verify /etc/systemd/system/tasks.service
+```
+
+No output means systemd found no problem.
+
+Do not put passwords or API keys in this file. Other accounts can read it. A later lesson covers secrets and configuration.

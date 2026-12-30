@@ -1,0 +1,55 @@
+On the server there is no `.env` in a project folder. The secret must rest somewhere that only the service can read. The right method depends on how the service runs.
+
+**A service under systemd.** Keep the settings in a file outside the app folder and let only `root` read it.
+
+```text
+$ sudo chmod 600 /etc/tasks/tasks.env
+$ ls -l /etc/tasks/tasks.env
+-rw------- 1 root root 96 Dec 30 11:40 /etc/tasks/tasks.env
+```
+
+In Linux Essentials you read permission strings. `-rw-------` means only the owner may read or write. Point the unit file at it.
+
+```text
+[Service]
+User=taskapp
+EnvironmentFile=/etc/tasks/tasks.env
+ExecStart=/usr/bin/node server.js
+```
+
+systemd reads the file as `root` and then starts the app as `taskapp` with those variables. The unit file itself contains no secret, so it can be in the repository.
+
+**A container.** Do not put the value in the image or in `compose.yaml`. With plain Docker, use `--env-file` with a protected file. Compose also has a `secrets` entry that gives the container a file.
+
+```text
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: tasks
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+
+secrets:
+  db_password:
+    file: ./db_password.txt
+```
+
+Inside the container the secret appears as the file `/run/secrets/db_password`. The program reads the password from that file.
+
+```text
+$ docker inspect tasks-db-1 --format '{{json .Config.Env}}'
+["POSTGRES_USER=tasks","POSTGRES_PASSWORD_FILE=/run/secrets/db_password", ...]
+```
+
+Compare this with the previous section. The container settings now show only a path. The password is not in the environment, so it does not appear in `docker inspect` or in a dump of the environment.
+
+| Method | Secret is visible in | Good for |
+| --- | --- | --- |
+| Value in the unit file or `compose.yaml` | The repository | Nothing |
+| Protected file, loaded as environment | The process environment | One server that you manage |
+| File inside the container | Only that file | Containers, and programs that can read a file |
+| Secret manager | Nowhere on disk | Teams and several servers |
+
+In every case the file with the real value lives only on the server and is never committed.

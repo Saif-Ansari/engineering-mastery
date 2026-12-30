@@ -1,0 +1,45 @@
+Change one line in `server.js` and build again. The build finishes almost at once.
+
+```text
+$ docker build -t tasks:1.4.1 .
+ [2/5] WORKDIR /app                              CACHED
+ [3/5] COPY package.json package-lock.json ./    CACHED
+ [4/5] RUN npm ci --omit=dev                     CACHED
+ [5/5] COPY server.js ./                         DONE
+```
+
+Each instruction in a Dockerfile produces a **layer**. A layer is the set of files that this step changed. Docker saves every layer. On the next build it compares each step with the saved one.
+
+The rule is simple. If a step and its input files are unchanged, Docker reuses the saved layer. From the first step that changed, Docker runs that step and every step after it.
+
+You changed only `server.js`. Steps 2, 3 and 4 were unchanged, so Docker did not install the packages again. Only the last copy ran.
+
+The order of the instructions decides how much is reused. Here is the Dockerfile many people write first.
+
+```text
+FROM node:22-alpine
+WORKDIR /app
+COPY . .
+RUN npm ci --omit=dev
+CMD ["node", "server.js"]
+```
+
+The same one-line change now gives a different result.
+
+```text
+ [2/4] WORKDIR /app             CACHED
+ [3/4] COPY . .                 DONE
+ [4/4] RUN npm ci --omit=dev    DONE
+```
+
+`COPY . .` copies everything, so any changed file changes that step. The install comes after it and must run again. In a real project that means minutes for every build.
+
+Put the steps that change rarely at the top and the steps that change often at the bottom.
+
+1. The base image
+2. The package list, then the install
+3. Your source code
+
+Layers also save space and time when images travel. Two versions of the app share the Node layers and the package layer. A server that already has version 1.4.0 downloads only the small last layer of 1.4.1.
+
+One warning follows from the same design. A layer is never removed by a later step. If you copy a secret into the image and delete it in the next instruction, the secret is still in the earlier layer. Never copy secrets into an image.

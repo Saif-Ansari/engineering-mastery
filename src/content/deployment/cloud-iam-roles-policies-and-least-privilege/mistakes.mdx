@@ -1,0 +1,17 @@
+**“I will use the root user, it is simpler.”** The root user cannot be restricted, and a mistake or a stolen password affects the whole account. Create an administrator role, turn on MFA for root and keep root for the rare tasks that require it.
+
+**“AccessDenied, so I will add a star.”** The message names the exact action and resource that are missing. Add those. A star gives the app permissions that an attacker would be glad to have.
+
+**“The team shares one admin login.”** Then the audit log cannot say who did something, and you cannot remove one person’s access. Give each person an identity.
+
+**“I created an access key for the app.”** A long-lived key works from anywhere until someone deletes it. Give the service a role and let the platform supply temporary credentials.
+
+**“An allow in my policy will fix it.”** An explicit deny wins over every allow. If the message mentions an explicit deny, find that statement and ask why it exists.
+
+**“The policy allows the bucket, so objects are covered.”** The bucket and the objects inside it are different resources. Object actions need the bucket ARN followed by `/*`.
+
+**“We set up permissions last year.”** People left, features were removed and exceptions were added during incidents. Review access on a schedule and remove what is unused.
+
+**“The pipeline needs admin rights to deploy.”** It needs to push one image and update one service. A pipeline with administrator access turns any compromised action into a compromised account.
+
+**“The trust policy trusts GitHub.”** Without a condition on the repository and branch, it trusts every repository on GitHub. Always restrict it to your own.

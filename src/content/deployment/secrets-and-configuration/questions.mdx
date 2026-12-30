@@ -1,0 +1,73 @@
+Try each question before revealing the explanation.
+
+**1. Which of these is a secret: the port, the log level, the database address with its password, the API’s public address?**
+
+<details>
+<summary>Answer</summary>
+
+Only the database address with its password. A secret is a value that gives access. The other three are configuration. They can differ between places, and knowing them gives nobody access.
+
+</details>
+
+**2. Why should the app check its settings at startup and exit when one is missing?**
+
+<details>
+<summary>Answer</summary>
+
+The failure then happens in the first second, with a message that names the missing setting. Without the check the app starts, looks healthy and fails much later in the middle of a request, with an error that is hard to connect to a missing setting.
+
+</details>
+
+**3. A teammate committed .env yesterday and deleted it today. Is the password still exposed?**
+
+<details>
+<summary>Answer</summary>
+
+Yes. The earlier commit still contains the file, and `git log -p -S` finds it in seconds. Every clone has it. Rotate the password, then add `.env` to `.gitignore`.
+
+</details>
+
+**4. A Dockerfile has the lines COPY .env /app/.env and RUN rm /app/.env. Why is the secret still in the image?**
+
+<details>
+<summary>Answer</summary>
+
+Each instruction creates a layer, and a later layer cannot remove data from an earlier one. The file exists in the layer of the `COPY` step and can be read from the saved image.
+
+</details>
+
+**5. Your React app needs to call a payment service that requires a secret key. Where does the key go?**
+
+<details>
+<summary>Answer</summary>
+
+On your backend. The browser calls your server, and your server adds the key and calls the payment service. Any value in the frontend build can be read by every visitor.
+
+</details>
+
+**6. With Compose secrets, docker inspect shows POSTGRES_PASSWORD_FILE=/run/secrets/db_password. Why is that better than POSTGRES_PASSWORD with the value?**
+
+<details>
+<summary>Answer</summary>
+
+The environment now holds a path, not the password. The password is only in a file inside the container. It does not appear in the container settings, in a dump of the environment or in a log that prints environment variables.
+
+</details>
+
+**7. A key was pushed to a public repository 10 minutes ago. Put these in order: remove it from the code, revoke the old key, create and deploy a new key.**
+
+<details>
+<summary>Answer</summary>
+
+Create and deploy a new key, revoke the old key, then remove it from the code. Until the old key is revoked, every copy of it works. Cleaning the code first changes nothing for someone who already has the key.
+
+</details>
+
+**8. What does a secret manager give you that a protected file on the server does not?**
+
+<details>
+<summary>Answer</summary>
+
+One central place for many services, access rules for each service and person, a record of who read a secret and a controlled way to replace a value everywhere.
+
+</details>

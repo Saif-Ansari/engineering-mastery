@@ -1,0 +1,23 @@
+**“I fixed the file inside the running container.”** The next replacement starts from the image and the manifest, and the fix is gone. Change the image or the manifest.
+
+**“I created a pod directly.”** No control loop watches it. When it is deleted or its node fails, nothing brings it back. Use a Deployment.
+
+**“I use the pod’s IP address in the configuration.”** It changes with every replacement. Use the Service name.
+
+**“The tag is latest.”** You cannot tell which version runs, different nodes may hold different images and a rollback has nothing to return to. Use a unique tag for every build, such as the commit ID from the CI/CD lesson.
+
+**“We do not need a readiness probe.”** Then every pod counts as ready the moment its process starts. During a deploy, users are sent to pods that cannot serve yet.
+
+**“The liveness probe checks the database.”** A short database problem then restarts every pod at the same time. Liveness checks the process. Readiness may check what the pod depends on.
+
+**“I did not set resource requests.”** The scheduler places pods without knowing their size, and one busy pod slows down the others on its node. Set requests from measured use.
+
+**“The Secret is encoded, so it is safe in Git.”** Base64 is not encryption. Anyone can decode it with one command.
+
+**“I changed the ConfigMap and nothing happened.”** Environment variables are read at startup. Restart the Deployment.
+
+**“It is in CrashLoopBackOff, so I restart it.”** The cluster is already restarting it. Read the logs.
+
+**“We have one replica, it is a small service.”** Every deploy and every node failure then means a short outage. Run at least two, on different nodes.
+
+**“We should move everything to Kubernetes.”** It solves real problems and adds real work. For a small system, a managed container service is often the better choice.

@@ -1,0 +1,60 @@
+Run the file from the previous section.
+
+```text
+$ docker compose up -d
+ Container tasks-db-1 Started
+ Container tasks-app-1 Started
+$ docker compose ps -a
+NAME          SERVICE   STATUS                     PORTS
+tasks-app-1   app       Exited (1) 6 seconds ago
+tasks-db-1    db        Up 6 seconds               5432/tcp
+```
+
+The database is up. The app has exited. Read its logs.
+
+```text
+$ docker compose logs app
+app-1  | Error: connect ECONNREFUSED 172.18.0.2:5432
+app-1  |   code: 'ECONNREFUSED',
+app-1  |   address: '172.18.0.2',
+app-1  |   port: 5432
+```
+
+The name `db` was found, because the error shows an address. The connection was refused. The database container had started, but PostgreSQL inside it was not yet accepting connections. A database needs a few seconds to prepare. The app connected at once and failed.
+
+`depends_on` in its short form only waits until the container has **started**. It does not wait until the program inside is **ready**.
+
+You tell Compose how to test readiness with a **health check**. It is a command that Docker runs inside the container again and again.
+
+```text
+  app:
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tasks"]
+      interval: 2s
+      retries: 10
+```
+
+`pg_isready` is a small program that comes with PostgreSQL. It reports whether the database accepts connections.
+
+```text
+$ docker compose up -d
+ Container tasks-db-1 Started
+ Container tasks-db-1 Waiting
+ Container tasks-db-1 Healthy
+ Container tasks-app-1 Started
+$ docker compose ps
+NAME          SERVICE   STATUS                   PORTS
+tasks-app-1   app       Up 1 second              0.0.0.0:3000->3000/tcp
+tasks-db-1    db        Up 3 seconds (healthy)   5432/tcp
+$ curl localhost:3000/tasks
+[{"id":42,"title":"Review checkout"}]
+```
+
+Compose now waits for `Healthy` before it starts the app.
+
+A health check fixes the start. It does not help when the database restarts later while the app is running. A reliable app also tries the connection again after a failure. Keep both.

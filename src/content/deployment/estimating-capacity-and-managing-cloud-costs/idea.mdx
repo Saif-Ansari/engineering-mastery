@@ -1,0 +1,22 @@
+The task app is about to be announced to a large customer. Two different things can go wrong, and they pull in opposite directions.
+
+**Too small.** On Monday at 9:00 AM, 20,000 people open the app within the same hour. The servers cannot keep up. Pages take 10 seconds, then fail. The launch that should win customers loses them.
+
+**Too large.** To be safe, the team rents 20 large servers. The launch goes well. On Friday someone opens the bill and sees that the month will cost five times the plan. Most of the servers were nearly idle.
+
+**Capacity** is the amount of work a system can handle, for example the number of requests it can answer per second. **Capacity planning** means working out how much you need before you need it.
+
+In your own data center, capacity was a purchase. You bought servers for the next three years and lived with the guess. In the **cloud**, where you rent computers and services from a provider and pay for what you use, capacity is a setting. You can add a server in a minute and remove it an hour later. This makes mistakes cheaper to correct. It also makes them easier to make, because every click that creates a resource starts a charge.
+
+So two skills belong together.
+
+| Skill | Question | If you skip it |
+| --- | --- | --- |
+| Estimating capacity | How much do we need for the expected load? | Slow pages and outages on busy days |
+| Managing cost | What do we pay, for what, and is it worth it? | A bill that grows and that nobody can explain |
+
+Neither skill needs exact numbers. You need estimates that are roughly right, a measurement to check them and a habit of looking again when things change.
+
+Think of a restaurant owner. They do not know exactly how many guests will come on Saturday. They know last Saturday’s number, how many meals one cook can prepare in an hour and what a cook costs. From these three numbers they decide how many cooks to schedule. This lesson does the same for a web service.
+
+The load measurements in this lesson were made on a laptop with a small test server. The prices are example numbers, chosen to be realistic in size. Real prices differ by provider and region and change over time, so always check the provider’s price page.

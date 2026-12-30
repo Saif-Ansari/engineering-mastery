@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+The task app’s first upload fails. The log says the role `tasks-app` is not authorized to perform `s3:PutObject` on `tasks-attachments/attachments/42/design.pdf`, because no identity-based policy allows the action. The release is planned for this afternoon. Try each next step below. This is a simulation.
+
+<ScenarioLab title="Fix the access error" prompt="The role has no permission for this upload. What do you change?" options={[
+  {
+    "label": "Allow PutObject and GetObject under attachments/",
+    "result": "The upload works. Deleting objects and reaching other buckets are still denied.",
+    "explanation": "The error named the action and the resource, and the policy allows exactly those. If the app is ever taken over, the attacker can read and write attachments and nothing else."
+  },
+  {
+    "label": "Attach AdministratorAccess to the role",
+    "result": "The upload works. The app can now also delete every database in the account.",
+    "explanation": "The error is gone and the release is on time. A single bug in the app now puts the whole account at risk, and a wide permission that works is rarely narrowed later."
+  },
+  {
+    "label": "Put your own access key in the app’s settings",
+    "result": "The upload works with your personal permissions.",
+    "explanation": "The app now acts as you. The audit log shows your name for everything it does, the key never expires and it stops working on the day your account is removed. Use the role and give the role the permission."
+  }
+]} />

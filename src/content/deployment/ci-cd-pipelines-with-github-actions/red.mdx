@@ -1,0 +1,33 @@
+A red check means a step exited with an error. The pipeline did its job and stopped a problem early. Treat it as information.
+
+Open the run, open the red step and read its output from the first error. Here is the output of a failing test step.
+
+```text
+✖ a task due on 8 January is overdue on 9 January (0.958109ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+
+✖ failing tests:
+
+test at tasks.test.js:5:1
+✖ a task due on 8 January is overdue on 9 January (0.958109ms)
+  AssertionError [ERR_ASSERTION]: false == true
+    actual: false,
+    expected: true,
+```
+
+The log names the test, the file and the line, and it shows the expected and the actual value.
+
+Then follow four steps.
+
+1. **Reproduce it on your laptop.** Run the same command as the red step: `npm ci`, then `npm test`. Use the same Node version as the workflow.
+2. **If it fails locally too, fix the code.** That is the usual case.
+3. **If it passes locally, find the difference.** The runner started from an empty machine. Common causes are a file that was not committed, a setting that exists only on your laptop, a different time zone and a file name with different capital letters.
+4. **Push the fix to the same branch.** The pull request runs the workflow again.
+
+There is one thing not to do: press “Re-run” and hope. If the second run is green without any change, you have a **flaky test**. A flaky test passes or fails for the same code. It often depends on timing, on the order of tests or on a network call.
+
+A flaky test is worse than it looks. People learn that red does not always mean a problem. They begin to re-run everything, and on the day a real failure appears, they re-run that too.
+
+When you find a flaky test, fix it or remove it from the required checks while you fix it, and write down that you did. A pipeline is only useful while the team believes its results.

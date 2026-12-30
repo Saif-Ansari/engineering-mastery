@@ -1,0 +1,67 @@
+When a pod does not run, three commands find the cause in almost every case.
+
+```text
+kubectl get pods                 What is the status?
+kubectl describe pod NAME        What happened? Read the Events at the end.
+kubectl logs NAME                What did the app print?
+```
+
+The status tells you which of the three to trust.
+
+| Status | Meaning | Look at |
+| --- | --- | --- |
+| `Pending` | No node has been chosen, or the pod is waiting for one | Events in `describe` |
+| `ImagePullBackOff` | The image cannot be downloaded | Events in `describe` |
+| `CrashLoopBackOff` | The container starts, exits and is restarted again and again | `logs` |
+| `Running` with `0/1` ready | The container runs and the readiness probe fails | Events, then `logs` |
+| `Evicted` | The node removed the pod, usually for lack of disk or memory | Events |
+
+**ImagePullBackOff.** The events of the broken pod from the previous section name the cause exactly.
+
+```text
+Events:
+  Type     Reason     From      Message
+  Normal   Pulling    kubelet   Pulling image "nginx:9.99-alpine"
+  Warning  Failed     kubelet   Failed to pull image "nginx:9.99-alpine": ...
+                                docker.io/library/nginx:9.99-alpine: not found
+  Warning  Failed     kubelet   Error: ErrImagePull
+  Normal   BackOff    kubelet   Back-off pulling image "nginx:9.99-alpine"
+  Warning  Failed     kubelet   Error: ImagePullBackOff
+```
+
+The usual causes are a wrong tag, as here, or a private registry that the cluster may not read. A registry is the service that stores images.
+
+**CrashLoopBackOff.** A test pod was made to print an error and exit with code 1.
+
+```text
+$ kubectl get pods crash
+NAME    READY   STATUS             RESTARTS      AGE
+crash   0/1     CrashLoopBackOff   4 (19s ago)   100s
+
+$ kubectl logs crash
+Error: DATABASE_URL is not set
+```
+
+The status says only that the container keeps exiting. The log says why. The cluster waits longer after each failed start, which is the “back off” in the name. After 100 seconds this container had been restarted four times.
+
+If the current container has no output yet, add `--previous` to read the log of the last one that crashed. The exit code is in `describe`.
+
+```text
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+```
+
+Restarting does not help here. The cluster has already restarted the container four times. The cause is in the configuration or the code.
+
+**Pending.** The previous section showed the event `Insufficient cpu`. The fix is a smaller request or a larger node.
+
+**Evicted.** This one happened by accident while this lesson was prepared. The test machine’s disk was 94% full. The node noticed and removed pods to protect itself.
+
+```text
+Warning  Evicted  kubelet  The node was low on resource: ephemeral-storage.
+```
+
+The Deployment created replacement pods, and the node evicted those too. More than 10 evicted pods appeared within seconds. The app was not at fault at all. When many pods fail at the same time, look at the node before you look at the app.
+
+One principle covers all of these cases. Kubernetes records what it did and why in the events. Read them before you change anything.

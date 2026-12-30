@@ -1,0 +1,33 @@
+A user attaches a 40 MB design file to a task. How does the file reach the bucket?
+
+The simple way sends it through your app.
+
+```text
+Browser ──40 MB──▶ App ──40 MB──▶ Bucket
+```
+
+The app receives the file and passes it on. Every large upload occupies the app, and the file travels twice.
+
+The better way lets the browser send the file directly to the bucket. A bucket is private, so the browser needs permission. The app creates a **presigned URL**. That is a web address for one object that includes a signature and an expiry time. Whoever has the address can do one thing, such as upload that one object, until the time runs out.
+
+```text
+1. Browser ──"I want to upload design.pdf"──▶ App
+2. App checks: may this user add files to task 42?
+3. App ──presigned URL, valid 5 minutes──▶ Browser
+4. Browser ──40 MB──▶ Bucket
+5. Browser ──"upload finished"──▶ App, which saves the key with the task
+```
+
+The app decides who may upload and stays out of the transfer. Downloads work the same way. The app checks access and returns a presigned URL for reading that is valid for a short time.
+
+In the database, the task stores only the key, such as `attachments/42/design.pdf`. The file itself stays in the bucket.
+
+Three properties of buckets are worth knowing.
+
+**Private is the default and should stay that way.** A new bucket on AWS blocks public access. Many well-known data leaks happened because someone switched that off to make something work quickly. A bucket for user files stays private, and access goes through presigned URLs. A bucket for a public website is a separate bucket.
+
+**Versions and lifecycle rules.** A bucket can keep earlier versions of an object, which protects against accidental deletion. A lifecycle rule can move old objects to cheaper storage or delete them after a number of days. Without such rules a bucket only grows.
+
+**Transfer out costs money.** Storing data is cheap. Sending data from the cloud to the internet is billed per gigabyte. A popular 40 MB file that is downloaded thousands of times can cost more than a year of storing it. The lesson on costs returns to this.
+
+Check uploads like any other input. Limit the size and the type in the presigned URL, and never trust the file name the browser sends.

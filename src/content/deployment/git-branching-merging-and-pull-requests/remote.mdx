@@ -1,0 +1,34 @@
+So far everything happened in one folder on your laptop. Your teammate has a separate copy with a separate history. You need a shared place.
+
+A **remote** is another copy of the repository that your Git knows by name. A team usually keeps one on a hosting service such as GitHub. When you clone a repository, Git names that remote `origin`.
+
+```text
+$ git remote -v
+origin  git@github.com:example/tasks.git (fetch)
+origin  git@github.com:example/tasks.git (push)
+```
+
+That address uses SSH, the encrypted connection you used to log in to the server. GitHub recognises you by the same kind of key pair you met in the previous lesson.
+
+Your commits stay on your laptop until you **push** them. Create a branch, make three commits and push the branch.
+
+```text
+$ git push -u origin overdue-flag
+To github.com:example/tasks.git
+ * [new branch]      overdue-flag -> overdue-flag
+branch 'overdue-flag' set up to track 'origin/overdue-flag'.
+```
+
+`-u` links your local branch to the branch on the remote. After that, plain `git push` and `git pull` know where to go. GitHub also prints a link for opening a pull request.
+
+Three commands move commits between your copy and the remote.
+
+| Command | What it does |
+| --- | --- |
+| `git push` | Sends your new commits to the remote |
+| `git fetch` | Downloads new commits from the remote. Your own branches and files do not change. |
+| `git pull` | Runs `git fetch`, then merges the downloaded commits into your current branch |
+
+After a fetch, Git keeps the remote’s position under names such as `origin/main`. This name means “where `main` was on the remote the last time I asked”. It moves only when you fetch, pull or push.
+
+So there are three positions to keep apart: `main` on your laptop, `origin/main` as your laptop last saw it and `main` on GitHub right now.

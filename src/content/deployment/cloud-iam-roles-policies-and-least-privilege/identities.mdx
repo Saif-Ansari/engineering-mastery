@@ -1,0 +1,24 @@
+An **identity** is something that can make requests. AWS has four kinds, and each has a different job.
+
+**The root user.** When you create an account, you get one identity that can do everything, including closing the account. It cannot be restricted. Use it to create the first administrator, protect it with a second login step and then do not use it for daily work.
+
+**Users.** A user is an identity for one person. It has a name and long-lived credentials, such as a password. Today most teams do not create users in each cloud account. People log in through the company’s central login, and the cloud gives them a role for the session.
+
+**Groups.** A group is a list of users. You give permissions to the group, and every member gets them. When someone changes teams, you change the list and not a set of individual permissions.
+
+**Roles.** A role is an identity with permissions and without a password. Someone or something **assumes** the role and receives credentials that expire after a short time, often one hour. Roles are how services, pipelines and people get access today. A later section explains them in detail.
+
+| Identity | For | Credentials | Use |
+| --- | --- | --- | --- |
+| Root user | The account owner | Password | Almost never |
+| User | One person | Long-lived | Rarely in new setups |
+| Group | A set of users | None of its own | To assign permissions by job |
+| Role | Services, pipelines, people for a session | Temporary | Most access |
+
+Two rules apply to every identity.
+
+**One identity for one person or one service.** Never share a login between two people. When five people use the account `admin`, the log says “admin deleted the bucket” and nobody knows who it was. You also cannot remove one person’s access without changing the password for all five.
+
+**A second step for people.** A password can be guessed or stolen. **Multi-factor authentication**, MFA, asks for a second proof, such as a code from an app on the phone or a security key. Turn it on for every person, and first for the root user. A stolen password alone is then not enough.
+
+Credentials that live long are the main danger in this lesson. An access key that was created three years ago, copied into a script and forgotten is still valid. The rest of this lesson replaces long-lived keys with roles.

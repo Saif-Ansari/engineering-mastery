@@ -1,0 +1,29 @@
+In the Docker lesson, the database address sat in `compose.yaml`. Docker is the tool that packages an app into an **image** and runs it as a **container**, an isolated process with its own files. The file `compose.yaml` lists the containers that run together.
+
+```text
+DATABASE_URL: postgres://tasks:secret@db:5432/tasks
+```
+
+On a laptop with a test database, that is harmless. Then the project grows. Someone copies the line and puts in the real password of the production database. The file is committed and pushed. The repository has twelve members and two outside contractors. A year later it is made public.
+
+Everyone who can read the repository can now read every task of every customer.
+
+Two different things are mixed in that one line.
+
+- **Configuration** is every value that differs between places where the app runs: the port, the address of the database, the log level.
+- A **secret** is a configuration value that gives access to something: a password, an API key, a token, a private key.
+
+Both should stay out of the code. Secrets need extra care, because a copy in the wrong place cannot be taken back.
+
+Think of a hotel. The room plan is the same in every hotel of the chain. That is the code. The room number on your booking differs for each guest. That is configuration. The key card opens a door. That is a secret. You would print the room plan in a brochure. You would never print the key card.
+
+This lesson answers four questions.
+
+| Question | Section |
+| --- | --- |
+| How does a setting reach the app? | Environment variables and a startup check |
+| Where does a secret rest on a laptop and on a server? | Files that Git ignores, protected files, secret managers |
+| Where do secrets leak without anyone noticing? | Git history, images, logs, the browser |
+| What do I do after a leak? | Replace the secret first |
+
+Every output comes from a real run. All passwords and keys in the examples are invented.

@@ -1,0 +1,53 @@
+Now put the capacity numbers and the price units together. The goal is a monthly figure that is roughly right, before anything is built.
+
+The prices below are examples for this lesson. They are realistic in size and are not any provider’s current prices.
+
+| Item | Example price |
+| --- | --- |
+| App server, 2 CPU cores, 4 GB of memory | 0.04 dollars per hour |
+| Managed database, small | 0.10 dollars per hour |
+| Load balancer | 20 dollars per month |
+| Object storage | 0.023 dollars per GB per month |
+| Data transfer out | 0.09 dollars per GB |
+| Logs and monitoring | 0.50 dollars per GB stored |
+
+The quantities come from the earlier sections.
+
+```text
+Compute      3 servers x 0.04 x 730 hours            =  88 dollars
+Database     1 x 0.10 x 730 hours                    =  73
+Balancer     1                                       =  20
+Storage      600 GB x 0.023   (first month)          =  14
+Transfer     600 GB x 0.09                           =  54
+Logs         30 GB x 0.50                            =  15
+                                                       ────
+Total, first month                                     264 dollars
+```
+
+Three things to learn from this small table.
+
+**The servers are one third of the bill.** People think of “servers” when they think of cloud cost. Here the database and the data transfer together cost more than the three app servers.
+
+**One line grows by itself.** Storage adds 600 GB every month.
+
+```text
+Month 1     600 GB x 0.023  =  14 dollars
+Month 12  7,200 GB x 0.023  = 166 dollars
+Month 24 14,400 GB x 0.023  = 331 dollars
+```
+
+In month 24, storage costs more than the whole system did in month 1, with the same number of users. An estimate for one month hides this. Always estimate month 1 and month 12.
+
+**Add a margin.** Real bills contain items that an estimate forgets: backups, a test environment, a second small database. Add 20% to 30% to the total and say that you did.
+
+A total alone is hard to judge. Is 264 dollars much? Divide it by something the business understands. The result is called a **unit cost**.
+
+```text
+Cost per active user per month    264 / 20,000 = 0.013 dollars
+```
+
+About one cent per active user. If each customer pays 5 dollars a month, infrastructure is a small part of the price, and the team should spend its time on the product. If the product is free and earns one cent per user from advertising, the same bill is a serious problem.
+
+The unit cost is also the right number to watch over time. A total bill that doubles while the number of users doubles is healthy. A bill that doubles while the users stay the same means something is wrong: a forgotten resource, a growing data store or a change that made each request more expensive.
+
+Providers offer price calculators that produce such a table with real prices. Use one before a new project. The method stays the same: quantities from your capacity estimate, multiplied by unit prices, for month 1 and month 12.

@@ -1,0 +1,50 @@
+A permission is written in a **policy**. A policy is a JSON document with one or more statements. JSON is a text format for structured data, written with braces, names and values. You attach it to an identity. Here is the policy that fixes the opening error.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:GetObject"],
+      "Resource": "arn:aws:s3:::tasks-attachments/attachments/*"
+    }
+  ]
+}
+```
+
+Read the statement as a sentence: allow putting and getting objects under `attachments/` in the bucket `tasks-attachments`.
+
+| Element | Meaning |
+| --- | --- |
+| `Version` | The version of the policy language. This date is the current one. It is not the date you wrote the policy. |
+| `Statement` | A list of rules |
+| `Effect` | `Allow` or `Deny` |
+| `Action` | Which operations |
+| `Resource` | On which things. The `*` at the end matches any object name under that prefix. |
+
+Notice what the policy does not allow. The app cannot delete objects, cannot list the bucket and cannot touch any other bucket. If a bug or an attacker takes over the app, the damage stops at reading and writing attachments.
+
+A statement can also have a **condition**, which adds a requirement to the request.
+
+```json
+{
+  "Effect": "Deny",
+  "Action": "s3:*",
+  "Resource": "arn:aws:s3:::tasks-attachments/*",
+  "Condition": {
+    "Bool": { "aws:SecureTransport": "false" }
+  }
+}
+```
+
+This statement denies every S3 action on the bucket when the request does not use HTTPS.
+
+Policies can be attached in two places.
+
+- An **identity-based policy** is attached to a user, a group or a role. It says what that identity may do. The example above is one.
+- A **resource-based policy** is attached to a resource, such as a bucket. It says who may use that resource. It contains one more element, `Principal`, that names the caller.
+
+Most daily work uses identity-based policies. A resource-based policy is needed when another account must use your resource.
+
+The provider offers ready-made policies such as `ReadOnlyAccess` and `AdministratorAccess`. They are convenient for people. For an application, write a small policy of your own. A ready-made policy almost always allows far more than one app needs.

@@ -1,0 +1,37 @@
+A cloud bill has hundreds of lines. Almost all of them belong to one of four groups.
+
+| Group | You pay for | Unit |
+| --- | --- | --- |
+| Compute | Servers, containers and functions that run your code | Per hour or per second of running time, by size |
+| Storage | Disks, object storage, backups | Per gigabyte per month |
+| Data transfer | Data that leaves the provider’s network or crosses regions | Per gigabyte |
+| Managed services | Databases, load balancers, queues, monitoring | Per hour, plus per request or per gigabyte |
+
+Three facts about this pricing explain most surprises.
+
+**You pay for what you reserve, not for what you use.** A server costs the same whether its CPU is at 2% or at 90%. An idle server is not free. The same is true for a database, a load balancer and a disk that is attached to nothing.
+
+**A stopped server still costs something.** Stopping a server ends the charge for compute. Its disk still exists and is still charged. So are its backups and its fixed public IP address. To end all charges, delete the resource.
+
+**Small prices multiply.** A price of 0.04 dollars per hour looks like nothing. A month has about 730 hours.
+
+```text
+0.04 dollars x 730 hours = about 29 dollars per month, for one small server
+```
+
+Ten of them, running all year, cost about 3,500 dollars. Learn to multiply an hourly price by 730 in your head.
+
+Some costs are easy to overlook. Check these first when a bill is higher than expected.
+
+| Often overlooked | Why it adds up |
+| --- | --- |
+| Test environments that run at night and on weekends | They are used 40 of 168 hours a week and paid for all 168 |
+| Resources that nobody deleted | Old disks, old backups, a test database from last year |
+| Logs | Every request writes lines. Storing and searching them is paid per gigabyte |
+| Data transfer between zones and regions | Two services that talk a lot across zones pay for every gigabyte |
+| A NAT gateway | The service that lets private servers reach the internet charges per hour and per gigabyte |
+| Managed databases with large backups kept for a long time | Storage for backups grows with the data |
+
+The managed services deserve a comment. A managed database costs clearly more than a server of the same size on which you install the database yourself. The cloud lesson explained what you receive for the difference: backups, updates, failover and no engineer who has to do these at night. For most teams that is a good trade. It is still a choice, and it is worth knowing its price.
+
+To see where the money goes, every provider has a cost report that groups the bill by service and by day. Open it once before you need it. The first useful question is simple: which three lines are the largest? In most accounts, three lines make up most of the bill, and effort spent on line 40 saves almost nothing.

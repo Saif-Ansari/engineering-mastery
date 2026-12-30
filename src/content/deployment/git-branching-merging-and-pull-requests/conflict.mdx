@@ -1,0 +1,49 @@
+On the branch `short-labels` you change the line that builds a task label. On `main`, a teammate changes the same line in a different way. Git cannot know which version is right.
+
+```text
+$ git merge short-labels
+Auto-merging tasks.js
+CONFLICT (content): Merge conflict in tasks.js
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+This is a **merge conflict**. Nothing is broken and nothing is lost. Git stopped in the middle of the merge and is waiting for your decision. It marked the place in the file.
+
+```text
+function label(task) {
+<<<<<<< HEAD
+  return "Task " + task.id + " - " + task.title;
+=======
+  return task.id + ": " + task.title;
+>>>>>>> short-labels
+}
+```
+
+The lines between `<<<<<<< HEAD` and `=======` come from the branch you are on. The lines between `=======` and `>>>>>>> short-labels` come from the branch you are merging in.
+
+Resolve it in four steps.
+
+1. Read both versions and decide what the code should be. That can be one side, the other side or a mix. Ask your teammate if you do not know why they made their change.
+2. Edit the file to that result and delete the three marker lines.
+3. Run the app or its tests.
+4. Tell Git the file is ready, then finish the merge.
+
+Here the team wants the word “Task” and the colon.
+
+```js
+function label(task) {
+  return "Task " + task.id + ": " + task.title;
+}
+```
+
+```text
+$ git add tasks.js
+$ git commit
+[main 91a8ec7] Merge branch 'short-labels'
+```
+
+`git status` shows which files still have conflicts. It lists them under “Unmerged paths”.
+
+If you want to stop and think, run `git merge --abort`. Git puts every file back to the state before the merge.
+
+Conflicts are smaller and easier when branches are short. A branch that lives for three weeks meets three weeks of other people’s changes.

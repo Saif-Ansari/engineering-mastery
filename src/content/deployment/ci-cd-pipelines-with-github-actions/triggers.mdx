@@ -1,0 +1,37 @@
+The `on:` key decides which events start a workflow.
+
+```text
+on:
+  pull_request:
+  push:
+    branches: [main]
+```
+
+| Trigger | When it runs | What it is for |
+| --- | --- | --- |
+| `pull_request` | When a pull request is opened and each time a commit is pushed to it | Check a change before it reaches `main` |
+| `push` to `main` | After a merge | Check `main` itself, then build and deploy |
+| `workflow_dispatch` | When a person presses a button on GitHub | Manual tasks such as a deploy on request |
+| `schedule` | At fixed times | Nightly checks |
+
+Why test again after the merge when the pull request was green? Two pull requests can each pass alone and break together. The first renames a function. The second, written earlier, still calls the old name. Each was tested against an older `main`. The run on `main` is the first run that sees both.
+
+The pull request trigger becomes powerful together with the branch protection from the Git lesson. In the repository settings, you mark the `test` job as a **required check** for `main`.
+
+```text
+pull request opened
+      │
+      ▼
+ CI runs ── red ──▶ Merge button stays disabled
+      │
+    green
+      │
+      ▼
+ review approved ──▶ Merge allowed
+```
+
+Nobody has to remember to run the tests, and nobody can skip them on a busy day. The rule from the opening story is now enforced by the tool.
+
+The result is visible on the pull request page as a list of checks, each with a green or red mark and a link to its log.
+
+A pull request from a fork, which is someone else’s copy of the repository, also starts the workflow. For safety, such a run gets no access to your secrets and only read access to the repository. Otherwise a stranger could open a pull request that prints your deploy key.

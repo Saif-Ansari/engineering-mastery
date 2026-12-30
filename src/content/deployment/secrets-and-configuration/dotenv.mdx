@@ -1,0 +1,52 @@
+Typing five settings before every start is tiring. On a laptop, people keep them in a file named `.env` in the project folder.
+
+```text
+DATABASE_URL=postgres://tasks:s3cr3t-pw@localhost:5432/tasks
+PAYMENT_API_KEY=pk_test_51Hx9example
+LOG_LEVEL=debug
+```
+
+Each line is a name, an equals sign and a value. Node can load the file itself.
+
+```text
+$ node --env-file=.env server.js
+Listening on port 3000, log level debug
+```
+
+Docker has `docker run --env-file .env`, and Compose reads an `env_file:` entry. The app code does not change. It still reads environment variables.
+
+This file contains secrets, so Git must never see it. Add it to `.gitignore` before the first commit.
+
+```text
+# .gitignore
+.env
+```
+
+```text
+$ git check-ignore -v .env
+.gitignore:1:.env	.env
+```
+
+`git check-ignore -v` shows which rule makes Git ignore a file. No output means the file is not ignored.
+
+A new teammate needs to know which settings exist. Commit a second file with the names and harmless example values.
+
+```text
+# .env.example
+DATABASE_URL=postgres://tasks:CHANGE_ME@localhost:5432/tasks
+PAYMENT_API_KEY=
+LOG_LEVEL=debug
+```
+
+| File | In Git? | Contains |
+| --- | --- | --- |
+| `.env` | No | Your real local values |
+| `.env.example` | Yes | Every name, with empty or fake values |
+| `.gitignore` | Yes | The line `.env` |
+
+Two rules keep this safe.
+
+- Use test keys and a local database in `.env`. The live keys should not be on a laptop at all.
+- Send a teammate the missing values through a password manager, not through chat or email. Messages are stored and searchable for years.
+
+The `.env` file is a convenience for development. The server uses other methods, which come later in this lesson.

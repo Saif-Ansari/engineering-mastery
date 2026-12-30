@@ -1,0 +1,73 @@
+Try each question before revealing the explanation.
+
+**1. An app has 50,000 active users a day and each makes 40 requests. Estimate the average and the peak requests per second, with a peak factor of 4.**
+
+<details>
+<summary>Answer</summary>
+
+50,000 times 40 is 2,000,000 requests a day. Divided by 86,400 seconds, that is about 23 per second on average. With a peak factor of 4, plan for about 90 to 100 per second.
+
+</details>
+
+**2. In the load test, latency stayed at 21 ms up to 45 requests per second and reached several seconds at 60. Why is there no gradual slowdown?**
+
+<details>
+<summary>Answer</summary>
+
+Below the limit the server has spare time, so each request is handled at once. Above the limit, more requests arrive than can be finished. They wait in a line, and the line grows every second. The point where this starts is saturation.
+
+</details>
+
+**3. One copy has a limit of 50 requests per second, and the peak is 120. How many copies do you run, and why not three?**
+
+<details>
+<summary>Answer</summary>
+
+At 60% of the limit, one copy is planned for 30 requests per second, so the peak needs 4. One more for a failure gives 5. Three copies would run at 80% of their limit with no room for a burst, and losing one would overload the other two.
+
+</details>
+
+**4. The team doubles the app servers and the site gets slower. What probably happened?**
+
+<details>
+<summary>Answer</summary>
+
+The bottleneck is not the app servers. It is most likely the database. More app copies send it more queries and open more connections, which makes it slower. Find the part that is at its limit and fix that.
+
+</details>
+
+**5. Why does an autoscaling rule need a minimum and a maximum?**
+
+<details>
+<summary>Answer</summary>
+
+The minimum, at least 2, keeps the service running when one copy fails. The maximum limits the bill and protects the database when a bug or an attack creates load without end.
+
+</details>
+
+**6. You stop a server that you no longer need. Which charges end and which continue?**
+
+<details>
+<summary>Answer</summary>
+
+The charge for compute ends. The disk, its backups and a fixed public IP address are still charged. Only deleting the resources ends all charges.
+
+</details>
+
+**7. Why can the bill in month 12 be much higher than in month 1 with the same number of users?**
+
+<details>
+<summary>Answer</summary>
+
+Storage is paid per gigabyte per month, and stored data only grows if nothing is deleted or archived. In the example, storage rose from 14 to 166 dollars. Estimate month 12, and decide how long data lives.
+
+</details>
+
+**8. The total bill doubled in a year. What second number tells you whether that is a problem?**
+
+<details>
+<summary>Answer</summary>
+
+The unit cost, such as cost per active user. If users also doubled, the cost per user is unchanged and the growth is healthy. If users stayed the same, each user became twice as expensive, and something inside the system changed.
+
+</details>

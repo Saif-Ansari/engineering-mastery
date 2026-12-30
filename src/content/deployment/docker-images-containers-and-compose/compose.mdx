@@ -1,0 +1,55 @@
+The task app now stores its tasks in PostgreSQL. To run it you need two containers, a network between them, a volume, a published port and several settings. That is a long list of `docker run` options to remember.
+
+**Docker Compose** lets you write all of it in one file. The file is named `compose.yaml` and sits in the project folder.
+
+```text
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgres://tasks:secret@db:5432/tasks
+    depends_on:
+      - db
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: tasks
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: tasks
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
+```
+
+Each entry under `services` becomes one container.
+
+| Key | Meaning |
+| --- | --- |
+| `build: .` | Build the image from the Dockerfile in this folder |
+| `image: postgres:17` | Use an existing image |
+| `ports` | The same as `-p` |
+| `environment` | The same as `-e` |
+| `volumes` | The same as `-v` |
+| `depends_on` | Start `db` before `app` |
+
+Look at the database address: `db:5432`. Compose creates a private network for the project. On that network, each service can reach the others by service name. The app connects to the host name `db`, and Docker finds the right container.
+
+The database has no `ports` entry. Only the app needs to reach it, and the app is on the same network. Nothing outside can connect to the database.
+
+Four commands cover daily use.
+
+| Command | Meaning |
+| --- | --- |
+| `docker compose up -d` | Create and start everything in the background |
+| `docker compose ps` | List the containers of this project |
+| `docker compose logs -f app` | Follow the logs of one service |
+| `docker compose down` | Stop and remove the containers and the network |
+
+`docker compose down` keeps the volume, so the tasks are still there after the next `up`. `docker compose down -v` also deletes the volume. Use `-v` only when you want an empty database.
+
+Compose is most useful on your laptop and in tests. A new teammate runs one command and has the whole system.

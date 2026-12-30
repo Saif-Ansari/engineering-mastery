@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+You deploy a new version of the API. Five minutes later, `kubectl get pods` shows three old pods as `Running` and one new pod as `CrashLoopBackOff` with 5 restarts. The rollout is not finished. Users notice nothing, because the old pods still serve. Try each next step below. This is a simulation.
+
+<ScenarioLab title="Find the cause" prompt="The new pod keeps restarting. What do you do first?" options={[
+  {
+    "label": "Read the logs of the new pod",
+    "result": "The log says: Error: DATABASE_URL is not set.",
+    "explanation": "CrashLoopBackOff means the container starts and exits. Only the app knows why, and it wrote the reason to its log. The new version reads a setting that the Secret does not contain yet. Add the setting, or undo the rollout until it is added."
+  },
+  {
+    "label": "Delete the pod so it starts fresh",
+    "result": "A new pod appears and reaches CrashLoopBackOff 20 seconds later.",
+    "explanation": "The cluster has already restarted the container five times. A sixth start from the same image and the same settings fails in the same way. Deleting a pod helps only when the pod itself was the problem."
+  },
+  {
+    "label": "Scale the Deployment to 6 replicas",
+    "result": "More new pods start, and all of them crash. The rollout is still stuck.",
+    "explanation": "The pods do not lack capacity. They exit because of an error at startup. More copies of a broken version are still broken."
+  }
+]} />
+
+Notice what protected the users. The readiness check kept the broken pod out of the Service, and the rolling update did not remove a working pod before a new one was ready.

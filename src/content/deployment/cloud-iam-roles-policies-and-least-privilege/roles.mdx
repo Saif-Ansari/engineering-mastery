@@ -1,0 +1,48 @@
+The app needs to prove to the cloud that it is the task app. The old way was to create a user, generate an **access key** for it and give the key to the app as a secret.
+
+That key is a long-lived password. It works from any computer in the world. It stays valid until someone deletes it. The lesson on secrets listed the places where such a value leaks.
+
+A **role** removes the key. A role has two parts.
+
+- A **permissions policy** says what the role may do. This is the policy you wrote.
+- A **trust policy** says who may assume the role.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": { "Service": "ecs-tasks.amazonaws.com" },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}
+```
+
+This trust policy says: the container service may assume this role. The container service is the cloud service that runs the app’s containers, the packaged copies of the app. You then name the role in the definition of the app’s container.
+
+Here is what happens when the container starts.
+
+```text
+1. The container service starts the task app.
+2. It asks the cloud: give me credentials for the role tasks-app.
+3. The cloud checks the trust policy and returns temporary credentials.
+   They expire after a few hours at most.
+4. The app’s code calls S3. The AWS library finds the temporary
+   credentials by itself and signs the request.
+5. Before they expire, the platform fetches new ones.
+```
+
+The app code contains no key and reads no secret for this. You wrote nothing in `.env`. The platform itself confirms that the request comes from the task app, which is the answer that the secrets lesson promised.
+
+| | Access key of a user | Role |
+| --- | --- | --- |
+| Stored by you | Yes, as a secret | No |
+| Valid | Until someone deletes it | Minutes to hours |
+| Works from anywhere | Yes | Only for what the trust policy names |
+| If it leaks | Usable until noticed | Expires by itself |
+
+Give each service its own role. The task app gets `tasks-app` with access to the attachments bucket. The thumbnail function gets `tasks-thumbnails` with read access to originals and write access to thumbnails. If one service is taken over, the attacker has only that service’s permissions.
+
+People use roles too. A developer logs in and assumes a role such as `developer-readonly` for a session. One person can have several roles and choose the one that fits the task.

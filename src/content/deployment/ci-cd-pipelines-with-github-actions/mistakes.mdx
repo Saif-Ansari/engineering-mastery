@@ -1,0 +1,17 @@
+**“The tests pass on my laptop, so the change is fine.”** Your laptop has files, settings and a time zone that the repository does not contain. The pipeline tests what is actually committed.
+
+**“The check is red. I will re-run it.”** A re-run without a change only helps when the runner itself failed. Read the first error in the log.
+
+**“That test fails sometimes. We ignore it.”** Then nobody trusts a red check, and a real failure is ignored too. Fix the flaky test or take it out of the required checks and record why.
+
+**“We build a new image for production.”** A second build can differ from the tested one. Build once, tag with the commit ID and deploy that image everywhere.
+
+**“I will paste the deploy key into the workflow file for now.”** The file is in the repository and its history. Store the value as a secret and refer to it by name.
+
+**“The deploy job is green, so the release works.”** Green means the commands exited with 0. Add a step that calls the running service.
+
+**“One job with write access to everything is simpler.”** A mistake or a compromised action in that job can change the repository, the packages and production. Give each job only the permissions it needs.
+
+**“Rolling back means reverting the commit and waiting for the pipeline.”** That takes a full run while users see errors. Deploy the earlier image first. Revert the commit afterwards.
+
+**“The pipeline is slow, so we skip it for small changes.”** Small changes break things too. Make the pipeline faster with a cache and parallel jobs.

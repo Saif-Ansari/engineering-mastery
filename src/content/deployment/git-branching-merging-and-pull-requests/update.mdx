@@ -1,0 +1,62 @@
+Your pull request waits for a review. Meanwhile a teammate’s change reaches `main`. Your branch started before that change.
+
+```text
+$ git log --oneline --graph main overdue-flag
+* 95c121b State the Node version
+| * a222ae0 Handle an empty due date
+| * 13e58d9 Export isOverdue
+| * b2484f6 Add isOverdue
+|/
+*   91a8ec7 Merge branch 'short-labels'
+```
+
+GitHub can often merge anyway. Sometimes it reports a conflict, or the team wants the tests to run against the newest `main`. Then you bring `main` into your branch. First run `git switch main` and `git pull`, then switch back. There are two ways to continue.
+
+**Merge main into your branch.**
+
+```text
+$ git merge main
+```
+
+This adds a merge commit to your branch. Your existing commits keep their IDs. A normal `git push` works. This is the safe choice.
+
+**Rebase your branch onto main.**
+
+```text
+$ git rebase main
+Successfully rebased and updated refs/heads/overdue-flag.
+$ git log --oneline -4
+bf6e889 Handle an empty due date
+7288b7d Export isOverdue
+a40a290 Add isOverdue
+95c121b State the Node version
+```
+
+A **rebase** takes your commits and creates them again, one by one, on top of the newest `main`. The history becomes a straight line. Compare the IDs: `b2484f6` became `a40a290`. These are new commits. They contain the same changes and have a different parent.
+
+The remote still has the old commits, so a normal push fails.
+
+```text
+$ git push
+ ! [rejected]        overdue-flag -> overdue-flag (non-fast-forward)
+```
+
+You must replace the branch on the remote.
+
+```text
+$ git push --force-with-lease
+ + a222ae0...bf6e889 overdue-flag -> overdue-flag (forced update)
+```
+
+`--force-with-lease` replaces the remote branch only if it is still where your laptop last saw it. If a teammate pushed to that branch in the meantime, the push fails and their commits stay. Plain `--force` would remove them.
+
+| | Merge main in | Rebase onto main |
+| --- | --- | --- |
+| Your commit IDs | Stay the same | Change |
+| History of the branch | Has a merge commit | Straight line |
+| Push afterwards | Normal `git push` | `git push --force-with-lease` |
+| Safe when others use the branch | Yes | No |
+
+One rule prevents most rebase problems. Rebase only a branch that you alone work on. Never rebase `main` or any branch that other people have built on.
+
+During a rebase a conflict can appear at each commit. Fix the file, run `git add` and then `git rebase --continue`. `git rebase --abort` returns to the state before the rebase.

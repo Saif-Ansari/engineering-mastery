@@ -1,0 +1,31 @@
+A pipeline is a list of steps in a fixed order. Each step must succeed before the next one starts.
+
+```text
+change pushed
+     │
+     ▼
+ install ──▶ lint ──▶ test ──▶ build image ──▶ push image ──▶ deploy ──▶ check
+     └────────── CI ─────────┘ └──────────────── CD ─────────────────────┘
+```
+
+| Step | Question it answers |
+| --- | --- |
+| Install | Can the project be set up from the repository alone? |
+| Lint | Does the code follow the agreed rules? A linter is a program that finds likely mistakes without running the code. |
+| Test | Does the code still do what the tests describe? |
+| Build image | Can the app be packaged? |
+| Push image | Is the package stored where servers can get it? |
+| Deploy | Is the new version running? |
+| Check | Does the running version answer? |
+
+Two rules shape every pipeline.
+
+**Stop at the first failure.** If the tests fail, nothing is built and nothing is deployed. A broken change never travels further than the step that found the problem.
+
+**Put the quick checks first.** A lint step that takes 10 seconds runs before a test step that takes 4 minutes. The author learns about a simple mistake in seconds.
+
+How does the pipeline know that a step failed? In the earlier lessons, a process ended with an exit status. 0 meant success and any other number meant failure. systemd used it to decide about a restart. A pipeline uses it in the same way. `npm test` exits with 1 when a test fails, and the pipeline stops.
+
+This means any command can be a step. If you can run it in a terminal and it exits with 0 on success, the pipeline can run it.
+
+The left half is the CI part. It runs for every pull request and protects `main`. The right half is the CD part. It runs after a change has reached `main`.

@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+Your pull request for `overdue-flag` was approved. Before you press Merge, a teammate’s pull request reaches `main`. GitHub now shows: “This branch has conflicts that must be resolved.” Both changes touch the same lines of `tasks.js`. Try each next step below. This is a simulation.
+
+<ScenarioLab title="Resolve the pull request" prompt="The Merge button is disabled. What do you do?" options={[
+  {
+    "label": "Merge main into your branch",
+    "result": "Git stops at tasks.js and marks both versions.",
+    "explanation": "You read both sides, keep what each change needs, run the tests, commit and push. The pull request updates and can be merged. Ask for a new review if the fix changed how the code works."
+  },
+  {
+    "label": "Push your branch again with --force",
+    "result": "The same message is still there.",
+    "explanation": "A force push replaces the remote branch with what you have, which is the same commits. The conflict is between your branch and main. Your branch must take in the new commits from main."
+  },
+  {
+    "label": "Keep your version of the file",
+    "result": "The conflict is gone. So is your teammate’s change.",
+    "explanation": "Taking one whole side removes the other person’s reviewed work from main, and nothing warns you. Read both sides of each marked part and combine them."
+  }
+]} />

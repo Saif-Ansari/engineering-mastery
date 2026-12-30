@@ -1,0 +1,46 @@
+A secret rarely leaks through an attack on the app. It leaks through a copy that nobody thought about. Here are the common places, each with a real demonstration.
+
+**Git history.** Git keeps every saved version of every file, and each saved version is a commit. Someone commits `.env`, notices and removes it in the next commit. The file is gone from the folder. It is not gone from the history.
+
+```text
+$ git log -p -S s3cr3t-pw --oneline
+15f63b6 Stop tracking .env
+-DATABASE_URL=postgres://tasks:s3cr3t-pw@localhost:5432/tasks
+e5e4e52 Add config
++DATABASE_URL=postgres://tasks:s3cr3t-pw@localhost:5432/tasks
+```
+
+`git log -S` searches every commit for a text. Anyone with a copy of the repository can do the same.
+
+**Image layers.** A Dockerfile copies `.env` and deletes it in the next step. The Docker lesson warned that an earlier layer stays.
+
+```text
+$ docker history tasks
+RUN /bin/sh -c rm /app/.env
+COPY .env /app/.env
+ENV PAYMENT_API_KEY=pk_live_demo
+```
+
+`docker history` lists the steps, with the value of every `ENV` line. The copied file can also be read from the saved layer, although `ls /app` in a container shows nothing.
+
+**The container settings.** Values passed with `-e` are visible to everyone who may use Docker on that server.
+
+```text
+$ docker inspect tasks --format '{{json .Config.Env}}'
+["DATABASE_URL=postgres://tasks:s3cr3t-pw@db/tasks", ...]
+```
+
+**The process.** On Linux, the environment of a running process can be read from the file `/proc/PID/environ` by the same account and by `root`.
+
+**Logs and error messages.** A line such as `console.log(config)` prints every secret into the journal. An error that includes the full database address prints the password with it. Logs are copied to other systems and kept for a long time.
+
+**Places outside the server.** Screenshots in chat, a terminal recording in a tutorial, a ticket that contains the output of `env`, and a URL such as `/report?token=...` that ends up in browser history and in the Nginx access log.
+
+| Leak | How to avoid it |
+| --- | --- |
+| Git history | `.gitignore` before the first commit. A secret scanner on the repository. |
+| Image | Never `COPY` or `ENV` a secret. Pass it at start. |
+| Logs | Print names, not values. Never log the whole config object. |
+| URLs | Send tokens in a header, not in the address. |
+
+GitHub can scan pushes for known key formats and block them. Turn this on. It catches the mistake at the moment it happens.

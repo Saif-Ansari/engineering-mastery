@@ -1,0 +1,55 @@
+CPU load rises and falls with the daily traffic. Two other quantities only rise: the amount of stored data, and with it the cost of keeping it.
+
+Estimate storage with the same method as requests. The task app lets users attach files.
+
+```text
+Active users per day                  20,000
+Attachments per active user per day   2
+Average attachment size               500 KB
+
+New data per day     20,000 x 2 x 500 KB = 20,000,000 KB = 20 GB
+New data per month   20 GB x 30          = 600 GB
+New data per year    600 GB x 12         = 7,200 GB, about 7 TB
+```
+
+The units go up in steps of 1,000: kilobyte (KB), megabyte (MB), gigabyte (GB), terabyte (TB). One photo from a phone is a few megabytes. A laptop disk holds about 500 gigabytes.
+
+Twenty gigabytes a day does not sound like much. The important word is “new”. Nobody deletes old attachments, so the total grows every month.
+
+```text
+Month    Stored data
+  1         600 GB
+  6       3,600 GB
+ 12       7,200 GB
+ 24      14,400 GB
+```
+
+Storage in the cloud is paid per gigabyte per month. So the storage bill in month 12 is 12 times the bill in month 1, with no change in the number of users. This surprises many teams in their second year.
+
+The database grows too, but far more slowly. One task is a row of text.
+
+```text
+Tasks created per day    20,000 x 5 = 100,000
+Size of one task row     about 1 KB
+New data per day         100,000 KB = 100 MB
+New data per year        about 36 GB
+```
+
+Thirty-six gigabytes a year fits on one database server for a long time. This comparison shows why files belong in object storage and not in the database, as the cloud lesson recommended. The large, growing part goes where storage is cheap and nearly unlimited.
+
+The third quantity is **data transfer**: the data that leaves the provider’s network on the way to users. It is also called **egress**. Providers usually charge for data going out and not for data coming in.
+
+```text
+Requests per day              1,000,000
+Average response size         20 KB
+Data out per day              20 GB
+Data out per month            600 GB
+```
+
+Downloads of attachments come on top of this. A product that serves video or large files can pay more for transfer than for servers.
+
+What you do with these numbers:
+
+- **Decide how long data lives.** Does a deleted task’s attachment need to stay forever? Do logs from two years ago? A rule that removes or archives old data turns endless growth into a stable amount. Object storage can apply such a rule automatically. It is called a **lifecycle rule**.
+- **Watch the trend, not the value.** A disk at 60% is fine. A disk at 60% that gains 5% a week is full in eight weeks. Set an alarm on the time that is left.
+- **Use cheaper storage for old data.** Providers offer storage classes for data that is rarely read, at a lower price per gigabyte.

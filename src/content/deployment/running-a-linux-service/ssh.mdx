@@ -1,0 +1,32 @@
+The server is in a data centre. It has no screen or keyboard for you. You still need to run commands on it.
+
+**SSH** means Secure Shell. It opens an encrypted connection from your computer to the server and gives you a shell there. A shell is the program that reads the commands you type and runs them. Everything you type travels through that connection.
+
+```text
+$ ssh deploy@203.0.113.10
+```
+
+`deploy` is an account on the server. `203.0.113.10` is the server’s address. SSH connects to port 22 unless you choose another port.
+
+The first time you connect, SSH stops and asks a question.
+
+```text
+The authenticity of host '203.0.113.10 (203.0.113.10)' can't be established.
+ED25519 key fingerprint is SHA256:rhSdSytY+izLeug0VAmmPgEbH3Qm9qA0z22zQ7vq8y8.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])?
+```
+
+Every SSH server has its own key, called a **host key**. Your computer has never seen this one. The **fingerprint** is a short form of that key. Compare it with the fingerprint your hosting provider shows for the server. If they match, type `yes`.
+
+Your computer saves the host key in the file `~/.ssh/known_hosts`. On later connections it checks the key without asking.
+
+If the key ever changes, SSH refuses to connect and prints a warning that starts with `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!`. The server may have been reinstalled. Another machine may also be answering in its place. Stop and find out which one before you continue.
+
+After you log in, the prompt changes.
+
+```text
+deploy@tasks:~$
+```
+
+Every command now runs on the server. Type `exit` to return to your own computer.

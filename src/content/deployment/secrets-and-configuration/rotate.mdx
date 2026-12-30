@@ -1,0 +1,22 @@
+A live API key was pushed to the repository. What is the first step?
+
+Many people start by removing the key from the code. That is the wrong first step. The key has already been copied to every clone, perhaps to a mirror and to automatic scanners. Public repositories are searched for keys within minutes. You cannot know who has it.
+
+A secret that may have been seen is treated as known. The first step is to make it useless.
+
+**Rotating** a secret means replacing it with a new one and switching off the old one.
+
+1. **Create a new key** at the service that issued it.
+2. **Put the new key where the app reads it**: the secret manager or the protected file on the server.
+3. **Restart or redeploy** the app so that it loads the new key. Check that it works.
+4. **Revoke the old key** at the service. From this moment the leaked copy is worthless.
+5. **Check what the old key did** while it was exposed. Most services keep a log of calls for each key.
+6. **Remove the key from the code** and add a check that prevents the next push.
+
+Steps 1 to 4 can often be done without downtime, because many services allow two valid keys at the same time. The app moves to the new key first, and the old key is switched off afterwards.
+
+Should you also delete the key from the Git history? You can. Tools exist that rewrite every commit, and every teammate must then clone again. It tidies the repository. It does not make the old key safe. Only revoking does that.
+
+Do not wait for a leak to rotate for the first time. Rotate when someone who knew the secret leaves the team, and on a schedule for important secrets. A team that has done it several times can do it in minutes during an incident. A team that has never done it will discover during the incident that the key is also used by three other services.
+
+The strongest protection is a secret that expires without anyone acting. Cloud platforms can issue credentials that are valid for an hour and are renewed automatically. A copy that leaks stops working before most people would find it.

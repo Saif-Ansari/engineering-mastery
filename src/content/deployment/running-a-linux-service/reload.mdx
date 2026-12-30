@@ -1,0 +1,38 @@
+One Nginx often serves several sites. A mistake in one file can take all of them down. Test the configuration before you apply it.
+
+```text
+$ sudo nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+$ sudo systemctl reload nginx
+```
+
+There are two ways to apply a change.
+
+| Command | What happens |
+| --- | --- |
+| `systemctl reload nginx` | Nginx reads the new configuration and starts new workers. The old workers finish the requests they already have, then stop. |
+| `systemctl restart nginx` | Nginx stops and starts. Open connections are cut. |
+
+Use `reload` for configuration changes.
+
+Now remove the semicolon at the end of the `proxy_pass` line and test again.
+
+```text
+$ sudo nginx -t
+nginx: [emerg] invalid number of arguments in "proxy_pass" directive in /etc/nginx/sites-enabled/tasks:7
+nginx: configuration file /etc/nginx/nginx.conf test failed
+```
+
+The message names a file and line 7. The mistake is on line 6. Nginx reports the place where it noticed the problem, so also look at the line before.
+
+What if you reload with this broken file? The reload fails, and Nginx keeps serving with the old configuration. A restart is different. Nginx stops first and then cannot start. Every site on the server is down until you fix the file.
+
+After each change, check the result from both sides.
+
+```text
+$ curl -i http://127.0.0.1:3000/tasks
+$ curl -i http://tasks.example.com/tasks
+```
+
+Run the first command on the server. It tests the app alone. Run the second from your laptop. It tests the whole path through Nginx.

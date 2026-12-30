@@ -1,0 +1,74 @@
+To ship a new version, change the image in the manifest and apply it. For this run the image was changed with a command, which has the same effect.
+
+```text
+$ kubectl set image deployment/tasks-web web=nginx:1.29-alpine
+deployment.apps/tasks-web image updated
+```
+
+One second later, the pod list looked like this.
+
+```text
+NAME                         READY   STATUS              RESTARTS   AGE
+tasks-web-54496d7c5f-jrj9b   0/1     ContainerCreating   0          1s
+tasks-web-7cf9478c64-98dfg   1/1     Running             0          21s
+tasks-web-7cf9478c64-dhp7f   1/1     Running             0          35s
+tasks-web-7cf9478c64-mmt9t   1/1     Running             0          35s
+```
+
+The three old pods still run and still serve. One new pod is starting. Its name has a different middle part, `54496d7c5f`, because it belongs to the new version.
+
+This is a **rolling update**. The Deployment starts a new pod, waits until it is ready, removes an old pod and repeats.
+
+```text
+$ kubectl rollout status deployment/tasks-web
+Waiting for deployment "tasks-web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "tasks-web" rollout to finish: 1 old replicas are pending termination...
+deployment "tasks-web" successfully rolled out
+```
+
+The whole update took about 10 seconds, and at every moment at least three pods could serve. The readiness probe from the previous section is what makes this safe. “Ready” is the signal that allows the next old pod to be removed.
+
+Behind the Deployment, each version has its own **ReplicaSet**, an object that keeps a number of identical pods.
+
+```text
+$ kubectl get replicasets
+NAME                   DESIRED   CURRENT   READY   AGE
+tasks-web-54496d7c5f   3         3         3       10s
+tasks-web-7cf9478c64   0         0         0       44s
+```
+
+The old one is kept with 0 pods. That is how a rollback works.
+
+Now ship a broken version: an image tag that does not exist.
+
+```text
+$ kubectl set image deployment/tasks-web web=nginx:9.99-alpine
+
+$ kubectl get pods
+NAME                         READY   STATUS             RESTARTS   AGE
+tasks-web-54496d7c5f-2npzs   1/1     Running            0          27s
+tasks-web-54496d7c5f-8xvfq   1/1     Running            0          28s
+tasks-web-54496d7c5f-jrj9b   1/1     Running            0          35s
+tasks-web-85f74d584-mphtg    0/1     ImagePullBackOff   0          25s
+```
+
+The new pod never becomes ready, so the Deployment never removes an old one. The rollout stops. The three pods of the working version keep serving, and a request to the Service still returned status 200.
+
+```text
+$ kubectl rollout status deployment/tasks-web --timeout=10s
+Waiting for deployment "tasks-web" rollout to finish: 1 out of 3 new replicas have been updated...
+error: timed out waiting for the condition
+```
+
+This command exits with an error code. A pipeline, the automatic steps that build and deploy each change, can run it after a deploy. It then fails at this step, and the team learns about the problem within seconds.
+
+Go back with one command.
+
+```text
+$ kubectl rollout undo deployment/tasks-web
+deployment.apps/tasks-web rolled back
+```
+
+The Deployment returned to the image `nginx:1.29-alpine`, and the broken pod was removed.
+
+A stopped rollout protects you only from failures that the cluster can see: an image that cannot be pulled, a container that crashes, a readiness probe that fails. A version that starts correctly and then returns wrong answers passes all of these. The next lesson covers deployment strategies that also catch that kind of failure.

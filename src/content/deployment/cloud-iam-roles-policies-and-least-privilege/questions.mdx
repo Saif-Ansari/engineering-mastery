@@ -1,0 +1,73 @@
+Try each question before revealing the explanation.
+
+**1. An AccessDenied message contains three facts that tell you what to add. Which are they?**
+
+<details>
+<summary>Answer</summary>
+
+The principal that made the request, the action it tried and the resource it tried it on. The end of the message adds whether nothing allowed the request or a statement explicitly denied it.
+
+</details>
+
+**2. A role has one policy that allows s3:GetObject on a bucket’s objects. It tries s3:DeleteObject. No policy mentions delete. What happens, and why?**
+
+<details>
+<summary>Answer</summary>
+
+The request is denied. Everything is denied unless a statement allows it. This is an implicit deny, and it needs no deny statement.
+
+</details>
+
+**3. One policy allows an action and another policy explicitly denies it. Which wins?**
+
+<details>
+<summary>Answer</summary>
+
+The deny. An explicit deny overrides every allow. That is why a deny can serve as a safety rule that other policies cannot undo.
+
+</details>
+
+**4. What are the two policies of a role, and what does each decide?**
+
+<details>
+<summary>Answer</summary>
+
+The permissions policy decides what the role may do. The trust policy decides who may assume the role, for example the container service or runs from one repository.
+
+</details>
+
+**5. Why is a role safer for the app than an access key stored as a secret?**
+
+<details>
+<summary>Answer</summary>
+
+The role’s credentials are created by the platform, last only a short time and are renewed automatically. Nothing long-lived is stored. A leaked access key works from anywhere until someone notices and deletes it.
+
+</details>
+
+**6. Two policies both make the upload work: one allows every S3 action on every bucket, one allows PutObject and GetObject under attachments/. What is the practical difference?**
+
+<details>
+<summary>Answer</summary>
+
+The damage if the app is taken over. With the wide policy an attacker can read and delete every bucket in the account. With the narrow one they can read and write attachments only.
+
+</details>
+
+**7. The pipeline’s trust policy has no condition on the repository. What is the risk?**
+
+<details>
+<summary>Answer</summary>
+
+Any workflow in any GitHub repository could present a valid GitHub token and assume your deploy role. The condition on the repository and branch limits the role to your own runs.
+
+</details>
+
+**8. A bucket was emptied on Sunday. The audit log says the shared user admin did it. What is wrong with this setup, and what would you change?**
+
+<details>
+<summary>Answer</summary>
+
+Several people share one identity, so the record cannot name a person. Give every person their own identity through the central login, let them assume roles and remove the shared user. The log then shows who assumed which role.
+
+</details>

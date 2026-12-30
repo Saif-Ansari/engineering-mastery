@@ -1,0 +1,40 @@
+After the first apply, a new file appears in the folder: `terraform.tfstate`. This is Terraform’s memory.
+
+The file is JSON, a text format for structured data. It lists each resource in your files and the real thing that belongs to it.
+
+```text
+docker_container.web  ->  container 291102a37ef9...
+docker_image.web      ->  image sha256:a8b39bd9cf0f...
+```
+
+`terraform state list` prints the names it knows.
+
+```text
+$ terraform state list
+docker_container.web
+docker_image.web
+```
+
+Why is this file needed? Your machine may run 20 containers. Terraform must know which one is the `web` container of this project. The state holds that link. Without it, Terraform would see files that describe a container and no record that it exists, and it would try to create a second one.
+
+So the comparison from earlier really involves three things.
+
+```text
+The files   what you want
+The state   what Terraform created, and its real ID
+The world   what exists now
+```
+
+Every `plan` first refreshes the state by reading the real resources. That is the `Refreshing state...` line in the output. Then it compares the result with the files.
+
+Three rules follow from how the state works.
+
+**Do not lose it.** If the state is deleted, the real resources keep running, but Terraform no longer knows that they belong to the project. The next apply tries to create everything again and fails on names that are already taken.
+
+**Do not edit it by hand.** There are commands for the rare cases that need a change, such as `terraform state mv` after a rename.
+
+**Treat it as a secret.** The state stores every attribute of every resource in plain text. If the files create a database with a password, the password is in the state. For this reason the state does not belong in Git.
+
+On your own laptop, a local state file is fine for learning. A team needs something better, and a later section covers it.
+
+One more case is common. Resources that were created by clicking are not in the state, so Terraform does not manage them. You can bring one under management with `terraform import`. You write the matching block in the files, import the real resource into the state and run `plan` until it shows no changes. Import was not run for this lesson.

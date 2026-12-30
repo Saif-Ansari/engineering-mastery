@@ -1,0 +1,32 @@
+A request now passes through two programs. When something fails, the kind of error tells you which part to check.
+
+| What you see | What it means | First check |
+| --- | --- | --- |
+| The browser cannot connect at all | Nothing answered on port 80. Nginx is stopped, a firewall (a filter that decides which connections may reach the server) blocks the port or the name points to the wrong address. | `systemctl status nginx` |
+| A page that says 502 Bad Gateway | Nginx answered. It could not get a response from the app. | `systemctl status tasks` |
+| A page that says 504 Gateway Time-out | The app accepted the request and did not answer in time. Nginx waits 60 seconds by default. | `journalctl -u tasks` |
+| The “Welcome to nginx!” page | Nginx answered with a different site. The `server_name` did not match. | The site file and its link |
+| An error in your app’s own format | The request reached the app and the app returned the error. | `journalctl -u tasks` |
+
+Here is a 502 with the app stopped.
+
+```text
+$ curl -i http://tasks.example.com/tasks
+HTTP/1.1 502 Bad Gateway
+Server: nginx/1.28.3
+```
+
+The `Server` line shows who wrote this answer. Nginx also records the reason in its error log.
+
+```text
+$ sudo tail -n 1 /var/log/nginx/error.log
+2026/12/30 02:14:56 [error] 81#81: *1 connect() failed (111: Connection refused) while connecting to upstream, client: 198.51.100.7, server: tasks.example.com, request: "GET /tasks HTTP/1.1", upstream: "http://127.0.0.1:3000/tasks", host: "tasks.example.com"
+```
+
+**Upstream** is the Nginx word for the app behind it. “Connection refused” means no program was listening on `127.0.0.1:3000`.
+
+A slow app leaves a different line: `upstream timed out (110: Connection timed out) while reading response header from upstream`.
+
+When you are unsure, cut the path in half. Run `curl -i http://127.0.0.1:3000/tasks` on the server. If that works, the app is fine and the problem is in Nginx or in front of it. If it fails, start with the app.
+
+One more piece sits in front of Nginx. Most servers have a firewall, and cloud providers add their own. Allow ports 22, 80 and 443 from outside. Keep port 3000 closed. Only Nginx needs it, and Nginx reaches it from inside the server.

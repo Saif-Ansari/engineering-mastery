@@ -1,0 +1,48 @@
+The unit file exists. systemd has not read it yet. Changing system services needs administrator rights, so these commands begin with `sudo`. It runs one command as the administrator.
+
+```text
+$ sudo systemctl daemon-reload
+$ sudo systemctl start tasks
+$ systemctl status tasks
+● tasks.service - Task service
+     Loaded: loaded (/etc/systemd/system/tasks.service; disabled; preset: enabled)
+     Active: active (running) since Wed 2026-12-30 11:14:13 UTC; 1s ago
+   Main PID: 2714 (node)
+      Tasks: 7 (limit: 34640)
+     Memory: 11.1M (peak: 12.4M)
+        CPU: 44ms
+     CGroup: /system.slice/tasks.service
+             └─2714 /usr/bin/node server.js
+
+Dec 30 11:14:13 tasks systemd[1]: Started tasks.service - Task service.
+Dec 30 11:14:13 tasks node[2714]: Listening on 127.0.0.1:3000
+```
+
+`daemon-reload` tells systemd to read the unit files again. Run it after you create or edit one.
+
+Read the status from the top.
+
+- **Loaded** shows which file systemd used. The word `disabled` means the service will not start at boot.
+- **Active** shows the current state. `active (running)` means the process is alive.
+- **Main PID** is the process ID. Recent Node versions show the name `MainThread` here.
+- The last lines are the newest log lines.
+
+Starting and enabling are separate.
+
+| Command | What it changes |
+| --- | --- |
+| `systemctl start tasks` | Starts the service now |
+| `systemctl stop tasks` | Stops it now |
+| `systemctl restart tasks` | Stops it, then starts it |
+| `systemctl enable tasks` | Starts it at every boot |
+| `systemctl disable tasks` | Stops starting it at boot |
+| `systemctl status tasks` | Shows the state and the last log lines |
+
+```text
+$ sudo systemctl enable tasks
+Created symlink /etc/systemd/system/multi-user.target.wants/tasks.service → /etc/systemd/system/tasks.service.
+```
+
+`sudo systemctl enable --now tasks` does both in one command.
+
+Suppose you later change `PORT=3000` to `PORT=4000` in the unit file and only restart the service. systemd prints a warning that the unit file changed on disk. The app still listens on port 3000. Run `daemon-reload` first, then `restart`. Then check the listener with `ss -ltnp`.

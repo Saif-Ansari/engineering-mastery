@@ -1,0 +1,40 @@
+Usually `main` does not wait for you. You start a branch called `sort-tasks` and commit there. In the same hour, a teammate’s change to the README reaches `main`.
+
+```text
+$ git log --oneline --graph --all
+* 260e2bb Explain how to run the service
+| * 4ff9f42 Sort tasks by number
+|/
+* 912fbfd Add a due date to task 42
+* b27f9c2 Show the task number
+* 3f96718 Add task list
+```
+
+`--graph` draws the lines between commits. `--all` shows every branch. Read it from the bottom. After `912fbfd` the history splits into two lines. One has the README change. The other has your sorting change. The branches have **diverged**.
+
+A fast-forward is not possible now. `main` has a commit that your branch does not have. Git must combine the two lines.
+
+```text
+$ git merge sort-tasks
+Merge made by the 'ort' strategy.
+ tasks.js | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+$ git log --oneline --graph
+*   5f7f926 Merge branch 'sort-tasks'
+|\
+| * 4ff9f42 Sort tasks by number
+* | 260e2bb Explain how to run the service
+|/
+* 912fbfd Add a due date to task 42
+* b27f9c2 Show the task number
+* 3f96718 Add task list
+```
+
+Git created a new commit, `5f7f926`. It is a **merge commit**. It has two parents, one from each line. It contains the README change and the sorting change together.
+
+Git could do this without help because the two sides changed different files. To decide, Git compares three versions: the commit where the lines split, your side and the other side. If only one side changed a part of a file, Git takes that change. The word `ort` in the output is the name of the method Git uses.
+
+| Situation | Result of `git merge` |
+| --- | --- |
+| The receiving branch has no new commits | Fast-forward. The name moves. No new commit. |
+| Both branches have new commits | A merge commit with two parents |

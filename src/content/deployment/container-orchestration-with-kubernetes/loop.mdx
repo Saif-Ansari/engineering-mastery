@@ -1,0 +1,38 @@
+The Terraform lesson introduced the declarative idea: describe the result, and a tool makes the real world match. Kubernetes works the same way, with one large difference.
+
+Terraform compares when you run it. Kubernetes compares all the time.
+
+```text
+          ┌──────────────────────────────┐
+          │                              │
+          ▼                              │
+  1. Read the desired state   "3 copies of tasks-web"
+  2. Look at the real state   "2 copies are running"
+  3. Act on the difference    start 1 more
+          │                              │
+          └──────── repeat forever ──────┘
+```
+
+This is called a **control loop**. A thermostat is the usual comparison. You set 21 degrees. The thermostat measures the room, switches the heating on or off and measures again. You never tell it “heat for 10 minutes”. You tell it the goal.
+
+The goal is called the **desired state**. You write it in a YAML file, called a **manifest**, and send it to the cluster. YAML is a text format for settings that shows structure through indentation.
+
+```text
+$ kubectl apply -f deployment.yaml
+deployment.apps/tasks-web created
+```
+
+`kubectl` is the command-line tool for Kubernetes. Many people say “kube control”. The command `apply` means: here is the desired state, make it so. It returns in less than a second, long before the containers run. The cluster has only recorded your wish. The loops do the work afterwards.
+
+Run the same command again without changing the file.
+
+```text
+$ kubectl apply -f deployment.yaml
+deployment.apps/tasks-web unchanged
+```
+
+Nothing happens, because the desired state is the same.
+
+This model explains most of Kubernetes. When something surprises you, ask two questions. What is the desired state? What does the cluster see? The cluster is always working to close the gap between the two.
+
+One habit follows from this. You do not fix a running container by hand. If you change it, the next replacement starts from the original description and your fix is gone. You change the manifest, and the cluster changes the containers.

@@ -1,0 +1,13 @@
+**“I started it over SSH, so it keeps running.”** The program belongs to your session. It ends when the session ends. Let systemd run it.
+
+**“I ran systemctl start, so it will be there after a reboot.”** `start` is for now. `enable` is for every boot. Check the word after the file name in the `Loaded` line of `systemctl status`.
+
+**“I edited the unit file, so the service has the new setting.”** systemd keeps the old version until you run `daemon-reload`. The running process keeps its old settings until you restart it. Do both, then check the result.
+
+**“502 means Nginx is broken.”** The 502 page was written by Nginx, so Nginx is running. Look at the app.
+
+**“The service restarts by itself, so the crash is fixed.”** The restart only shortens the time users wait. The cause is still there. Read the first error lines in the journal.
+
+**“It is easier to run the app as root.”** A bug or an attacker then has every permission on the server. Use a separate account with only the access the app needs.
+
+**“I will open port 3000 to test from my laptop.”** That lets every computer on the internet reach the app without Nginx. Test with `curl` on the server.

@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+You deploy version 2 of the task app as a canary. For 10 minutes, 5% of traffic goes to version 2. The dashboard shows an error rate of 0.1% for version 1 and 4% for version 2. The limit that the team wrote down before the deploy is 1%. A teammate says the errors may come from one unusual customer. Try each response below. This is a simulation.
+
+<ScenarioLab title="Decide at the canary step" prompt="Version 2 is over the error limit at 5% of traffic. What do you do?" options={[
+  {
+    "label": "Send all traffic back to version 1",
+    "result": "Errors return to 0.1% within seconds. About 5% of users saw errors for 10 minutes.",
+    "explanation": "The limit was agreed before the deploy so that nobody has to argue during it. Version 1 is known to work. You now study the errors of version 2 from the logs, with no users affected, and deploy again when the cause is fixed."
+  },
+  {
+    "label": "Continue to 25% and watch more closely",
+    "result": "Five times more users now see errors. The cause is still unknown.",
+    "explanation": "More traffic gives more failures, not more understanding. The logs from the 5% step already contain the errors you need. The canary did its job by keeping the problem small, and this choice gives that advantage away."
+  },
+  {
+    "label": "Keep 5% and debug in production",
+    "result": "One user in 20 keeps seeing errors while you search. The search takes 50 minutes.",
+    "explanation": "This is better than increasing the share, and it is still an incident that continues by choice. Restore the service first. Find the cause afterwards."
+  }
+]} />
+
+If the teammate is right and one customer causes the errors, that will be visible in the logs after the rollback. The order of the steps does not change.

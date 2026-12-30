@@ -1,0 +1,73 @@
+Try each question before revealing the explanation.
+
+**1. Your users are in Japan and a contract says the data must stay in Japan. Which choice does that settle, and why are there two reasons?**
+
+<details>
+<summary>Answer</summary>
+
+The region. A region in Japan keeps the data where the contract requires it, and it is close to the users, so each request has less delay.
+
+</details>
+
+**2. You run two copies of the app in one availability zone. What does this protect against, and what does it not protect against?**
+
+<details>
+<summary>Answer</summary>
+
+It protects against the loss of one machine or one container. It does not protect against a failure of the zone, such as a power or network problem in that data centre. Place the copies in two zones.
+
+</details>
+
+**3. Why must the app be stateless before you run more than one copy?**
+
+<details>
+<summary>Answer</summary>
+
+The load balancer may send each request to a different copy. If one copy keeps an uploaded file or a login session only for itself, the other copy cannot find it. Shared data must live in a database or in object storage.
+
+</details>
+
+**4. A user uploads a 40 MB file. Why give the browser a presigned URL when the app could receive the file and pass it on?**
+
+<details>
+<summary>Answer</summary>
+
+The file then travels once, directly to the bucket, and the app is not occupied by large transfers. The app still decides who may upload, because it creates the URL only after checking access, and the URL expires after a short time.
+
+</details>
+
+**5. With a managed database, who is responsible for a slow query that reads a whole table?**
+
+<details>
+<summary>Answer</summary>
+
+You are. The provider keeps the database running, updated and backed up. Tables, indexes and queries belong to your application.
+
+</details>
+
+**6. The database has the correct password and still cannot be reached from the internet. Which two things prevent the connection?**
+
+<details>
+<summary>Answer</summary>
+
+The database is in a private subnet, which has no route from the internet, and its security group allows connections only from the app containers. An attacker would need to get past both and still have the password.
+
+</details>
+
+**7. A teammate wants a function for the main API because “you pay nothing when it is idle”. What would you ask before agreeing?**
+
+<details>
+<summary>Answer</summary>
+
+How steady the traffic is and how much a slow first request matters. An API that receives requests all day is rarely idle, so the saving is small, and the per-request price can exceed a fixed container at high traffic. Functions suit work that runs now and then.
+
+</details>
+
+**8. Name one cost and one benefit of choosing managed PostgreSQL over a special database that only one provider offers.**
+
+<details>
+<summary>Answer</summary>
+
+The benefit is a standard interface: the same SQL, tools and skills work at any provider, so leaving stays possible. The cost can be that the special database offers something PostgreSQL does not, such as automatic scaling for a certain kind of workload.
+
+</details>

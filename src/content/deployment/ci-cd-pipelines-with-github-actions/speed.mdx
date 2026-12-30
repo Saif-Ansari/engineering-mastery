@@ -1,0 +1,45 @@
+A pipeline that takes 8 minutes makes people wait 8 minutes for every push. They start a second task meanwhile, and switching back costs attention. Many teams aim for a CI run under 10 minutes and are much happier under 5.
+
+Three techniques give most of the improvement.
+
+**Cache the downloads.** Each run starts on an empty machine and downloads every package again. A **cache** stores files from one run and restores them in the next.
+
+```text
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+```
+
+The `cache: npm` line stores the package downloads. The cache is keyed by the lock file. While `package-lock.json` is unchanged, the next run reuses the downloads. When a dependency changes, the key changes and the cache is rebuilt.
+
+This is the same idea as the Docker layer cache. Docker builds an image in steps and saves the result of each step. The idea is the same here: reuse a result while its inputs are unchanged.
+
+**Run independent work at the same time.** Separate jobs run on separate machines in parallel.
+
+```text
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps: ...
+  test:
+    runs-on: ubuntu-latest
+    steps: ...
+  build:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps: ...
+```
+
+`lint` and `test` start together. `needs` makes `build` wait until both have passed. If either fails, `build` is skipped.
+
+| Layout | Total time |
+| --- | --- |
+| Lint 1 minute, then test 4 minutes, in one job | About 5 minutes |
+| Lint and test as two parallel jobs | About 4 minutes, the longer of the two |
+
+Each job repeats the checkout and the install, so splitting very small steps into jobs can make the run slower.
+
+**Do not run what cannot be affected.** A change to the README does not need the full test suite. Workflows can be limited to certain paths. Use this with care. A filter that is too narrow skips a test that would have failed.
+
+Before you optimise, look at the durations on the run page. Improve the slowest step first. Often one slow test file or one missing cache explains most of the time.

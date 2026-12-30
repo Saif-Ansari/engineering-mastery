@@ -1,0 +1,34 @@
+A request reaches code that throws an error. Nothing in the app handles it. Node prints the error and exits. Here is the journal for that moment.
+
+```text
+Dec 30 11:14:14 tasks node[2714]: Error: Cannot read tasks.json
+Dec 30 11:14:14 tasks node[2714]:     at Server.<anonymous> (/srv/tasks/server.js:7:37)
+Dec 30 11:14:14 tasks node[2714]: Node.js v24.22.1
+Dec 30 11:14:14 tasks systemd[1]: tasks.service: Main process exited, code=exited, status=1/FAILURE
+Dec 30 11:14:14 tasks systemd[1]: tasks.service: Failed with result 'exit-code'.
+Dec 30 11:14:16 tasks systemd[1]: tasks.service: Scheduled restart job, restart counter is at 1.
+Dec 30 11:14:16 tasks systemd[1]: Started tasks.service - Task service.
+Dec 30 11:14:16 tasks node[2901]: Listening on 127.0.0.1:3000
+```
+
+Read it in order.
+
+1. The app printed its error.
+2. systemd saw the process end with status 1. A status other than 0 means failure.
+3. systemd waited 2 seconds because of `RestartSec=2`.
+4. systemd started the app again. The PID changed from 2714 to 2901, so this is a new process.
+
+`Restart=on-failure` restarts the service when it exits with an error or is killed by a signal. It does not restart the service after you run `systemctl stop`.
+
+The restart helps users. It does not repair anything. The request that caused the crash received no answer. Requests during those 2 seconds failed. The same request will crash the app again. Use the first lines of the log to find the cause.
+
+Some errors happen at startup, for example a missing file. The app then fails every time it starts. systemd tries a few times and then stops trying.
+
+```text
+Dec 30 11:14:33 tasks systemd[1]: tasks.service: Start request repeated too quickly.
+Dec 30 11:14:33 tasks systemd[1]: Failed to start tasks.service - Task service.
+```
+
+The status now shows `Active: failed`. By default systemd allows 5 starts within 10 seconds. Fix the cause, then run `sudo systemctl start tasks` again.
+
+A planned `systemctl restart` also stops the app for a short time and ends the requests that are in progress. A later lesson covers deployments that avoid this.

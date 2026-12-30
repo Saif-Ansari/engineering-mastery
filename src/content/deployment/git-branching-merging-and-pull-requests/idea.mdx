@@ -1,0 +1,22 @@
+You and a teammate work on the task app. You are adding due dates. Your teammate is changing how task labels look. Both changes touch the same file, `tasks.js`. Your work will take three days. Your teammate will finish today.
+
+If you both edit the one copy that runs on the server, three things go wrong.
+
+- Your half-finished code reaches users together with your teammate’s finished code.
+- One of you saves the file and removes the other person’s edit.
+- When something breaks, nobody can tell which change caused it.
+
+You need a way to work apart and join the results later. You also want a second person to read each change before users get it.
+
+**Git** records the history of a project. You probably already use `git add` and `git commit` to save your work. This lesson covers the parts that let a team work at the same time.
+
+| Need | Git or GitHub feature |
+| --- | --- |
+| Work on a change without disturbing others | A **branch** |
+| Join two lines of work | A **merge** |
+| Share your work and get other people’s | A **remote**, with `push`, `fetch` and `pull` |
+| Have a change read and tested before it joins | A **pull request** |
+
+One branch holds the version that everyone agrees on. It is usually called `main`. The code on the server comes from `main`. All other branches start from it and return to it.
+
+Every output in this lesson comes from a real repository made for this lesson. You can follow along in an empty folder.

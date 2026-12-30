@@ -1,0 +1,49 @@
+Reducing cost once is a project. Keeping it under control is a habit. Four simple practices prevent most bad surprises.
+
+**1. Set a budget with alarms.** Every provider lets you define a monthly amount and receive a message when the spending reaches part of it.
+
+```text
+Budget for the month: 400 dollars
+
+  50%  reached   →  a message to the team channel
+  80%  reached   →  a message to the team and the manager
+ 100%  forecast  →  a message as soon as the provider predicts
+                    that the month will end above the budget
+```
+
+The forecast alarm is the most useful. It can warn on day 6 of the month and not on day 28. Set this up on the first day of any new account, including a personal one for learning. It takes five minutes.
+
+A budget alarm tells you. It does not stop anything. Resources keep running and the charges continue until a person acts.
+
+**2. Label every resource.** A **tag** is a label, a name and a value, that you attach to a cloud resource.
+
+```text
+app         = tasks
+environment = production
+team        = platform
+```
+
+The cost report can then group by tag and answer questions that the raw bill cannot: what does the test environment cost? Which team’s spending grew? Without tags, a bill of 9,000 dollars is one number that nobody feels responsible for.
+
+Tags are easiest when they are not typed by hand. With the Terraform files from the earlier lesson, one setting adds the same tags to every resource that the project creates.
+
+**3. Look at the bill regularly.** Fifteen minutes once a month, by the team that runs the system. Three questions are enough.
+
+- What are the three largest lines, and did they change?
+- Did the cost per active user go up or down?
+- Is there anything we do not recognize?
+
+**4. Watch for sudden changes.** Providers offer **anomaly detection**, which learns your usual daily spending and reports a day that is far outside it. This catches the forgotten experiment and the runaway job within a day or two.
+
+Some cost events are not accidents of use but security incidents. If an access key leaks, as the secrets lesson described, attackers often use it to start many large servers for their own purposes. The first sign is a sudden rise in spending. So a cost alarm is also a security alarm. Limits help here too: providers set a maximum number of servers per account, and you can lower it to what you realistically need.
+
+Finally, make cost visible to the people who make the technical decisions. Engineers choose the server size, the log level and the query that runs on every page. If they never see what those choices cost, they cannot weigh them. The practice of giving engineering teams ownership of their cloud spending is called **FinOps**. The goal is not the lowest possible bill. It is spending that everyone can explain, and that grows more slowly than the value it produces.
+
+A short checklist for a new system:
+
+1. A capacity estimate with its assumptions written down.
+2. A cost estimate for month 1 and month 12.
+3. A budget with a forecast alarm.
+4. Tags on every resource.
+5. A maximum on every autoscaling group.
+6. A date in the calendar to compare the estimates with reality.

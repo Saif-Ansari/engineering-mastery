@@ -1,0 +1,23 @@
+The Docker lesson packaged the task app as an **image** and ran it as a **container**: an isolated process that brings its own files and settings. Docker Compose started the app’s containers together on one server. That works well for a small service. Then the app grows, and one server brings three problems.
+
+- **The server fails.** A disk breaks at 2:10 AM. Every container on it stops. Nothing starts them on another machine.
+- **Traffic grows.** One copy of the app is too slow. You start copies on three servers. Now you must decide by hand which container runs where, and keep a list.
+- **You deploy.** To update without stopping the service, you replace the copies one at a time, wait until each new one works and tell the load balancer about every change. The load balancer is the program that receives each request and passes it to one of the copies.
+
+You could write scripts for all of this. Many teams did. The scripts grew into a system that watches containers and machines all day.
+
+A **container orchestrator** is that system, built once and shared. You tell it what should run. It decides where, starts the containers, watches them and repairs what breaks.
+
+**Kubernetes** is the most widely used orchestrator. The name is often shortened to **K8s**, because eight letters stand between the K and the s.
+
+Think of a shipping port. Docker gave you a standard container. A port needs more than containers: a system that decides which ship carries which container, moves containers when a ship is late and keeps count of everything. Kubernetes is that system for software containers.
+
+| Job | Docker Compose on one server | Kubernetes |
+| --- | --- | --- |
+| Start the containers | Yes | Yes |
+| Restart a crashed container | Yes, with a restart policy | Yes |
+| Survive a failed server | No | Yes. It starts the containers on another server |
+| Run copies across servers | No | Yes |
+| Update without stopping | By hand | Built in |
+
+Every command in this lesson was run on a real Kubernetes cluster, version 1.34, with one node inside a container on a laptop. The web container is Nginx, used in place of the task app. The outputs are real. Features that need several machines or a cloud provider are described and were not run. Each section says so.

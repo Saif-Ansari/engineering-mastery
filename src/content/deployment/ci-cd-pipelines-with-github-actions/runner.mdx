@@ -1,0 +1,23 @@
+The steps need a computer to run on. That computer is called a **runner**. `runs-on: ubuntu-latest` asks GitHub for a Linux runner.
+
+GitHub starts a new virtual machine for each job. A virtual machine is a complete computer that exists only as software on a larger physical machine. The machine is empty apart from common tools. When the job ends, the machine is deleted.
+
+This explains the first two steps of every job.
+
+| Step | Why it is needed |
+| --- | --- |
+| `actions/checkout` | The new machine does not have your code |
+| `actions/setup-node` | The job should use the Node version you chose, not the one that happens to be installed |
+| `npm ci` | The machine has no `node_modules` |
+
+The empty machine is the reason the pipeline is trustworthy. Remember the file that existed only on one laptop. On a runner, only what is in the repository exists. If the tests pass there, the repository is complete.
+
+It also has consequences you must plan for.
+
+- **Nothing is kept between jobs.** A file that one job creates is gone in the next job. To pass a result on, a job must upload it somewhere, for example to a registry, the storage service for container images from the Docker lesson.
+- **Nothing is kept between runs.** Every run downloads the packages again, unless you use a cache. A later section covers that.
+- **The machine differs from your laptop.** It runs Linux and its clock uses the time zone UTC. File names are case-sensitive, so `./Tasks.js` and `./tasks.js` are two different files there.
+
+The page of a run on GitHub shows each job and each step with its output and its duration. A green mark means the step exited with 0. A red mark means it did not, and the steps after it were skipped.
+
+You can also run your own runners on your own servers. Teams do this when a job needs to reach a private network or special hardware. For most projects the runners that GitHub provides are enough. Public repositories use them for free, and private repositories have a number of free minutes each month.

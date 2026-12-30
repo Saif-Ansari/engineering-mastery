@@ -1,0 +1,28 @@
+The task app has run on one rented server for a year. Then three things happen in one month.
+
+- The disk fills up with file attachments, and the app stops saving tasks.
+- The server restarts for an update at 2:00 PM, and the board is down for 6 minutes.
+- A customer asks: “What happens to our data if that one machine breaks?”
+
+You have no good answer to the third question. Everything is on one computer: the app, the database and the uploaded files.
+
+A **cloud provider** rents out computers, storage and network connections in its data centres. Amazon Web Services (AWS), Google Cloud and Microsoft Azure are the three largest. Your single server was already a small part of this. The cloud becomes more useful when you use three of its properties.
+
+| Property | What it means for you |
+| --- | --- |
+| Everything is created through an API | You get a server, a disk or a database in minutes with a command or a file. Nobody carries hardware. |
+| You pay for what you use | A server costs money per hour while it exists. You can add capacity for one busy day and remove it again. |
+| Ready-made services | The provider runs databases, file storage and load balancers for you. A load balancer receives every request and passes it to one of several copies of your app. You use them without installing or patching them. |
+
+Think of moving from owning a van to using a rental company. You can take a small car today and a truck on moving day. You pay for the days you use. The company services the vehicles. You still decide where to drive and you are still responsible for what you carry.
+
+This lesson uses AWS names, because they are the most widely known. Every large provider has the same building blocks under other names.
+
+| Building block | AWS | Google Cloud | Azure |
+| --- | --- | --- | --- |
+| Virtual machine | EC2 | Compute Engine | Virtual Machines |
+| Containers without servers to manage | ECS on Fargate | Cloud Run | Container Apps |
+| Object storage | S3 | Cloud Storage | Blob Storage |
+| Managed relational database | RDS | Cloud SQL | Azure Database |
+
+This lesson explains ideas and choices. It contains no commands, and nothing in it was run on a cloud account. Prices and limits change, so the lesson gives none.

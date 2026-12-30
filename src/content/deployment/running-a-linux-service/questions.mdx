@@ -1,0 +1,73 @@
+Try each question before revealing the explanation.
+
+**1. You start the app with node server.js over SSH and it works. Why does it stop when you close your laptop?**
+
+<details>
+<summary>Answer</summary>
+
+The process was started by your SSH session. When the session ends, the process ends too. A service manager such as systemd starts the process outside any session and starts it again after a crash or a reboot.
+
+</details>
+
+**2. SSH prints “Permission denied (publickey)”. Is the server down?**
+
+<details>
+<summary>Answer</summary>
+
+No. The server answered and refused the login. Check the account name, the key that SSH offers and whether your public key is in the `authorized_keys` file of that account.
+
+</details>
+
+**3. The server restarted last night. The task service is not running, and the journal shows no error. What is the likely cause?**
+
+<details>
+<summary>Answer</summary>
+
+The service was started and never enabled. `systemctl status tasks` shows `disabled` in the `Loaded` line. Run `sudo systemctl enable --now tasks`.
+
+</details>
+
+**4. You changed PORT in the unit file and restarted the service. It still listens on the old port. What did you miss?**
+
+<details>
+<summary>Answer</summary>
+
+`sudo systemctl daemon-reload`. systemd was still using the version of the unit file it read earlier. Reload, restart and check the listener with `ss -ltnp`.
+
+</details>
+
+**5. The journal shows “restart counter is at 14”. Users report that the board sometimes fails. What does this tell you?**
+
+<details>
+<summary>Answer</summary>
+
+The app has crashed and been restarted 14 times. Each crash cut at least one request and caused a short period with no service. The restart rule hides the problem most of the time. Find the error lines printed before each exit.
+
+</details>
+
+**6. The browser shows 502 Bad Gateway. Which program do you check first, and why?**
+
+<details>
+<summary>Answer</summary>
+
+The app. Nginx wrote the 502 page, so Nginx is running and reachable. It could not get a response from `127.0.0.1:3000`. Run `systemctl status tasks`, then read the journal.
+
+</details>
+
+**7. Why is systemctl reload nginx safer than restart after a configuration change?**
+
+<details>
+<summary>Answer</summary>
+
+A reload lets the old workers finish their requests, and it keeps the old configuration if the new one has an error. A restart cuts open connections. With a broken file, Nginx cannot start again and every site is down. Run `nginx -t` first in both cases.
+
+</details>
+
+**8. Why should the app keep listening on 127.0.0.1 and not on the public address?**
+
+<details>
+<summary>Answer</summary>
+
+Then every request must pass through Nginx. Nginx handles HTTPS and shares port 80 and 443 between sites. A public port 3000 would give a second way in that skips all of that.
+
+</details>

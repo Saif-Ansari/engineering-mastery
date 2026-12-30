@@ -1,0 +1,47 @@
+The app now runs all day. It still listens on `127.0.0.1:3000`, so only the server can reach it. A browser that opens `http://tasks.example.com` connects to port 80 on the server’s public address.
+
+Could the app listen on port 80 itself? It could, but there are problems.
+
+- By default, Linux does not allow a normal account such as `taskapp` to listen on ports below 1024.
+- Only one program can listen on a port. A second app on the same server would have nowhere to go.
+- The app would have to handle HTTPS certificates and very slow clients itself.
+
+A **reverse proxy** solves these. It is a program that accepts requests from browsers and passes each one to the right app. **Nginx** is a web server that is often used for this job.
+
+```text
+Browser ──▶ Nginx, port 80 ──▶ Node, 127.0.0.1:3000
+            public              this server only
+```
+
+You tell Nginx what to do in a configuration file.
+
+```text
+# /etc/nginx/sites-available/tasks
+server {
+    listen 80;
+    server_name tasks.example.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+| Line | Meaning |
+| --- | --- |
+| `listen 80;` | Accept connections on port 80 |
+| `server_name tasks.example.com;` | Use this block for requests to this name |
+| `location / { ... }` | Apply these rules to every path |
+| `proxy_pass http://127.0.0.1:3000;` | Send the request to the app |
+| `proxy_set_header ...` | Add information about the original request |
+
+The app sees every request arrive from `127.0.0.1`, because Nginx is the one that connects to it. The three headers carry what would be lost: the name the browser asked for, the address of the browser and whether the browser used `http` or `https`. Trust these headers only when your own proxy sets them.
+
+On Ubuntu and Debian, a site becomes active when a link to its file exists in `/etc/nginx/sites-enabled`. Other systems read files in `/etc/nginx/conf.d`.
+
+Nginx is itself a systemd service. `systemctl status nginx` and `journalctl -u nginx` work the same way as for the task service.
+
+For HTTPS, Nginx also listens on port 443 and holds the certificate. The app keeps speaking plain HTTP on the loopback address. The Networking lesson [TLS and HTTPS](/library/networking/tls-and-https) explains certificates.

@@ -1,0 +1,68 @@
+The Secrets and Configuration lesson gave one rule: build the image once and give each environment its settings from outside. Kubernetes has two objects for this.
+
+A **ConfigMap** holds ordinary settings. A **Secret** holds sensitive ones.
+
+```text
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tasks-config
+data:
+  LOG_LEVEL: info
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: tasks-secrets
+stringData:
+  DATABASE_URL: postgres://tasks:example-password@db.internal:5432/tasks
+```
+
+The line `---` separates two objects in one file. The pod template then loads both as environment variables.
+
+```text
+      containers:
+        - name: app
+          image: nginx:1.29-alpine
+          envFrom:
+            - configMapRef:
+                name: tasks-config
+            - secretRef:
+                name: tasks-secrets
+```
+
+Inside the running container, the values are there.
+
+```text
+$ kubectl exec envdemo -- sh -c 'echo $LOG_LEVEL; echo $DATABASE_URL'
+info
+postgres://tasks:example-password@db.internal:5432/tasks
+```
+
+The app reads `process.env.DATABASE_URL` as before. It does not know that Kubernetes exists.
+
+Now look at how the cluster stores the Secret.
+
+```text
+$ kubectl get secret tasks-secrets -o jsonpath='{.data.DATABASE_URL}'
+cG9zdGdyZXM6Ly90YXNrczpleGFtcGxlLXBhc3N3b3JkQGRiLmludGVybmFsOjU0MzIvdGFza3M=
+```
+
+This looks protected. It is not. The text is **base64**, which is a way to write bytes as letters. Anyone can reverse it with one command.
+
+```text
+$ echo 'cG9zdGdyZXM6...' | base64 -d
+postgres://tasks:example-password@db.internal:5432/tasks
+```
+
+A Secret is different from a ConfigMap in how the cluster treats it, and that is where the protection comes from.
+
+- Access rules can allow a person to read ConfigMaps and deny reading Secrets. This is the least-privilege idea from the IAM lesson, applied inside the cluster.
+- The cluster can encrypt Secrets in its database. Managed clusters offer this as a setting.
+- Tools avoid printing Secret values in normal output.
+
+Two rules from the earlier lesson still apply.
+
+**Do not commit the Secret manifest above to Git.** It contains the password in plain text. Teams keep the real value in a secret manager and use a tool that copies it into the cluster, or they commit only an encrypted form.
+
+**Changing a ConfigMap or Secret does not restart the pods.** Environment variables are read when a container starts. After a change, restart the Deployment with `kubectl rollout restart deployment/tasks-web`, which replaces the pods one at a time.

@@ -1,0 +1,47 @@
+The image is in the registry. The last job puts it on the server.
+
+```text
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Start the new image on the server
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          IMAGE: ghcr.io/example/tasks:${{ github.sha }}
+        run: |
+          install -m 600 /dev/null key
+          echo "$SSH_KEY" > key
+          ssh -i key -o StrictHostKeyChecking=yes deploy@tasks.example.com \
+            "docker pull $IMAGE && ./switch-to.sh $IMAGE"
+```
+
+You already know every piece. The job writes the private key to a file that only it can read. It connects with SSH as the account `deploy`. On the server it pulls the image with the commit tag and runs a small script that stops the old container and starts the new one. A later lesson replaces that script with strategies that avoid downtime.
+
+The whole file now reads as one chain.
+
+```text
+push to main ──▶ test ──▶ build ──▶ deploy
+                  │         │
+                 fails     fails
+                  ▼         ▼
+            nothing is built or deployed
+```
+
+`needs` makes each job wait for the one before it. A failing test means no image. A failing build means no deploy.
+
+Two more lines in the workflow control when a deploy happens.
+
+`environment: production` links the job to an **environment** on GitHub. An environment can require an approval. The run then pauses before this job, and a named person presses Approve. The environment can also hold its own secrets, so the production key is available only to this job.
+
+`concurrency: deploy-production` at the top of the file allows only one run of this workflow at a time. Two merges within a minute would otherwise start two deploys together, and the older one could finish last.
+
+Whether to require an approval is a team decision.
+
+| | Continuous delivery | Continuous deployment |
+| --- | --- | --- |
+| After the checks pass | A person approves the release | The release happens at once |
+| Good when | Releases must match a schedule, or the tests do not yet cover enough | The tests are trusted and going back to the earlier version is quick |
+
+Both are fine. What matters is that the release itself is automatic and identical every time. Nobody logs in to the server and types commands from memory.

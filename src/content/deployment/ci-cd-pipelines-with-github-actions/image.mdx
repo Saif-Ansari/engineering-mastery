@@ -1,0 +1,47 @@
+After a merge, `main` has a new commit that passed every check. The CD part now packages it. In the Docker lesson you built an image by hand and pushed it to a registry. The pipeline does the same.
+
+```text
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/example/tasks:${{ github.sha }}
+```
+
+The job logs in to the GitHub Container Registry, builds the image from the Dockerfile and pushes it. To recall the Docker lesson: an image is the packaged app with everything it needs to run, the Dockerfile is the list of steps that builds it, and a registry is the service that stores images so that servers can download them.
+
+The text inside `${{ ... }}` is an **expression**. GitHub replaces it with a value before the step runs.
+
+| Expression | Value |
+| --- | --- |
+| `github.sha` | The full ID of the commit that started the run |
+| `github.actor` | The account that started the run |
+| `secrets.GITHUB_TOKEN` | A password that GitHub creates for this one run and removes afterwards |
+
+The image tag is the commit ID. Every image points to the exact code it was built from. Nobody has to invent version numbers, and no tag is ever reused.
+
+This leads to the most important rule of the CD part: **build once, deploy the same image everywhere**.
+
+```text
+commit b27f9c2 ──▶ image tasks:b27f9c2 ──▶ test environment
+                                      └──▶ production
+```
+
+The image that was tested is the image that runs in production. If you built again for production, the second build could pick up a newer base image or a newer package. You would release something that was never tested.
+
+Environments then differ only in their configuration, as the previous lesson explained. The image stays the same, and the settings come from outside.
+
+The `permissions` block gives this job the right to write packages. The other jobs keep read-only access. Give each job only what it needs.

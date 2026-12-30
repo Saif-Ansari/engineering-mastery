@@ -1,0 +1,55 @@
+An app can run in two versions at the same time. The database cannot. There is one database, and both versions read and write it. This is where most difficult deployments go wrong.
+
+First, two terms. A **schema** is the structure of a database: its tables, their columns and the type of each column. A **migration** is a script that changes the schema, for example by adding a column.
+
+Take one example. The table `tasks` has a column `name`. The team wants to rename it to `title`. The direct way is one migration that renames the column and one new version of the app that uses `title`.
+
+Now recall what happens during any deployment without downtime: old and new copies of the app run together.
+
+```text
+The migration runs:   the column is now called title
+
+  new copy (v2)   SELECT title FROM tasks    works
+  old copy (v1)   SELECT name  FROM tasks    ERROR: column "name" does not exist
+```
+
+Every old copy fails until the rollout ends. A rollback is worse. After switching back, all copies are version 1, and none of them can read the table.
+
+The solution is to never make a change that the running version cannot live with. A breaking change is split into small steps, and each step is compatible with the version before it and the version after it. The pattern is called **expand and contract**, or parallel change.
+
+```text
+1. Expand     Add the new column title. Keep name.
+              The old version does not know title exists and still works.
+
+2. Write both Deploy a version that writes name and title,
+              and still reads name.
+
+3. Copy       Fill title for all existing rows, in small batches.
+
+4. Read new   Deploy a version that reads title. It still writes both.
+
+5. Stop old   Deploy a version that no longer uses name.
+
+6. Contract   Remove the column name.
+```
+
+This is six steps where one seemed enough, spread over several deploys. In exchange, every step can be rolled back by going one step back, and at no moment does a running version meet a schema it does not understand.
+
+A short rule covers most cases: **add first, remove last**.
+
+| Change | Safe while old copies run? |
+| --- | --- |
+| Add a table | Yes |
+| Add a column that may be empty or has a default | Yes |
+| Add a column that must have a value and has no default | No. The old version’s inserts fail |
+| Rename a column or table | No. Use expand and contract |
+| Remove a column | Only after no running version uses it |
+| Change a column’s type | No. Add a new column and move over |
+
+Two more habits help.
+
+**Run the migration as its own step**, before the new app version starts. Do not let every copy of the app try to run it at startup. With several copies starting together, they can run it at the same time.
+
+**Be careful with large tables.** Some schema changes lock the table while they run. A **lock** makes other queries wait. On a table with 100 million rows, a change that takes one second in testing can block production for minutes. The Backend lessons on SQL and on transactions explain locks. Test a migration on a copy of the real data.
+
+The same thinking applies to everything that two versions share: the messages in a queue, the format of a cache entry and the API between the browser and the server. A user may have opened the page an hour ago and still run the old browser code. New servers must keep accepting what old clients send.

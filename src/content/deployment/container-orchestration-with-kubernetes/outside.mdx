@@ -1,0 +1,56 @@
+The Service from earlier works only inside the cluster. Users are outside. Two more objects bring traffic in.
+
+A Service of type **LoadBalancer** asks the cloud provider for a load balancer with a public address. This works on a cloud cluster. One load balancer per service becomes expensive when you have many services.
+
+An **Ingress** is a set of HTTP routing rules for the whole cluster. One load balancer receives all traffic, and the rules send each request to the right Service.
+
+```text
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tasks
+spec:
+  rules:
+    - host: tasks.example.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: tasks-api
+                port:
+                  number: 3000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: tasks-web
+                port:
+                  number: 80
+```
+
+```text
+  user ──▶ load balancer ──▶ ingress controller ──┬──▶ Service tasks-api ──▶ pods
+                                                   └──▶ Service tasks-web ──▶ pods
+```
+
+This is the reverse proxy from the Linux service lesson, where Nginx sent requests to the app. An **ingress controller** is such a proxy, often Nginx itself, that runs in the cluster and reads its rules from Ingress objects. It also handles the HTTPS certificate. The Ingress above was not run for this lesson. A newer set of objects named Gateway API does the same job with more options, and new projects increasingly use it.
+
+The cluster handles containers well. Some things fit less well.
+
+**Databases.** A database needs storage that outlives its pod, careful upgrades and backups. Kubernetes can run one with an object named StatefulSet and attached volumes. Most teams still use the provider’s managed database and keep only the stateless parts of the app in the cluster.
+
+**Small systems.** Kubernetes brings many objects, its own network and regular upgrades. Someone must understand and maintain all of it.
+
+So the honest question is whether you need it.
+
+| Your situation | A reasonable choice |
+| --- | --- |
+| One service, one or two servers | Docker Compose, or a platform that runs your container |
+| A few services, small team | A managed container service, such as AWS ECS or Google Cloud Run |
+| Many services, several teams, special needs for scaling or networking | Kubernetes, with a managed control plane |
+
+The managed container services give you rolling updates, health checks and several copies without a cluster to operate. Many successful products never need more.
+
+The ideas of this lesson are worth knowing in every case: desired state, disposable containers, health checks, stable names in front of changing instances and resource limits. Every platform that runs containers uses them, under different names.

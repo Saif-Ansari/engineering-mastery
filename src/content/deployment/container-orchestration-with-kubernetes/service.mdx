@@ -1,0 +1,60 @@
+Three pods run the web container. Each has its own IP address, and each address disappears when its pod is replaced. Another program cannot keep a list of them.
+
+A **Service** gives a group of pods one stable name and one stable address. It finds the pods by label, the same way the Deployment does.
+
+```text
+apiVersion: v1
+kind: Service
+metadata:
+  name: tasks-web
+spec:
+  selector:
+    app: tasks-web
+  ports:
+    - port: 80
+      targetPort: 80
+```
+
+```text
+$ kubectl apply -f service.yaml
+service/tasks-web created
+
+$ kubectl get service tasks-web
+NAME        TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+tasks-web   ClusterIP   10.43.34.248   <none>        80/TCP    0s
+```
+
+The Service received the address `10.43.34.248`. That address stays the same as long as the Service exists. Behind it, the cluster keeps a list of the pods that currently match.
+
+```text
+$ kubectl get endpointslices -l kubernetes.io/service-name=tasks-web
+NAME              ADDRESSTYPE   PORTS   ENDPOINTS                       AGE
+tasks-web-bxbpk   IPv4          80      10.42.0.6,10.42.0.5,10.42.0.4   2s
+```
+
+These are the three pod addresses from the earlier section. When a pod is replaced, the cluster updates this list. A request to the Service goes to one of the listed pods.
+
+```text
+  other pod ──▶  tasks-web  (10.43.34.248)
+                     │
+       ┌─────────────┼─────────────┐
+       ▼             ▼             ▼
+   10.42.0.4     10.42.0.5     10.42.0.6
+```
+
+The Service is a small load balancer inside the cluster. It is the same idea as the load balancer in the cloud lesson, managed for you.
+
+Other pods do not need the number. The cluster runs its own DNS, the system that turns names into addresses, and every Service gets a name. From another pod in the same cluster, this request worked.
+
+```text
+$ wget -qO- -S http://tasks-web/
+  HTTP/1.1 200 OK
+```
+
+The short name `tasks-web` works for pods in the same namespace. A **namespace** is a named section of a cluster that separates teams or environments. The full name is `tasks-web.default.svc.cluster.local`, where `default` is the namespace.
+
+This is how the parts of an app find each other. The API’s configuration says `http://tasks-web`, and it never needs to know how many pods exist or where they run.
+
+The type `ClusterIP` means the address works only inside the cluster. A later section explains how traffic from the internet comes in.
+
+One detail connects to the next sections. The Service sends traffic only to pods that are **ready**. A pod that is still starting, or that reports it cannot serve, is left out of the list.

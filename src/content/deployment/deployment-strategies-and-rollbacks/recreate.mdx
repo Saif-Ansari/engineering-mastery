@@ -1,0 +1,33 @@
+The simplest strategy is called **recreate**. Stop every copy of the old version. Then start the new version.
+
+```text
+time ──▶
+
+old   ████████████
+new                    ████████████
+                   ▲
+                   nothing runs here
+```
+
+Between the stop and the start, nothing answers. A user who clicks during that gap sees an error. The gap lasts as long as the new version needs to start: a few seconds for a small service, minutes for a large one.
+
+If the new version fails to start, the gap lasts until someone fixes it or starts the old version again.
+
+| Question | Recreate |
+| --- | --- |
+| Downtime | Yes, on every deploy |
+| Users who see a bad version | All of them |
+| Rollback | A second deploy, with a second gap |
+| Extra cost | None |
+
+This sounds bad, and for a public product during the day it is. It is still the right choice in some cases.
+
+- **An internal tool** that nobody uses at night. A gap of 30 seconds at 9:00 PM harms no one.
+- **A program that must not run twice.** Some workers, such as a job that sends invoices, would do their work twice if an old copy and a new copy ran together.
+- **A change that old and new cannot share.** If the two versions cannot work with the same database at the same time, they cannot overlap. A later section shows how to avoid this situation.
+
+The Linux service lesson deployed this way. The command `systemctl restart tasks` stops the old process and starts the new one. For one small server, that is a recreate deployment.
+
+Every other strategy in this lesson removes the gap in the same basic way: the new version starts and proves that it works before the old version stops. For that, both versions must run at the same time for a while, and something must decide which one receives each request.
+
+That something is a **load balancer**. A load balancer is a program or cloud service that receives every request and passes it on to one of several servers behind it. Users know only the load balancer’s address. Because of this, servers can be added and removed behind it without users noticing.

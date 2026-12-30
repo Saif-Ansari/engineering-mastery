@@ -1,0 +1,67 @@
+Terraform files end in `.tf`. Here is a complete one, named `main.tf`. It describes an Nginx web server in a Docker container. Nginx is a widely used web server, and here it stands in for the app.
+
+```text
+terraform {
+  required_providers {
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "~> 3.0"
+    }
+  }
+}
+
+provider "docker" {}
+
+resource "docker_image" "web" {
+  name = "nginx:1.28-alpine"
+}
+
+resource "docker_container" "web" {
+  name  = "tasks-web"
+  image = docker_image.web.image_id
+
+  ports {
+    internal = 80
+    external = 8080
+  }
+}
+```
+
+The file has three kinds of block.
+
+**The `terraform` block** lists the providers that the project needs. A **provider** is a plugin that knows how to talk to one system: Docker, AWS, Google Cloud, GitHub and thousands more. Terraform itself knows nothing about any of them. The version rule `~> 3.0` accepts any 3.x version and refuses 4.0, so an upgrade cannot surprise you.
+
+**The `provider` block** configures the plugin. The Docker provider needs no settings here. A cloud provider needs at least a region.
+
+**A `resource` block** describes one thing that should exist. Its first line has two names.
+
+```text
+resource "docker_container" "web" {
+          ───────┬────────   ─┬─
+          the type           your name for it,
+          (from the provider) used only inside these files
+```
+
+Inside the block are **arguments**, such as `name` and `ports`. The provider’s documentation lists the arguments of each resource type.
+
+The most important line is this one.
+
+```text
+image = docker_image.web.image_id
+```
+
+It is a **reference**. It says: use the ID of the image resource named `web`. That ID does not exist until the image has been pulled. From this line Terraform learns the order: image first, container second. You never state the order yourself. Terraform reads all references, builds a graph of what depends on what and creates independent resources at the same time.
+
+In a cloud project the same pattern connects everything: the database refers to the network, the app refers to the database’s address, and the role refers to the bucket.
+
+Two small commands keep the files clean. `terraform fmt` fixes the layout, for example the alignment of the equals signs. `terraform validate` checks the files without touching anything real. When the reference above was misspelled, it printed this.
+
+```text
+Error: Reference to undeclared resource
+
+  on main.tf line 19, in resource "docker_container" "web":
+  19:   image = docker_image.wbe.image_id
+
+A managed resource "docker_image" "wbe" has not been declared in the root
+module.
+```

@@ -1,0 +1,49 @@
+The plan so far runs three copies all day, because the peak needs them. At 3:00 AM those three copies answer almost no requests. You pay for capacity that sits idle most of the day.
+
+**Autoscaling** changes the number of copies automatically, following the load. You give it a rule and two limits.
+
+```text
+Keep the average CPU use of the copies near 60%.
+Never run fewer than 2 copies.
+Never run more than 10 copies.
+```
+
+The platform measures CPU use every few seconds. When the average stays above 60%, it adds a copy. When it stays well below, it removes one.
+
+```text
+copies
+  6 │              ┌──┐
+  5 │           ┌──┘  └─┐      ┌──┐
+  4 │         ┌─┘       └──┐ ┌─┘  └─┐
+  3 │       ┌─┘            └─┘      └─┐
+  2 │───────┘                         └──────
+    └──────────────────────────────────────────
+     0:00    6:00    12:00    18:00    24:00
+```
+
+Cloud providers offer this for groups of servers, and Kubernetes offers it for pods under the name Horizontal Pod Autoscaler. A pod is one running copy of a container in Kubernetes.
+
+Each part of the rule has a reason.
+
+**The target is 60%, not 90%.** This is the headroom from the earlier section. Starting a new copy takes time: the server boots, the app starts, the health check passes. That can be 30 seconds or 5 minutes. During that time the existing copies must carry the growing load.
+
+**The minimum is 2.** One copy would mean that a single failure stops the service.
+
+**The maximum is 10.** This limit protects your budget and the rest of your system. Without it, a bug that causes endless requests, or an attack, makes the platform start copy after copy. The bill grows, and the database receives more connections than it can accept. A maximum turns an unlimited problem into a limited one.
+
+Autoscaling handles some situations well and others badly.
+
+| Situation | Does autoscaling help? |
+| --- | --- |
+| Traffic that rises over the morning | Yes. This is its best case |
+| A sudden jump within seconds, for example after a push notification to all users | Partly. New copies arrive after the jump. Raise the minimum before a planned event |
+| The database is the bottleneck | No. More app copies make it worse |
+| A copy that needs 10 minutes to start | Poorly. Make startup faster first |
+
+For a known event, such as a launch at 9:00 AM, do not wait for the autoscaler. Set the minimum number of copies higher an hour before, and lower it again afterwards. This is called **scheduled scaling**.
+
+Autoscaling also needs the properties from earlier lessons. The app must be stateless, so that a copy can be removed at any moment. It must stop cleanly when it is told to, finishing the requests in progress. The Docker lesson showed how a container handles the stop signal.
+
+Removing copies should be slower than adding them. If a platform adds and removes copies every minute as the load moves around the target, the system never settles. Platforms have a waiting period for this, often called a **cooldown**.
+
+Autoscaling does not replace capacity planning. You still need to know the limit of one copy, the limit of the database and a sensible maximum. Autoscaling then moves you between the minimum and the maximum without a person doing it.

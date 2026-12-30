@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+A teammate opens a pull request that renames the production database from `tasks` to `tasks-db` to match a naming rule. The file change is one line. The pipeline posts the plan, and its last line says `Plan: 1 to add, 0 to change, 1 to destroy.` The database line is marked `-/+` with the comment `# forces replacement`. Try each response below. This is a simulation.
+
+<ScenarioLab title="Review the plan" prompt="The plan will replace the production database. What do you do?" options={[
+  {
+    "label": "Stop and do not merge",
+    "result": "The database keeps running. The rename is dropped or planned as a real migration.",
+    "explanation": "A replacement destroys the old database and creates an empty one. The file change looked harmless, and only the plan showed the cost. A naming rule is not worth a data migration. If the rename is truly needed, it becomes a planned task with a backup and a tested restore."
+  },
+  {
+    "label": "Approve, it is one line",
+    "result": "The pipeline deletes the database and creates an empty one. The app starts with no tasks.",
+    "explanation": "The review looked at the file and not at the plan. The summary line said 1 to destroy, and the symbol was -/+. Read the last line of every plan first."
+  },
+  {
+    "label": "Rename it by hand in the console",
+    "result": "If the provider allows it, the name changes. The state and the files still say tasks.",
+    "explanation": "Now there is drift. The next plan no longer matches the real database and may propose the replacement again. Changes go through the files, so that the plan stays a true picture."
+  }
+]} />
+
+A guard would have stopped the second choice. With `prevent_destroy = true` on the database, the plan fails with an error and the pipeline cannot apply it.

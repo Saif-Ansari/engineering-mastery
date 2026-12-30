@@ -1,0 +1,15 @@
+**“The repository is private, so the password can stay in it.”** Every member, every laptop with a clone and every tool with access can read it. Private repositories are also made public or copied later.
+
+**“I removed the secret in the next commit.”** The earlier commit still contains it. Treat the secret as leaked and rotate it.
+
+**“It is an environment variable, so it is safe.”** An environment variable is only a way to deliver a value. The value is still visible in `docker inspect`, in the process environment and in any log that prints it.
+
+**“I will put the API key in a VITE_ variable.”** Everything in a frontend build is public. A secret key must stay on your backend.
+
+**“The app has a default password for local use.”** A default for a secret ends up running in production on the day the real value is missing. Stop at startup with a clear message.
+
+**“I will log the config at startup to help debugging.”** That writes every secret into the logs. Log the names of the settings and whether each one is present.
+
+**“One key for every environment is simpler.”** A leak from a test system then opens production. Use separate keys, so that each can be revoked alone.
+
+**“We have never needed to rotate.”** Then the first rotation will happen during an incident, with nobody who knows where the key is used. Practise it on a calm day.

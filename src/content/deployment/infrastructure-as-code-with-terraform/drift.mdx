@@ -1,0 +1,51 @@
+It is 2:10 AM and the site is slow. Someone opens the console and raises a limit by hand. The incident ends. Nobody updates the files.
+
+Now the real world and the files disagree. This is called **drift**.
+
+Here is drift on the web container. The file says 256 MB of memory. Someone raises the limit by hand, outside Terraform.
+
+```text
+$ docker update --memory 512m --memory-swap 1g tasks-web
+```
+
+The next plan notices.
+
+```text
+  # docker_container.web will be updated in-place
+  ~ resource "docker_container" "web" {
+        id                                          = "192d4f956f90..."
+      ~ memory                                      = 512 -> 256
+      - memory_swap                                 = 1024 -> null
+        name                                        = "tasks-web"
+    }
+
+Plan: 0 to add, 1 to change, 0 to destroy.
+```
+
+Terraform read the real value, 512, and compared it with the file, 256. Its proposal is to put the value back to 256. The files win.
+
+That is correct behavior, and it is also a risk. If the manual change fixed a real problem, the next ordinary apply will quietly undo the fix. So when a plan shows a change that you did not make, stop and decide.
+
+| The manual change was | Then |
+| --- | --- |
+| A mistake or a test | Apply. Terraform restores the described value |
+| A real fix | Update the file to 512 first. The plan then shows no changes |
+
+A second kind of drift is deletion. The container was removed by hand with `docker rm -f tasks-web`. The next plan showed this.
+
+```text
+  # docker_container.web will be created
+  + resource "docker_container" "web" {
+      + name                                        = "tasks-web"
+      ...
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+```
+
+Terraform found that the container in its state no longer exists and proposed to create it again. One apply repaired it. This is the same mechanism that rebuilds an environment after a larger loss.
+
+To keep drift small, a team agrees on a few habits.
+
+- Changes to production go through the files. The IAM lesson gave people read-only access by default, and that supports this rule.
+- A manual change during an incident is allowed. Copying it into the files is part of closing the incident.
+- A scheduled pipeline job runs `terraform plan` every day and reports when the result is not “No changes”.

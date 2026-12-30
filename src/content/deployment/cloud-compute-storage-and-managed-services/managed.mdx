@@ -1,0 +1,32 @@
+“Managed” never means that everything is done for you. It moves a line. Below the line the provider is responsible. Above it you are. Providers call this the **shared responsibility model**.
+
+```text
+                 Virtual machine   Container service   Managed database   Functions
+Your code and data      you              you                 you             you
+Access rules            you              you                 you             you
+App runtime             you              you                 n/a             provider
+Operating system        you              provider            provider        provider
+Hardware, building      provider         provider            provider        provider
+```
+
+Two rows are always yours, in every column.
+
+- **Your code and your data.** The provider keeps the machine running. It does not check that your app is correct or that your data makes sense.
+- **Who has access.** If you make a bucket public or give every employee the administrator password, the provider carries out your decision. The next lesson is about access.
+
+A managed service is a trade.
+
+| You gain | You give up |
+| --- | --- |
+| Less work on updates, backups and failures | A higher price for the same computing power |
+| Features that are hard to build, such as a standby in another zone | Some control. You cannot change every setting or install any extension. |
+| Time for your own product | Independence. Moving to another provider takes more work. |
+
+That last cost has a name: **lock-in**. The more of a provider’s special services you use, the harder it is to leave. The risk is real, and it is easy to overrate. Two things keep it small.
+
+- Prefer services that follow a common standard. A managed PostgreSQL is still PostgreSQL. A container image runs on every provider. An S3-style storage interface is offered by many.
+- Keep the provider-specific code in a few files of your app, as you did with the configuration file.
+
+A simple way to decide: do the work yourself only where it makes your product better than a competitor’s. Almost no customer chooses a task app because its team patches its own database. Use the managed service and spend the time on tasks and boards.
+
+Managed services still fail sometimes. The provider publishes how available each service is expected to be. Plan for short interruptions in your app, with reconnects and clear error states, as the Backend and Frontend System Design lessons describe.

@@ -1,0 +1,35 @@
+The app servers can be multiplied. That does not mean the whole system can handle any load. Every request passes through several parts, and the slowest part sets the limit for all of them.
+
+```text
+  users ─▶ load balancer ─▶ app copies ─▶ database
+                              3 x 50         ?
+```
+
+The part that limits the whole system is the **bottleneck**. The word comes from a bottle: however wide the bottle is, the liquid leaves only as fast as the narrow neck allows.
+
+If the database can answer queries for 80 requests per second, then the system handles 80. Ten more app copies change nothing. They only send more queries to a database that is already full, and that makes it slower.
+
+For most web apps, the first bottleneck is the database. The app copies are easy to multiply because they hold no data. The database holds all of it, and it is usually one server.
+
+To find the bottleneck, look at four resources on every part while load is high.
+
+| Resource | What it is | Sign that it is the limit |
+| --- | --- | --- |
+| CPU | The processor that executes instructions | Use stays near 100% |
+| Memory | The working space of running programs | Nearly full. Processes are killed, or the machine becomes very slow |
+| Disk | Stored data, and how fast it can be read and written | Queries wait for the disk |
+| Network | Data that moves between machines | Transfers reach the limit of the connection |
+
+One more limit is easy to miss: **connections**. A database accepts a limited number of open connections, often a few hundred. Each app copy keeps a group of open connections ready, called a **connection pool**. Ten copies with 20 connections each need 200. Scaling out to 30 copies can use up the database’s connections and cause errors, even though its CPU is nearly idle.
+
+When the database is the bottleneck, the options are, in the order you should try them.
+
+1. **Make the queries cheaper.** One missing index can make a query 100 times slower. The Backend lesson on indexes and query performance shows how to find it. This is the cheapest fix by far.
+2. **Ask less often.** A **cache** stores the result of an expensive query for a short time, so that the next request for the same data does not reach the database. The Backend lesson on caching covers it.
+3. **Scale up.** Give the database a larger server. For a database this is the simplest reliable step.
+4. **Add read replicas.** A **read replica** is a copy of the database that follows the main one and answers read queries. Most apps read far more than they write, so this moves much of the load away.
+5. **Split the data.** Dividing the data across several databases is a large change to the design. Few systems need it.
+
+A common mistake is to start at the bottom of this list. A slow page often needs an index, not a new architecture.
+
+The general method is short. Measure first. Find the one part that is at its limit. Fix that part. Measure again, because the bottleneck has now moved to a different part. Improving anything else has no effect on what users feel.

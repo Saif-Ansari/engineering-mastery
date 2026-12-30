@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+You copied new code to `/srv/tasks` and ran `sudo systemctl restart tasks`. The command printed nothing. Now the board shows 502 Bad Gateway. Try each next step below. This is a simulation.
+
+<ScenarioLab title="Investigate the 502" prompt="The page was fine before the deploy. What would you check first?" options={[
+  {
+    "label": "Read the service status",
+    "result": "tasks.service is failed. The log says: Cannot find module './routes'.",
+    "explanation": "A 502 means Nginx answered and the app did not. The status and the journal show why. One file was not copied. Copy it, start the service and test with curl on the server, then in the browser."
+  },
+  {
+    "label": "Restart Nginx",
+    "result": "Nginx restarts. The page still shows 502.",
+    "explanation": "The 502 page came from Nginx, so Nginx was already working. The restart cut the open connections of every site on this server and changed nothing for the task app."
+  },
+  {
+    "label": "Open port 3000 in the firewall",
+    "result": "Nothing changes. The page still shows 502.",
+    "explanation": "Nginx reaches the app from inside the server, so the firewall is not part of that step. An open port 3000 would let anyone reach the app directly once it runs again."
+  }
+]} />

@@ -1,0 +1,21 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+You start the new image on the server with `docker run -d --name tasks -p 127.0.0.1:3000:3000 ghcr.io/example/tasks:1.4.1`. The command prints a container ID. Nginx answers with 502 Bad Gateway. `docker ps` shows no container. Try each next step below. This is a simulation.
+
+<ScenarioLab title="Find the missing container" prompt="The container started and is gone. What do you check first?" options={[
+  {
+    "label": "List stopped containers and read the logs",
+    "result": "Status: Exited (1). The log says: getaddrinfo ENOTFOUND db.",
+    "explanation": "docker ps -a shows stopped containers with their exit status, and docker logs still works for them. The app tried to reach a database named db. That name exists only on the Compose network of your laptop. On the server, pass the real database address in DATABASE_URL."
+  },
+  {
+    "label": "Run the same command again",
+    "result": "Error: the container name tasks is already in use.",
+    "explanation": "The stopped container still exists and holds the name. Starting a second copy would also fail in the same way. Read why the first one stopped before you remove it."
+  },
+  {
+    "label": "Add --restart always",
+    "result": "The container starts, fails and starts again every few seconds.",
+    "explanation": "A restart rule helps with a rare crash. This app fails every time it starts, so the rule only hides the stopped state. The page still shows 502. Find the cause in the logs."
+  }
+]} />

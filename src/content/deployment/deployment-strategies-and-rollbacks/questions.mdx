@@ -1,0 +1,73 @@
+Try each question before revealing the explanation.
+
+**1. Why does a rolling deployment have no downtime, and what decides when the next old copy may be removed?**
+
+<details>
+<summary>Answer</summary>
+
+Only one or a few copies are replaced at a time, so the others keep answering. A new copy must pass its health check before it receives traffic and before the next old copy is removed.
+
+</details>
+
+**2. A version starts correctly and then fails one request in five. Which strategy limits the number of affected users, and why do the others not?**
+
+<details>
+<summary>Answer</summary>
+
+Canary, because only a small share of traffic reaches the new version while it is observed. Rolling continues, because the health check passes. Blue-green switches everyone at once. Both end with all users on the bad version until someone reacts.
+
+</details>
+
+**3. In the canary run, 4 of 200 requests failed. Why is the total error rate of 2% misleading, and what shows the real problem?**
+
+<details>
+<summary>Answer</summary>
+
+Version 2 received only about 10% of the traffic. Split by version, version 1 had no errors and version 2 failed about one request in five. Metrics for a canary must be separated by version.
+
+</details>
+
+**4. What does blue-green improve compared with rolling, and what does it cost?**
+
+<details>
+<summary>Answer</summary>
+
+The way back. The old environment is still running, so a rollback is one switch that takes about a second. It also lets you test the new version before any user reaches it. The cost is a second full environment while both exist.
+
+</details>
+
+**5. What is the difference between a deploy and a release, and what makes it possible to separate them?**
+
+<details>
+<summary>Answer</summary>
+
+A deploy puts new code on the servers. A release lets users see a feature. A feature flag separates them: the code is deployed with the flag off, and the feature is turned on later, for a few users or for all, without another deploy.
+
+</details>
+
+**6. A migration renames a column in the same deploy as the code that uses the new name. Describe two moments when this fails.**
+
+<details>
+<summary>Answer</summary>
+
+During the rollout, the old copies still read the old column name and fail. After a rollback, every copy is the old version and none of them can read the table. Expand and contract avoids both: add the new column, write both, copy the data, read the new one and remove the old one last.
+
+</details>
+
+**7. The new version is bad and you think you know the fix. Why roll back first?**
+
+<details>
+<summary>Answer</summary>
+
+The rollback takes seconds and returns to a version that is known to work. A fix needs writing, review and a deploy, and a fix made in a hurry can add a second problem. Users should not wait for that.
+
+</details>
+
+**8. Name two things that a rollback of the code cannot undo.**
+
+<details>
+<summary>Answer</summary>
+
+Data that the new version deleted or overwrote, and effects that left the system, such as emails that were sent. Data written in a form that the old version cannot read is a third. These need protection before the deploy, such as a tested backup, a flag or a small first step.
+
+</details>

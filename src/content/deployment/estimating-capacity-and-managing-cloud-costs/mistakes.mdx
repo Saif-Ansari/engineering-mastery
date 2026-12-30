@@ -1,0 +1,25 @@
+**“We planned for the average load.”** Users wait at the peak, and the peak can be five times the average. Plan for the busiest hour.
+
+**“One copy handles 50 requests per second, we expect 50, so one copy is enough.”** A copy at its limit becomes slow at the smallest burst, and one failure stops the service. Leave headroom and run one copy more than the load needs.
+
+**“The site is slow, so we added more app servers.”** If the database is the bottleneck, more app servers send it more work and make it slower. Find the part that is at its limit first.
+
+**“I guessed the capacity from the server’s size.”** The limit depends on your code. Measure it with a load test, and measure again after large changes.
+
+**“Autoscaling has no maximum, so we never run out.”** A bug or an attack can then start servers without end, and the database may fail under the connections. Always set a maximum.
+
+**“Autoscaling will handle the launch.”** New copies need time to start. For a known event, raise the minimum before it begins.
+
+**“I stopped the server, so it costs nothing.”** Its disk, backups and fixed IP address are still charged. Delete what you do not need.
+
+**“The test environment is small, it does not matter.”** It runs 168 hours a week and is used for 40. Turn it off at night and on weekends.
+
+**“We estimated the cost for the first month.”** Stored data grows every month. Estimate month 12 as well.
+
+**“We bought a three-year commitment to save money.”** If the load shrinks or the design changes, you pay for servers you do not use. Commit only to the measured, steady base.
+
+**“We saved money by removing the backups and the second zone.”** The bill is smaller until the first failure. Do not cut what protects the data and the service.
+
+**“Nobody looks at the bill, finance handles that.”** The people who choose sizes, log levels and queries decide the cost. They need to see it.
+
+**“No budget alarm, it is only a test account.”** Test accounts with a forgotten resource or a leaked key have produced very large bills. Set the alarm on day 1.

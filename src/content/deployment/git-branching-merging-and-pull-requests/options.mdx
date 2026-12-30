@@ -1,0 +1,43 @@
+The Merge button on GitHub has three options. All three put your changes on `main`. They leave different histories. Your branch `overdue-flag` has three commits.
+
+**Create a merge commit** keeps your three commits and adds a merge commit with two parents.
+
+```text
+*   1af3049 Merge pull request #12 from example/overdue-flag
+|\
+| * a222ae0 Handle an empty due date
+| * 13e58d9 Export isOverdue
+| * b2484f6 Add isOverdue
+* | 95c121b State the Node version
+|/
+```
+
+**Squash and merge** combines all the changes of the branch into one new commit on `main`.
+
+```text
+* a385dc3 Add an overdue check (#12)
+* 95c121b State the Node version
+```
+
+**Rebase and merge** copies each of your commits onto the end of `main`. There is no merge commit.
+
+```text
+* 9b04168 Handle an empty due date
+* 64462a1 Export isOverdue
+* ce2dde4 Add isOverdue
+* 95c121b State the Node version
+```
+
+Look at the IDs in the third history. They differ from the IDs on your branch, because each copy has a different parent.
+
+| Option | History on main | Good when | Cost |
+| --- | --- | --- | --- |
+| Merge commit | Every commit, plus a merge commit | You want to see exactly how the work was done | The graph has many side lines |
+| Squash and merge | One commit for each pull request | Branch commits are small steps such as “fix typo” | The separate steps are gone from `main` |
+| Rebase and merge | Every commit, in one straight line | Each commit is clean and useful alone | The commits get new IDs |
+
+Many teams choose squash. Then one commit on `main` is one reviewed change, and `git revert` can undo a whole pull request in one step.
+
+A repository owner can switch off the options the team does not use. Follow what your team has chosen. A consistent history is more useful than any one option.
+
+After a squash, `git branch -d overdue-flag` on your laptop refuses to delete the branch. Git cannot see your original commits on `main`. If the pull request is merged, delete the branch with `git branch -D overdue-flag`.

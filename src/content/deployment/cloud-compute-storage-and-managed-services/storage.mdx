@@ -1,0 +1,27 @@
+In the Docker lesson you learned that files written in a container are deleted with it. In the cloud the same is true one level higher. Servers are replaced, and with two copies of the app, a file saved by one copy is invisible to the other.
+
+Data needs a home outside the app. Providers offer three kinds of storage for three different jobs.
+
+**Block storage** is a disk that you attach to one virtual machine. The system uses it like a built-in disk. It is fast and holds the operating system and, on a machine that runs its own database, the database files. A block disk normally belongs to one machine at a time and lives in one availability zone.
+
+**Object storage** stores whole files, called **objects**, in a container called a **bucket**. You do not attach it to a machine. Programs save and load objects over HTTPS. Each object has a name, called a **key**, such as `attachments/42/design.pdf`. A bucket has no size limit that you need to plan for, and you pay for what is stored. The provider keeps several copies of every object in different zones.
+
+**File storage** is a shared folder that several machines can attach at the same time. It is useful for older software that expects a normal folder and must run on several machines.
+
+| | Block storage | Object storage | File storage |
+| --- | --- | --- | --- |
+| Looks like | A disk | A web service for files | A shared folder |
+| Used by | One machine | Any program with permission | Several machines |
+| Change part of a file | Yes | No, you replace the whole object | Yes |
+| Typical use | System disk, database files | Uploads, images, backups, logs, static websites | Shared folders for existing software |
+| AWS name | EBS | S3 | EFS |
+
+For a web app the rule is short.
+
+- **Structured data** such as tasks and users goes into a **database**.
+- **Files** such as attachments and images go into **object storage**.
+- **The disk of the app server** holds nothing that you would miss.
+
+Object storage solves the first problem from the opening story. The attachments no longer fill the server’s disk, and every copy of the app sees the same files.
+
+Object storage is also where frontend builds usually live. The files from `npm run build` are uploaded to a bucket, and a CDN in front of the bucket delivers them to browsers. A CDN, or content delivery network, keeps copies of files on servers near the users. No server of yours is involved.

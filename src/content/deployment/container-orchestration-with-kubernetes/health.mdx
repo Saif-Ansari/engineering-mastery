@@ -1,0 +1,58 @@
+The cluster knows whether a container’s process is running. It does not know whether the app inside can do its work. You tell it how to check, and you tell it how much CPU and memory the container needs.
+
+**Probes** are the checks. There are two that matter first.
+
+| Probe | Question | If it fails |
+| --- | --- | --- |
+| Readiness | Can this pod serve requests now? | The pod is removed from the Service. It keeps running |
+| Liveness | Is this container stuck? | The container is restarted |
+
+The Deployment in this lesson has a readiness probe.
+
+```text
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+```
+
+The kubelet sends this HTTP request to the container again and again. The Nginx log shows it arriving.
+
+```text
+10.42.0.1 - - [30/Dec/2026:03:20:20 +0000] "GET / HTTP/1.1" 200 896 "-" "kube-probe/1.34" "-"
+```
+
+While the probe fails, the `READY` column shows `0/1` and the Service sends no traffic to the pod. This matters most during a deploy. A new pod that needs 20 seconds to connect to the database receives no requests during those 20 seconds.
+
+Use the two probes for different things.
+
+- A readiness probe may check what the pod needs to serve, and it may fail for a while. The result is only that traffic goes elsewhere.
+- A liveness probe should check only the process itself. If it checks the database, then a short database problem makes every pod restart at once, and a small problem becomes an outage.
+
+**Resources** are the second part.
+
+```text
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+```
+
+| Setting | Meaning |
+| --- | --- |
+| `requests` | What the container is guaranteed. The scheduler uses it to choose a node with enough free capacity |
+| `limits` | The most the container may use |
+
+`100m` means 100 millicores, which is one tenth of one CPU core. `64Mi` is 64 mebibytes of memory, about 67 MB.
+
+The two limits behave differently. A container that tries to use more CPU than its limit is slowed down. A container that uses more memory than its limit is killed, and its status shows `OOMKilled`, which means out of memory. Then it is restarted.
+
+Without requests, the scheduler has no information. It may place too many pods on one node, and they slow each other down. Set requests on every container, starting from what you measure in normal use.
+
+A request that no node can satisfy leaves the pod waiting. A pod that asked for 64 CPU cores on the 28-core test machine stayed in `Pending`, and its events gave the reason.
+
+```text
+Warning  FailedScheduling  default-scheduler  0/1 nodes are available: 1 Insufficient cpu.
+```

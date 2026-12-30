@@ -1,0 +1,40 @@
+The due date works. You want it on `main`. Joining one branch into another is called a **merge**. First switch to the branch that should receive the work. Then name the branch to bring in.
+
+```text
+$ git switch main
+Switched to branch 'main'
+$ git merge add-due-dates
+Updating b27f9c2..912fbfd
+Fast-forward
+ tasks.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+```
+
+Look at the word **Fast-forward**. Nothing new happened on `main` while you worked. Every commit on `main` is already part of your branch. Git has nothing to combine. It only moves the name `main` forward to your commit.
+
+Before:
+
+```text
+3f96718  ◀──  b27f9c2  ◀──  912fbfd
+                 ▲             ▲
+                 main          add-due-dates
+```
+
+After:
+
+```text
+3f96718  ◀──  b27f9c2  ◀──  912fbfd
+                               ▲
+                               main, add-due-dates
+```
+
+No new commit was created. The history is still one straight line.
+
+The branch name is no longer needed. Deleting it removes only the name. The commit stays, because `main` now points to it.
+
+```text
+$ git branch -d add-due-dates
+Deleted branch add-due-dates (was 912fbfd).
+```
+
+`git branch -d` refuses to delete a branch whose work has not been merged. That protects you from losing commits by accident.

@@ -1,0 +1,33 @@
+There are two ways to tell a computer to set something up.
+
+A **script** lists steps.
+
+```text
+create a container named tasks-web
+publish port 8080
+```
+
+Run the script once and it works. Run it a second time and it fails, because the container already exists. To make it safe, you add checks: if the container exists, compare its port, and if the port is different, remove the container and create it again. Soon most of the script is checks.
+
+A **declaration** describes the result.
+
+```text
+There is a container named tasks-web.
+It publishes port 8080.
+```
+
+The tool does the checking. Each time it runs, it performs three steps.
+
+```text
+1. Read the files.          What should exist?
+2. Look at the real world.  What exists now?
+3. Compare.                 Create, change or delete the difference.
+```
+
+If the real world already matches the files, the tool does nothing. You can run it once or 100 times and the result is the same. This property is called **idempotence**. The Linux Essentials lesson and the Docker Compose file used the same idea: you state what should run, and `docker compose up` works out the steps.
+
+Terraform is declarative. You never write “create”. You write what should exist, and Terraform decides whether that means creating, changing or deleting something.
+
+This changes how you think about a change. To open a port, you do not run a command against production. You edit a file so that it says the port is open, and you let the tool act. The file is always the answer to the question “what should production look like?”
+
+One more consequence follows. Deleting a block from the file is an instruction too. It means “this should no longer exist”, and Terraform will delete the real resource. The plan step, later in this lesson, exists so that you see such a deletion before it happens.

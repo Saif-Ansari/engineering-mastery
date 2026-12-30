@@ -1,0 +1,43 @@
+The right way to undo depends on how far the change has travelled.
+
+**The change is only in your folder and not committed.** Throw the edit away.
+
+```text
+$ git status --short
+ M tasks.js
+$ git restore tasks.js
+$ git status --short
+```
+
+The file is back to the last commit. The edit is gone for good, because it was never committed.
+
+**The change is committed and other people have it.** Do not remove the commit. Add a new commit that does the opposite.
+
+```text
+$ git revert HEAD
+[main 7edbb98] Revert "Handle an empty due date"
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git log --oneline -3
+7edbb98 Revert "Handle an empty due date"
+bf6e889 Handle an empty due date
+7288b7d Export isOverdue
+```
+
+`git revert` keeps the history and adds to it. Everyone can pull the fix in the normal way. This is how you undo a bad change on `main`. GitHub has a Revert button on a merged pull request that opens a new pull request with this change.
+
+**The commit exists only on your laptop.** You may move the branch back.
+
+```text
+$ git reset --hard HEAD~1
+HEAD is now at 95c121b State the Node version
+```
+
+`HEAD~1` means the commit before the current one. `--hard` also resets your files, so uncommitted edits are lost. Never do this on commits that are already on a shared branch. The remote would reject your next push, and forcing it would remove other people’s work.
+
+| Situation | Command | Effect on history |
+| --- | --- | --- |
+| Edit not committed | `git restore` | None |
+| Commit is shared | `git revert` | Adds a commit |
+| Commit is only local | `git reset` | Removes commits from the branch |
+
+Git keeps a private safety record. `git reflog` lists every position `HEAD` had on your laptop in recent weeks. If a reset or rebase removed a commit you need, find its ID there and run `git switch -c rescue` followed by that ID. This works only for work that was committed.

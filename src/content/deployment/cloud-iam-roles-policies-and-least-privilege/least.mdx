@@ -1,0 +1,37 @@
+The quickest way to remove an `AccessDenied` is this policy.
+
+```json
+{
+  "Effect": "Allow",
+  "Action": "*",
+  "Resource": "*"
+}
+```
+
+Every action on every resource. The error disappears, and the app works.
+
+Now imagine the app has a bug that lets an attacker run their own code in the container. With this policy, the attacker can read every bucket in the account, copy the customer database, delete the backups and start a hundred expensive servers. The temporary credentials of the role are enough for all of it.
+
+**Least privilege** means giving each identity only the permissions it needs for its job, and nothing more. With the narrow policy from earlier, the same attacker can read and write attachments. That is serious and limited.
+
+The damage that one compromised identity can cause is often called its **blast radius**. Least privilege keeps it small.
+
+| Policy | If the app is taken over |
+| --- | --- |
+| `"Action": "*"`, `"Resource": "*"` | The whole account is lost |
+| `"Action": "s3:*"`, `"Resource": "*"` | Every bucket can be read, changed and deleted |
+| `"Action": "s3:*"` on the attachments bucket | Attachments can be read, changed and deleted |
+| `PutObject` and `GetObject` under `attachments/` | Attachments can be read and overwritten |
+
+A practical way to reach a narrow policy has four steps.
+
+1. **Start with nothing.** Give the new role no permissions.
+2. **Run the app and read the errors.** Each `AccessDenied` names the action and the resource that are missing.
+3. **Add exactly that action on exactly that resource.**
+4. **Repeat until the app works.** Then stop.
+
+Watch for the star. `*` means “all”, and it is the most common cause of permissions that are too wide. A star at the end of a path, as in `attachments/*`, is usually fine. A star as the whole action or the whole resource needs a good reason.
+
+Least privilege is not a single task. Apps change. A permission that was needed last year may be unused today. The audit section shows how to find those.
+
+There is a balance. A policy with 300 lines that nobody can read is also a risk, because mistakes hide in it. Aim for a policy that a teammate can read in one minute and explain.

@@ -1,0 +1,48 @@
+You built the image on your laptop. The server needs it too. Images travel through a **registry**, which is a storage service for images. Docker Hub and the GitHub Container Registry are two examples. Cloud providers have their own.
+
+The full name of an image says where it lives.
+
+```text
+ghcr.io/example/tasks:1.4.0
+└──┬──┘ └───┬───────┘ └─┬─┘
+registry    name        tag
+```
+
+Give your image that name, then push it.
+
+```text
+$ docker tag tasks:1.4.0 ghcr.io/example/tasks:1.4.0
+$ docker push ghcr.io/example/tasks:1.4.0
+e5938a8f020b: Pushed
+c3e882d5cc3d: Pushed
+25ad975b7712: Pushed
+1.4.0: digest: sha256:ff989dffb841f6c592c033d86c2c517f542c9d844c71aa26d0f4c615161b7f76 size: 856
+```
+
+Each line that ends in `Pushed` is one layer. A layer that the registry already has is not sent again. You must log in with `docker login` before you can push to a private registry.
+
+On the server, pull the image and run it.
+
+```text
+$ docker pull ghcr.io/example/tasks:1.4.0
+$ docker run -d --name tasks --restart unless-stopped -p 127.0.0.1:3000:3000 ghcr.io/example/tasks:1.4.0
+```
+
+The server no longer needs Node, `npm` or your source code. It needs Docker and the image. Nginx in front of it stays the same as in the earlier lesson.
+
+**Choose tags with care.** A tag is a name that can be moved to a different image. If you do not write a tag, Docker uses `latest`. That tag only means “the image that was pushed without a tag most recently”.
+
+| Tag | Problem or benefit |
+| --- | --- |
+| `tasks:latest` | Two servers can run different code under the same name. You cannot tell which version is running. |
+| `tasks:1.4.0` or `tasks:b27f9c2` | One name, one build. You can go back to the earlier tag when a release fails. |
+
+Many teams tag each image with the Git commit ID. Then a running container points to the exact code that built it.
+
+The long `sha256` value in the push output is the **digest**. It is calculated from the content of the image and can never point to anything else.
+
+Three habits keep images small and safer.
+
+- Start from a small base image such as `node:22-alpine`.
+- Install only what the app needs to run, as `npm ci --omit=dev` does.
+- Run as a normal account with `USER`, not as `root`.

@@ -1,0 +1,81 @@
+A **Deployment** says: keep this many copies of this pod running. Here is the manifest that was used for this lesson, in a file named `deployment.yaml`.
+
+```text
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tasks-web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: tasks-web
+  template:
+    metadata:
+      labels:
+        app: tasks-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.28-alpine
+          ports:
+            - containerPort: 80
+```
+
+Read it from the outside in.
+
+| Part | Meaning |
+| --- | --- |
+| `kind: Deployment` | The type of object |
+| `metadata.name` | Its name in the cluster |
+| `replicas: 3` | The desired number of pods |
+| `template` | The description of each pod: its labels and its containers |
+| `selector` | How the Deployment finds its own pods: by the label `app: tasks-web` |
+
+A **label** is a key and a value that you attach to an object. Labels connect things in Kubernetes. The Deployment does not keep a list of its pods. It counts the pods that carry the label. The selector and the labels in the template must match.
+
+Apply the file and watch.
+
+```text
+$ kubectl apply -f deployment.yaml
+deployment.apps/tasks-web created
+
+$ kubectl rollout status deployment/tasks-web
+Waiting for deployment "tasks-web" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "tasks-web" rollout to finish: 2 of 3 updated replicas are available...
+deployment "tasks-web" successfully rolled out
+
+$ kubectl get deployment tasks-web
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+tasks-web   3/3     3            3           12s
+```
+
+Now test the control loop. Delete one pod, as if its node had failed.
+
+```text
+$ kubectl delete pod tasks-web-7cf9478c64-8fpfq
+pod "tasks-web-7cf9478c64-8fpfq" deleted from default namespace
+
+$ kubectl get pods
+NAME                         READY   STATUS    RESTARTS   AGE
+tasks-web-7cf9478c64-98dfg   1/1     Running   0          1s
+tasks-web-7cf9478c64-dhp7f   1/1     Running   0          15s
+tasks-web-7cf9478c64-mmt9t   1/1     Running   0          15s
+```
+
+One second later there are three pods again. The pod ending in `8fpfq` is gone, and a new pod ending in `98dfg` has taken its place. Nobody gave an order. The controller counted two pods, wanted three and created one.
+
+This is **self-healing**. On a cluster with several nodes, the same loop handles a lost machine: the pods on that node disappear from the count, and new ones start on the remaining nodes. That case needs more than one node and was not run for this lesson.
+
+Scaling is a change to one number.
+
+```text
+$ kubectl scale deployment/tasks-web --replicas=5
+deployment.apps/tasks-web scaled
+
+$ kubectl get deployment tasks-web
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+tasks-web   5/5     5            5           33s
+```
+
+The `scale` command is useful for a test. For a lasting change, edit `replicas` in the file and apply it, so that the file in Git stays the truth. A cluster can also change the number by itself based on CPU load. That feature is the Horizontal Pod Autoscaler, and it was not run here.

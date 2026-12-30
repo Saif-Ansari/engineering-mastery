@@ -1,0 +1,27 @@
+A protected file works for one server. A team with ten services and four environments has many files to keep correct by hand. Three questions become hard to answer. Who can read the production database password? Who read it last week? How do we change it everywhere?
+
+A **secret manager** is a service that stores secrets and hands them out. AWS Secrets Manager, Google Secret Manager, Azure Key Vault and HashiCorp Vault are examples. They all provide the same four things.
+
+| Feature | What it gives you |
+| --- | --- |
+| Central storage | One place for each secret. No copies in files, chats and wikis. |
+| Access rules | Each service and each person can read only the secrets they need |
+| A record of access | A log of who read which secret and when |
+| Versions | You can replace a value and still see when it changed |
+
+The secret reaches the app in one of two ways.
+
+```text
+1. The platform fetches the secret and starts the app with it,
+   as an environment variable or as a file.
+
+2. The app asks the secret manager when it starts.
+```
+
+With the first way, the app code stays the same as in the earlier sections. It reads a variable or a file. Most teams start here.
+
+How does the app prove to the secret manager who it is? If that needed another password, you would only have moved the problem. Cloud platforms solve it with an identity that belongs to the server or the container. The platform itself confirms “this request comes from the task service”. A later lesson on cloud IAM covers this.
+
+Pipelines need secrets too. A pipeline is the automatic series of steps that tests and releases the code after each change, and the next lesson builds one. It needs a secret, for example, to push an image to a registry, which is the storage service for images. Services such as GitHub Actions have their own secret storage. You enter a value once in the repository settings. A job can use it, and the value is hidden in the job’s log. The next lesson uses this.
+
+One principle applies to people as well. A developer needs test keys every day and the production database password almost never. Give each person and each service the smallest access that lets them do their work. Fewer copies of a secret mean fewer places it can leak from.

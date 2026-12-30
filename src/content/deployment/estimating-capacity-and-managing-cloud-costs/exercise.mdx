@@ -1,0 +1,23 @@
+import { ScenarioLab } from "../../../activities/Foundations"
+
+The monthly bill for the task app was about 260 dollars for half a year. This month the forecast says 540 dollars. The number of active users has not changed, and the app is as fast as before. Your manager asks what to do. Try each response below. This is a simulation.
+
+<ScenarioLab title="Explain the bill" prompt="The bill doubled with the same number of users. What do you do first?" options={[
+  {
+    "label": "Open the cost report by service and day",
+    "result": "One line explains it: data transfer rose from 54 to 310 dollars, starting on the 9th.",
+    "explanation": "The report turns a total into a cause in two minutes. A release on the 9th started to send full-size images in the task list where small previews were sent before. The fix is a code change, and no server needs to be touched. Always find the line that changed before you change anything."
+  },
+  {
+    "label": "Move the app servers to a smaller size",
+    "result": "The bill drops by 40 dollars. Pages become slower at peak. The forecast is still 500 dollars.",
+    "explanation": "The servers cost 88 dollars and did not change this month. Cutting them cannot explain or remove an increase of 280 dollars, and it used up the headroom that kept the app fast. This is saving on the wrong line."
+  },
+  {
+    "label": "Buy a one-year commitment for a discount",
+    "result": "The compute line drops by about 25 dollars. The forecast is still above 500 dollars.",
+    "explanation": "A commitment lowers the price of servers that you will use for a year anyway. It does nothing for data transfer, and it is a promise to keep paying. Make commitments after you understand the bill, not as a reaction to a surprise."
+  }
+]} />
+
+The users did not change and the bill doubled, so the cost per user doubled. That one number said that something inside the system had changed. A budget alarm with a forecast would have reported this around the 12th.

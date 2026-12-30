@@ -1,0 +1,51 @@
+A Kubernetes **cluster** is a group of machines that work as one system. Each machine is called a **node**. A cluster has two kinds of parts.
+
+```text
+                    ┌─────────────── control plane ───────────────┐
+  kubectl  ───────▶ │  API server   scheduler   controllers  etcd │
+                    └───────┬─────────────────────────────────────┘
+                            │
+          ┌─────────────────┼─────────────────┐
+          ▼                 ▼                 ▼
+     ┌─────────┐       ┌─────────┐       ┌─────────┐
+     │ node 1  │       │ node 2  │       │ node 3  │
+     │ kubelet │       │ kubelet │       │ kubelet │
+     │ pods    │       │ pods    │       │ pods    │
+     └─────────┘       └─────────┘       └─────────┘
+```
+
+**The control plane** makes the decisions.
+
+| Part | Job |
+| --- | --- |
+| API server | The front door. `kubectl`, the nodes and every other part talk only to it |
+| etcd | The database that stores the desired state and the current state |
+| Scheduler | Chooses a node for each new pod |
+| Controllers | Run the control loops, for example “keep three copies” |
+
+**The worker nodes** run your containers. Each node runs an agent called the **kubelet**. The kubelet asks the API server which pods belong on its node, starts them through a container runtime and reports their health.
+
+Follow one request through these parts. You ask for three copies of the web container.
+
+```text
+1. kubectl sends the manifest to the API server.
+2. The API server stores it in etcd.
+3. A controller sees: 3 wanted, 0 exist. It creates 3 pod records.
+4. The scheduler sees 3 pods with no node. It assigns each to a node.
+5. Each kubelet sees a pod assigned to its node and starts the container.
+6. Each kubelet reports "running". The loop is satisfied.
+```
+
+No part gives orders to another part. Each one watches the API server and does its own small job. That is why the system keeps working when one part restarts.
+
+The cluster for this lesson has one node, which does both jobs.
+
+```text
+$ kubectl get nodes
+NAME     STATUS   ROLES           AGE   VERSION
+node-1   Ready    control-plane   3s    v1.34.1+k3s1
+```
+
+A production cluster has several worker nodes in different availability zones, so that the loss of one machine or one zone does not stop the service.
+
+Running a control plane yourself is hard work. In the cloud you usually rent it. The provider runs the control plane as a managed service, such as Amazon EKS, Google GKE or Azure AKS, and you add worker nodes. This is the managed-service trade from the cloud lesson: you pay more and operate less.

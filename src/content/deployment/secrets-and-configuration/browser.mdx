@@ -1,0 +1,29 @@
+Frontend developers meet environment variables in the build tool. In Vite, a variable whose name starts with `VITE_` is available in the code as `import.meta.env.VITE_...`.
+
+```js
+const apiBase = import.meta.env.VITE_API_BASE_URL;
+```
+
+This looks like the server pattern. It works in a very different way. The build tool replaces that expression with the value when it builds the app. The value becomes plain text inside the JavaScript file that every visitor downloads.
+
+There is one rule for the browser: **nothing in a frontend build is secret**. Anyone can open the developer tools, read the JavaScript and read every request the page sends.
+
+| Value | Safe in the frontend? | Why |
+| --- | --- | --- |
+| The address of your API | Yes | The browser must know it anyway |
+| A public key of a payment or map service | Yes | It is made to be public and can only do limited things |
+| A secret API key | No | Every visitor could copy and use it |
+| A database password | No | The browser must never talk to the database |
+
+The `VITE_` prefix is a safety measure. Vite only exposes variables with that prefix, so a `DATABASE_URL` in the same `.env` file does not reach the bundle by accident. Other tools have similar prefixes. The prefix does not protect the value. It only marks the value as public.
+
+When the page needs something that requires a secret key, the request goes through your backend.
+
+```text
+Browser  ──▶  Your backend  ──▶  Payment service
+              holds the key
+```
+
+The browser asks your server. Your server checks who is asking, adds the secret key and calls the other service. The key never leaves the server.
+
+Some services give a key that is meant for browsers and let you restrict it, for example to your domain. That limits misuse. The key is still public, so it must not be able to do anything that costs money without limits or exposes private data.

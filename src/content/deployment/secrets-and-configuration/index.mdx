@@ -1,0 +1,96 @@
+export const topic = {
+  "subject": "Infrastructure, Cloud and DevOps",
+  "order": 5,
+  "title": "Secrets and Configuration",
+  "summary": "Keep settings out of the code, keep passwords out of the repository and know what to do when a key leaks."
+}
+
+export const outline = [
+  {
+    "id": "idea",
+    "title": "The database password is in the repository"
+  },
+  {
+    "id": "config",
+    "title": "What changes between my laptop and the server?"
+  },
+  {
+    "id": "env",
+    "title": "How do settings reach the app?"
+  },
+  {
+    "id": "dotenv",
+    "title": "Where do I keep settings on my laptop?"
+  },
+  {
+    "id": "leaks",
+    "title": "Where do secrets leak?"
+  },
+  {
+    "id": "browser",
+    "title": "What about the frontend?"
+  },
+  {
+    "id": "server",
+    "title": "Where does the secret live on the server?"
+  },
+  {
+    "id": "manager",
+    "title": "Who hands out secrets in a team?"
+  },
+  {
+    "id": "rotate",
+    "title": "The key leaked. What now?"
+  },
+  {
+    "id": "exercise",
+    "title": "An API key is in a public repository"
+  },
+  {
+    "id": "mistakes",
+    "title": "Common mistakes"
+  },
+  {
+    "id": "recap",
+    "title": "Explain it in 1 minute"
+  },
+  {
+    "id": "questions",
+    "title": "Check yourself"
+  }
+]
+
+export const references = [
+  {
+    "title": "The Twelve-Factor App — Config",
+    "url": "https://12factor.net/config"
+  },
+  {
+    "title": "Node.js — Command-line options",
+    "url": "https://nodejs.org/api/cli.html"
+  },
+  {
+    "title": "Vite — Env variables and modes",
+    "url": "https://vite.dev/guide/env-and-mode"
+  },
+  {
+    "title": "systemd — Execution environment configuration",
+    "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html"
+  },
+  {
+    "title": "Docker Docs — Manage secrets in Compose",
+    "url": "https://docs.docker.com/compose/how-tos/use-secrets/"
+  },
+  {
+    "title": "GitHub Docs — About secret scanning",
+    "url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning"
+  },
+  {
+    "title": "GitHub Docs — Removing sensitive data from a repository",
+    "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"
+  },
+  {
+    "title": "OWASP — Secrets Management Cheat Sheet",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+  }
+]

@@ -1,0 +1,40 @@
+On the single server, a firewall let in ports 22, 80 and 443 and kept port 3000 closed. A firewall is a filter that decides which network connections may reach a machine. With several machines and services you need the same idea on a larger scale.
+
+In the cloud, your resources live in a private network that belongs to your account. AWS calls it a **VPC**, a virtual private cloud. Addresses inside it are private, as in the Networking lesson on addresses and subnets. Nothing in it is reachable from the internet until you allow it.
+
+The network is divided into **subnets**. Each subnet lives in one availability zone and is one of two kinds.
+
+- A **public subnet** has a route to and from the internet. Only things that must receive traffic from outside belong here.
+- A **private subnet** cannot be reached from the internet. Apps and databases belong here.
+
+```text
+Internet
+   │
+   ▼
+┌──────────────── public subnets ────────────────┐
+│               Load balancer                    │
+└───────────────────┬────────────────────────────┘
+                    ▼
+┌──────────────── private subnets ───────────────┐
+│   App container (zone A)   App container (zone B)
+│                    │
+│                    ▼
+│              Managed database
+└────────────────────────────────────────────────┘
+```
+
+A **load balancer** is the one public entrance. It accepts HTTPS from browsers, holds the certificate and passes each request to a healthy copy of the app. It does at larger scale what Nginx did on the single server. The Networking lesson on proxies and load balancers explains how it chooses a copy.
+
+The firewall of the cloud is the **security group**. It is a list of rules attached to a resource. Each rule says which source may connect on which port. A rule can name another security group as the source, which makes the rules read like sentences.
+
+| Resource | Allows connections from | On port |
+| --- | --- | --- |
+| Load balancer | The internet | 443 |
+| App containers | The load balancer | 3000 |
+| Database | The app containers | 5432 |
+
+Read the last row again. Only the app can open a connection to the database. A person on the internet cannot, even with the right password, because no route and no rule lead there.
+
+This is **defence in several layers**. An attacker would have to get past the network rules and then still need valid credentials. One mistake alone does not expose the data.
+
+How does a developer reach the private database to investigate a problem? Not by making it public. Teams use a controlled entrance, such as a VPN or a session service of the provider, that records who connected.

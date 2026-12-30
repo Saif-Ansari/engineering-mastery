@@ -1,0 +1,39 @@
+On Monday a bucket is empty. Was it a person, the app or the pipeline? Without a record, you can only guess.
+
+A cloud account can record every API call. On AWS the service is called **CloudTrail**. Each record answers the questions an investigation needs.
+
+| Field | Example |
+| --- | --- |
+| Who | The role `operator`, assumed by the person `m.tanaka` |
+| What | `DeleteObject` |
+| On what | `tasks-attachments/attachments/42/design.pdf` |
+| When | 2026-12-28 at 4:12 PM UTC |
+| From where | An IP address |
+| Result | Success, or `AccessDenied` |
+
+This is why the earlier sections insisted on one identity per person and per service. A record that says “the shared admin user deleted it” answers nothing.
+
+Turn the audit log on for the whole account, send it to a bucket that almost nobody can change and keep it for a fixed period. An attacker’s first step is often to delete the log, so protect it with a deny rule that ordinary administrators cannot remove.
+
+The same records make least privilege practical. The cloud can show, for each role, which services it has actually used and when.
+
+```text
+Role: tasks-app
+  s3    last used: today
+  sqs   last used: never
+  ses   last used: 14 months ago
+```
+
+A permission that was never used can be removed. A permission that was last used 14 months ago probably belonged to a feature that no longer exists.
+
+Review access on a schedule, for example every three months.
+
+1. **People.** Does everyone on the list still work here, and in the same job?
+2. **Keys.** Are there long-lived access keys? Who uses each one? Replace them with roles.
+3. **Unused permissions.** Remove what no role has used for months.
+4. **Wide permissions.** Search the policies for `"Action": "*"` and `"Resource": "*"`. Each one needs an owner who can explain it.
+5. **Public resources.** Is any bucket or database reachable by everyone? The provider has tools that list them.
+
+Set alarms for a few events that should almost never happen: a login as the root user, a change to the audit log settings, and a new policy with full administrator access. These alarms are cheap, and each one has stopped real incidents early.
+
+Access control is not finished on the day it is set up. Teams change, apps change and exceptions collect. A short, regular review keeps the real permissions close to the intended ones.

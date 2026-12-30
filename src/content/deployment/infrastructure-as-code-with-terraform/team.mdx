@@ -1,0 +1,41 @@
+A state file on one laptop does not work for a team. A teammate who does not have the file cannot run a correct plan. Two people who apply at the same time can damage the state.
+
+The solution has two parts.
+
+**Remote state.** The state is stored in a shared place instead of the project folder. On AWS the usual place is a bucket.
+
+```text
+terraform {
+  backend "s3" {
+    bucket       = "example-terraform-state"
+    key          = "tasks/production/terraform.tfstate"
+    region       = "ap-northeast-1"
+    use_lockfile = true
+  }
+}
+```
+
+Everyone and the pipeline now read and write the same state. Because the state contains secrets, the bucket is private, encrypted and readable by few identities. Turn on versioning for the bucket, so that an older state can be restored after a mistake.
+
+**Locking.** While one apply runs, the state is locked. A second apply that starts at the same moment stops with an error that names who holds the lock. It does not wait and it does not overwrite. The setting `use_lockfile` above turns this on for the S3 backend. Remote state and locking were not run for this lesson.
+
+With these two parts in place, a common team workflow looks like this.
+
+```text
+1. A developer changes a .tf file on a branch and opens a pull request.
+2. The pipeline runs fmt, validate and plan, and posts the plan.
+3. A reviewer reads the file change and the plan.
+4. After the merge, the pipeline applies the saved plan to production.
+5. Nobody applies from a laptop.
+```
+
+This is the pull request workflow from the Git lesson and the pipeline from the CI/CD lesson, applied to infrastructure. Every change has an author, a reason, a review and a record.
+
+A few habits keep a growing project manageable.
+
+- **Split the state.** One state for the whole company means every plan is slow and one mistake can reach everything. Split by environment first, then by system: network, data, app.
+- **Keep the plan small.** A pull request that changes 3 resources can be reviewed. One that changes 80 cannot.
+- **Do not use the `-target` option as a habit.** It applies only part of the files and leaves the rest unchecked. It is for emergencies.
+- **Upgrade providers on purpose.** A new provider version can change defaults. Upgrade in its own pull request and read the plan.
+
+Terraform does not replace the other tools in this subject. It creates the long-lived parts: networks, databases, buckets, roles, clusters. The deployment pipeline still ships each new version of the app, usually many times a day. Most teams keep the two separate, because they change at very different speeds.

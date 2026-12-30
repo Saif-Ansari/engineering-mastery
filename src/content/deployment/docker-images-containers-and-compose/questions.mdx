@@ -1,0 +1,82 @@
+Try each question before revealing the explanation.
+
+**1. Your laptop has Node 24. The container reports Node 22. Why?**
+
+<details>
+<summary>Answer</summary>
+
+The image brings its own Node, from the `FROM node:22-alpine` line. The container uses the files of the image and does not see the programs installed on the host. That is why the same image behaves the same way on every machine.
+
+</details>
+
+**2. What is the difference between RUN and CMD in a Dockerfile?**
+
+<details>
+<summary>Answer</summary>
+
+`RUN` executes a command once, during the build, and saves the result as a layer. `CMD` records the command that runs each time a container starts from the image.
+
+</details>
+
+**3. docker ps shows the container as Up, but curl localhost:3000 cannot connect. Name two possible causes.**
+
+<details>
+<summary>Answer</summary>
+
+The port was not published with `-p`, or the app listens on `127.0.0.1` inside the container. Check the `PORTS` column of `docker ps` and the listening address in `docker logs`.
+
+</details>
+
+**4. You change one line of code and the build installs every package again. What is wrong with the Dockerfile?**
+
+<details>
+<summary>Answer</summary>
+
+The code is copied before the install step, for example with `COPY . .`. A changed file changes that layer, and every later step runs again. Copy `package.json` and the lock file first, install, then copy the code.
+
+</details>
+
+**5. You remove the database container and start a new one. The tasks are gone. What was missing?**
+
+<details>
+<summary>Answer</summary>
+
+A volume on the data directory of the database. Without it, the data lived in the container and was deleted with it.
+
+</details>
+
+**6. In compose.yaml the app connects to db:5432. Where does the name db come from?**
+
+<details>
+<summary>Answer</summary>
+
+It is the service name in the file. Compose puts the services of a project on one private network, and Docker answers name lookups for each service on that network.
+
+</details>
+
+**7. The app exits with ECONNREFUSED on docker compose up, although depends_on lists the database. Why?**
+
+<details>
+<summary>Answer</summary>
+
+The short form of `depends_on` waits only until the database container has started. The database program was not yet ready for connections. Add a health check to the database and use `condition: service_healthy`.
+
+</details>
+
+**8. A release fails and you want the earlier version back. Why is this hard when you deploy the tag latest?**
+
+<details>
+<summary>Answer</summary>
+
+`latest` now points to the new image, and no name points to the earlier one. With a tag for each version or commit, you start a container from the earlier tag.
+
+</details>
+
+**9. docker stop takes 10 seconds and the status shows Exited (137). What happened?**
+
+<details>
+<summary>Answer</summary>
+
+Docker sent SIGTERM and waited. The app did not stop, so Docker killed it after the 10-second wait. Requests in progress were cut. Start the container with `--init` or handle SIGTERM in the app so that it closes cleanly.
+
+</details>

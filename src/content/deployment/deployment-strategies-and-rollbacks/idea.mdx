@@ -1,0 +1,23 @@
+It is Friday at 4:00 PM. The team deploys a new version of the task app. To **deploy** means to put a new version of the software on the servers that users reach.
+
+The new version has a bug that the tests did not catch. Saving a task fails for one in five requests. Every user gets the new version at the same moment. For 25 minutes, until someone notices and puts the old version back, the whole product is unreliable.
+
+Two things made this incident large.
+
+- **Everyone received the new version at once.** There was no moment when only a few users could have met the bug.
+- **Going back was slow.** Nobody had practiced it, and the old version had to be built again.
+
+Tests reduce the number of bad versions. They never reduce it to zero. Real users, real data and real traffic find problems that no test environment has. So a careful team asks a second question: when a bad version reaches production, how many users does it reach, and for how long?
+
+A **deployment strategy** is the method you use to replace the running version with the new one. Each strategy gives a different answer to four questions.
+
+| Question | Why it matters |
+| --- | --- |
+| Is there downtime? | **Downtime** is a period when the service does not answer |
+| How many users see a bad version? | This is called the **blast radius** |
+| How fast can we go back? | Going back to the previous version is a **rollback** |
+| What does it cost? | Some strategies need extra servers for a while |
+
+Here is a comparison from daily life. A restaurant wants to change a popular recipe. It can change it for every table tonight. Or it can serve the new recipe to two tables, watch how much is left on the plates and then decide. The second way costs a little more effort, and a bad recipe spoils two dinners instead of 80.
+
+This lesson uses a few terms from earlier lessons. Each one is explained again where it first appears. The traffic numbers in the blue-green and canary sections come from a real run on a laptop: two small web servers, one per version, behind an Nginx proxy.
