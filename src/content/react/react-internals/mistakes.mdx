@@ -1,4 +1,5 @@
 - **“A Fiber is the same as an element or a DOM node.”** No. An element is a description, a Fiber is React’s own record, and a DOM node is on the page.
+- **“React compares the real DOM with the new UI.”** No. It compares its own records with the new elements.
 - **“The log ran, so the user saw it.”** No. A log shows that the function ran. React may have discarded that render.
 - **“A transition makes slow code faster.”** No. It changes only when React does the work.
 - **“React skipped the parent, so the child cannot update.”** No. A child can still have its own waiting update.

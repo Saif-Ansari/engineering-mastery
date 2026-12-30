@@ -1,0 +1,39 @@
+You filter a list of tasks. React has the old rows and the new rows. How does it match them?
+
+```text
+Old: A  B  C
+New: A  C
+```
+
+### Step 1: compare from the start
+
+React compares the rows in order while the keys match.
+
+- A and A have the same key, so React keeps A.
+- B and C have different keys, so React stops this step.
+
+If only the text of some rows changed, all the keys match and React finishes here. This is the fast case.
+
+### Step 2: find the other rows by key
+
+React puts the remaining old rows, B and C, in a `Map` with the key as the lookup value. Then it goes through the remaining new rows.
+
+- C is in the `Map`, so React keeps its Fiber and its state.
+- B is not used by any new row, so React marks it for removal.
+
+The `Map` lets React find each row directly. It does not need to search the whole old list for every new row.
+
+### How does React know that a row moved?
+
+React goes through the new list from the start. It remembers the highest old position of the rows that can stay. If a row’s old position is lower than that, the row must move.
+
+| Change | Rows that move |
+| --- | --- |
+| `A B C D` → `B C D A` | Only A |
+| `A B C D` → `D A B C` | A, B and C |
+
+In the second case, you moved only D. But React sees D first, with the old position 3. A, B and C had lower positions, so React moves them. The result on the screen is correct, but there is more work.
+
+### Why index keys cause bugs
+
+With index keys, the new list has the keys 0 and 1. They match the old keys 0 and 1, which belonged to A and B. React gives B’s Fiber the props of C. The text is correct, but any state in that row, such as an open editor, belonged to B.

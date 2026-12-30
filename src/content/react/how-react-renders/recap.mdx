@@ -1,7 +1,17 @@
-> When I check a task, the click handler updates the state. React then calls my components to calculate the new UI. This is the render step. React compares the result with the previous one. In the commit step, it changes only the parts of the DOM that are different. Then the browser paints the screen.
->
-> So rendering is not the same as changing the page. If I rename a task, the footer can run again, but its count is the same and its DOM does not change. React can also repeat or discard a render, so I keep components pure.
->
-> React keeps state for a component while its type and its place in the tree stay the same. In a list, I use a stable ID as the key, so the state stays with the item when it moves. If I use the index, the state stays with the position. I can also change a key on purpose to reset a form.
+**Question:** How does rendering work in React?
 
-**Follow-up:** If the board feels slow, I would profile one interaction first. Then I would check where the state is stored, and whether the time goes to rendering or to browser layout.
+> React updates the UI in three steps: trigger, render and commit.
+>
+> An update is triggered by the first render or by a state change. In the render step, React calls the components and compares the new result with the previous one. This comparison is called reconciliation. In the commit step, React applies only the necessary changes to the DOM. After that, the browser paints the screen.
+>
+> A component renders again when its state changes, its parent renders, or a context it uses changes. But a render does not always change the DOM. If the output is the same, React leaves the DOM as it is.
+>
+> React keeps a component’s state while its type and position in the tree stay the same. In lists, keys tell React which item is which, so I use stable IDs and not the index.
+>
+> Components must also be pure, because React can repeat or discard a render.
+
+### Likely follow-up questions
+
+- **How do you prevent unnecessary renders?** “First I measure with the Profiler. Then I move the state closer to where it is used. I add `memo` only if it is still slow.”
+- **Why not use the index as a key?** “If the order changes, the state stays with the position and appears on the wrong item.”
+- **How do you reset a component’s state?** “I change its key. React then creates a new component with fresh state.”

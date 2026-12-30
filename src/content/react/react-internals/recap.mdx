@@ -1,5 +1,15 @@
-> When I click, the handler puts a state update in a queue. React then prepares a draft of the next screen. It uses its own records, called Fibers, and marks what must change. The page is still the same at this point.
+**Question:** How does React work internally?
+
+> React keeps a record for each component, called a Fiber. It stores the component’s type, props, state and waiting updates. Together, the Fibers form a tree.
 >
-> During the commit, React applies all the changes to the page. It can pause or restart a render, but it does not pause a commit.
+> When state changes, React adds the update to a queue and schedules a render. During the render, it prepares a new version of the tree in memory. It compares the new elements with the existing Fibers. This is reconciliation. If the type and key match, React keeps the state. If not, it creates a new component.
 >
-> This is why components must be pure: React may call them for a screen that never appears. It is also why a transition helps with many small pieces of work, but it cannot stop one long function.
+> Then React commits the changes to the DOM. A render can be paused, restarted or discarded, but a commit cannot be paused.
+>
+> This design lets React handle urgent updates, such as typing, before slower ones. It is also why components must be pure.
+
+### Likely follow-up questions
+
+- **What is the virtual DOM?** “It is a description of the UI in memory. React compares descriptions and changes only the necessary parts of the real DOM.”
+- **Why must Hooks run in the same order?** “React stores Hooks in a list and matches them by call order, not by name.”
+- **Can a transition fix a slow function?** “No. React can pause between components, but it cannot stop a function that is already running.”

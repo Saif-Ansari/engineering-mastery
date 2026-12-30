@@ -44,3 +44,21 @@ No. React can pause between pieces of work, but it cannot stop a JavaScript func
 React events follow the React parents. The dialog is still inside the board in React, even though its elements are in another place on the page.
 
 </details>
+
+**6. A `<div>` around an editor becomes a `<section>`. The editor itself is the same. Why does it lose its state?**
+
+<details>
+<summary>Answer</summary>
+
+The type of the parent changed, so React removes everything inside the old `<div>` and creates it again. It does not search for the same editor inside the new parent.
+
+</details>
+
+**7. The count is 1. You call `setCount(n => n + 1)` in a transition, then `setCount(n => n * 2)` normally. Which values can the screen show?**
+
+<details>
+<summary>Answer</summary>
+
+First 2, then 4. The urgent render skips the first update, so it calculates 1 × 2. Later, React runs both updates in order: (1 + 1) × 2.
+
+</details>

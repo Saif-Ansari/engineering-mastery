@@ -1,0 +1,36 @@
+You call `setCount(n => n + 1)`. Where does this update go, and when does React use it?
+
+### Each `useState` has its own queue
+
+A setter does not change the state. It creates a small record of the update and adds it to the queue for that Hook. Then React schedules a render.
+
+```tsx
+// count is 1
+setCount(n => n + 1);
+setCount(n => n * 2);
+```
+
+In the next render, `useState` goes through the queue in order: 1 + 1 = 2, then 2 × 2 = 4. It returns 4.
+
+Both calls are in the same handler, so React processes them in one render. This is **batching**.
+
+### What if the updates have different priorities?
+
+Now the first update is in a transition, and the second one is urgent:
+
+```tsx
+// count is 1
+startTransition(() => setCount(n => n + 1));
+setCount(n => n * 2);
+```
+
+1. **Urgent render.** React skips the first update because it can wait. It calculates 1 × 2 = 2, and the screen shows 2.
+2. **Later render.** React goes back and runs both updates in their original order: (1 + 1) × 2 = 4. The screen shows 4.
+
+React keeps the skipped update **and** the updates after it. So the final result is the same as if nothing had been skipped.
+
+This is one reason why an updater must be pure. React can run the same updater more than once.
+
+### What if the value is the same?
+
+If no other update is waiting, React can calculate the new value immediately. If `Object.is` says that it equals the current value, React does not schedule a render. In some cases, React must call your component before it can see that nothing changed. It then skips the children.

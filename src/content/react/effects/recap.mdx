@@ -1,5 +1,15 @@
-> I use an Effect when something outside React must match what is on the screen. For a chat room, setup joins the room and cleanup leaves it. When the room changes, React first leaves the old room and then joins the new one.
+**Question:** What is `useEffect` for, and when do you use it?
+
+> An Effect keeps a component in sync with something outside React, such as a subscription, a timer or a network request.
 >
-> The dependency list tells React when to run the Effect again, so I include every changing value that the Effect reads.
+> It has three parts. Setup starts the work. Cleanup stops it. The dependency list tells React when to run it again. When a dependency changes, React runs the old cleanup first and then the new setup. It also runs the cleanup when the component is removed.
 >
-> For requests, I ignore a late reply so that it cannot replace the current task. I do not use an Effect to calculate a value or to handle a click. I calculate values during rendering, and I send a message in the click handler.
+> I include every changing value that the Effect reads. If I leave one out, the Effect can keep using an old value. This is called a stale closure.
+>
+> I do not use an Effect to calculate a value, because I can do that during rendering. I also do not use it for user actions, because they belong in event handlers.
+
+### Likely follow-up questions
+
+- **How do you handle a race condition in a request?** “In the cleanup, I mark the old request as ignored and abort it. A late reply then cannot replace the new data.”
+- **Why does an Effect run twice in development?** “Strict Mode runs setup, cleanup and setup again to help find a missing cleanup.”
+- **What is the difference from `useLayoutEffect`?** “`useLayoutEffect` runs before the browser paints. I use it only to measure or correct the layout.”
